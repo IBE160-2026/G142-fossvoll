@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan – RepRoute key screen</title>
+<style>
+/* ============================================================
+   KEY SCREEN · PLAN (phone 375 × 812) · RepRoute · 2026-11-26
+   Spine is the contract; this mock only illustrates. Governing sections:
+   EXPERIENCE.md
+     - Foundation (PRD term → UI string: plan, økt, øvelse, mål, Ukemål, utstyr)
+     - Information Architecture rows: Plan · Legg til øvelse (Exercise library sheet) · Endre mål;
+       Navigation rules (Tab bar; one <h1> per view; Tab bar NOT hidden on Plan / Endre mål)
+     - Onboarding step 3 "Dine mål" (reused as the closest spine-backed form for Endre mål)
+     - Component Patterns rows: RPG box, Button primary, Button secondary, Icon button, Header bar,
+       Tab bar, Exercise row, Exercise library sheet, Menu row, Text field, Chip, Segmented, Stepper,
+       Weekly-goal pip (7-day strip)
+     - State Patterns: Endre mål "Goals changed, no new Split picked yet"; Plan rows
+     - Interaction Primitives (vertical scroll on Plan) · Accessibility Floor (↑/↓ reorder, hit areas,
+       aria-hidden glyphs, sentence-case source + text-transform)
+     - Key Flows: UJ-1 step 6 (Helkropp A/B) · UJ-2 edge (Plan → Endre mål → lower Ukemål)
+     - Gym Room → How-To content (the six Exercises of Helkropp A + their equipment)
+   DESIGN.md
+     - Colors (Kanelhøst tokens; no text on the wall), Typography (Pixelify Sans only for short caps
+       labels, Verdana for everything else incl. all numerals), Layout & Spacing (3 px UI pixel,
+       16 px gutter, 44 px hit areas), Elevation & Depth (outline, bevel, hard drop), Shapes (notch)
+     - Components rows: RPG box, Header bar, Tab bar, Button primary, Button secondary, Icon button,
+       Menu row, Exercise row, Exercise library sheet, Text field, Chip, Segmented, Stepper,
+       Weekly-goal pip, Next marker (NESTE tag)
+   Visual language: .working/app-pikselstua-1.html (screens + UI kit), mapped by role to Kanelhøst.
+   Superseded mock content NOT copied (coral notice behind text, caption on the wall, cumulative XP).
+   Pixel font: "Pixelify Sans" is not embedded (offline, no network) → falls back to Verdana, as
+   DESIGN.md → Typography allows. Live text everywhere; no JS.
+   ============================================================ */
+
+/* ---------- page chrome (not product UI) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F3EFE9}
+body{color:#1F1C1A;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{display:block}
+.wrap{max-width:1340px;margin:0 auto;padding:0 40px}
+.top{padding-top:44px}
+.eyebrow,.num{font:600 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#6E665F}
+.ptitle{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:10px 0 8px;line-height:1.15}
+.top p{max-width:900px;color:#4A443F;margin-top:6px}
+.screens{display:grid;grid-template-columns:repeat(3,393px);gap:40px 36px;margin-top:28px}
+.cell{display:flex;flex-direction:column;align-items:flex-start}
+.cell .num{margin-bottom:8px}
+figcaption{margin-top:14px;font-size:12.5px;color:#4A443F;line-height:1.5;max-width:393px}
+figcaption b{display:block;color:#1F1C1A;font-size:14px;margin-bottom:2px}
+.oq{margin:44px 0 64px;padding-top:28px;border-top:1px solid #E2DBD2}
+.oq h2{font-size:22px;letter-spacing:-.01em}
+.oq ol{margin:12px 0 0 20px;max-width:960px;color:#3d3833;font-size:14px}
+.oq li+li{margin-top:7px}
+.oq li b{color:#1F1C1A}
+@media (max-width:1339px){.screens{grid-template-columns:repeat(2,393px)}}
+@media (max-width:900px){.wrap{padding:0 16px}.screens{grid-template-columns:393px}}
+@media (max-width:430px){.screens{grid-template-columns:1fr}.phone{zoom:.872}figcaption{max-width:100%}}
+
+/* ---------- phone frame ---------- */
+.phone{width:393px;height:830px;border-radius:54px;background:#141414;padding:9px;flex:none;position:relative;
+  box-shadow:0 34px 60px -26px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25)}
+.screen{position:relative;width:375px;height:812px;border-radius:46px;overflow:hidden;display:flex;flex-direction:column}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;border-radius:18px;background:#141414;z-index:60}
+.status{height:52px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 32px 0 36px;
+  font:600 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--on-bar)}
+.sb{display:flex;align-items:flex-end;gap:2px}
+.sb i{width:3px;background:currentColor;border-radius:1px}
+.sb i:nth-child(1){height:5px}.sb i:nth-child(2){height:7px}.sb i:nth-child(3){height:9px}
+.sb b{width:23px;height:11px;border:1.5px solid currentColor;border-radius:3px;margin-left:6px;position:relative}
+.sb b::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--on-bar);z-index:60;opacity:.9}
+
+/* ============================================================
+   APP · Kanelhøst tokens (DESIGN.md frontmatter → colors)
+   ============================================================ */
+.app{
+  --surface-wall:#C4734A;--surface-wall-stripe:#B86942;
+  --surface-card:#FFF4E4;--surface-card-inset:#EBCDA6;--surface-card-bevel:#FFFFFF;--field:#FFFFFF;
+  --ink:#2B1C17;--ink-muted:#7A4E3C;--outline:#2B1C17;--drop:#2B1C174D;
+  --bar:#1D4A4C;--bar-highlight:#2E6466;--bar-edge:#11302F;--on-bar:#FFF4E4;--on-bar-muted:#BFE0D9;
+  --nav-active:#F6C13C;--nav-active-frame:#0F2E2F;
+  --primary:#1C6B66;--primary-bevel-light:#3E948D;--primary-bevel-dark:#114642;--on-primary:#FFF4E4;--primary-label-shadow:#114642;
+  --secondary:#FFF4E4;--on-secondary:#2B1C17;
+  --control-selected:#A8DCCD;--control-selected-inset:#5DAE9A;
+  --stepper-button:#F0CFA3;--stepper-button-bevel-dark:#D3A06B;
+  --accent:#5DAE9A;--accent-light:#A8DCCD;--accent-dark:#36806F;
+  --notice-light:#F59C84;--divider:#E8C79E;--cal-future-inset:#EED3B0;
+  font-family:Verdana,Geneva,"DejaVu Sans",sans-serif;color:var(--ink);
+  background:var(--surface-wall) repeating-linear-gradient(90deg,var(--surface-wall) 0 18px,var(--surface-wall-stripe) 18px 24px);
+}
+:where(.app) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+:where(.app) :where(h1,h2,h3){font:inherit}
+.ic{flex:none}
+.px{font-family:"Pixelify Sans",Verdana,sans-serif;font-weight:400;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* notched outline: 3 px ink on four sides, corners left open */
+.ol{box-shadow:0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+/* RPG box */
+.rpg{background:var(--surface-card);margin:3px;
+  box-shadow:inset 0 0 0 3px var(--surface-card-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.rpg.drop{box-shadow:inset 0 0 0 3px var(--surface-card-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline),0 6px 0 0 var(--drop)}
+
+/* Header bar */
+.bar{background:var(--bar);flex:none;position:relative;z-index:20;box-shadow:inset 0 -3px 0 var(--bar-highlight),0 3px 0 var(--bar-edge)}
+.hdr{min-height:57px;display:flex;align-items:center;gap:10px;padding:3px 16px 6px}
+.hdr .ttl{flex:1;color:var(--on-bar);font-size:17px;font-weight:700;line-height:1.25}
+.hdr .ttl small{display:block;font-size:12px;font-weight:400;color:var(--on-bar-muted);line-height:1.3}
+.hdr.root{padding-left:19px}
+
+/* Icon button (44 px hit incl. outline) */
+.ib{width:38px;height:38px;margin:3px;flex:none;display:grid;place-items:center;color:var(--ink);background:var(--surface-card);
+  box-shadow:inset 3px 3px 0 var(--surface-card-bevel),inset -3px -3px 0 var(--surface-card-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+
+/* Buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;width:calc(100% - 6px);margin:3px;padding:6px 12px;
+  color:var(--on-primary);background:var(--primary);font-size:30px;line-height:1.1;letter-spacing:3px;text-shadow:3px 3px 0 var(--primary-label-shadow);
+  box-shadow:inset 3px 3px 0 var(--primary-bevel-light),inset -3px -3px 0 var(--primary-bevel-dark),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline),0 6px 0 0 var(--drop)}
+.btn2{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:3px;padding:6px 15px;
+  font-size:15px;font-weight:700;line-height:1.2;color:var(--on-secondary);background:var(--secondary);flex:none;
+  box-shadow:inset 3px 3px 0 var(--surface-card-bevel),inset -3px -3px 0 var(--surface-card-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline),0 6px 0 0 var(--drop)}
+.btn2.full{width:calc(100% - 6px)}
+
+/* Menu row */
+.mrow{display:flex;align-items:center;gap:10px;width:calc(100% - 6px);min-height:44px;padding:8px 15px;font-size:14px;font-weight:700;line-height:1.4}
+.mrow span{flex:1}
+
+/* Tab bar (DESIGN: 6 px mustard indicator along the active tab's top edge) */
+.nav{display:grid;grid-template-columns:repeat(4,1fr);min-height:78px;padding:6px 6px 16px;background:var(--bar);flex:none;margin-top:auto;position:relative;z-index:20;
+  box-shadow:inset 0 3px 0 var(--bar-highlight),0 -3px 0 var(--bar-edge)}
+.nav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;
+  color:var(--on-bar);font:700 12px/1.15 Verdana,Geneva,sans-serif;text-decoration:none;text-align:center}
+.nav a .ni{width:44px;height:34px;display:grid;place-items:center}
+.nav a[aria-current]{color:var(--nav-active)}
+.nav a[aria-current] .ni{background:var(--nav-active-frame)}
+.nav a[aria-current]::before{content:"";position:absolute;top:-6px;left:9px;right:9px;height:6px;background:var(--nav-active)}
+
+/* ---------- Plan at rest ---------- */
+.pbody{flex:1;min-height:0;overflow:hidden;padding:15px 16px 0;display:flex;flex-direction:column;gap:12px}
+.wk{padding:12px 12px 12px}
+.wk-top{display:flex;align-items:center;gap:10px}
+.wk-top h2{flex:1;font-size:18px;font-weight:700;line-height:1.2}
+.tag-next{padding:3px 7px 2px;font-size:20px;line-height:1.1;letter-spacing:2px;background:var(--surface-card);margin:3px}
+.wk-meta{font-size:13px;line-height:1.45;color:var(--ink-muted);margin-top:3px}
+.xlist{list-style:none;margin:6px 0 6px}
+.xrow{display:flex;align-items:center;gap:6px;min-height:47px;padding:0 0 3px;background:linear-gradient(var(--divider),var(--divider)) bottom/100% 3px no-repeat}
+.xrow:last-child{background:none}
+.xrow .nm{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35}
+.xrow .nm small{display:block;font-size:13px;font-weight:400;line-height:1.4;color:var(--ink-muted)}
+.xrow .ib{width:38px;height:38px}
+.wk .btn{margin-top:12px}
+.wk.peek{padding-bottom:40px}
+
+/* ---------- Exercise library sheet ---------- */
+.dim{flex:1;min-height:0;position:relative}
+.sheet{position:absolute;left:0;right:0;top:12px;bottom:0;z-index:30;background:var(--surface-card);padding:12px 16px 0;
+  box-shadow:inset 0 3px 0 var(--surface-card-bevel),0 -3px 0 0 var(--outline),0 -9px 0 0 var(--drop)}
+.sh-top{display:flex;align-items:center;gap:10px}
+.sh-top h1{flex:1;font-size:19px;font-weight:700;line-height:1.2}
+.flabel{display:block;font-size:14px;font-weight:700;line-height:1.4;margin:12px 0 6px}
+.field{min-height:50px;display:flex;align-items:center;padding:0 13px;margin:3px;font-size:16px;color:var(--ink);background:var(--field);
+  box-shadow:inset 3px 3px 0 var(--surface-card-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.chips{display:flex;flex-wrap:wrap;gap:12px 12px;padding:3px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:4px 11px;font-size:13px;font-weight:700;line-height:1.2;background:var(--surface-card);
+  box-shadow:inset 0 0 0 3px var(--surface-card-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.chip[aria-pressed="true"]{background:var(--control-selected);padding-left:9px;
+  box-shadow:inset 0 0 0 3px var(--control-selected-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.rlist{list-style:none;margin-top:12px;border-top:3px solid var(--divider)}
+.rrow{display:flex;align-items:center;gap:10px;min-height:57px;padding:3px 0 6px;border-bottom:3px solid var(--divider)}
+.rrow .nm{flex:1;font-size:14px;font-weight:700;line-height:1.35}
+.rrow .nm small{display:block;font-size:13px;font-weight:400;line-height:1.4;color:var(--ink-muted)}
+.rrow .btn2{min-height:44px;padding:4px 13px;font-size:15px}
+
+/* ---------- Endre mål (onboarding step-3 form, reused) ---------- */
+.gbody{flex:1;min-height:0;overflow:hidden;padding:12px 16px 0;display:flex;flex-direction:column;gap:9px}
+.form{padding:12px 12px 12px}
+fieldset{border:0;min-width:0}
+fieldset+fieldset{margin-top:8px;padding-top:9px;background:repeating-linear-gradient(90deg,var(--divider) 0 6px,transparent 6px 9px) top/100% 3px no-repeat}
+legend{float:left;width:100%;display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:6px}
+legend small{margin-left:auto;font-size:13px;font-weight:400;color:var(--ink-muted);white-space:nowrap}
+fieldset>*:not(legend){clear:both}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-card);margin:3px}
+.seg{box-shadow:0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.seg span{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;font-size:13px;font-weight:700;line-height:1.2;color:var(--ink-muted);text-align:center}
+.seg span+span{box-shadow:inset 3px 0 0 var(--divider)}
+.seg span[aria-checked="true"]{background:var(--control-selected);color:var(--ink);box-shadow:inset 0 0 0 3px var(--control-selected-inset)}
+.seg span[aria-checked="true"]+span{box-shadow:none}
+.form .chips{margin-top:0;gap:12px 12px}
+.goalrow{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.stepper{width:170px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px;margin:3px;background:var(--surface-card);
+  box-shadow:0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.sbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--stepper-button);
+  box-shadow:inset 3px 3px 0 var(--surface-card-bevel),inset -3px -3px 0 var(--stepper-button-bevel-dark)}
+.sval{text-align:center;line-height:1}
+.sval b{font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sval small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.strip{display:flex;flex-direction:column;gap:3px;width:100%}
+.strip .pp{display:flex;gap:9px;padding:3px}
+.strip .pp i{font-style:normal}
+.strip .pp span{display:contents}
+.strip abbr{text-decoration:none}
+.wp{width:24px;height:24px;display:grid;place-items:center;background:var(--surface-card);font-size:12px;font-weight:700;line-height:1;color:var(--ink);
+  box-shadow:0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.wp.on{background:var(--accent);box-shadow:inset 3px 3px 0 var(--accent-light),inset -3px -3px 0 var(--accent-dark),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.goalrow .cap{font-size:13px;color:var(--ink-muted)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 9 8"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM0 4h2v1h-2zM7 4h2v1h-2zM1 5h1v1h-1zM4 5h2v1h-2zM7 5h1v1h-1zM1 6h1v1h-1zM4 6h2v1h-2zM7 6h1v1h-1zM1 7h8v1h-8z"/></symbol>
+<symbol id="i-plan" viewBox="0 0 9 8"><path fill="currentColor" d="M2 0h5v1h-5zM0 1h3v1h-3zM6 1h3v1h-3zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h3v1h-3zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM0 7h9v1h-9z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 9 8"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h1v1h-1zM6 1h2v1h-2zM0 2h1v1h-1zM2 2h2v1h-2zM6 2h2v1h-2zM0 3h1v1h-1zM2 3h2v1h-2zM6 3h2v1h-2zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h3v1h-3zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h3v1h-3zM0 6h1v1h-1zM2 6h6v1h-6zM0 7h9v1h-9z"/></symbol>
+<symbol id="i-buddy" viewBox="0 0 8 8"><path fill="currentColor" d="M2 0h4v1h-4zM1 1h6v1h-6zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM2 7h4v1h-4z"/></symbol>
+<symbol id="i-left" viewBox="0 0 5 7"><path fill="currentColor" d="M3 0h2v1h-2zM2 1h2v1h-2zM1 2h2v1h-2zM0 3h2v1h-2zM1 4h2v1h-2zM2 5h2v1h-2zM3 6h2v1h-2z"/></symbol>
+<symbol id="i-play" viewBox="0 0 5 7"><path fill="currentColor" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h3v1h-3zM0 5h2v1h-2zM0 6h1v1h-1z"/></symbol>
+<symbol id="i-down" viewBox="0 0 9 5"><path fill="currentColor" d="M0 0h9v1h-9zM1 1h7v1h-7zM2 2h5v1h-5zM3 3h3v1h-3zM4 4h1v1h-1z"/></symbol>
+<symbol id="i-up" viewBox="0 0 9 5"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h3v1h-3zM2 2h5v1h-5zM1 3h7v1h-7zM0 4h9v1h-9z"/></symbol>
+<symbol id="i-x" viewBox="0 0 7 7"><path fill="currentColor" d="M0 0h2v1h-2zM5 0h2v1h-2zM1 1h2v1h-2zM4 1h2v1h-2zM2 2h3v1h-3zM3 3h1v1h-1zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 8 8"><path fill="currentColor" d="M3 0h2v8h-2zM0 3h8v2h-8z"/></symbol>
+<symbol id="i-minus" viewBox="0 0 8 8"><path fill="currentColor" d="M0 3h8v2h-8z"/></symbol>
+<symbol id="i-box" viewBox="0 0 9 9"><path fill="#2B1C17" d="M0 0h9v1h-9zM0 8h9v1h-9zM0 1h1v7h-1zM8 1h1v7h-1zM2 4h1v1h-1zM3 5h1v1h-1zM4 4h1v1h-1zM5 3h1v1h-1zM6 2h1v1h-1z"/></symbol>
+<symbol id="i-chk" viewBox="0 0 8 6"><path fill="#2B1C17" d="M0 2h2v1h-2zM1 3h4v1h-4zM2 4h2v1h-2zM4 2h2v1h-2zM5 1h2v1h-2zM6 0h2v1h-2z"/></symbol>
+<symbol id="i-cur" viewBox="0 0 4 7"><path fill="#2B1C17" d="M0 0h1v1h-1zM0 6h1v1h-1zM0 1h2v1h-2zM0 5h2v1h-2zM0 2h3v1h-3zM0 4h3v1h-3zM0 3h4v1h-4z"/></symbol>
+</defs></svg>
+
+<header class="top wrap">
+  <div class="eyebrow">RepRoute · key screen · Plan tab · phone 375 × 812 · Kanelhøst · 2026-11-26</div>
+  <p class="ptitle">Plan</p>
+  <p>The only main area with no earlier sketch, so every composition below is built from the spines' IA, Component Patterns and DESIGN.md Components, in the Pikselstua language of <code>app-pikselstua-1.html</code>. Protagonist John (18, beginner) on the Split <b>Helkropp A/B</b> he picked in onboarding (UJ-1 step 6). Where the spines leave a layout choice open, the closest spine-backed form is drawn and the question is listed at the bottom. The spine is the contract; this mock only illustrates.</p>
+</header>
+
+<main class="wrap">
+<div class="screens">
+
+<!-- ============ 01 · PLAN AT REST ============ -->
+<figure class="cell">
+<div class="num">01 · Plan · at rest</div>
+<div class="phone"><div class="screen app"><div class="island"></div>
+ <div class="bar">
+  <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+  <div class="hdr root"><h1 class="ttl">Plan<small>Helkropp A/B</small></h1></div>
+ </div>
+ <div class="pbody">
+  <div class="rpg"><button class="mrow" type="button"><span>Endre mål</span><svg class="ic" width="15" height="21" viewBox="0 0 5 7" aria-hidden="true"><use href="#i-play"/></svg></button></div>
+
+  <section class="rpg drop wk" aria-labelledby="w-a">
+   <div class="wk-top"><h2 id="w-a">Helkropp A</h2><span class="tag-next px ol">Neste</span></div>
+   <p class="wk-meta">6 øvelser · 18 sett</p>
+   <ol class="xlist">
+    <li class="xrow"><div class="nm">Benkpress<small>Stang · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
+     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+    <li class="xrow"><div class="nm">Knebøy<small>Stang · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
+     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+    <li class="xrow"><div class="nm">Skulderpress<small>Stang · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
+     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+    <li class="xrow"><div class="nm">Bicepscurl<small>Manualer · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
+     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+    <li class="xrow"><div class="nm">Nedtrekk<small>Maskin · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
+     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+    <li class="xrow"><div class="nm">Triceps pushdown<small>Kabel · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
+     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+   </ol>
+   <button class="btn2 full" type="button"><svg class="ic" width="15" height="15" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-plus"/></svg>Legg til øvelse</button>
+   <button class="btn px" type="button">Start</button>
+  </section>
+
+  <section class="rpg drop wk peek" aria-labelledby="w-b"><div class="wk-top"><h2 id="w-b">Helkropp B</h2></div></section>
+ </div>
+ <nav class="nav" aria-label="Hovednavigasjon">
+  <a><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-home"/></svg></span>Hjem</a>
+  <a aria-current="page"><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-plan"/></svg></span>Plan</a>
+  <a><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-chart"/></svg></span>Fremgang</a>
+  <a><span class="ni"><svg class="ic" width="24" height="24" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-buddy"/></svg></span>Buddy</a>
+ </nav>
+ <div class="homebar"></div>
+</div></div>
+<figcaption><b>Plan at rest: the Split and its Workouts, one primary action</b>Header "Plan" with the Split name. "Endre mål" as a Menu row. The next Workout, Helkropp A ("Neste"), is an RPG box holding six Exercise rows: name, equipment and Set count, with ↑ / ↓ always shown ("Flytt opp" / "Flytt ned"). Below them sit "Legg til øvelse" (secondary) and the one primary, START. Helkropp B starts below the fold, because Plan scrolls vertically. Tab bar: Plan is active, with the 6 px mustard indicator and <code>aria-current</code>.</figcaption>
+</figure>
+
+<!-- ============ 02 · SWAP AN EXERCISE (closest form: Exercise library sheet) ============ -->
+<figure class="cell">
+<div class="num">02 · Plan · switch an Exercise → Legg til øvelse</div>
+<div class="phone"><div class="screen app"><div class="island"></div>
+ <div class="bar">
+  <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+  <div class="hdr root"><p class="ttl">Plan<small>Helkropp A/B</small></p></div>
+ </div>
+ <div class="dim">
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="lib-t">
+   <div class="sh-top"><h1 id="lib-t">Legg til øvelse</h1>
+    <button class="ib" type="button" aria-label="Lukk"><svg class="ic" width="21" height="21" viewBox="0 0 7 7" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+   <label class="flabel" for="sok">Søk</label>
+   <div class="field" id="sok"></div>
+   <div class="chips" role="group" aria-label="Kroppsdel">
+    <button class="chip" type="button" aria-pressed="false">Bein</button>
+    <button class="chip" type="button" aria-pressed="false">Rygg</button>
+    <button class="chip" type="button" aria-pressed="false">Bryst</button>
+    <button class="chip" type="button" aria-pressed="false">Mage</button>
+    <button class="chip" type="button" aria-pressed="true"><svg class="ic" width="18" height="18" viewBox="0 0 9 9" aria-hidden="true"><use href="#i-box"/></svg>Skuldre</button>
+    <button class="chip" type="button" aria-pressed="false">Armer</button>
+    <button class="chip" type="button" aria-pressed="false">Hele kroppen</button>
+   </div>
+   <ul class="rlist">
+    <li class="rrow"><div class="nm">Skulderpress<small>Stang</small></div><button class="btn2" type="button">Legg til</button></li>
+   </ul>
+   <div role="status" class="sr">1 øvelse</div>
+  </section>
+ </div>
+ <div class="homebar"></div>
+</div></div>
+<figcaption><b>Switching an Exercise: the closest spine-backed form is the Exercise library sheet</b>The spines decide that Plan lets John "switch exercises", but they define no swap control or swap sheet. The only Exercise-choosing sheet in Plan is "Legg til øvelse", so this shows it opened from column 01: the Søk Text field, body-part Chips (labels from the step-3 mock) with "Skuldre" selected, and result rows with their own "Legg til" button. Exercises with more than one machine or variant swap the list for "Velg variant" in place (not drawn). Only the six Helkropp A Exercises are named in the spines, so only the one that matches the filter is listed. The result count is a status message.</figcaption>
+</figure>
+
+<!-- ============ 03 · ENDRE MÅL ============ -->
+<figure class="cell">
+<div class="num">03 · Endre mål · Ukemål lowered</div>
+<div class="phone"><div class="screen app"><div class="island"></div>
+ <div class="bar">
+  <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+  <div class="hdr"><button class="ib" type="button" aria-label="Tilbake"><svg class="ic" width="15" height="21" viewBox="0 0 5 7" aria-hidden="true"><use href="#i-left"/></svg></button><h1 class="ttl">Endre mål<small>Helkropp A/B</small></h1></div>
+ </div>
+ <div class="gbody">
+  <div class="rpg drop form">
+   <fieldset><legend>Hvor mye har du trent før?</legend>
+    <div class="seg" role="radiogroup" aria-label="Hvor mye har du trent før?">
+     <span role="radio" aria-checked="true"><svg class="ic" width="8" height="14" viewBox="0 0 4 7" aria-hidden="true"><use href="#i-cur"/></svg>Helt ny</span>
+     <span role="radio" aria-checked="false">Litt</span>
+     <span role="radio" aria-checked="false">Mye</span></div></fieldset>
+   <fieldset><legend>Hva er målet ditt?</legend>
+    <div class="seg" role="radiogroup" aria-label="Hva er målet ditt?">
+     <span role="radio" aria-checked="false">Bli<br>sterkere</span>
+     <span role="radio" aria-checked="true"><svg class="ic" width="8" height="14" viewBox="0 0 4 7" aria-hidden="true"><use href="#i-cur"/></svg>Bygge<br>muskler</span>
+     <span role="radio" aria-checked="false">Gå ned<br>i vekt</span></div></fieldset>
+   <fieldset><legend>Hva vil du fokusere på?<small>én eller flere</small></legend>
+    <div class="chips">
+     <button class="chip" type="button" aria-pressed="true"><svg class="ic" width="18" height="18" viewBox="0 0 9 9" aria-hidden="true"><use href="#i-box"/></svg>Bein</button>
+     <button class="chip" type="button" aria-pressed="true"><svg class="ic" width="18" height="18" viewBox="0 0 9 9" aria-hidden="true"><use href="#i-box"/></svg>Rygg</button>
+     <button class="chip" type="button" aria-pressed="false">Bryst</button>
+     <button class="chip" type="button" aria-pressed="false">Mage</button>
+     <button class="chip" type="button" aria-pressed="false">Skuldre</button>
+     <button class="chip" type="button" aria-pressed="false">Armer</button>
+     <button class="chip" type="button" aria-pressed="false">Hele kroppen</button></div></fieldset>
+   <fieldset><legend>Hvor mange økter i uka?</legend>
+    <div class="goalrow">
+     <div class="stepper" role="spinbutton" aria-label="Ukemål" aria-valuenow="2" aria-valuemin="1" aria-valuemax="7" aria-valuetext="2 økter">
+      <span class="sbtn" aria-hidden="true"><svg class="ic" width="18" height="18" viewBox="0 0 8 8"><use href="#i-minus"/></svg></span>
+      <div class="sval"><b>2</b><small>økter</small></div>
+      <span class="sbtn" aria-hidden="true"><svg class="ic" width="18" height="18" viewBox="0 0 8 8"><use href="#i-plus"/></svg></span></div>
+     <span class="cap">2 av 7 dager</span>
+     <div class="strip" aria-hidden="true"><div class="pp"><i class="wp on"><abbr title="mandag">M</abbr></i><i class="wp on"><abbr title="tirsdag">T</abbr></i><i class="wp"><abbr title="onsdag">O</abbr></i><i class="wp"><abbr title="torsdag">T</abbr></i><i class="wp"><abbr title="fredag">F</abbr></i><i class="wp"><abbr title="lørdag">L</abbr></i><i class="wp"><abbr title="søndag">S</abbr></i></div></div>
+    </div></fieldset>
+  </div>
+  <button class="btn px" type="button">Neste</button>
+ </div>
+ <nav class="nav" aria-label="Hovednavigasjon">
+  <a><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-home"/></svg></span>Hjem</a>
+  <a aria-current="page"><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-plan"/></svg></span>Plan</a>
+  <a><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-chart"/></svg></span>Fremgang</a>
+  <a><span class="ni"><svg class="ic" width="24" height="24" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-buddy"/></svg></span>Buddy</a>
+ </nav>
+ <div class="homebar"></div>
+</div></div>
+<figcaption><b>Endre mål: the onboarding "Dine mål" form, prefilled, Ukemål lowered to 2</b>UJ-2 edge: John has a new job and lowers his Ukemål. The spines give no layout for Endre mål, so it reuses the mocked step-3 form, prefilled with his UJ-1 answers (Helt ny · Bygge muskler · Bein + Rygg). Each question is a <code>fieldset</code>; Segmented controls use ▶ and <code>aria-checked</code>; Chips use ☑ and <code>aria-pressed</code>. The Ukemål Stepper steps by 1, and the 7-day strip (pips labelled with day initials, per DESIGN.md) is a preview only. NESTE leads on toward the new Split options. Header sub-line: Helkropp A/B stays active until he picks a new one (FR-2). The Tab bar stays visible, since Endre mål is not on the hidden list.</figcaption>
+</figure>
+
+</div>
+
+<section class="oq">
+<h2>Open layout questions (not invented; closest spine-backed form drawn)</h2>
+<ol>
+ <li><b>Switching an Exercise in Plan.</b> IA and memlog J say Plan can "switch" Exercises, but no control or sheet is specified. The Picker sheet covers Workouts (Hjem) and the chart Exercise (Fremgang); the Exercise library sheet is add-only ("Legg til"). Is there a per-row "Bytt" that opens the library in replace mode, and what are its labels and focus return? Or is switching just remove + Legg til?</li>
+ <li><b>Removing an Exercise row.</b> Component Patterns lists remove; DESIGN → Exercise row gives it no visual control.</li>
+ <li><b>Workout card.</b> There is no named component for it. It is drawn as an RPG box (card-title, meta line, Exercise rows). Are non-next Workouts expanded or collapsed? (Collapsing is not a spine pattern.)</li>
+ <li><b>"Start" on a Workout.</b> With one primary per screen, only the next Workout gets the primary. Is there a Start (and which button style) on the other Workouts? Is the "Neste" tag the right marker? (Its style is borrowed from the Next marker.)</li>
+ <li><b>Endre mål entry.</b> Its placement and form on Plan (drawn as a Menu row at the top) are not specified.</li>
+ <li><b>Endre mål screen.</b> Is it one screen or onboarding steps 3–6 again (with a step indicator?)? How does John reach utstyr and Hverdagen din? What is the primary label (NESTE assumed)? Is there a caption or Buddy line?</li>
+ <li><b>Build own Workout</b> (FR-11, "Dine økter"): the entry is not specified, so it is not drawn.</li>
+ <li><b>Exercise row in the library.</b> The spec says ↑ / ↓ are always present, which makes no sense in a library list (drawn without them). The ↑ on the first row and ↓ on the last row have no specified state. Editing the Set count is not specified (shown read-only).</li>
+ <li><b>Full-height library sheet.</b> Its top edge, and whether it covers the Tab bar, are not specified. The body-part Chip labels come only from the step-3 mock.</li>
+</ol>
+</section>
+</main>
+</body>
+</html>

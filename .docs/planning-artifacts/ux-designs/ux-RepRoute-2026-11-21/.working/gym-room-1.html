@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepRoute Gym Room</title>
+<style>
+/* ============================================================
+   PAGE CHROME (not part of the product UI)
+   page #F3EFE9 · ink #1F1C1A · muted #6E665F · rule #E2DBD2 · stage #FBEDE0
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F3EFE9}
+body{color:#1F1C1A;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{padding:48px 40px 28px;max-width:1240px}
+.top .eyebrow{font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#6E665F}
+.top h1{font-size:34px;letter-spacing:-.02em;margin:10px 0 8px;line-height:1.15}
+.top p{max-width:780px;color:#4a443f;margin-top:8px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{font-size:13px;font-weight:600;color:#1F1C1A;text-decoration:none;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #E2DBD2}
+.kit{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.kit-card{background:#FFF7EE;border-radius:20px;padding:10px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;width:150px}
+.kit-card .pair{display:flex;align-items:flex-end;gap:8px;height:74px}
+.kit-card b{font:800 13px/1.2 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif;color:#4A3B35}
+.kit-card small{font-size:11px;color:#6E665F;text-align:center;line-height:1.3}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:12.5px;color:#4a443f;align-items:center}
+.dir{padding:44px 40px 52px;border-top:1px solid #E2DBD2}
+.dir-head{display:grid;grid-template-columns:minmax(260px,400px) minmax(260px,1fr);gap:20px 40px;margin-bottom:28px;max-width:1240px}
+.num{font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#6E665F}
+.dir h2{font-size:32px;letter-spacing:-.02em;line-height:1.1;margin:8px 0 6px}
+.dir .tag{font-size:14px;font-weight:600;color:#6E665F}
+.dir .why{color:#3d3833;font-size:14.5px}
+.facts{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;color:#4a443f}
+.facts dt{font-weight:700;color:#1F1C1A}
+.stage{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start;padding:28px;border-radius:28px;max-width:1240px;background:#FBEDE0}
+figure{display:flex;flex-direction:column;align-items:center}
+figcaption{margin-top:12px;font-size:12px;font-weight:600;color:#6E665F;text-align:center;max-width:300px}
+figcaption span{display:block;font-weight:400}
+@media (max-width:720px){.dir,.top{padding-left:16px;padding-right:16px}.dir-head{grid-template-columns:1fr}.stage{padding:16px;gap:24px;justify-content:center}}
+
+/* ---------- phone frame (same as directions-1) ---------- */
+.phone{width:300px;height:640px;border-radius:46px;background:#141414;padding:9px;flex:none;box-shadow:0 34px 60px -26px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25);position:relative}
+.phone.mini{zoom:.76}
+.screen{position:relative;width:282px;height:622px;border-radius:38px;overflow:hidden}
+.island{position:absolute;top:9px;left:50%;width:86px;height:25px;margin-left:-43px;border-radius:14px;background:#141414;z-index:40}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0 30px;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;position:relative;z-index:30}
+.sb{display:flex;align-items:flex-end;gap:2px}
+.sb i{width:3px;background:currentColor;border-radius:1px}
+.sb i:nth-child(1){height:4px}.sb i:nth-child(2){height:6px}.sb i:nth-child(3){height:8px}
+.sb b{width:20px;height:9px;border:1.5px solid currentColor;border-radius:3px;margin-left:5px;position:relative}
+.sb b::after{content:"";position:absolute;inset:1px;right:5px;background:currentColor;border-radius:1px}
+svg{display:block}
+.ic{width:12px;height:12px}
+
+/* ============================================================
+   KOSEKROK (picked direction, reused 1:1 from directions-1 D1)
+   cream bg   #FFF7EE   peach       #F7B994   peach-light #FFE3C8
+   apricot    #F28B6B   mint        #8FD3C1   mint-deep   #4FAF98
+   mint-ink   #2F8A73   mint-light  #C9EDE2   mint-wash   #E3F5EF
+   rose       #FF9AA2   butter      #FFE29A   lavender    #CDBDF2
+   cocoa text #4A3B35   muted       #8C7B72   lav-light   #F1EAFB
+   Type: ui-rounded / SF Pro Rounded, 700–800
+   Motion: 3.2s breathing bob, 4s floating bubble, 2.6s glow pulse
+   ------------------------------------------------------------
+   ROOM ADDITIONS (new in this round, same pastel family)
+   floor wood #F7E7D5 · plank seam #EBD3BD · wall top #FBEFE2
+   wall edge  #F6DFC9 · rack wood #E9D4BF · rack wood dark #D9BFA6
+   soft steel #D9CCC4 · bar steel #BFAFA5 · lavender deep #BBA9EC
+   lavender hi #E4DBF8 · grass #C9EDE2 / #A6DDCD · house wall #F3E2D0
+   ============================================================ */
+.k{background:#FFF7EE;color:#4A3B35;font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif;height:100%}
+.r-head{position:absolute;top:44px;left:0;right:0;height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:20;background:linear-gradient(#FFF7EE 80%,rgba(255,247,238,0))}
+.k-back{width:34px;height:34px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;box-shadow:0 3px 8px -4px rgba(74,59,53,.3)}
+.r-head .t{flex:1;font-size:15px;font-weight:800;line-height:1.1}
+.r-head .t small{display:block;font-size:10.5px;color:#8C7B72;font-weight:700}
+.r-prog{display:flex;flex-direction:column;align-items:flex-end;gap:4px;background:#fff;border-radius:14px;padding:5px 10px 6px;box-shadow:0 3px 8px -5px rgba(74,59,53,.3);font-size:11px;font-weight:800;color:#2F8A73;line-height:1}
+.r-prog .pp{display:flex;gap:3px}
+.r-prog .pp i{width:15px;height:6px;border-radius:9px;background:#F1E6DB}
+.r-prog .pp i.d{background:#8FD3C1}
+.r-prog .pp i.n{background:#F7B994}
+
+.room{position:absolute;top:92px;left:0;width:282px;height:530px;overflow:hidden}
+.cam{position:absolute;left:0;top:0;width:282px;height:530px}
+.scene{position:absolute;left:0;top:0;width:282px;height:530px}
+.sp{position:absolute;overflow:visible;z-index:3}
+.sp.d{opacity:.8}
+.glow{position:absolute;z-index:2;border-radius:50%;background:radial-gradient(closest-side,rgba(247,185,148,.75),rgba(247,185,148,0));animation:k-pulse 2.6s ease-in-out infinite}
+.glow.here{background:radial-gradient(closest-side,rgba(143,211,193,.85),rgba(143,211,193,0))}
+
+/* station name tags: done (mint), next (peach), later (white), finish (butter) */
+.tg{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:#fff;border-radius:99px;padding:2px 9px 2px 3px;font-size:10.5px;font-weight:800;white-space:nowrap;box-shadow:0 3px 8px -5px rgba(74,59,53,.4);z-index:6;line-height:16px}
+.tg i{width:16px;height:16px;border-radius:50%;background:#F1E6DB;color:#8C7B72;font-style:normal;font-size:9.5px;display:grid;place-items:center;flex:none}
+.tg.d{background:#E4F6F0;color:#2F8A73}.tg.d i{background:#8FD3C1;color:#fff}
+.tg.n{background:#FFE3C8}.tg.n i{background:#F28B6B;color:#fff}
+.tg.f{background:#FFE29A}.tg.f i{background:#fff;color:#F28B6B}
+.tg.l{color:#8C7B72}
+.tg.x{background:transparent;box-shadow:none;color:#8C7B72;font-size:10px;padding:0}
+.nx{position:absolute;transform:translateX(-50%);z-index:8;background:#F28B6B;color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;animation:k-float 3s ease-in-out infinite;box-shadow:0 6px 12px -6px rgba(242,139,107,.9)}
+.nx::after{content:"";position:absolute;left:50%;bottom:-4px;width:9px;height:9px;margin-left:-4.5px;background:#F28B6B;transform:rotate(45deg);border-radius:2px}
+
+.av{position:absolute;z-index:7;animation:k-bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+
+.bub{position:absolute;z-index:9;background:#fff;border-radius:18px;padding:7px 12px 8px;font-size:12px;line-height:1.3;font-weight:800;box-shadow:0 8px 20px -10px rgba(74,59,53,.45);animation:k-float 4s ease-in-out infinite}
+.bub small{display:block;font-size:9.5px;color:#4FAF98;font-weight:800;letter-spacing:.02em}
+.bub::after{content:"";position:absolute;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.bub.tail-br::after{bottom:-6px;right:22px}
+.bub.tail-bl::after{bottom:-6px;left:22px}
+.bub.tail-l::after{left:-5px;top:16px}
+.bub.tail-r::after{right:-5px;top:20px}
+
+.prox{position:absolute;transform:translateX(-50%);z-index:8;background:#4A3B35;color:#fff;font-size:10.5px;font-weight:800;padding:4px 10px 4px 5px;border-radius:99px;white-space:nowrap;display:flex;gap:5px;align-items:center;line-height:14px}
+.prox i{width:15px;height:15px;border-radius:50%;background:#8FD3C1;display:grid;place-items:center;color:#fff}
+.prox i svg{width:10px;height:10px}
+
+/* virtual joystick */
+.joy{position:absolute;left:18px;bottom:22px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 3px #FFE3C8,0 10px 22px -12px rgba(74,59,53,.6);z-index:12}
+.joy b{position:absolute;width:0;height:0;border:5px solid transparent}
+.joy b.u{top:9px;left:50%;margin-left:-5px;border-bottom-color:#F2C29F;border-top:0}
+.joy b.dn{bottom:9px;left:50%;margin-left:-5px;border-top-color:#F2C29F;border-bottom:0}
+.joy b.lf{left:9px;top:50%;margin-top:-5px;border-right-color:#F2C29F;border-left:0}
+.joy b.rt{right:9px;top:50%;margin-top:-5px;border-left-color:#F2C29F;border-right:0}
+.knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#FFE7D1,#F6B58F 72%);box-shadow:0 6px 12px -5px rgba(242,139,107,.8),inset 0 -3px 0 rgba(0,0,0,.06)}
+.knob::after{content:"";position:absolute;left:12px;top:9px;width:12px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-20deg)}
+.joy.pill{width:136px;height:60px;border-radius:30px}
+.joy.pill b.u,.joy.pill b.dn{opacity:.35}
+.joy.pill b.u{top:5px}.joy.pill b.dn{bottom:5px}
+.joy.pill .knob{width:42px;height:42px;margin:-21px 0 0 -21px}
+.joyhint{position:absolute;z-index:12;font-size:10.5px;font-weight:800;color:#8C7B72;background:#fff;border-radius:99px;padding:3px 10px;white-space:nowrap;box-shadow:0 3px 8px -5px rgba(74,59,53,.3)}
+
+/* logging sheet (Kosekrok k-sheet, plus How-To "?") */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:232px;background:#fff;border-radius:30px 30px 0 0;padding:9px 18px 0;box-shadow:0 -12px 30px -14px rgba(74,59,53,.4);z-index:15;animation:k-up .7s cubic-bezier(.2,.8,.2,1) both}
+.k-handle{width:40px;height:5px;border-radius:9px;background:#EADFD5;margin:0 auto 9px}
+.k-sh-top{display:flex;justify-content:space-between;align-items:flex-start}
+.k-sh-top b{font-size:19px;font-weight:800;display:flex;align-items:center;gap:7px;line-height:1.15}
+.k-sh-top small{font-size:11px;font-weight:700;color:#8C7B72}
+.help{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F1EAFB;color:#8A76C9;font-size:12.5px;font-weight:800}
+.k-pips{display:flex;gap:5px;margin-top:6px}
+.k-pips i{width:12px;height:12px;border-radius:50%;background:#F1E6DB}
+.k-pips i.on{background:#8FD3C1}.k-pips i.now{box-shadow:inset 0 0 0 2.5px #F7B994;background:#fff}
+.k-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.k-step{background:#FFF4EA;border-radius:20px;padding:7px;display:flex;align-items:center;justify-content:space-between}
+.k-step em{font-style:normal;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;color:#F28B6B;box-shadow:0 2px 0 #F2DCCB}
+.k-step div{text-align:center;line-height:1}
+.k-step div b{font-size:22px;font-weight:800}
+.k-step div small{display:block;font-size:10px;font-weight:700;color:#8C7B72;margin-top:2px}
+.k-log{margin-top:12px;height:54px;border-radius:27px;background:linear-gradient(180deg,#9EDBCB,#5FBFA6);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 20px -10px rgba(79,175,152,.9),inset 0 -4px 0 rgba(0,0,0,.07)}
+.sh-cap{text-align:center;font-size:10.5px;font-weight:700;color:#8C7B72;margin-top:8px}
+.toast{position:absolute;left:50%;top:-40px;transform:translateX(-50%);background:#E4F6F0;color:#2F8A73;font-size:12px;font-weight:800;padding:6px 14px 6px 7px;border-radius:99px;white-space:nowrap;display:flex;align-items:center;gap:7px;box-shadow:0 8px 16px -10px rgba(47,138,115,.7);animation:k-pop .5s cubic-bezier(.3,1.4,.5,1) both}
+.toast i{width:20px;height:20px;border-radius:50%;background:#8FD3C1;color:#fff;display:grid;place-items:center}
+.toast i svg{width:12px;height:12px}
+
+/* celebration */
+.xp{position:absolute;z-index:10;background:#FFE29A;color:#4A3B35;font-weight:800;font-size:13px;padding:3px 11px;border-radius:99px;box-shadow:0 6px 14px -8px rgba(74,59,53,.5);animation:k-rise 2.8s ease-out infinite;white-space:nowrap}
+.heart{position:absolute;z-index:9;color:#FF9AA2;font-size:15px;line-height:1;animation:k-heart 2.8s ease-out infinite}
+.spark{position:absolute;z-index:9;width:14px;height:14px;animation:k-twinkle 1.8s ease-in-out infinite}
+
+@keyframes k-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(.985,1.02)}}
+@keyframes k-float{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes k-pulse{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes k-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes k-pop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes k-rise{0%{translate:0 8px;opacity:0}15%{opacity:1}70%{opacity:1}100%{translate:0 -16px;opacity:0}}
+@keyframes k-heart{0%{translate:0 6px;opacity:0;scale:.6}20%{opacity:1;scale:1}100%{translate:0 -22px;opacity:0}}
+@keyframes k-twinkle{0%,100%{transform:scale(.6) rotate(0);opacity:.5}50%{transform:scale(1.1) rotate(25deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ SHARED SVG SYMBOLS ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="k-grad" cx="40%" cy="32%" r="72%"><stop offset="0" stop-color="#FFE7D1"/><stop offset="1" stop-color="#F6B58F"/></radialGradient>
+    <pattern id="planks" width="72" height="120" patternUnits="userSpaceOnUse"><rect width="72" height="120" fill="#F7E7D5"/><rect x="35" width="1.2" height="120" fill="#EBD3BD"/><rect x="71" width="1.2" height="120" fill="#EBD3BD"/><rect y="70" width="36" height="1.2" fill="#EFDCC8"/><rect x="36" y="18" width="36" height="1.2" fill="#EFDCC8"/></pattern>
+    <pattern id="wstripe" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#E3F5EF"/><rect width="8" height="10" fill="#D9F0E8"/></pattern>
+  </defs>
+  <symbol id="chk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="star" viewBox="0 0 20 20"><path d="M10 1 Q11.5 8.5 19 10 Q11.5 11.5 10 19 Q8.5 11.5 1 10 Q8.5 8.5 10 1Z" fill="#FFE29A"/></symbol>
+  <symbol id="flag" viewBox="0 0 16 16"><rect x="3" y="2" width="2" height="13" rx="1" fill="#F28B6B"/><path d="M5 3h8l-2 3 2 3H5z" fill="#F28B6B"/></symbol>
+
+  <!-- AVATAR: Kosekrok plush buddy (unchanged) -->
+  <symbol id="k-happy" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="113" rx="32" ry="5" fill="#4A3B35" opacity=".1"/>
+    <circle cx="30" cy="36" r="13" fill="#F4AE87"/><circle cx="30" cy="36" r="6" fill="#FFC9C0"/>
+    <circle cx="90" cy="36" r="13" fill="#F4AE87"/><circle cx="90" cy="36" r="6" fill="#FFC9C0"/>
+    <ellipse cx="44" cy="106" rx="12" ry="7" fill="#EE9F79"/><ellipse cx="76" cy="106" rx="12" ry="7" fill="#EE9F79"/>
+    <ellipse cx="19" cy="78" rx="8" ry="12" fill="#F2A983" transform="rotate(20 19 78)"/>
+    <ellipse cx="102" cy="64" rx="8" ry="12" fill="#F2A983" transform="rotate(-40 102 64)"/>
+    <ellipse cx="60" cy="68" rx="43" ry="40" fill="url(#k-grad)"/>
+    <ellipse cx="60" cy="94" rx="22" ry="11" fill="#FFF1E2" opacity=".75"/>
+    <path d="M21 52 Q60 26 99 52" stroke="#8FD3C1" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="46" cy="64" rx="5" ry="6.5" fill="#4A3B35"/><circle cx="47.8" cy="61.5" r="2" fill="#fff"/>
+    <ellipse cx="74" cy="64" rx="5" ry="6.5" fill="#4A3B35"/><circle cx="75.8" cy="61.5" r="2" fill="#fff"/>
+    <ellipse cx="35" cy="75" rx="7" ry="4.5" fill="#FF9AA2" opacity=".75"/><ellipse cx="85" cy="75" rx="7" ry="4.5" fill="#FF9AA2" opacity=".75"/>
+    <path d="M52 74 Q60 83 68 74" stroke="#4A3B35" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <!-- AVATAR: cheer (arms up, happy squint) for "set logged" -->
+  <symbol id="k-cheer" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="113" rx="32" ry="5" fill="#4A3B35" opacity=".1"/>
+    <circle cx="30" cy="36" r="13" fill="#F4AE87"/><circle cx="30" cy="36" r="6" fill="#FFC9C0"/>
+    <circle cx="90" cy="36" r="13" fill="#F4AE87"/><circle cx="90" cy="36" r="6" fill="#FFC9C0"/>
+    <ellipse cx="44" cy="106" rx="12" ry="7" fill="#EE9F79"/><ellipse cx="76" cy="106" rx="12" ry="7" fill="#EE9F79"/>
+    <ellipse cx="13" cy="50" rx="8" ry="13" fill="#F2A983" transform="rotate(-28 13 50)"/>
+    <ellipse cx="107" cy="50" rx="8" ry="13" fill="#F2A983" transform="rotate(28 107 50)"/>
+    <ellipse cx="60" cy="68" rx="43" ry="40" fill="url(#k-grad)"/>
+    <ellipse cx="60" cy="94" rx="22" ry="11" fill="#FFF1E2" opacity=".75"/>
+    <path d="M21 52 Q60 26 99 52" stroke="#8FD3C1" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M40 66 Q46 58 52 66" stroke="#4A3B35" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M68 66 Q74 58 80 66" stroke="#4A3B35" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="35" cy="76" rx="7.5" ry="4.8" fill="#FF9AA2" opacity=".85"/><ellipse cx="85" cy="76" rx="7.5" ry="4.8" fill="#FF9AA2" opacity=".85"/>
+    <path d="M50 74 Q60 90 70 74Z" fill="#4A3B35"/><path d="M55 81 Q60 78 65 81 Q60 86 55 81Z" fill="#FF9AA2"/>
+  </symbol>
+
+  <!-- ===== EQUIPMENT, TOP-DOWN (bird's-eye) ===== -->
+  <symbol id="t-rack" viewBox="0 0 100 100">
+    <rect x="13" y="7" width="74" height="90" rx="14" fill="#E9D4BF"/>
+    <rect x="13" y="4" width="74" height="88" rx="14" fill="#F3E2D0"/>
+    <rect x="21" y="12" width="58" height="72" rx="9" fill="#EBD5BF"/>
+    <rect x="23" y="18" width="6" height="62" rx="3" fill="#D9CCC4"/><rect x="71" y="18" width="6" height="62" rx="3" fill="#D9CCC4"/>
+    <circle cx="26" cy="17" r="8" fill="#CDBDF2"/><circle cx="74" cy="17" r="8" fill="#CDBDF2"/>
+    <circle cx="26" cy="79" r="8" fill="#CDBDF2"/><circle cx="74" cy="79" r="8" fill="#CDBDF2"/>
+    <circle cx="24" cy="15" r="3" fill="#E4DBF8"/><circle cx="72" cy="15" r="3" fill="#E4DBF8"/><circle cx="24" cy="77" r="3" fill="#E4DBF8"/><circle cx="72" cy="77" r="3" fill="#E4DBF8"/>
+    <rect x="2" y="61" width="96" height="6" rx="3" fill="#BFAFA5"/>
+    <rect x="2" y="49" width="10" height="30" rx="5" fill="#F28B6B"/><rect x="12" y="54" width="6" height="20" rx="3" fill="#FFE29A"/>
+    <rect x="88" y="49" width="10" height="30" rx="5" fill="#F28B6B"/><rect x="82" y="54" width="6" height="20" rx="3" fill="#FFE29A"/>
+  </symbol>
+  <symbol id="t-bench" viewBox="0 0 90 110">
+    <rect x="27" y="94" width="36" height="10" rx="5" fill="#D9CCC4"/>
+    <rect x="22" y="12" width="46" height="16" rx="8" fill="#D9CCC4"/>
+    <circle cx="28" cy="20" r="6.5" fill="#CDBDF2"/><circle cx="62" cy="20" r="6.5" fill="#CDBDF2"/>
+    <rect x="33" y="34" width="24" height="70" rx="12" fill="#EE9F79"/>
+    <rect x="33" y="32" width="24" height="70" rx="12" fill="#F7B994"/>
+    <rect x="37" y="37" width="8" height="58" rx="4" fill="#FFE3C8" opacity=".8"/>
+    <rect x="2" y="17" width="86" height="6" rx="3" fill="#BFAFA5"/>
+    <rect x="3" y="7" width="10" height="26" rx="5" fill="#8FD3C1"/><rect x="13" y="11" width="5" height="18" rx="2.5" fill="#FFE29A"/>
+    <rect x="77" y="7" width="10" height="26" rx="5" fill="#8FD3C1"/><rect x="72" y="11" width="5" height="18" rx="2.5" fill="#FFE29A"/>
+  </symbol>
+  <symbol id="t-lat" viewBox="0 0 100 100">
+    <rect x="44" y="28" width="12" height="46" rx="5" fill="#D9CCC4"/>
+    <rect x="28" y="6" width="44" height="32" rx="11" fill="#BBA9EC"/>
+    <rect x="28" y="4" width="44" height="31" rx="11" fill="#CDBDF2"/>
+    <rect x="37" y="10" width="26" height="19" rx="6" fill="#FFE29A"/>
+    <rect x="37" y="16" width="26" height="1.5" fill="#F2D27E"/><rect x="37" y="22" width="26" height="1.5" fill="#F2D27E"/>
+    <path d="M50 34 V46" stroke="#BFAFA5" stroke-width="2.4"/>
+    <path d="M8 50 Q50 40 92 50" stroke="#BFAFA5" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="4" y="45" width="12" height="9" rx="4.5" fill="#FF9AA2"/><rect x="84" y="45" width="12" height="9" rx="4.5" fill="#FF9AA2"/>
+    <rect x="29" y="58" width="42" height="10" rx="5" fill="#FF9AA2"/>
+    <rect x="33" y="70" width="34" height="26" rx="12" fill="#EE9F79"/>
+    <rect x="33" y="68" width="34" height="26" rx="12" fill="#F7B994"/>
+  </symbol>
+  <symbol id="t-db" viewBox="0 0 60 130">
+    <rect x="6" y="6" width="48" height="122" rx="14" fill="#D9BFA6"/>
+    <rect x="6" y="4" width="48" height="120" rx="14" fill="#E9D4BF"/>
+    <rect x="11" y="9" width="38" height="110" rx="10" fill="#F3E2D0"/>
+    <g><rect x="16" y="18" width="28" height="4" rx="2" fill="#BFAFA5"/><rect x="12" y="12" width="9" height="16" rx="4.5" fill="#8FD3C1"/><rect x="39" y="12" width="9" height="16" rx="4.5" fill="#8FD3C1"/></g>
+    <g><rect x="16" y="40" width="28" height="4" rx="2" fill="#BFAFA5"/><rect x="12" y="34" width="9" height="16" rx="4.5" fill="#FF9AA2"/><rect x="39" y="34" width="9" height="16" rx="4.5" fill="#FF9AA2"/></g>
+    <g><rect x="16" y="62" width="28" height="4" rx="2" fill="#BFAFA5"/><rect x="12" y="56" width="9" height="16" rx="4.5" fill="#FFE29A"/><rect x="39" y="56" width="9" height="16" rx="4.5" fill="#FFE29A"/></g>
+    <g><rect x="16" y="84" width="28" height="4" rx="2" fill="#BFAFA5"/><rect x="12" y="78" width="9" height="16" rx="4.5" fill="#CDBDF2"/><rect x="39" y="78" width="9" height="16" rx="4.5" fill="#CDBDF2"/></g>
+    <g><rect x="16" y="106" width="28" height="4" rx="2" fill="#BFAFA5"/><rect x="12" y="100" width="9" height="16" rx="4.5" fill="#F7B994"/><rect x="39" y="100" width="9" height="16" rx="4.5" fill="#F7B994"/></g>
+  </symbol>
+  <symbol id="t-plant" viewBox="0 0 40 40">
+    <circle cx="21" cy="22" r="16" fill="#E9D4BF"/><circle cx="20" cy="20" r="16" fill="#F28B6B"/>
+    <circle cx="20" cy="20" r="13" fill="#8FD3C1"/><circle cx="14" cy="15" r="7" fill="#A8DFC9"/><circle cx="26" cy="24" r="7" fill="#78C2A6"/><circle cx="25" cy="13" r="4" fill="#A8DFC9"/>
+  </symbol>
+
+  <!-- ===== EQUIPMENT, FRONT / 3-QUARTER (Animal Crossing-style furniture) ===== -->
+  <symbol id="f-rack" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="113" rx="52" ry="6" fill="#4A3B35" opacity=".1"/>
+    <rect x="12" y="100" width="96" height="12" rx="6" fill="#E9D4BF"/><rect x="12" y="97" width="96" height="9" rx="4.5" fill="#F3E2D0"/>
+    <rect x="22" y="76" width="76" height="5" rx="2.5" fill="#D9CCC4"/>
+    <rect x="26" y="14" width="12" height="86" rx="6" fill="#CDBDF2"/><rect x="82" y="14" width="12" height="86" rx="6" fill="#CDBDF2"/>
+    <rect x="28.5" y="20" width="3.5" height="74" rx="1.75" fill="#E4DBF8"/><rect x="84.5" y="20" width="3.5" height="74" rx="1.75" fill="#E4DBF8"/>
+    <rect x="24" y="10" width="72" height="10" rx="5" fill="#BBA9EC"/>
+    <rect x="37" y="48" width="7" height="9" rx="2.5" fill="#A994E2"/><rect x="76" y="48" width="7" height="9" rx="2.5" fill="#A994E2"/>
+    <rect x="3" y="47" width="114" height="6" rx="3" fill="#BFAFA5"/>
+    <rect x="5" y="31" width="11" height="38" rx="5.5" fill="#F28B6B"/><rect x="16" y="37" width="6" height="26" rx="3" fill="#FFE29A"/>
+    <rect x="104" y="31" width="11" height="38" rx="5.5" fill="#F28B6B"/><rect x="98" y="37" width="6" height="26" rx="3" fill="#FFE29A"/>
+  </symbol>
+  <symbol id="f-bench" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="113" rx="50" ry="5" fill="#4A3B35" opacity=".1"/>
+    <rect x="25" y="84" width="8" height="24" rx="4" fill="#D9CCC4"/><rect x="86" y="84" width="8" height="24" rx="4" fill="#D9CCC4"/>
+    <rect x="18" y="104" width="22" height="7" rx="3.5" fill="#BFAFA5"/><rect x="79" y="104" width="22" height="7" rx="3.5" fill="#BFAFA5"/>
+    <rect x="36" y="34" width="9" height="44" rx="4.5" fill="#BBA9EC"/>
+    <rect x="22" y="30" width="9" height="48" rx="4.5" fill="#CDBDF2"/>
+    <rect x="14" y="72" width="94" height="17" rx="8.5" fill="#EE9F79"/>
+    <rect x="14" y="70" width="94" height="15" rx="7.5" fill="#F7B994"/>
+    <rect x="20" y="72" width="80" height="4" rx="2" fill="#FFE3C8" opacity=".9"/>
+    <circle cx="32" cy="32" r="17" fill="#8FD3C1"/><circle cx="32" cy="32" r="9" fill="#C9EDE2"/><circle cx="32" cy="32" r="3" fill="#BFAFA5"/>
+    <path d="M22 22 A14 14 0 0 1 30 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
+  </symbol>
+  <symbol id="f-lat" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="113" rx="46" ry="5" fill="#4A3B35" opacity=".1"/>
+    <rect x="20" y="102" width="82" height="10" rx="5" fill="#D9CCC4"/>
+    <rect x="64" y="8" width="32" height="96" rx="12" fill="#CDBDF2"/>
+    <rect x="70" y="50" width="20" height="46" rx="6" fill="#FFE29A"/>
+    <rect x="70" y="61" width="20" height="2" fill="#F2D27E"/><rect x="70" y="72" width="20" height="2" fill="#F2D27E"/><rect x="70" y="83" width="20" height="2" fill="#F2D27E"/>
+    <rect x="28" y="8" width="66" height="11" rx="5.5" fill="#BBA9EC"/>
+    <circle cx="36" cy="18" r="6.5" fill="#E4DBF8"/>
+    <path d="M36 22 V40" stroke="#BFAFA5" stroke-width="2.2"/>
+    <path d="M12 44 Q36 37 60 44" stroke="#BFAFA5" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="8" y="40" width="11" height="9" rx="4.5" fill="#FF9AA2"/><rect x="53" y="40" width="11" height="9" rx="4.5" fill="#FF9AA2"/>
+    <rect x="48" y="66" width="18" height="5" rx="2.5" fill="#D9CCC4"/>
+    <rect x="28" y="63" width="26" height="10" rx="5" fill="#FF9AA2"/>
+    <rect x="38" y="86" width="9" height="18" rx="2" fill="#D9CCC4"/>
+    <rect x="24" y="80" width="38" height="12" rx="6" fill="#EE9F79"/><rect x="24" y="78" width="38" height="11" rx="5.5" fill="#F7B994"/>
+  </symbol>
+  <symbol id="f-db" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="113" rx="52" ry="5" fill="#4A3B35" opacity=".1"/>
+    <rect x="12" y="50" width="9" height="60" rx="4.5" fill="#D9BFA6"/><rect x="99" y="50" width="9" height="60" rx="4.5" fill="#D9BFA6"/>
+    <rect x="7" y="52" width="106" height="9" rx="4.5" fill="#E9D4BF"/>
+    <rect x="7" y="86" width="106" height="9" rx="4.5" fill="#E9D4BF"/>
+    <g><rect x="20" y="41" width="18" height="4" rx="2" fill="#BFAFA5"/><circle cx="19" cy="44" r="8" fill="#8FD3C1"/><circle cx="39" cy="44" r="8" fill="#8FD3C1"/></g>
+    <g><rect x="51" y="41" width="18" height="4" rx="2" fill="#BFAFA5"/><circle cx="50" cy="44" r="8" fill="#FF9AA2"/><circle cx="70" cy="44" r="8" fill="#FF9AA2"/></g>
+    <g><rect x="82" y="41" width="18" height="4" rx="2" fill="#BFAFA5"/><circle cx="81" cy="44" r="8" fill="#FFE29A"/><circle cx="101" cy="44" r="8" fill="#FFE29A"/></g>
+    <g><rect x="22" y="74" width="26" height="5" rx="2.5" fill="#BFAFA5"/><circle cx="21" cy="77" r="9.5" fill="#CDBDF2"/><circle cx="49" cy="77" r="9.5" fill="#CDBDF2"/></g>
+    <g><rect x="71" y="74" width="26" height="5" rx="2.5" fill="#BFAFA5"/><circle cx="70" cy="77" r="9.5" fill="#F7B994"/><circle cx="98" cy="77" r="9.5" fill="#F7B994"/></g>
+    <g fill="#fff" opacity=".55"><circle cx="16" cy="41" r="2"/><circle cx="47" cy="41" r="2"/><circle cx="78" cy="41" r="2"/><circle cx="18" cy="73" r="2.4"/><circle cx="67" cy="73" r="2.4"/></g>
+  </symbol>
+  <symbol id="f-plant" viewBox="0 0 40 50">
+    <ellipse cx="20" cy="47" rx="12" ry="2.5" fill="#4A3B35" opacity=".1"/>
+    <path d="M10 30 h20 l-3 15 h-14z" fill="#F28B6B" stroke="#F28B6B" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="13" cy="21" r="9" fill="#8FD3C1"/><circle cx="27" cy="19" r="10" fill="#78C2A6"/><circle cx="20" cy="11" r="8" fill="#A8DFC9"/>
+  </symbol>
+  <symbol id="sofa" viewBox="0 0 100 50">
+    <ellipse cx="50" cy="47" rx="44" ry="3" fill="#4A3B35" opacity=".1"/>
+    <rect x="16" y="40" width="5" height="7" rx="2" fill="#D9BFA6"/><rect x="79" y="40" width="5" height="7" rx="2" fill="#D9BFA6"/>
+    <rect x="10" y="4" width="80" height="28" rx="14" fill="#CDBDF2"/>
+    <rect x="8" y="24" width="84" height="18" rx="9" fill="#BBA9EC"/>
+    <rect x="2" y="18" width="17" height="26" rx="8.5" fill="#CDBDF2"/><rect x="81" y="18" width="17" height="26" rx="8.5" fill="#CDBDF2"/>
+    <rect x="24" y="10" width="22" height="17" rx="8" fill="#FF9AA2"/><rect x="52" y="12" width="20" height="15" rx="7" fill="#FFE29A"/>
+    <rect x="82" y="16" width="14" height="10" rx="4" fill="#FFF7EE"/>
+  </symbol>
+  <symbol id="cooler" viewBox="0 0 40 52">
+    <ellipse cx="20" cy="50" rx="14" ry="2.2" fill="#4A3B35" opacity=".1"/>
+    <rect x="11" y="1" width="18" height="19" rx="8" fill="#C6EADF"/><rect x="14" y="4" width="4" height="12" rx="2" fill="#fff" opacity=".7"/>
+    <rect x="7" y="18" width="26" height="31" rx="7" fill="#fff"/>
+    <rect x="17" y="26" width="6" height="5" rx="2" fill="#FF9AA2"/>
+    <rect x="12" y="38" width="16" height="3" rx="1.5" fill="#F1E6DB"/>
+  </symbol>
+
+  <!-- ===== ROOM SCENES ===== -->
+  <!-- V1 Kosegulvet: bird's-eye floor plan, walls as soft rim, entrance gap bottom-right, finish rug centre -->
+  <symbol id="v1-room" viewBox="0 0 282 530">
+    <rect x="8" y="5" width="266" height="512" rx="30" fill="#F6DFC9"/>
+    <rect x="8" y="2" width="266" height="510" rx="30" fill="#FBEFE2"/>
+    <rect x="20" y="14" width="242" height="486" rx="20" fill="url(#planks)"/>
+    <rect x="20" y="14" width="242" height="9" rx="4.5" fill="#4A3B35" opacity=".05"/>
+    <rect x="78" y="5" width="126" height="6" rx="3" fill="#C6EADF"/>
+    <rect x="266" y="60" width="5" height="76" rx="2.5" fill="#E3F5EF"/>
+    <path d="M262 60 L262 136 L222 150 L222 74Z" fill="#FFFBF2" opacity=".45"/>
+    <rect x="146" y="496" width="72" height="22" fill="#F7E7D5"/>
+    <circle cx="146" cy="507" r="5" fill="#FBEFE2"/><circle cx="218" cy="507" r="5" fill="#FBEFE2"/>
+    <rect x="152" y="482" width="60" height="22" rx="11" fill="#C9EDE2"/>
+    <rect x="160" y="491" width="44" height="4" rx="2" fill="#A6DDCD"/>
+    <circle cx="120" cy="262" r="45" fill="#FFE29A"/><circle cx="120" cy="262" r="36" fill="#FFF1C9"/><circle cx="120" cy="262" r="26" fill="#FFE29A" opacity=".7"/>
+    <use href="#star" x="94" y="236" width="10" height="10"/><use href="#star" x="138" y="280" width="9" height="9"/><use href="#star" x="141" y="238" width="7" height="7"/>
+    <use href="#t-plant" x="26" y="20" width="34" height="34"/>
+    <use href="#t-plant" x="226" y="452" width="30" height="30"/>
+    <circle cx="241" cy="264" r="12" fill="#CDBDF2"/><circle cx="237" cy="260" r="4" fill="#E4DBF8"/>
+    <rect x="224" y="22" width="30" height="20" rx="7" fill="#FFF7EE"/><rect x="224" y="28" width="30" height="5" rx="2.5" fill="#FF9AA2"/><rect x="224" y="35" width="30" height="4" rx="2" fill="#C9EDE2"/>
+  </symbol>
+
+  <!-- V2 Hjørnestua: AC-style tilted camera, back wall + side walls, open front, Garderobe door in back wall -->
+  <symbol id="v2-room" viewBox="0 0 282 530">
+    <rect x="52" y="8" width="178" height="142" fill="url(#wstripe)"/>
+    <rect x="52" y="110" width="178" height="40" fill="#FFE3C8"/>
+    <rect x="52" y="106" width="178" height="6" fill="#FBEFE2"/>
+    <path d="M0 106 L52 8 L52 150 L0 366Z" fill="#D3EEE6"/>
+    <path d="M0 293 L52 110 L52 150 L0 366Z" fill="#F9D7BC"/>
+    <path d="M0 288 L52 106 L52 112 L0 299Z" fill="#FBEFE2"/>
+    <path d="M282 106 L230 8 L230 150 L282 366Z" fill="#D3EEE6"/>
+    <path d="M282 293 L230 110 L230 150 L282 366Z" fill="#F9D7BC"/>
+    <path d="M282 288 L230 106 L230 112 L282 299Z" fill="#FBEFE2"/>
+    <path d="M0 96 L52 0 L230 0 L282 96 L282 106 L230 8 L52 8 L0 106Z" fill="#FBEFE2"/>
+    <rect x="58" y="30" width="40" height="54" rx="12" fill="#fff"/><rect x="62" y="34" width="32" height="46" rx="9" fill="#F1EAFB"/>
+    <circle cx="85" cy="46" r="6" fill="#FFE29A"/><ellipse cx="72" cy="62" rx="9" ry="4" fill="#fff"/>
+    <rect x="76.5" y="34" width="3" height="46" fill="#fff"/><rect x="62" y="55.5" width="32" height="3" fill="#fff"/>
+    <rect x="186" y="32" width="36" height="50" rx="8" fill="#FFE29A"/>
+    <path d="M204 66 C190 56 194 46 204 52 C214 46 218 56 204 66Z" fill="#FF9AA2"/>
+    <rect x="193" y="40" width="22" height="3" rx="1.5" fill="#F28B6B" opacity=".6"/>
+    <path d="M116 150 V88 a25 25 0 0 1 50 0 V150Z" fill="#F7B994"/>
+    <path d="M122 150 V90 a19 19 0 0 1 38 0 V150Z" fill="#F28B6B"/>
+    <rect x="128" y="96" width="26" height="20" rx="6" fill="#F7A07F"/><rect x="128" y="122" width="26" height="22" rx="6" fill="#F7A07F"/>
+    <circle cx="154" cy="120" r="3" fill="#FFE29A"/>
+    <path d="M52 150 L230 150 L322 530 L-40 530Z" fill="#F7E7D5"/>
+    <g stroke="#EDD8C3" stroke-width="1.2"><path d="M74 150 L5 530"/><path d="M96 150 L50 530"/><path d="M118 150 L95 530"/><path d="M141 150 L141 530"/><path d="M163 150 L186 530"/><path d="M185 150 L231 530"/><path d="M208 150 L276 530"/></g>
+    <path d="M52 150 L230 150 L234 164 L49 164Z" fill="#4A3B35" opacity=".05"/>
+    <path d="M62 150 L96 150 L104 200 L56 200Z" fill="#FFFBF2" opacity=".7"/>
+    <ellipse cx="150" cy="322" rx="54" ry="20" fill="#F1EAFB"/><ellipse cx="150" cy="322" rx="45" ry="15" fill="none" stroke="#DCCFF3" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="98" y="496" width="88" height="24" rx="12" fill="#C9EDE2"/>
+    <text x="142" y="512" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2F8A73">Velkommen</text>
+    <use href="#f-plant" x="238" y="282" width="30" height="38"/>
+  </symbol>
+
+  <!-- V3 Dukkehuset: side cutaway, ground floor + 1st floor + loft, stairs zig-zag, garden for the joystick -->
+  <symbol id="v3-room" viewBox="0 0 282 530">
+    <rect x="-10" y="412" width="302" height="130" fill="#C9EDE2"/>
+    <rect x="-10" y="412" width="302" height="8" fill="#A6DDCD"/>
+    <g fill="#A6DDCD"><ellipse cx="60" cy="440" rx="8" ry="3"/><ellipse cx="180" cy="470" rx="9" ry="3"/><ellipse cx="120" cy="515" rx="10" ry="3"/><ellipse cx="200" cy="430" rx="6" ry="2.5"/></g>
+    <g fill="#FFF1E2"><ellipse cx="262" cy="430" rx="11" ry="5"/><ellipse cx="248" cy="454" rx="11" ry="5"/><ellipse cx="258" cy="480" rx="11" ry="5"/><ellipse cx="244" cy="506" rx="11" ry="5"/></g>
+    <rect x="206" y="18" width="16" height="32" rx="4" fill="#F28B6B"/>
+    <rect x="14" y="58" width="254" height="356" rx="10" fill="#F3E2D0"/>
+    <path d="M141 10 L274 64 L8 64Z" fill="#F7B994" stroke="#F7B994" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M8 64 L141 10 L274 64" fill="none" stroke="#F28B6B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="141" cy="42" r="10" fill="#FFF7EE"/><rect x="140" y="32" width="2" height="20" fill="#F7B994"/><rect x="131" y="41" width="20" height="2" fill="#F7B994"/>
+    <rect x="22" y="66" width="238" height="78" rx="4" fill="#F1EAFB"/>
+    <rect x="22" y="128" width="238" height="16" fill="#E6DCF7"/>
+    <rect x="22" y="152" width="238" height="120" rx="4" fill="#E3F5EF"/>
+    <rect x="22" y="250" width="238" height="22" fill="#D3EEE6"/>
+    <rect x="22" y="280" width="238" height="122" rx="4" fill="#FFF1E2"/>
+    <rect x="22" y="378" width="238" height="24" fill="#FFE3C8"/>
+    <rect x="22" y="144" width="200" height="8" fill="#E9D4BF"/><rect x="222" y="144" width="38" height="8" fill="#E3F5EF"/>
+    <rect x="62" y="272" width="198" height="8" fill="#E9D4BF"/><rect x="22" y="272" width="40" height="8" fill="#FFF1E2"/>
+    <rect x="14" y="402" width="254" height="12" rx="4" fill="#E9D4BF"/>
+    <path d="M22 402 V280 H29 V300 H35.5 V320 H42 V341 H48.5 V361 H55 V381 H62 V402Z" fill="#E9D4BF"/>
+    <path d="M24 262 L64 382" stroke="#CDBDF2" stroke-width="3" stroke-linecap="round"/>
+    <path d="M260 272 V152 H253.5 V172 H247 V192 H240.5 V212 H234 V232 H227.5 V252 H221 V272Z" fill="#E9D4BF"/>
+    <path d="M258 134 L218 254" stroke="#CDBDF2" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="240" cy="98" r="11" fill="#fff"/><circle cx="240" cy="98" r="8" fill="#FFF1C9"/>
+    <circle cx="240" cy="312" r="12" fill="#fff"/><circle cx="240" cy="312" r="9" fill="#F1EAFB"/><circle cx="243" cy="309" r="3" fill="#FFE29A"/>
+    <rect x="28" y="176" width="26" height="32" rx="6" fill="#FFE29A"/><path d="M41 199 C33 193 35 186 41 190 C47 186 49 193 41 199Z" fill="#FF9AA2"/>
+    <rect x="258" y="326" width="12" height="76" fill="#FFF1E2"/>
+    <path d="M268 326 L281 333 L281 404 L268 402Z" fill="#F28B6B"/>
+    <circle cx="274" cy="318" r="4" fill="#FFE29A"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="eyebrow">RepRoute · Gym Map as a room · round 1 · 2026-11-21</div>
+  <h1>The Gym Map as a cozy room</h1>
+  <p>Picked direction: <b>Kosekrok</b> (palette, rounded type, plush outline-free buddy and slow breathing motion reused as-is). The trail map is gone; instead the Gym Map is a <b>room</b>, and every Machine Station is a recognisable, rounded piece of equipment. The room is built from the workout, one station per Exercise in workout order, so it works in any gym. The buddy is your PT, and you walk with a <b>virtual joystick</b>.</p>
+  <p>Same workout in every frame: <b>Helkropp A</b>: 1 Benkpress (done) · 2 Knebøy (next) · 3 Nedtrekk · 4 Skulderpress. Each variant shows <b>a)</b> idle near the entrance, <b>b)</b> arrived at the squat rack with the logging sheet up, and <b>c)</b> right after logging a set. The finish is drawn differently in each variant on purpose. Each one is an <b>option</b>, not a decision.</p>
+  <div class="kit">
+    <div class="kit-card"><div class="pair"><svg width="64" height="64" viewBox="0 0 120 120"><use href="#f-rack"/></svg><svg width="44" height="44" viewBox="0 0 100 100"><use href="#t-rack"/></svg></div><b>Knebøystativ</b><small>Knebøy, utfall i stativ</small></div>
+    <div class="kit-card"><div class="pair"><svg width="64" height="64" viewBox="0 0 120 120"><use href="#f-bench"/></svg><svg width="36" height="44" viewBox="0 0 90 110"><use href="#t-bench"/></svg></div><b>Benk</b><small>Benkpress, skråbenk</small></div>
+    <div class="kit-card"><div class="pair"><svg width="64" height="64" viewBox="0 0 120 120"><use href="#f-lat"/></svg><svg width="44" height="44" viewBox="0 0 100 100"><use href="#t-lat"/></svg></div><b>Nedtrekk</b><small>Nedtrekk, kabelroing</small></div>
+    <div class="kit-card"><div class="pair"><svg width="64" height="64" viewBox="0 0 120 120"><use href="#f-db"/></svg><svg width="22" height="48" viewBox="0 0 60 130"><use href="#t-db"/></svg></div><b>Manualer</b><small>Skulderpress, curl, roing</small></div>
+  </div>
+  <div class="legend">Station states:
+    <span class="k" style="height:auto;position:relative"><span class="tg d" style="position:static;transform:none;display:inline-flex"><i><svg class="ic"><use href="#chk"/></svg></i>Ferdig</span></span>
+    <span class="k" style="height:auto;position:relative"><span class="tg n" style="position:static;transform:none;display:inline-flex"><i>2</i>Neste</span></span>
+    <span class="k" style="height:auto;position:relative"><span class="tg l" style="position:static;transform:none;display:inline-flex"><i>3</i>Senere</span></span>
+    <span class="k" style="height:auto;position:relative"><span class="tg f" style="position:static;transform:none;display:inline-flex"><i><svg class="ic"><use href="#flag"/></svg></i>Mål</span></span>
+  </div>
+  <nav class="toc"><a href="#v1">1 · Kosegulvet (top-down)</a><a href="#v2">2 · Hjørnestua (3/4 room)</a><a href="#v3">3 · Dukkehuset (side cutaway)</a></nav>
+</header>
+
+<!-- ==================================================== V1 -->
+<section class="dir" id="v1">
+  <div class="dir-head">
+    <div>
+      <div class="num">Variant 01 · top-down</div>
+      <h2>Kosegulvet</h2>
+      <div class="tag">The whole room on one screen, seen from straight above like a floor plan.</div>
+    </div>
+    <div>
+      <p class="why">The camera looks straight down, so all four stations, the entrance and the finish fit on one phone screen, and the workout order reads as a simple loop round the room from the door. The buddy is still drawn standing up so it stays lovable from above. Trade-off: equipment seen from above is the hardest of the three to recognise, so it leans on the name tags, and the joystick has to cross the most floor because the stations sit in the corners.</p>
+      <dl class="facts">
+        <dt>Station order</dt><dd>Very readable: one loop from the door, numbered tags</dd>
+        <dt>Joystick travel</dt><dd>Longest of the three (corner to corner)</dd>
+        <dt>Small screens</dt><dd>4–5 stations fit; 6+ means a smaller scale or a scrolling floor</dd>
+        <dt>Finish (option)</dt><dd>Ferdig-matta: a round rug in the middle of the room</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="stage">
+    <!-- a) idle -->
+    <figure>
+      <div class="phone"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v1-room"/></svg>
+          <div class="glow" style="left:126px;top:104px;width:128px;height:128px"></div>
+          <svg class="sp d" viewBox="0 0 90 110" style="left:160px;top:306px;width:72px;height:88px"><use href="#t-bench"/></svg>
+          <svg class="sp" viewBox="0 0 100 100" style="left:142px;top:120px;width:96px;height:96px"><use href="#t-rack"/></svg>
+          <svg class="sp" viewBox="0 0 100 100" style="left:36px;top:70px;width:84px;height:84px"><use href="#t-lat"/></svg>
+          <svg class="sp" viewBox="0 0 60 130" style="left:24px;top:232px;width:50px;height:108px"><use href="#t-db"/></svg>
+          <div class="tg d" style="left:196px;top:398px"><i><svg class="ic"><use href="#chk"/></svg></i>Benkpress</div>
+          <div class="tg n" style="left:190px;top:220px"><i>2</i>Knebøy</div>
+          <div class="tg l" style="left:78px;top:156px"><i>3</i>Nedtrekk</div>
+          <div class="tg l" style="left:58px;top:342px"><i>4</i>Skulderpress</div>
+          <div class="tg f" style="left:120px;top:254px"><i><svg class="ic"><use href="#flag"/></svg></i>Ferdig-matta</div>
+          <div class="tg x" style="left:182px;top:508px">Inngang</div>
+          <div class="nx" style="left:190px;top:92px">Neste</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:157px;top:420px;width:58px;height:58px"><use href="#k-happy"/></svg>
+          <div class="joyhint" style="left:18px;top:384px">Dra for å gå</div>
+        </div>
+        <div class="joy"><b class="u"></b><b class="dn"></b><b class="lf"></b><b class="rt"></b><div class="knob"></div></div>
+      </div></div>
+      <figcaption>a) Idle by the entrance<span>Benkpress done (mint) · Knebøy glows as next · progress in the header · finish option: Ferdig-matta</span></figcaption>
+    </figure>
+
+    <!-- b) at the squat rack -->
+    <figure>
+      <div class="phone"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v1-room"/></svg>
+          <div class="glow here" style="left:126px;top:104px;width:128px;height:128px"></div>
+          <svg class="sp d" viewBox="0 0 90 110" style="left:160px;top:306px;width:72px;height:88px"><use href="#t-bench"/></svg>
+          <svg class="sp" viewBox="0 0 100 100" style="left:142px;top:120px;width:96px;height:96px"><use href="#t-rack"/></svg>
+          <svg class="sp" viewBox="0 0 100 100" style="left:36px;top:70px;width:84px;height:84px"><use href="#t-lat"/></svg>
+          <svg class="sp" viewBox="0 0 60 130" style="left:24px;top:232px;width:50px;height:108px"><use href="#t-db"/></svg>
+          <div class="tg l" style="left:78px;top:156px"><i>3</i>Nedtrekk</div>
+          <div class="tg f" style="left:120px;top:254px"><i><svg class="ic"><use href="#flag"/></svg></i>Ferdig-matta</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:161px;top:146px;width:58px;height:58px"><use href="#k-happy"/></svg>
+          <div class="prox" style="left:190px;top:222px"><i><svg><use href="#chk"/></svg></i>Du er framme!</div>
+          <div class="bub tail-br" style="left:96px;top:46px;width:150px"><small>Tips</small>Rolig ned, eksplosivt opp!</div>
+        </div>
+        <div class="sheet">
+          <div class="k-handle"></div>
+          <div class="k-sh-top"><div><b>Knebøy <span class="help" title="Slik gjør du det">?</span></b><small>Sett 2 av 3 · fylt inn fra sist</small></div><div class="k-pips"><i class="on"></i><i class="now"></i><i></i></div></div>
+          <div class="k-steps"><div class="k-step"><em>−</em><div><b>60</b><small>kg</small></div><em>+</em></div><div class="k-step"><em>−</em><div><b>8</b><small>reps</small></div><em>+</em></div></div>
+          <div class="k-log">Logg sett</div>
+          <div class="sh-cap">Stemmer tallene? Da er det bare ett trykk.</div>
+        </div>
+      </div></div>
+      <figcaption>b) Arrived at the squat rack<span>Floor ring turns mint + "Du er framme!" · sheet slides up on its own · tip bubble sits in the room, above the sheet · "?" opens How-To</span></figcaption>
+    </figure>
+
+    <!-- c) just logged -->
+    <figure>
+      <div class="phone mini"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:42</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v1-room"/></svg>
+          <div class="glow here" style="left:126px;top:104px;width:128px;height:128px"></div>
+          <svg class="sp d" viewBox="0 0 90 110" style="left:160px;top:306px;width:72px;height:88px"><use href="#t-bench"/></svg>
+          <svg class="sp" viewBox="0 0 100 100" style="left:142px;top:120px;width:96px;height:96px"><use href="#t-rack"/></svg>
+          <svg class="sp" viewBox="0 0 100 100" style="left:36px;top:70px;width:84px;height:84px"><use href="#t-lat"/></svg>
+          <svg class="sp" viewBox="0 0 60 130" style="left:24px;top:232px;width:50px;height:108px"><use href="#t-db"/></svg>
+          <div class="tg l" style="left:78px;top:156px"><i>3</i>Nedtrekk</div>
+          <div class="tg f" style="left:120px;top:254px"><i><svg class="ic"><use href="#flag"/></svg></i>Ferdig-matta</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:161px;top:146px;width:58px;height:58px"><use href="#k-cheer"/></svg>
+          <div class="xp" style="left:208px;top:150px">+15 XP</div>
+          <span class="heart" style="left:150px;top:150px">&#9829;</span><span class="heart" style="left:226px;top:184px;animation-delay:.9s">&#9829;</span>
+          <svg class="spark" style="left:170px;top:132px" viewBox="0 0 20 20"><use href="#star"/></svg>
+          <div class="bub tail-br" style="left:84px;top:52px;width:150px"><small>Sett 2 av 3 i boks</small>Sånn ja! Ett sett igjen.</div>
+        </div>
+        <div class="sheet" style="animation:none">
+          <div class="toast"><i><svg><use href="#chk"/></svg></i>Sett 2 logget · 60 kg × 8</div>
+          <div class="k-handle"></div>
+          <div class="k-sh-top"><div><b>Knebøy <span class="help" title="Slik gjør du det">?</span></b><small>Sett 3 av 3 · fylt inn fra sist</small></div><div class="k-pips"><i class="on"></i><i class="on"></i><i class="now"></i></div></div>
+          <div class="k-steps"><div class="k-step"><em>−</em><div><b>60</b><small>kg</small></div><em>+</em></div><div class="k-step"><em>−</em><div><b>8</b><small>reps</small></div><em>+</em></div></div>
+          <div class="k-log">Logg sett</div>
+          <div class="sh-cap">Pust ut litt. Klar når du er.</div>
+        </div>
+      </div></div>
+      <figcaption>c) Just logged a set<span>Buddy cheers, +15 XP floats up · set 3 already prefilled</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ==================================================== V2 -->
+<section class="dir" id="v2">
+  <div class="dir-head">
+    <div>
+      <div class="num">Variant 02 · 3/4 room</div>
+      <h2>Hjørnestua</h2>
+      <div class="tag">An Animal Crossing living room: back wall, side walls and furniture you walk around.</div>
+    </div>
+    <div>
+      <p class="why">A tilted camera shows a back wall with a window, a poster and the Garderobe door, so the gym feels like a real little place you visit. The equipment is drawn front-on, which makes it the easiest of the three to recognise, and stations further back are drawn smaller to give depth without a 3D engine. Trade-off: the back half of the room is small on a phone, so 4 stations fit but 6+ needs a camera that follows you, and depth makes the order a little harder to read at a glance (the numbered tags carry it).</p>
+      <dl class="facts">
+        <dt>Station order</dt><dd>Good: counter-clockwise from the open front, numbered tags</dd>
+        <dt>Joystick travel</dt><dd>Medium: stations sit close, but "up" means "further back"</dd>
+        <dt>Small screens</dt><dd>4 stations fit; more needs a following camera</dd>
+        <dt>Finish (option)</dt><dd>Garderobe door in the back wall: the last walk is out of the room</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="stage">
+    <!-- a) idle -->
+    <figure>
+      <div class="phone"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v2-room"/></svg>
+          <div class="glow" style="left:146px;top:212px;width:118px;height:56px"></div>
+          <svg class="sp" viewBox="0 0 120 120" style="left:30px;top:148px;width:88px;height:88px"><use href="#f-lat"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:160px;top:160px;width:90px;height:90px"><use href="#f-rack"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:6px;top:276px;width:100px;height:100px"><use href="#f-db"/></svg>
+          <svg class="sp d" viewBox="0 0 120 120" style="left:172px;top:348px;width:100px;height:100px"><use href="#f-bench"/></svg>
+          <div class="tg f" style="left:141px;top:42px"><i><svg class="ic"><use href="#flag"/></svg></i>Garderobe</div>
+          <div class="tg n" style="left:205px;top:254px"><i>2</i>Knebøy</div>
+          <div class="tg l" style="left:74px;top:240px"><i>3</i>Nedtrekk</div>
+          <div class="tg l" style="left:58px;top:380px"><i>4</i>Skulderpress</div>
+          <div class="tg d" style="left:222px;top:452px"><i><svg class="ic"><use href="#chk"/></svg></i>Benkpress</div>
+          <div class="nx" style="left:205px;top:134px">Neste</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:113px;top:410px;width:60px;height:60px"><use href="#k-happy"/></svg>
+        </div>
+        <div class="joy"><b class="u"></b><b class="dn"></b><b class="lf"></b><b class="rt"></b><div class="knob"></div></div>
+      </div></div>
+      <figcaption>a) Idle by the entrance<span>Open front is the way in · Benkpress done · Knebøy glows as next · finish option: Garderobe door in the back wall</span></figcaption>
+    </figure>
+
+    <!-- b) at the squat rack -->
+    <figure>
+      <div class="phone"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v2-room"/></svg>
+          <div class="glow here" style="left:146px;top:226px;width:118px;height:60px"></div>
+          <svg class="sp" viewBox="0 0 120 120" style="left:30px;top:148px;width:88px;height:88px"><use href="#f-lat"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:160px;top:160px;width:90px;height:90px"><use href="#f-rack"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:6px;top:276px;width:100px;height:100px"><use href="#f-db"/></svg>
+          <svg class="sp d" viewBox="0 0 120 120" style="left:172px;top:348px;width:100px;height:100px"><use href="#f-bench"/></svg>
+          <div class="tg f" style="left:141px;top:42px"><i><svg class="ic"><use href="#flag"/></svg></i>Garderobe</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:177px;top:204px;width:56px;height:56px"><use href="#k-happy"/></svg>
+          <div class="prox" style="left:205px;top:134px"><i><svg><use href="#chk"/></svg></i>Du er framme!</div>
+          <div class="bub tail-r" style="left:40px;top:180px;width:126px"><small>Tips</small>Rolig ned, eksplosivt opp!</div>
+        </div>
+        <div class="sheet">
+          <div class="k-handle"></div>
+          <div class="k-sh-top"><div><b>Knebøy <span class="help" title="Slik gjør du det">?</span></b><small>Sett 2 av 3 · fylt inn fra sist</small></div><div class="k-pips"><i class="on"></i><i class="now"></i><i></i></div></div>
+          <div class="k-steps"><div class="k-step"><em>−</em><div><b>60</b><small>kg</small></div><em>+</em></div><div class="k-step"><em>−</em><div><b>8</b><small>reps</small></div><em>+</em></div></div>
+          <div class="k-log">Logg sett</div>
+          <div class="sh-cap">Stemmer tallene? Da er det bare ett trykk.</div>
+        </div>
+      </div></div>
+      <figcaption>b) Arrived at the squat rack<span>Buddy steps in under the bar · mint floor ring + "Du er framme!" · bubble to the side, never on the sheet · "?" opens How-To</span></figcaption>
+    </figure>
+
+    <!-- c) just logged -->
+    <figure>
+      <div class="phone mini"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:42</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v2-room"/></svg>
+          <div class="glow here" style="left:146px;top:226px;width:118px;height:60px"></div>
+          <svg class="sp" viewBox="0 0 120 120" style="left:30px;top:148px;width:88px;height:88px"><use href="#f-lat"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:160px;top:160px;width:90px;height:90px"><use href="#f-rack"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:6px;top:276px;width:100px;height:100px"><use href="#f-db"/></svg>
+          <svg class="sp d" viewBox="0 0 120 120" style="left:172px;top:348px;width:100px;height:100px"><use href="#f-bench"/></svg>
+          <div class="tg f" style="left:141px;top:42px"><i><svg class="ic"><use href="#flag"/></svg></i>Garderobe</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:177px;top:204px;width:56px;height:56px"><use href="#k-cheer"/></svg>
+          <div class="xp" style="left:212px;top:150px">+15 XP</div>
+          <span class="heart" style="left:172px;top:196px">&#9829;</span><span class="heart" style="left:236px;top:214px;animation-delay:.9s">&#9829;</span>
+          <svg class="spark" style="left:186px;top:178px" viewBox="0 0 20 20"><use href="#star"/></svg>
+          <div class="bub tail-r" style="left:40px;top:180px;width:126px"><small>Sett 2 av 3 i boks</small>Sånn ja! Ett sett igjen.</div>
+        </div>
+        <div class="sheet" style="animation:none">
+          <div class="toast"><i><svg><use href="#chk"/></svg></i>Sett 2 logget · 60 kg × 8</div>
+          <div class="k-handle"></div>
+          <div class="k-sh-top"><div><b>Knebøy <span class="help" title="Slik gjør du det">?</span></b><small>Sett 3 av 3 · fylt inn fra sist</small></div><div class="k-pips"><i class="on"></i><i class="on"></i><i class="now"></i></div></div>
+          <div class="k-steps"><div class="k-step"><em>−</em><div><b>60</b><small>kg</small></div><em>+</em></div><div class="k-step"><em>−</em><div><b>8</b><small>reps</small></div><em>+</em></div></div>
+          <div class="k-log">Logg sett</div>
+          <div class="sh-cap">Pust ut litt. Klar når du er.</div>
+        </div>
+      </div></div>
+      <figcaption>c) Just logged a set<span>Cheer + "+15 XP" · set 3 already prefilled, one tap again</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ==================================================== V3 -->
+<section class="dir" id="v3">
+  <div class="dir-head">
+    <div>
+      <div class="num">Variant 03 · side cutaway</div>
+      <h2>Dukkehuset</h2>
+      <div class="tag">A dollhouse cut open from the side: two stations per floor, stairs in between, a cozy loft at the top.</div>
+    </div>
+    <div>
+      <p class="why">The gym becomes a little house you climb: ground floor, first floor, then the loft. The order reads like lines in a book (left along the ground floor, up the stairs, right along the next), and since you mostly move left/right, the joystick becomes a short pill-shaped stick, the shortest and most forgiving to steer with one thumb. The camera follows you one floor at a time. Trade-off: each floor is a shelf rather than a full room, side-on equipment looks a little flatter, and long workouts make a tall house that scrolls.</p>
+      <dl class="facts">
+        <dt>Station order</dt><dd>Most readable: zig-zag floors, bottom to top</dd>
+        <dt>Joystick travel</dt><dd>Shortest: one axis, up/down only on the stairs</dd>
+        <dt>Small screens</dt><dd>Best: one floor (2 stations) fits above the sheet; the house grows by floors</dd>
+        <dt>Finish (option)</dt><dd>Hvilekroken: a sofa and water cooler in the loft</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="stage">
+    <!-- a) idle -->
+    <figure>
+      <div class="phone"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v3-room"/></svg>
+          <div class="glow" style="left:58px;top:378px;width:104px;height:38px"></div>
+          <svg class="sp" viewBox="0 0 100 50" style="left:66px;top:96px;width:96px;height:48px"><use href="#sofa"/></svg>
+          <svg class="sp" viewBox="0 0 40 52" style="left:172px;top:97px;width:36px;height:47px"><use href="#cooler"/></svg>
+          <svg class="sp" viewBox="0 0 40 50" style="left:30px;top:111px;width:26px;height:33px"><use href="#f-plant"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:64px;top:192px;width:80px;height:80px"><use href="#f-lat"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:144px;top:192px;width:80px;height:80px"><use href="#f-db"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:70px;top:322px;width:80px;height:80px"><use href="#f-rack"/></svg>
+          <svg class="sp d" viewBox="0 0 120 120" style="left:150px;top:322px;width:80px;height:80px"><use href="#f-bench"/></svg>
+          <div class="tg f" style="left:118px;top:72px"><i><svg class="ic"><use href="#flag"/></svg></i>Hvilekroken</div>
+          <div class="tg l" style="left:92px;top:160px"><i>3</i>Nedtrekk</div>
+          <div class="tg l" style="left:192px;top:160px"><i>4</i>Skulderpress</div>
+          <div class="tg n" style="left:98px;top:288px"><i>2</i>Knebøy · neste</div>
+          <div class="tg d" style="left:212px;top:288px"><i><svg class="ic"><use href="#chk"/></svg></i>Benkpress</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:212px;top:350px;width:52px;height:52px"><use href="#k-happy"/></svg>
+          <div class="joyhint" style="left:158px;top:470px">Dra for å gå</div>
+        </div>
+        <div class="joy pill"><b class="lf"></b><b class="rt"></b><div class="knob"></div></div>
+      </div></div>
+      <figcaption>a) Idle by the front door<span>Ground floor holds stations 1–2, stairs lead up to 3–4 · pill joystick: left/right, up only on stairs · finish option: Hvilekroken in the loft</span></figcaption>
+    </figure>
+
+    <!-- b) at the squat rack (camera follows: ground floor lifted above the sheet) -->
+    <figure>
+      <div class="phone"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room"><div class="cam" style="transform:translateY(-150px)">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v3-room"/></svg>
+          <div class="glow here" style="left:58px;top:374px;width:104px;height:42px"></div>
+          <svg class="sp" viewBox="0 0 120 120" style="left:64px;top:192px;width:80px;height:80px"><use href="#f-lat"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:144px;top:192px;width:80px;height:80px"><use href="#f-db"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:70px;top:322px;width:80px;height:80px"><use href="#f-rack"/></svg>
+          <svg class="sp d" viewBox="0 0 120 120" style="left:150px;top:322px;width:80px;height:80px"><use href="#f-bench"/></svg>
+          <div class="tg l" style="left:92px;top:160px"><i>3</i>Nedtrekk</div>
+          <div class="tg l" style="left:192px;top:160px"><i>4</i>Skulderpress</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:84px;top:346px;width:52px;height:52px"><use href="#k-happy"/></svg>
+          <div class="prox" style="left:104px;top:288px"><i><svg><use href="#chk"/></svg></i>Du er framme!</div>
+          <div class="bub tail-l" style="left:146px;top:316px;width:126px"><small>Tips</small>Rolig ned, eksplosivt opp!</div>
+        </div></div>
+        <div class="sheet">
+          <div class="k-handle"></div>
+          <div class="k-sh-top"><div><b>Knebøy <span class="help" title="Slik gjør du det">?</span></b><small>Sett 2 av 3 · fylt inn fra sist</small></div><div class="k-pips"><i class="on"></i><i class="now"></i><i></i></div></div>
+          <div class="k-steps"><div class="k-step"><em>−</em><div><b>60</b><small>kg</small></div><em>+</em></div><div class="k-step"><em>−</em><div><b>8</b><small>reps</small></div><em>+</em></div></div>
+          <div class="k-log">Logg sett</div>
+          <div class="sh-cap">Stemmer tallene? Da er det bare ett trykk.</div>
+        </div>
+      </div></div>
+      <figcaption>b) Arrived at the squat rack<span>Camera lifts the ground floor above the sheet · mint floor ring + "Du er framme!" · bubble beside the buddy · "?" opens How-To</span></figcaption>
+    </figure>
+
+    <!-- c) just logged -->
+    <figure>
+      <div class="phone mini"><div class="screen k">
+        <div class="island"></div>
+        <div class="status"><span>9:42</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+        <div class="r-head"><div class="k-back">‹</div><div class="t">Helkropp A<small>Dagens økt</small></div><div class="r-prog">1 av 4 øvelser<span class="pp"><i class="d"></i><i class="n"></i><i></i><i></i></span></div></div>
+        <div class="room"><div class="cam" style="transform:translateY(-150px)">
+          <svg class="scene" viewBox="0 0 282 530"><use href="#v3-room"/></svg>
+          <div class="glow here" style="left:58px;top:374px;width:104px;height:42px"></div>
+          <svg class="sp" viewBox="0 0 120 120" style="left:64px;top:192px;width:80px;height:80px"><use href="#f-lat"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:144px;top:192px;width:80px;height:80px"><use href="#f-db"/></svg>
+          <svg class="sp" viewBox="0 0 120 120" style="left:70px;top:322px;width:80px;height:80px"><use href="#f-rack"/></svg>
+          <svg class="sp d" viewBox="0 0 120 120" style="left:150px;top:322px;width:80px;height:80px"><use href="#f-bench"/></svg>
+          <div class="tg l" style="left:92px;top:160px"><i>3</i>Nedtrekk</div>
+          <div class="tg l" style="left:192px;top:160px"><i>4</i>Skulderpress</div>
+          <svg class="av" viewBox="0 0 120 120" style="left:84px;top:346px;width:52px;height:52px"><use href="#k-cheer"/></svg>
+          <div class="xp" style="left:60px;top:296px">+15 XP</div>
+          <span class="heart" style="left:76px;top:344px">&#9829;</span><span class="heart" style="left:136px;top:336px;animation-delay:.9s">&#9829;</span>
+          <svg class="spark" style="left:124px;top:318px" viewBox="0 0 20 20"><use href="#star"/></svg>
+          <div class="bub tail-l" style="left:146px;top:316px;width:126px"><small>Sett 2 av 3 i boks</small>Sånn ja! Ett sett igjen.</div>
+        </div></div>
+        <div class="sheet" style="animation:none">
+          <div class="toast"><i><svg><use href="#chk"/></svg></i>Sett 2 logget · 60 kg × 8</div>
+          <div class="k-handle"></div>
+          <div class="k-sh-top"><div><b>Knebøy <span class="help" title="Slik gjør du det">?</span></b><small>Sett 3 av 3 · fylt inn fra sist</small></div><div class="k-pips"><i class="on"></i><i class="on"></i><i class="now"></i></div></div>
+          <div class="k-steps"><div class="k-step"><em>−</em><div><b>60</b><small>kg</small></div><em>+</em></div><div class="k-step"><em>−</em><div><b>8</b><small>reps</small></div><em>+</em></div></div>
+          <div class="k-log">Logg sett</div>
+          <div class="sh-cap">Pust ut litt. Klar når du er.</div>
+        </div>
+      </div></div>
+      <figcaption>c) Just logged a set<span>Cheer + "+15 XP" · set 3 already prefilled</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+</body>
+</html>
