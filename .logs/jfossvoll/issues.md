@@ -17,3 +17,4 @@
 - [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — fullfør UX Finalize: flytt mockups til mockups/ og lenk dem inn, kjør bmad-review (prosa og struktur), sett spinene til final
 - [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — før UX-endringene tilbake til PRD-en med bmad-prd (listen «PRD updates» i EXPERIENCE.md)
 - [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — avklar de gjenværende [ASSUMPTION]-taggene i UX-spinene (XP per sett, fullføringsbonus, startnivå m.m.)
+- [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — bekreft koblingen fra øvelse til sprite (én tegning per utstyrstype); fasilitatoren bestemte den alene da spørsmål g ikke ble forstått
