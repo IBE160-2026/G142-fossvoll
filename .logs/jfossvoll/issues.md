@@ -12,3 +12,8 @@
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — avklar AI-rollen i prototypen (maler vs. AI) i arkitekturen
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bestem XP per økt, nivågrenser og tall for lanseringsmålene
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — vurder alder (under 18) og GDPR før lansering
+- [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — svar på 6 layoutspørsmål fra key-screen-mockupene (høyden på Hjem, Fjern i Plan, Start fra Plan, Endre mål, Garderobens plass, replikken etter null sett)
+- [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — rett mockupene (ingen venstremeny i Gym Room på desktop, loggeark 360 px, token for «ny!», antall sett i Finish, UJ-2)
+- [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — fullfør UX Finalize: flytt mockups til mockups/ og lenk dem inn, kjør bmad-review (prosa og struktur), sett spinene til final
+- [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — før UX-endringene tilbake til PRD-en med bmad-prd (listen «PRD updates» i EXPERIENCE.md)
+- [ ] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — avklar de gjenværende [ASSUMPTION]-taggene i UX-spinene (XP per sett, fullføringsbonus, startnivå m.m.)
