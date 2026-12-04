@@ -34,7 +34,7 @@ Lage arkitektur-spinen for RepRoute med `bmad-architecture` (coaching path) på 
 - **Kildeoppdatering:** PRD FR-1 og EXPERIENCE.md (offline-delen og UJ-1) har nå passordregelen.
 - **Forklaringsside for sensor:** `architecture-explainer.html` i samme mappe, også publisert som privat artifact: https://claude.ai/artifact/PLDpkFqV71hJYJ3Ky2Df2N
 - **Kontroll:** lint gir 0 funn. Mermaid-diagrammene parser (sjekket av rubrikkgjennomgangen).
-- **Commit:** `af8d775`.
+- **Commit:** `af8d775`. Pushet til `origin/main` sammen med loggcommitene.
 - **Lukket i `issues.md`:** KI-rollen i prototypen og synkkonflikter/opptatt e-post (PRD Q12).
 
 ### Åpne punkter
