@@ -9,7 +9,7 @@
 - [ ] 2026-11-20 [brief-oppdatering-reproute](996-2026-11-20-12-33-03-brief-oppdatering-reproute.md) — velg 5–10 øvelser og avklar kilde for korrekt teknikk før animasjonene lages
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — oppdater briefen med humørregel (hel uke), splittalternativer, offline-logging og effort-skalaer
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — velg øvelsesbibliotek, kilde og de 5–10 øvelsene med how-to-animasjon
-- [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — avklar AI-rollen i prototypen (maler vs. AI) i arkitekturen
+- [x] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — avklar AI-rollen i prototypen (maler vs. AI) i arkitekturen (løst 2026-12-04)
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bestem XP per økt, nivågrenser og tall for lanseringsmålene (XP og nivå løst 2026-12-04; lanseringstall står i PRD Q9)
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — vurder alder (under 18) og GDPR før lansering
 - [x] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — svar på 6 layoutspørsmål fra key-screen-mockupene (høyden på Hjem, Fjern i Plan, Start fra Plan, Endre mål, Garderobens plass, replikken etter null sett) (løst 2026-12-04)
@@ -18,7 +18,9 @@
 - [x] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — før UX-endringene tilbake til PRD-en med bmad-prd (listen «PRD updates» i EXPERIENCE.md) (løst 2026-12-04)
 - [x] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — avklar de gjenværende [ASSUMPTION]-taggene i UX-spinene (XP per sett, fullføringsbonus, startnivå m.m.) (løst 2026-12-04)
 - [x] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — bekreft koblingen fra øvelse til sprite (én tegning per utstyrstype); fasilitatoren bestemte den alene da spørsmål g ikke ble forstått (løst 2026-12-04)
-- [ ] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — avgjør i arkitekturen: synk-konflikter mellom enheter og opptatt e-post ved offline-opprettet konto (PRD Q12)
+- [x] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — avgjør i arkitekturen: synk-konflikter mellom enheter og opptatt e-post ved offline-opprettet konto (PRD Q12) (løst 2026-12-04)
 - [ ] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bestem standard Innsats-skala (PRD Q13)
 - [ ] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bekreft «veldig tungt»-tersklene som stopper progresjonsforslaget (PRD Q10)
 - [ ] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — oppdater briefen også med UX-endringene som nå er ført inn i PRD-en (PRD Q7)
+- [ ] 2026-12-04 [arkitektur-reproute](993-2026-12-04-22-01-21-arkitektur-reproute.md) — del forklaringssiden for arkitekturen med sensor (artifact er privat)
+- [ ] 2026-12-04 [arkitektur-reproute](993-2026-12-04-22-01-21-arkitektur-reproute.md) — før lansering: backup til R2, oppetidsovervåking og e-post for tilbakestilling av passord
