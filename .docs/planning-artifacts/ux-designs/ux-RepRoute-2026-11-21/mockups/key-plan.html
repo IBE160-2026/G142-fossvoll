@@ -28,7 +28,7 @@
      - Components rows: RPG box, Header bar, Tab bar, Button primary, Button secondary, Icon button,
        Menu row, Exercise row, Exercise library sheet, Text field, Chip, Segmented, Stepper,
        Weekly-goal pip, Next marker (NESTE tag)
-   Visual language: .working/app-pikselstua-1.html (screens + UI kit), mapped by role to Kanelhøst.
+   Visual language: app-pikselstua-1.html (screens + UI kit), mapped by role to Kanelhøst.
    Superseded mock content NOT copied (coral notice behind text, caption on the wall, cumulative XP).
    Pixel font: "Pixelify Sans" is not embedded (offline, no network) → falls back to Verdana, as
    DESIGN.md → Typography allows. Live text everywhere; no JS.
@@ -150,7 +150,18 @@ figcaption b{display:block;color:#1F1C1A;font-size:14px;margin-bottom:2px}
 .xrow .nm{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35}
 .xrow .nm small{display:block;font-size:13px;font-weight:400;line-height:1.4;color:var(--ink-muted)}
 .xrow .ib{width:38px;height:38px}
-.wk .btn{margin-top:12px}
+.xrow .ib{margin:3px 0}
+/* Fjern: small secondary button, 44 px hit incl. outline; confirmation replaces the row content in place */
+.btn2.rm{min-height:38px;padding:3px 9px;font-size:13px;margin:3px 3px 3px 6px;box-shadow:inset 3px 3px 0 var(--surface-card-bevel),inset -3px -3px 0 var(--surface-card-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline)}
+.xrow.confirm{flex-wrap:wrap;gap:6px 12px;padding:9px 0 12px}
+.xrow.confirm .q{flex:1 1 100%;font-size:14px;font-weight:700;line-height:1.4;padding:0 6px}
+.xrow.confirm .btn2{flex:1;min-height:44px;margin:3px 6px 3px 9px;font-size:14px}
+.xrow.confirm .btn2.sel{background:var(--control-selected);box-shadow:inset 0 0 0 3px var(--control-selected-inset),0 -3px 0 0 var(--outline),0 3px 0 0 var(--outline),-3px 0 0 0 var(--outline),3px 0 0 0 var(--outline),0 0 0 6px var(--surface-card),0 0 0 9px var(--bar-edge),0 0 0 12px var(--surface-card)}
+/* Step indicator (onboarding header, reused by Endre mål): 12 px squares, done/now mustard, to-do muted */
+.steps{display:flex;align-items:center;gap:6px;margin-top:5px}
+.steps i{width:12px;height:12px;background:var(--on-bar-muted)}
+.steps i.on{background:#F6C13C}
+.steps span{font-size:13px;font-weight:400;color:var(--on-bar-muted);margin-left:6px}
 .wk.peek{padding-bottom:40px}
 
 /* ---------- Exercise library sheet ---------- */
@@ -253,26 +264,25 @@ fieldset>*:not(legend){clear:both}
    <p class="wk-meta">6 øvelser · 18 sett</p>
    <ol class="xlist">
     <li class="xrow"><div class="nm">Benkpress<small>Stang · 3 sett</small></div>
-     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
-     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Benkpress">Fjern</button></li>
     <li class="xrow"><div class="nm">Knebøy<small>Stang · 3 sett</small></div>
-     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
-     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Knebøy">Fjern</button></li>
     <li class="xrow"><div class="nm">Skulderpress<small>Stang · 3 sett</small></div>
-     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
-     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Skulderpress">Fjern</button></li>
     <li class="xrow"><div class="nm">Bicepscurl<small>Manualer · 3 sett</small></div>
-     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
-     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Bicepscurl">Fjern</button></li>
     <li class="xrow"><div class="nm">Nedtrekk<small>Maskin · 3 sett</small></div>
-     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
-     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Nedtrekk">Fjern</button></li>
     <li class="xrow"><div class="nm">Triceps pushdown<small>Kabel · 3 sett</small></div>
-     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button>
-     <button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Triceps pushdown">Fjern</button></li>
    </ol>
    <button class="btn2 full" type="button"><svg class="ic" width="15" height="15" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-plus"/></svg>Legg til øvelse</button>
-   <button class="btn px" type="button">Start</button>
   </section>
 
   <section class="rpg drop wk peek" aria-labelledby="w-b"><div class="wk-top"><h2 id="w-b">Helkropp B</h2></div></section>
@@ -285,7 +295,57 @@ fieldset>*:not(legend){clear:both}
  </nav>
  <div class="homebar"></div>
 </div></div>
-<figcaption><b>Plan at rest: the Split and its Workouts, one primary action</b>Header "Plan" with the Split name. "Endre mål" as a Menu row. The next Workout, Helkropp A ("Neste"), is an RPG box holding six Exercise rows: name, equipment and Set count, with ↑ / ↓ always shown ("Flytt opp" / "Flytt ned"). Below them sit "Legg til øvelse" (secondary) and the one primary, START. Helkropp B starts below the fold, because Plan scrolls vertically. Tab bar: Plan is active, with the 6 px mustard indicator and <code>aria-current</code>.</figcaption>
+<figcaption><b>Plan at rest: the Split and its Workouts, no start action</b>Header "Plan" with the Split name. "Endre mål" as a Menu row. The next Workout, Helkropp A ("Neste"), is an RPG box holding six Exercise rows: name, equipment and Set count, with ↑ / ↓ always shown ("Flytt opp" / "Flytt ned") and a "Fjern" button (44 px, named "Fjern Benkpress" and so on). Below them sits "Legg til øvelse" (secondary). Plan has no START: Sessions start only from Hjem (START ØKT and "Bytt ▶"); "Neste" only marks the rotation. Helkropp B starts below the fold, because Plan scrolls vertically. Tab bar: Plan is active, with the 6 px mustard indicator and <code>aria-current</code>.</figcaption>
+</figure>
+
+<!-- ============ 01b · FJERN · CONFIRM IN PLACE ============ -->
+<figure class="cell">
+<div class="num">01b · Plan · Fjern → confirm in place</div>
+<div class="phone"><div class="screen app"><div class="island"></div>
+ <div class="bar">
+  <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
+  <div class="hdr root"><p class="ttl">Plan<small>Helkropp A/B</small></p></div>
+ </div>
+ <div class="pbody">
+  <div class="rpg"><button class="mrow" type="button"><span>Endre mål</span><svg class="ic" width="15" height="21" viewBox="0 0 5 7" aria-hidden="true"><use href="#i-play"/></svg></button></div>
+
+  <section class="rpg drop wk" aria-labelledby="w-a2">
+   <div class="wk-top"><h2 id="w-a2">Helkropp A</h2><span class="tag-next px ol">Neste</span></div>
+   <p class="wk-meta">6 øvelser · 18 sett</p>
+   <ol class="xlist">
+    <li class="xrow confirm" role="group" aria-labelledby="rmq"><p class="q" id="rmq">Fjerne Benkpress fra Helkropp A?</p>
+     <button class="btn2 sel" type="button"><svg class="ic" width="8" height="14" viewBox="0 0 4 7" aria-hidden="true"><use href="#i-cur"/></svg>Behold</button>
+     <button class="btn2" type="button">Fjern</button></li>
+    <li class="xrow"><div class="nm">Knebøy<small>Stang · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Knebøy">Fjern</button></li>
+    <li class="xrow"><div class="nm">Skulderpress<small>Stang · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Skulderpress">Fjern</button></li>
+    <li class="xrow"><div class="nm">Bicepscurl<small>Manualer · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Bicepscurl">Fjern</button></li>
+    <li class="xrow"><div class="nm">Nedtrekk<small>Maskin · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Nedtrekk">Fjern</button></li>
+    <li class="xrow"><div class="nm">Triceps pushdown<small>Kabel · 3 sett</small></div>
+     <button class="ib" type="button" aria-label="Flytt opp"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-up"/></svg></button><button class="ib" type="button" aria-label="Flytt ned"><svg class="ic" width="18" height="10" viewBox="0 0 9 5" aria-hidden="true"><use href="#i-down"/></svg></button>
+     <button class="btn2 rm" type="button" aria-label="Fjern Triceps pushdown">Fjern</button></li>
+   </ol>
+   <button class="btn2 full" type="button"><svg class="ic" width="15" height="15" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-plus"/></svg>Legg til øvelse</button>
+  </section>
+
+  <section class="rpg drop wk peek" aria-labelledby="w-b2"><div class="wk-top"><h2 id="w-b2">Helkropp B</h2></div></section>
+ </div>
+ <nav class="nav" aria-label="Hovednavigasjon">
+  <a><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-home"/></svg></span>Hjem</a>
+  <a aria-current="page"><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-plan"/></svg></span>Plan</a>
+  <a><span class="ni"><svg class="ic" width="27" height="24" viewBox="0 0 9 8" aria-hidden="true"><use href="#i-chart"/></svg></span>Fremgang</a>
+  <a><span class="ni"><svg class="ic" width="24" height="24" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-buddy"/></svg></span>Buddy</a>
+ </nav>
+ <div class="homebar"></div>
+</div></div>
+<figcaption><b>Fjern: the confirmation replaces the row in place</b>Tapping "Fjern" on Benkpress turns that row into the question "Fjerne Benkpress fra Helkropp A?" with [Behold] first (the safe option, ▶ cursor and focus, two-tone ring) and [Fjern] second. No dialog opens on top of Plan, so there is never a stacked dialog. Esc or Behold restores the row and returns focus to its "Fjern" button; Fjern removes it and focus moves to the next row. A Workout needs at least one Exercise: on the last remaining row, "Fjern" stays active and the row answers in place with why it cannot be removed, instead of a silently disabled button.</figcaption>
 </figure>
 
 <!-- ============ 02 · SWAP AN EXERCISE (closest form: Exercise library sheet) ============ -->
@@ -324,11 +384,11 @@ fieldset>*:not(legend){clear:both}
 
 <!-- ============ 03 · ENDRE MÅL ============ -->
 <figure class="cell">
-<div class="num">03 · Endre mål · Ukemål lowered</div>
+<div class="num">03 · Endre mål · onboarding step "Dine mål", prefilled</div>
 <div class="phone"><div class="screen app"><div class="island"></div>
  <div class="bar">
   <div class="status"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
-  <div class="hdr"><button class="ib" type="button" aria-label="Tilbake"><svg class="ic" width="15" height="21" viewBox="0 0 5 7" aria-hidden="true"><use href="#i-left"/></svg></button><h1 class="ttl">Endre mål<small>Helkropp A/B</small></h1></div>
+  <div class="hdr"><button class="ib" type="button" aria-label="Tilbake"><svg class="ic" width="15" height="21" viewBox="0 0 5 7" aria-hidden="true"><use href="#i-left"/></svg></button><div class="ttl"><h1>Dine mål</h1><div class="steps"><i class="on" aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span>Endre mål · Steg 1 av 4</span></div></div></div>
  </div>
  <div class="gbody">
   <div class="rpg drop form">
@@ -371,20 +431,18 @@ fieldset>*:not(legend){clear:both}
  </nav>
  <div class="homebar"></div>
 </div></div>
-<figcaption><b>Endre mål: the onboarding "Dine mål" form, prefilled, Ukemål lowered to 2</b>UJ-2 edge: John has a new job and lowers his Ukemål. The spines give no layout for Endre mål, so it reuses the mocked step-3 form, prefilled with his UJ-1 answers (Helt ny · Bygge muskler · Bein + Rygg). Each question is a <code>fieldset</code>; Segmented controls use ▶ and <code>aria-checked</code>; Chips use ☑ and <code>aria-pressed</code>. The Ukemål Stepper steps by 1, and the 7-day strip (pips labelled with day initials, per DESIGN.md) is a preview only. NESTE leads on toward the new Split options. Header sub-line: Helkropp A/B stays active until he picks a new one (FR-2). The Tab bar stays visible, since Endre mål is not on the hidden list.</figcaption>
+<figcaption><b>Endre mål: the onboarding goal steps again, prefilled, Ukemål lowered to 2</b>UJ-2 edge: John has a new job and lowers his Ukemål. Endre mål reuses the onboarding goal steps (Dine mål → Utstyr → Hverdagen din → Velg plan), so this is the step-3 form with the onboarding step indicator ("Endre mål · Steg 1 av 4"), prefilled with his current answers (Helt ny · Bygge muskler · Bein + Rygg · 3 økter); he has just stepped the Ukemål down to 2. Each question is a <code>fieldset</code>; Segmented controls use ▶ and <code>aria-checked</code>; Chips use ☑ and <code>aria-pressed</code>. The Ukemål Stepper steps by 1, and the 7-day strip (pips labelled with day initials, per DESIGN.md) is a preview only. NESTE leads to the next goal step (Utstyr), and on through Hverdagen din to new Split options. Helkropp A/B stays active until he picks a new one (FR-2). The Tab bar stays visible, since Endre mål is not on the hidden list.</figcaption>
 </figure>
 
 </div>
 
 <section class="oq">
 <h2>Open layout questions (not invented; closest spine-backed form drawn)</h2>
+<p style="margin-top:8px;color:#4A443F;font-size:14px">Decided 2026-11-26 and drawn above: a "Fjern" button on every Exercise row with an in-place confirmation; no start action in Plan (Sessions start only from Hjem); Endre mål = the onboarding goal steps, prefilled.</p>
 <ol>
  <li><b>Switching an Exercise in Plan.</b> IA and memlog J say Plan can "switch" Exercises, but no control or sheet is specified. The Picker sheet covers Workouts (Hjem) and the chart Exercise (Fremgang); the Exercise library sheet is add-only ("Legg til"). Is there a per-row "Bytt" that opens the library in replace mode, and what are its labels and focus return? Or is switching just remove + Legg til?</li>
- <li><b>Removing an Exercise row.</b> Component Patterns lists remove; DESIGN → Exercise row gives it no visual control.</li>
  <li><b>Workout card.</b> There is no named component for it. It is drawn as an RPG box (card-title, meta line, Exercise rows). Are non-next Workouts expanded or collapsed? (Collapsing is not a spine pattern.)</li>
- <li><b>"Start" on a Workout.</b> With one primary per screen, only the next Workout gets the primary. Is there a Start (and which button style) on the other Workouts? Is the "Neste" tag the right marker? (Its style is borrowed from the Next marker.)</li>
  <li><b>Endre mål entry.</b> Its placement and form on Plan (drawn as a Menu row at the top) are not specified.</li>
- <li><b>Endre mål screen.</b> Is it one screen or onboarding steps 3–6 again (with a step indicator?)? How does John reach utstyr and Hverdagen din? What is the primary label (NESTE assumed)? Is there a caption or Buddy line?</li>
  <li><b>Build own Workout</b> (FR-11, "Dine økter"): the entry is not specified, so it is not drawn.</li>
  <li><b>Exercise row in the library.</b> The spec says ↑ / ↓ are always present, which makes no sense in a library list (drawn without them). The ↑ on the first row and ↓ on the last row have no specified state. Editing the Set count is not specified (shown read-only).</li>
  <li><b>Full-height library sheet.</b> Its top edge, and whether it covers the Tab bar, are not specified. The body-part Chip labels come only from the step-3 mock.</li>

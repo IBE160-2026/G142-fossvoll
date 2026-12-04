@@ -13,8 +13,8 @@
      - Colors (Kanelhøst UI tokens; no text on the wall; rest = lavender + moon + "Hvile"; Rim rule: off on Kanelhøst wall + floor;
                Window sky follows local time and never signals Mood) · Contrast tables
      - Typography (pixel-hero / pixel-label only for short caps labels, letters only; Verdana for sentences and every numeral)
-     - Layout & Spacing (Phone: HUD -> 234 px scene -> speech box overlapping floor -> weekly-goal card -> START ØKT + caption strip;
-               6x Hjem scene; hit-min 44 px; Hjem scrolls on short phones, calendar never trimmed)
+     - Layout & Spacing (Phone: HUD -> 192 px scene -> speech box overlapping floor -> weekly-goal card -> START ØKT + caption strip;
+               6x Hjem scene; hit-min 44 px; START ØKT above the fold at 375 x 812; Hjem scrolls on ~667 px phones, calendar never trimmed)
      - Elevation & Depth · Shapes (notched 3 px outlines, hard 3 px drop)
      - Components: RPG box, Speech box, Button primary (+ caption strip), Text link, Header bar (HUD), Tab bar, XP bar, Level badge,
                Weekly-goal pip, Streak calendar, Emote bubble, Buddy, Room scene, Focus ring
@@ -27,16 +27,13 @@
      - Accessibility Floor (Buddy named by Mood, Emote bubble named by message, calendar as <table>, tab aria-current, one <h1>)
      - Buddy (Mood row: sad = sit + half-lidded eyes + ":(" only) · Room Customization (default Kanelhøst room, day sky)
      - Key Flows: UJ-2 steps 2–3 (John comes back: happy vs. sad branch)
-   Art reused from .working/color-themes-1.html column 01 (Kanelhøst room scene, Buddy A Kapsel, icons) and
-   .working/app-pikselstua-1.html (sad sit pose). Not copied (superseded): "z" emote, evening-window sad cue, cumulative XP numbers,
+   Art reused from color-themes-1.html column 01 (Kanelhøst room scene, Buddy A Kapsel, icons) and
+   app-pikselstua-1.html (sad sit pose). Not copied (superseded): "z" emote, evening-window sad cue, cumulative XP numbers,
    coral `notice` behind text, caption directly on the wall.
-   OPEN (found while rendering; not decided in spine or memlog, so not invented here):
-     1. Fit: at 375 x 812 the spine's Hjem stack (HUD, 234 px scene, speech, Ukemål card with 4-week calendar + streak line,
-        START ØKT + caption strip) plus the 78 px tab bar is ~130-140 px taller than the screen, so START ØKT starts below the fold.
-        DESIGN Layout says only 667 px phones scroll. Needs a decision (accept scroll on 812, or a change in order or size).
-     2. Caption strip layout: "Neste: Helkropp B" and the standalone "Bytt ▶" link are drawn on one row; no .working mock shows the strip.
-     3. Data: UJ-2 says "week 2" + Nivå 4, but four weeks of calendar history mean more Sessions than Level = 1 Workout allows.
-        The mock keeps the UJ-2 strings (Nivå 4, til nivå 5, Helkropp B) and a 4-week history to show every calendar state.
+   RESOLVED 2026-11-26 (memlog): START ØKT is always fully visible at 375 x 812 without scrolling; the calendar keeps 4 Weeks;
+     the scene is shorter (scene-dashboard-height 192 px = 32 art px at 6x, was 234) and the HUD / card / strip spacing is tightened.
+     667 px phones still scroll. Data follows UJ-2: John started in week 45, Nivå = 1 + finished Sessions
+     (happy: 8 Sessions -> Nivå 9, A/B rotation -> Neste: Helkropp A; sad: 7 Sessions -> Nivå 8, Neste: Helkropp B). Caption strip: "Neste: Helkropp B" + standalone "Bytt ▶" on one row.
    Fonts: system only, no network. "Pixelify Sans" is named first and falls back to Verdana (DESIGN Typography).
    ====================================================================== */
 :root{
@@ -109,7 +106,7 @@ a{color:inherit}
 
 /* ---------- Header bar · HUD (Nivå + XP, empty between Workouts) ---------- */
 .hudbar{background:var(--bar);box-shadow:inset 0 -3px 0 var(--bar-highlight),0 3px 0 var(--bar-edge);position:relative;z-index:20}
-.hud{display:flex;align-items:center;gap:14px;padding:4px 19px 15px}
+.hud{display:flex;align-items:center;gap:14px;padding:0 19px 6px}
 .lvl{min-width:56px;min-height:46px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:3px;
   background:var(--xp-light);color:var(--ink);box-shadow:inset -3px -3px 0 var(--xp-dark),var(--ol)}
 .lvl small{font-size:12px;font-weight:700;line-height:1.4;letter-spacing:.06em}
@@ -123,9 +120,9 @@ a{color:inherit}
 .xp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),var(--xp-track-shade) calc(10% - 3px) 10%)}
 
 /* ---------- Room scene (Hjem, 6x) ---------- */
-.scene{position:relative;height:234px;flex:none;overflow:hidden}
-.scene>svg.bg{position:absolute;left:50%;margin-left:-192px;top:-24px}
-.bud{position:absolute;left:50%;margin-left:-78px;top:24px}
+.scene{position:relative;height:192px;flex:none;overflow:hidden} /* scene-dashboard-height 192 px = 32 art px at 6x (was 234; shortened so START ØKT fits 375 x 812) */
+.scene>svg.bg{position:absolute;left:50%;margin-left:-192px;top:-60px}
+.bud{position:absolute;left:50%;margin-left:-78px;top:-12px}
 .anim{overflow:hidden;position:relative;width:144px;height:192px}
 .anim svg{animation:play var(--d,1s) steps(2) infinite}
 .emo{position:absolute;left:50%;margin-left:41px;top:0;width:54px;height:60px;display:block;padding:0}
@@ -133,21 +130,21 @@ a{color:inherit}
 .emo::before{content:"";position:absolute;left:5px;top:8px;width:44px;height:44px} /* 44 x 44 hit area, fixed offset above Buddy */
 
 /* ---------- body: speech, weekly-goal card, START ØKT ---------- */
-.dbody{position:relative;z-index:10;padding:0 16px 24px;margin-top:-18px;display:flex;flex-direction:column;gap:12px}
-.say{position:relative;padding:22px 14px 14px;font-size:14px;line-height:1.45;font-weight:700;color:var(--ink)}
+.dbody{position:relative;z-index:10;padding:0 16px 24px;margin-top:-24px;display:flex;flex-direction:column;gap:12px}
+.say{position:relative;padding:20px 14px 12px;font-size:14px;line-height:1.45;font-weight:700;color:var(--ink)}
 .tag{position:absolute;left:12px;top:-15px;padding:2px 7px 3px;background:var(--notice-light);color:var(--ink);box-shadow:var(--ol);
   font-size:20px;line-height:1.1;letter-spacing:2px}
-.wcard{padding:13px 13px 6px}
+.wcard{padding:9px 13px 3px}
 .wtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lab{font-size:12px;font-weight:700;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
-.wtitle{font-size:17px;font-weight:700;line-height:1.25;margin-top:4px}
+.wtitle{font-size:17px;font-weight:700;line-height:1.25;margin-top:0}
 .pips{display:flex;gap:12px;margin-right:3px;list-style:none}
 .wp{width:24px;height:24px;display:grid;place-items:center;background:var(--surface-card);box-shadow:var(--ol)}
 .wp.on{background:var(--accent);box-shadow:inset 3px 3px 0 var(--accent-light),inset -3px -3px 0 var(--accent-dark),var(--ol)}
-.divider{height:3px;margin:12px 0 10px;background:repeating-linear-gradient(90deg,var(--divider) 0 6px,transparent 6px 9px)}
+.divider{height:3px;margin:6px 0 6px;background:repeating-linear-gradient(90deg,var(--divider) 0 6px,transparent 6px 9px)}
 
 /* Streak calendar: real <table>, last 4 Weeks */
-.cal{border-collapse:separate;border-spacing:3px 4px;margin:-4px -3px 0;font-size:12px;font-weight:700}
+.cal{border-collapse:separate;border-spacing:3px 3px;margin:-4px -3px 0;font-size:12px;font-weight:700}
 .cal th,.cal td{padding:0;text-align:center;vertical-align:middle}
 .cal thead th{color:var(--ink-muted);line-height:1.4;letter-spacing:.06em}
 .cal abbr{text-decoration:none}
@@ -168,7 +165,7 @@ a{color:inherit}
 .cal td.res .ic{margin-right:4px}
 .cal tr.restwk td.res span{color:var(--ink-muted)}
 /* streak line under the grid */
-.streak{display:flex;align-items:center;gap:10px;margin-top:8px}
+.streak{display:flex;align-items:center;gap:10px;margin-top:3px}
 .streak div{flex:1;min-width:0}
 .streak b{display:block;font-size:14px;line-height:1.4}
 .streak small{display:block;font-size:13px;line-height:1.45;color:var(--ink-muted);font-weight:400}
@@ -181,7 +178,7 @@ a{color:inherit}
   background:var(--primary);color:var(--on-primary);
   box-shadow:inset 3px 3px 0 var(--primary-bevel-light),inset -3px -3px 0 var(--primary-bevel-dark),var(--ol),0 6px 0 0 var(--drop)}
 .btn .pixel{font-size:30px;line-height:1.1;letter-spacing:3px;text-shadow:3px 3px 0 var(--primary-label-shadow)}
-.strip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:0 10px 0 13px}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:0 10px 0 13px}
 .strip p{font-size:13px;line-height:1.45;font-weight:400;color:var(--ink);padding:8px 0}
 
 /* ---------- Tab bar (Hjem · Plan · Fremgang · Buddy) ---------- */
@@ -224,8 +221,8 @@ a{color:inherit}
 <main class="wrap">
 <p class="eyebrow">RepRoute · key screen · Hjem · phone 375 × 812 · Kanelhøst · light mode</p>
 <p class="page-title" role="heading" aria-level="2">Hjem, happy and sad</p>
-<p class="lead">UJ-2: John (18, new to the gym) opens the app on his phone. Left: the canonical state, two of three sessions done this week. Right: the only sad state, after a whole week without a session. The room, the window and the layout stay the same; only Buddy, his line and the numbers change. Nivå never drops and the XP bar is empty between workouts in both.</p>
-<p class="lead" style="margin-top:10px"><b>Open layout question:</b> at 375 × 812 the Hjem stack in the spine, plus the tab bar, is about 130 px taller than the screen, so START ØKT is below the fold. DESIGN.md says only 667 px phones scroll. This mock shows that honestly: scroll inside each phone.</p>
+<p class="lead">UJ-2: John (18, new to the gym) opens the app on his phone. Left: the canonical state, two of three sessions done this week. Right: the only sad state, after a whole week without a session. The room, the window and the layout stay the same; only Buddy, his line and the numbers change. The XP bar is empty between workouts in both.</p>
+<p class="lead" style="margin-top:10px"><b>Fit at 375 × 812:</b> START ØKT is fully visible without scrolling, above the tab bar, with the four-week calendar kept. The room scene is shorter than before (192 px instead of 234 px). Phones about 667 px tall still scroll.</p>
 
 <div class="cols">
 
@@ -238,9 +235,9 @@ a{color:inherit}
     <div class="status" aria-hidden="true"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
     <h1 class="sr">Hjem</h1>
     <div class="hud">
-      <div class="lvl"><small>Nivå</small><b>4</b></div>
+      <div class="lvl"><small>Nivå</small><b>9</b></div>
       <div class="hudxp">
-        <div class="row"><span class="pixel">XP</span><em>til nivå 5</em></div>
+        <div class="row"><span class="pixel">XP</span><em>til nivå 10</em></div>
         <div class="xp" role="progressbar" aria-label="XP for denne økta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="xpd1"></div>
         <p class="sr" id="xpd1">XP får du for hvert sett. Full bar = nytt nivå.</p>
       </div>
@@ -274,7 +271,7 @@ a{color:inherit}
     </section>
     <div>
       <button class="btn" type="button"><svg class="ic" width="15" height="21" viewBox="0 0 5 7" aria-hidden="true"><use href="#t-play"/></svg><span class="pixel">Start økt</span></button>
-      <div class="strip rpg"><p>Neste: Helkropp B</p>
+      <div class="strip rpg"><p>Neste: Helkropp A</p>
         <a class="link" href="#bytt">Bytt <svg class="ic" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><use href="#i-right"/></svg></a></div>
     </div>
   </div>
@@ -287,7 +284,7 @@ a{color:inherit}
 </ul></nav>
 <div class="homebar" aria-hidden="true"></div>
 </div></div>
-<figcaption><b>Happy (canonical), Thursday of week 48</b>Buddy waves at 6× in the default Kanelhøst room under a day sky, with the heart emote as his greeting. HUD: Nivå 4, an empty XP bar, “til nivå 5”. Ukemål 2 of 3 with pips. The calendar shows the last four weeks: week 45 was an empty week, so it is lavender with a moon and “Hvile”, and Buddy is still happy because he only gets sad right after an empty week. One START ØKT with its caption strip and “Bytt ▶”. The Hjem tab is marked by the mustard bar on top. <em>Scroll inside the phone:</em> at 375 × 812 with the tab bar, START ØKT and its caption strip sit below the fold (open layout question, noted below).</figcaption>
+<figcaption><b>Happy (canonical), Thursday of week 48</b>Buddy waves at 6× in the default Kanelhøst room under a day sky, with the heart emote as his greeting. HUD: Nivå 9 (eight finished sessions since John started in week 45), an empty XP bar, “til nivå 10”. Ukemål 2 of 3 with pips. The calendar shows the last four weeks: week 45 was an empty week, so it is lavender with a moon and “Hvile”, and Buddy is still happy because he only gets sad right after an empty week. One START ØKT with its caption strip and “Bytt ▶”. The Hjem tab is marked by the mustard bar on top. START ØKT and its caption strip fit above the tab bar without scrolling.</figcaption>
 </figure>
 
 <!-- =================== 02 · SAD (after an empty Week) =================== -->
@@ -299,9 +296,9 @@ a{color:inherit}
     <div class="status" aria-hidden="true"><span>9:41</span><span class="sb"><i></i><i></i><i></i><b></b></span></div>
     <h1 class="sr">Hjem</h1>
     <div class="hud">
-      <div class="lvl"><small>Nivå</small><b>4</b></div>
+      <div class="lvl"><small>Nivå</small><b>8</b></div>
       <div class="hudxp">
-        <div class="row"><span class="pixel">XP</span><em>til nivå 5</em></div>
+        <div class="row"><span class="pixel">XP</span><em>til nivå 9</em></div>
         <div class="xp" role="progressbar" aria-label="XP for denne økta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="xpd2"></div>
         <p class="sr" id="xpd2">XP får du for hvert sett. Full bar = nytt nivå.</p>
       </div>
@@ -313,7 +310,7 @@ a{color:inherit}
     <button class="emo" type="button" aria-label="Buddy har savnet deg"><svg style="animation-duration:1.8s" width="54" height="60" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><use href="#e-sad"/></svg></button>
   </div>
   <div class="dbody">
-    <div class="say rpg drop"><span class="tag pixel">Buddy</span> Hei John, jeg har savnet deg! Skal vi ta en rolig økt i dag?</div>
+    <div class="say rpg drop"><span class="tag pixel">Buddy</span> Hei John, savnet deg! Klar for en rolig økt?</div>
     <section class="wcard rpg" aria-labelledby="uk2">
       <div class="wtop"><h2 class="lab" id="uk2">Ukemål</h2>
         <ul class="pips" aria-label="0 av 3 økter"><li class="wp"></li><li class="wp"></li><li class="wp"></li></ul></div>
@@ -326,7 +323,7 @@ a{color:inherit}
 <tr class="restwk"><th scope="row" aria-label="Uke 47: 0 av 3, hvile">Uke 47</th><td><span class="d rw" role="img" aria-label="Mandag 16. nov, hvile"></span></td><td><span class="d rw" role="img" aria-label="Tirsdag 17. nov, hvile"></span></td><td><span class="d rw" role="img" aria-label="Onsdag 18. nov, hvile"></span></td><td><span class="d rw" role="img" aria-label="Torsdag 19. nov, hvile"></span></td><td><span class="d rw" role="img" aria-label="Fredag 20. nov, hvile"></span></td><td><span class="d rw" role="img" aria-label="Lørdag 21. nov, hvile"></span></td><td><span class="d rw" role="img" aria-label="Søndag 22. nov, hvile"></span></td><td class="res"><svg class="ic" width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><use href="#i-moon"/></svg><span>Hvile</span></td></tr>
 <tr class="now"><th scope="row" aria-label="Uke 48: 0 av 3">Uke 48</th><td><span class="d today" role="img" aria-label="Mandag 23. nov, i dag"><svg class="ic" width="8" height="14" viewBox="0 0 4 7" aria-hidden="true" style="transform:rotate(90deg)"><use href="#i-curf"/></svg></span></td><td><span class="d fut" role="img" aria-label="Tirsdag 24. nov, kommer"></span></td><td><span class="d fut" role="img" aria-label="Onsdag 25. nov, kommer"></span></td><td><span class="d fut" role="img" aria-label="Torsdag 26. nov, kommer"></span></td><td><span class="d fut" role="img" aria-label="Fredag 27. nov, kommer"></span></td><td><span class="d fut" role="img" aria-label="Lørdag 28. nov, kommer"></span></td><td><span class="d fut" role="img" aria-label="Søndag 29. nov, kommer"></span></td><td class="res"><span>0/3</span></td></tr>
 </tbody></table>
-      <div class="streak"><div><b>Neste økt starter en ny rekke</b><small>Beste rekke: 3 uker</small></div>
+      <div class="streak"><div><b>Neste økt starter en ny rekke</b><small>Beste rekke: 2 uker</small></div>
         <a class="link" href="#fremgang">Fremgang <svg class="ic" width="10" height="14" viewBox="0 0 5 7" aria-hidden="true"><use href="#i-right"/></svg></a></div>
     </section>
     <div>
@@ -344,7 +341,7 @@ a{color:inherit}
 </ul></nav>
 <div class="homebar" aria-hidden="true"></div>
 </div></div>
-<figcaption><b>Sad, Monday of week 48 after an empty week 47</b>Same room, same day sky and window, no lamp or window cue. Buddy sits with half-closed eyes and shows only the “:(” emote, and greets John warmly without blame. Week 47 is lavender with a moon and “Hvile”, never red and never a cross. The streak line looks forward (“Neste økt starter en ny rekke”, “Beste rekke: 3 uker”). Nivå 4 stays, because XP is never taken away. Buddy is happy again as soon as a session is saved. This screen also scrolls to reach START ØKT.</figcaption>
+<figcaption><b>Sad, Monday of week 48 after an empty week 47</b>Same room, same day sky and window, no lamp or window cue. Buddy sits with half-closed eyes and shows only the “:(” emote, and greets John warmly without blame. Week 47 is lavender with a moon and “Hvile”, never red and never a cross. The streak line looks forward (“Neste økt starter en ny rekke”, “Beste rekke: 2 uker”). Nivå 8 (seven finished sessions) stays, because XP is never taken away. Buddy is happy again as soon as a session is saved. START ØKT stays above the fold; the two-line streak line pushes the caption strip to the fold edge.</figcaption>
 </figure>
 
 </div>
