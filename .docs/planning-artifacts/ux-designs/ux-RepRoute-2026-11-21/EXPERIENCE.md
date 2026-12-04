@@ -141,7 +141,7 @@ Behavioral. Visual specs live in `DESIGN.md` → Components; names match exactly
 | Mini-map | Room header | One square per Exercise (not per station), in Workout order; shows progress and the visible span; tapping a square (≥ 44 px target) walks Buddy to that Exercise's station and opens the sheet for that Exercise. States carry icons (✓ done, ▼ next), not color alone. Pointer shortcut only: `aria-hidden` and out of the tab order, because the station tags are the keyboard / screen-reader path. |
 | Joystick | Treningsrommet, touch devices | Press and drag; 8 directions; release stops. Hidden on mouse-only devices and from assistive tech. Touching it cancels a tap-to-walk. Side set by Innstillinger → Styrespak (default venstre). |
 | Walk path | Tap-to-walk | Drawn from Buddy to the target; disappears on arrival or when the Joystick takes over. Decorative. |
-| Emote bubble | Above Buddy | "!" = progression tip ready, heart = after a Set or the happy greeting on Hjem, ":(" = sad Mood (a whole Week without a Session). A button named by its message; hit area at a fixed offset above Buddy. Tapping it opens the message in the Speech box; the sad message is always a warm welcome back, never blame. |
+| Emote bubble | Above Buddy | "!" = progression tip ready, heart = after a Set or the happy greeting on Hjem, ":(" = sad Mood (a whole Week without a Session with ≥ 1 logged Set). A button named by its message; hit area at a fixed offset above Buddy. Tapping it opens the message in the Speech box; the sad message is always a warm welcome back, never blame. |
 | Buddy | Everywhere | See **Buddy** below. |
 | Room scene | Hjem, Treningsrommet, Rommet preview | Sky follows local time. Customization applies to both rooms. |
 | Garderobe | Far end of the room (Gym Room → Start) | Sign "GARDEROBE · FERDIG"; accessible name "Garderobe – avslutt økta"; focusable after the last station in the tab order. Walking into it (or tapping it) finishes. With unlogged stations left and ≥ 1 Set logged → end-early Choice dialog. With 0 Sets logged → zero-Set Choice dialog (see State Patterns → Finish). |
@@ -207,7 +207,7 @@ Multi-step rules for the rows above that point here:
 | Any | Offline | Offline indicator in header; everything in **Offline → Works offline** keeps working. |
 | Hjem | Layout (375 × 812; short phones ~667 px) | START ØKT always fully visible at 375 × 812; only shorter phones scroll: see `DESIGN.md` → Layout & Spacing → Phone. Mock: [`key-hjem.html`](mockups/key-hjem.html). |
 | Hjem | Happy | Buddy waves, heart emote (happy greeting), encouraging line. |
-| Hjem | Sad (whole Week without a Session, FR-19) | Buddy sits, half-closed eyes, ":(" emote (the only sad signal: Buddy → Mood); last Week shown as "Hvile" + moon; "Neste økt starter en ny rekke". Returns to happy as soon as a Session is logged. |
+| Hjem | Sad (whole Week without a Session with ≥ 1 logged Set, FR-19) | Buddy sits, half-closed eyes, ":(" emote (the only sad signal: Buddy → Mood); last Week shown as "Hvile" + moon; "Neste økt starter en ny rekke". Returns to happy as soon as a Session with ≥ 1 logged Set is saved; a zero-Set Session never changes Mood. |
 | Hjem | First Week, no history | Calendar shows only the current Week; Buddy: "Første uke! Vi tar det i ditt tempo." |
 | Hjem | Ukemål met this Week | Pips full, ★ on the Week; START ØKT stays (extra Sessions count, e.g. "4/3"). |
 | Hjem | After a zero-Set finish | Buddy's zero-Set line (Voice and Tone) appears in his Speech box on Hjem once the dialog has closed; no heart emote; Nivå, XP bar and pips unchanged; START ØKT offers the same Workout again (a zero-Set Session does not advance the rotation). |
@@ -327,7 +327,7 @@ Buddy sits between self and companion, leaning toward workout buddy or personal 
 | Poses | Idle (breathe, 1.6 s) · walk (0.5 s) · lift (1.2 s) · cheer (0.7 s) · sip (rest) · sit (sad). 2 frames each, stepped. Walking left mirrors the 3/4 view. |
 | Idle life (S2) | Blink every ~4 s, rare glance. |
 | Signature item (S1) | Mint water bottle; Buddy sips during rest between Sets; stands on the floor on Hjem. |
-| Mood (FR-19) | Happy by default. Sad only after a whole Week (Mon–Sun) without a Session. Eyes carry the Mood (S3): ^ ^ happy, half-lidded sad. Sad = sitting + ":(" emote bubble (S5). That is the only sad signal: the room, lamp and window never change with Mood, and the window sky stays real-time. Body size never changes. The sad greeting is a warm "jeg har savnet deg", never blame. |
+| Mood (FR-19) | Happy by default. Sad only after a whole Week (Mon–Sun) without a Session with ≥ 1 logged Set (a zero-Set Session does not count); never before the first full Week after sign-up. Eyes carry the Mood (S3): ^ ^ happy, half-lidded sad. Sad = sitting + ":(" emote bubble (S5). That is the only sad signal: the room, lamp and window never change with Mood, and the window sky stays real-time. Body size never changes. The sad greeting is a warm "jeg har savnet deg", never blame. |
 | Strength effect (FR-4) | After a Session with ≥ 1 logged Set: 1 px golden glow (`{colors.xp}`) from the Garderobe rug through the Finish screen; never on Hjem. Base shape on Hjem unchanged. |
 | Rim (S4) | 1 px `{colors.buddy-rim}` outside the outline whenever the wall **or** the floor of the room is a dark option, and always over bars and wall tops (`DESIGN.md` → Colors → Rim rule). Automatic; the same rule applies to Machine Station sprites. |
 | Emotes (S5) | "!" progression tip · heart after a Set or as the happy greeting on Hjem · ":(" sad Mood. The room stays text-free; tap opens the message. |
@@ -551,9 +551,9 @@ Empty: before the first Session, Fremgang shows the empty state with START ØKT.
 
 ## Open Items
 
-### PRD updates to carry back (via bmad-prd Update)
+### PRD updates to carry back (via bmad-prd Update) — done 2026-12-04
 
-All accepted by the user (2026-11-24; items 13–19 and the additions to 2, 3, 7 and 9 on 2026-11-26). The spine already follows them; the PRD must be updated to match.
+All accepted by the user (2026-11-24; items 13–19 and the additions to 2, 3, 7 and 9 on 2026-11-26). **Carried into the PRD on 2026-12-04** (FR-1–22 updated; new FR-23 progression nudge, FR-24 room customization, FR-25 Mini-map, FR-26 XP & Level, FR-27 weekly greeting, FR-28 sound/vibration/animations; UJ-3–5; NFR-7 language). Kept here as a record.
 
 1. **FR-13 / UJ-1 "drag the Avatar"**: the virtual Joystick + tap-to-walk (click-to-walk on desktop) counts as dragging the Avatar.
 2. **Glossary "Gym Map — top-down room"**: rename the term **Gym Map → Gym Room** (UI "treningsrommet"); Hjørnestua 3/4 room replaces top-down; wider than the screen, camera follows Buddy.
