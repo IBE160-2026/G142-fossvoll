@@ -123,7 +123,7 @@ A visitor can create an account with email and password and sign in.
 **Consequences (testable):**
 - A User can sign in again on another device and see the same Buddy and history.
 - Onboarding resumes where it stopped if the User leaves midway.
-- The whole onboarding works offline, including the Reality Check (FR-6) and Split options (FR-8). The details are kept on the device and the account is created on the server when the connection returns. Signing in to an existing account needs a connection.
+- The whole onboarding works offline, including the Reality Check (FR-6) and Split options (FR-8). The details are kept on the device, except the password, which is never stored there. When the connection returns, Buddy asks the User to type the password once more, and the account is created on the server. Signing in to an existing account needs a connection.
 - If creating the account fails when the connection returns (for example because the email is already taken), no local data is lost and the User is asked to fix it. `[ASSUMPTION; handling decided in architecture, see §8.]`
 - Password managers and paste always work in the login fields.
 

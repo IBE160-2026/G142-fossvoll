@@ -1,0 +1,199 @@
+<title>RepRoute Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an architecture explainer for an examiner
+   IDEA the app's own world: Kanelhøst room colors, pixel headings, the phone as the place where the truth lives
+   PICTURE the mechanism: phone (screens, rules, local store, outbox) -> sync -> server, with AI and push hanging off the server
+   COLOUR cream card ground, cinnamon wall, deep teal bar, mustard accent
+   TYPE Pixelify Sans for headings + Verdana body (as in the app)
+   LAYOUT title across the top, mechanism full width beneath; then decisions, a Set's life, trade-offs, deployment, limits */
+:root{color-scheme:light dark;--bg:light-dark(#FFF4E4,#1b1513);--ink:light-dark(#2B1C17,#f6eadb);--mut:light-dark(#7A4E3C,#d4b39c);--wall:light-dark(#C4734A,#a45c39);--teal:light-dark(#1C6B66,#4fb3a9);--bar:light-dark(#1D4A4C,#143536);--onbar:#FFF4E4;--gold:#F6C13C;--card:light-dark(#ffffff,#251d1a);--line:light-dark(#2B1C17,#6e5548);--soft:light-dark(#EBCDA6,#3a2c25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Verdana,Geneva,"DejaVu Sans",sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Pixelify Sans",Verdana,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:500;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--wall);color:#FFF4E4;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.top p{font-size:17px;margin:12px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.fact{background:rgba(43,28,23,.22);border:2px solid #2B1C17;padding:10px 12px}
+.fact b{display:block;font-family:"Pixelify Sans",Verdana,sans-serif;font-size:30px;line-height:1}
+.fact span{font-size:13px}
+.mech{background:var(--bar);color:var(--onbar)}
+.mech h2{color:var(--onbar)}
+.flow{display:grid;grid-template-columns:minmax(0,1.25fr) 120px minmax(0,1fr);gap:0;align-items:stretch;margin-top:8px}
+.zone{border:3px solid #0F2E2F;background:rgba(255,244,228,.07);padding:16px}
+.zone>h3{color:var(--gold)}
+.zone small{display:block;color:#BFE0D9;font-size:13px;margin-bottom:12px}
+.box{background:#FFF4E4;color:#2B1C17;border:2px solid #2B1C17;box-shadow:3px 3px 0 rgba(0,0,0,.35);padding:9px 12px;margin-bottom:10px}
+.box b{font-family:"Pixelify Sans",Verdana,sans-serif;font-weight:700;font-size:17px}
+.box p{font-size:14px;margin:2px 0 0;line-height:1.45}
+.box.key{background:var(--gold)}
+.ext{border-style:dashed;background:#e6f2ef}
+.pipe{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:8px}
+.pipe .rail{position:absolute;top:50%;left:6px;right:6px;height:6px;background:repeating-linear-gradient(90deg,var(--gold) 0 10px,transparent 10px 16px)}
+.pipe .tok{position:absolute;top:calc(50% - 7px);left:6px;width:14px;height:14px;background:#FFF4E4;border:2px solid #2B1C17;animation:go 3.2s steps(12) infinite}
+.pipe span{position:relative;background:var(--bar);font-size:13px;color:#BFE0D9;text-align:center;padding:2px 4px}
+@keyframes go{0%{left:6px}50%{left:calc(100% - 20px)}100%{left:6px}}
+@media(prefers-reduced-motion:reduce){.pipe .tok{animation:none}}
+.legend{margin-top:14px;font-size:14px;color:#BFE0D9;max-width:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:3px 3px 0 color-mix(in srgb,var(--line) 30%,transparent);padding:16px 18px}
+.card p{font-size:15px;margin:0}
+.card .ad{font-size:13px;color:var(--mut);margin-top:8px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);font-family:"Pixelify Sans",Verdana,sans-serif;font-size:22px;background:var(--teal);color:#FFF4E4;border:2px solid var(--line);height:40px;display:flex;align-items:center;justify-content:center}
+.steps b{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 35%,transparent);vertical-align:top}
+th{font-family:"Pixelify Sans",Verdana,sans-serif;font-size:16px;font-weight:500;border-bottom:2px solid var(--line)}
+td.win{color:var(--teal);font-weight:bold}
+.soft{background:var(--soft)}
+.deploy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-top:12px}
+.deploy div{border:2px solid var(--line);background:var(--card);padding:10px 12px;font-size:14px}
+.deploy b{display:block;font-family:"Pixelify Sans",Verdana,sans-serif;font-size:16px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+footer{font-size:13px;color:var(--mut)}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:820px){.top .wrap,.two{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.pipe{min-height:90px}.pipe .rail{left:50%;right:auto;top:6px;bottom:6px;width:6px;height:auto;background:repeating-linear-gradient(180deg,var(--gold) 0 10px,transparent 10px 16px)}.pipe .tok{left:calc(50% - 7px);animation:none;top:calc(50% - 7px)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:bold;flex:none}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>RepRoute keeps its truth on the phone</h1>
+      <p>RepRoute is a gym tracker shaped like a cozy game. Gyms often have no signal, so the app is built <b>local-first</b>: everything works on the phone, and a small server only backs up, syncs and helps. This page explains the architecture for readers who don't build it; the full contract is <code>ARCHITECTURE-SPINE.md</code>.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>20</b><span>architecture decisions (AD-1 to AD-20)</span></div>
+      <div class="fact"><b>0</b><span>game rules on the server</span></div>
+      <div class="fact"><b>1</b><span>place game rules live</span></div>
+      <div class="fact"><b>4</b><span>server modules</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band mech" aria-labelledby="h-mech">
+  <div class="wrap">
+    <h2 id="h-mech">How it works</h2>
+    <div class="flow">
+      <div class="zone">
+        <h3>The phone (browser or installed web app)</h3>
+        <small>Works fully without a connection</small>
+        <div class="box"><b>Screens</b><p>Hjem, the Gym Room, Plan, Progress. Drawn in the browser with HTML and CSS pixel art.</p></div>
+        <div class="box key"><b>Rule module</b><p>One set of pure TypeScript functions turns history into XP, Level, Mood, Streak and the next Workout.</p></div>
+        <div class="box"><b>Local database + outbox</b><p>IndexedDB stores what happened: Sets, Sessions, goal changes. Every save also joins an upload queue.</p></div>
+      </div>
+      <div class="pipe" aria-hidden="true"><div class="rail"></div><div class="tok"></div><span>sync while the app is open</span></div>
+      <div class="zone">
+        <h3>The server</h3>
+        <small>FastAPI on Railway, Postgres on Supabase</small>
+        <div class="box"><b>Identity + sync</b><p>Creates accounts, stores everyone's records, hands changes to the User's other devices.</p></div>
+        <div class="box ext"><b>AI selector</b><p>Picks a Split template and reviewed Buddy lines via OpenRouter. Never writes text.</p></div>
+        <div class="box ext"><b>Monday greeting</b><p>One opt-in Web Push message a week, sent by a scheduled job.</p></div>
+      </div>
+    </div>
+    <p class="legend">The phone never asks the server what John's Level is. It stores the facts and calculates the Level itself, so the numbers are the same offline and online.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-ideas">
+  <div class="wrap">
+    <h2 id="h-ideas">Five ideas carry the design</h2>
+    <div class="grid">
+      <div class="card"><h3>Store facts, calculate the rest</h3><p>The app saves what happened ("Set logged: 60 kg × 8") and what the User chose. XP, Level, Mood and Streak are always calculated from those facts, never saved as truth.</p><div class="ad">AD-1, AD-15</div></div>
+      <div class="card"><h3>Game rules exist once</h3><p>All game logic lives in one TypeScript module on the phone, with unit tests against the PRD's numbers. The server has no copy that could disagree.</p><div class="ad">AD-2, AD-4</div></div>
+      <div class="card"><h3>Sync when open, last change wins</h3><p>Browsers on iPhone cannot sync in the background, so sync runs when the app opens, regains signal or saves. If one record is edited on two devices, the newest edit wins.</p><div class="ad">AD-3, AD-7</div></div>
+      <div class="card"><h3>AI chooses, never writes</h3><p>Every word Buddy says is reviewed in advance. The AI may only pick among reviewed options; if it fails, is slow or has no key, simple rules give the same kind of answer.</p><div class="ad">AD-9, AD-10, AD-14</div></div>
+      <div class="card"><h3>Rooms are web pages</h3><p>The Gym Room is built from HTML and pixel images, not a game engine. Stations are real buttons, so keyboard and screen-reader users can play too.</p><div class="ad">AD-11</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" aria-labelledby="h-set">
+  <div class="wrap two">
+    <div>
+      <h2 id="h-set">The life of one logged Set</h2>
+      <p>John is at the squat rack with no signal. He taps LOGG SETT.</p>
+      <ol class="steps">
+        <li><div><b>Saved before anything else</b>The Set and its place in the upload queue are written together in one database transaction. Only then does the screen confirm it.</div></li>
+        <li><div><b>The game reacts at once</b>The rule module recalculates the XP bar from the stored Sets; Buddy cheers. Nothing waits for the network.</div></li>
+        <li><div><b>Finishing freezes the result</b>At the Garderobe the app writes one "Session finished" fact holding the Set count. Level comes from these facts, so editing history later never lowers it.</div></li>
+        <li><div><b>Signal returns</b>The queue is pushed to the server, which stores each record and gives it a sequence number.</div></li>
+        <li><div><b>The sofa laptop catches up</b>John's laptop asks for everything after its last sequence number and calculates the same Level with the same rules.</div></li>
+      </ol>
+    </div>
+    <div>
+      <h2>What happens when&nbsp;…</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Situation</th><th>What the architecture does</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Situation">John signs up with no signal</td><td data-l="Result">Onboarding runs; the email is kept, the password is not. When signal returns, Buddy asks for the password once and the account is created.</td></tr>
+          <tr><td data-l="Situation">The app is closed mid-workout</td><td data-l="Result">Every Set is already stored. Within 4 hours John is back at the same station.</td></tr>
+          <tr><td data-l="Situation">The same Session is finished on two devices</td><td data-l="Result">The finish fact uses the Session's own id, so only the first counts: one Level, never two.</td></tr>
+          <tr><td data-l="Situation">The AI service is down</td><td data-l="Result">The rule-based Split options are already on screen; nothing breaks.</td></tr>
+          <tr><td data-l="Situation">John edits his Plan during a workout</td><td data-l="Result">The open Session uses a copy of the Workout taken at start, so the room doesn't change under him.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-trade">
+  <div class="wrap">
+    <h2 id="h-trade">Key choices and what they cost</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Question</th><th>Alternatives weighed</th><th>Chosen</th><th>Price we accept</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Question">Who decides XP and Level?</td><td data-l="Weighed">Server calculates; phone owns everything; phone stores facts only</td><td data-l="Chosen" class="win">Phone stores facts, one rule module derives</td><td data-l="Price">The server trusts what the phone sends. Fine without leaderboards or payments.</td></tr>
+        <tr><td data-l="Question">Native app or web?</td><td data-l="Weighed">App Store apps; web app</td><td data-l="Chosen" class="win">Web only, installable as a home-screen app</td><td data-l="Price">No background sync on iPhone; iPhone needs "Add to Home Screen" for push.</td></tr>
+        <tr><td data-l="Question">Two devices edit the same thing</td><td data-l="Weighed">Last change wins; field-by-field merging</td><td data-l="Chosen" class="win">Last change wins, per record</td><td data-l="Price">A rare simultaneous edit loses the older change. A second device is the exception for RepRoute.</td></tr>
+        <tr><td data-l="Question">How to draw the Gym Room</td><td data-l="Weighed">HTML/CSS; game engine on canvas</td><td data-l="Chosen" class="win">HTML/CSS with pixel sprites</td><td data-l="Price">Little room for heavy effects later. One character and a few stations don't need them.</td></tr>
+        <tr><td data-l="Question">Where Buddy's text lives</td><td data-l="Weighed">Database with an admin page; files in the code</td><td data-l="Chosen" class="win">Reviewed JSON files bundled with the app</td><td data-l="Price">Changing a line means a new app version.</td></tr>
+        <tr><td data-l="Question">Password during offline sign-up</td><td data-l="Weighed">Store until online; ask again; sign up only online</td><td data-l="Chosen" class="win">Never store it; ask once more</td><td data-l="Price">One extra step, at most once.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band soft" aria-labelledby="h-run">
+  <div class="wrap two">
+    <div>
+      <h2 id="h-run">Where it runs</h2>
+      <p>One public address. A Caddy proxy sends <code>/api</code> to the backend and everything else to the app. The stack reuses a setup the author already knows from an earlier project, minus everything RepRoute doesn't need (payments, caching, content services).</p>
+      <div class="deploy">
+        <div><b>Phone</b>Next.js 16 app, IndexedDB (Dexie), service worker (Serwist)</div>
+        <div><b>Railway</b>Caddy proxy, Next.js app shell, FastAPI backend, weekly cron job</div>
+        <div><b>Supabase</b>Postgres for synced records and push subscriptions</div>
+        <div><b>OpenRouter</b>AI selector, optional, mocked locally</div>
+      </div>
+      <p style="margin-top:12px">Two environments: <b>local</b> (Docker Compose, mocks, no secrets) and <b>production</b>. GitHub Actions runs unit, backend and end-to-end tests, including an offline run, before every deploy.</p>
+    </div>
+    <div>
+      <h2>Left for later, on purpose</h2>
+      <ul class="plain">
+        <li><b>Before launch:</b> GDPR and under-18 Users, account deletion, offsite backup, uptime monitoring, password-reset email.</li>
+        <li><b>Inside later stories:</b> the full Exercise library, the default Effort scale, thresholds for the progression nudge.</li>
+        <li><b>If XP ever becomes social or paid:</b> the server must stop trusting the phone's numbers.</li>
+        <li><b>If a second developer joins:</b> a staging environment.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">Sources: <code>ARCHITECTURE-SPINE.md</code> and its decision log (<code>.memlog.md</code>) in <code>.docs/planning-artifacts/architecture/architecture-Your Gym-2026-12-04/</code>, built on the RepRoute PRD and UX spines. IBE160, December 2026.</div>
+</footer>

@@ -436,12 +436,12 @@ FR-21. The gym often has no signal; logging never depends on the network.
 | Works offline | Needs connection |
 |---|---|
 | Hjem, Mood, streak (local data) | Creating the account on the server (queued until the connection returns) |
-| The whole onboarding, steps 1–6 (account details kept locally) | Signing in to an existing account |
+| The whole onboarding, steps 1–6 (account details kept locally, except the password) | Signing in to an existing account |
 | Start a Workout, walk, log, edit/delete Sets, finish, XP, Level | AI personalized wording in Reality Check and Split options |
 | Split options from templates (rule-based, FR-8) | Sync to other devices |
 | Plan editing, Fremgang, Buddy look, Rommet | — |
 
-Treatment: Offline indicator (its explanation always reachable by tapping it) + one Toast and one status message per offline period; no blocking banners; queued data and a pending account are synced silently on reconnect; no logged Set is ever lost, even if the app is closed.
+Treatment: Offline indicator (its explanation always reachable by tapping it) + one Toast and one status message per offline period; no blocking banners; queued data is synced silently on reconnect; a pending account needs one step: Buddy asks for the password once more (it is never stored on the device), then the account is created; no logged Set is ever lost, even if the app is closed.
 
 ## Responsive & Platform
 
@@ -482,7 +482,7 @@ Pixel art scales by whole numbers only; text and its boxes follow the user's tex
 11. **Climax:** Buddy steps onto the mint rug, the last segment of the XP bar fills, he cheers with a golden glow and walks out through the Garderobe — one combined celebration with one jingle: ØKT FULLFØRT! NIVÅ 2! "+320 XP".
 12. Two quick questions (Passe · Høy), Buddy's kind feedback; FERDIG → Hjem: happy Buddy, "Nivå 2" with an empty bar, first pip filled.
 
-Failure: no signal at first launch → onboarding runs anyway, the account is created when the connection returns. Signal drops mid-session → nothing changes, Sets save locally (FR-21). App closed at the gym → reopening within 4 h resumes at the same station; later, the Session has auto-closed and Buddy asks "Fortsett eller avslutt og lagre?". AI unavailable at steps 5–6 → fixed questions and rule-based Splits, Buddy notes he needs a connection for the personal touch. John walks into the Garderobe without logging anything → "Avslutte uten å logge noe?"; Avslutt → Hjem, where Buddy's kind line appears in his Speech box; no XP, no Level.
+Failure: no signal at first launch → onboarding runs anyway; when the connection returns, Buddy asks John to type his password once more and the account is created. Signal drops mid-session → nothing changes, Sets save locally (FR-21). App closed at the gym → reopening within 4 h resumes at the same station; later, the Session has auto-closed and Buddy asks "Fortsett eller avslutt og lagre?". AI unavailable at steps 5–6 → fixed questions and rule-based Splits, Buddy notes he needs a connection for the personal touch. John walks into the Garderobe without logging anything → "Avslutte uten å logge noe?"; Avslutt → Hjem, where Buddy's kind line appears in his Speech box; no XP, no Level.
 
 ### UJ-2. John comes back (John in Week 48, his fourth Week since signing up in Week 45; Ukemål 3)
 
