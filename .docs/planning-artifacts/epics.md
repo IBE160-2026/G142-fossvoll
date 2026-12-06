@@ -332,6 +332,7 @@ So that I can start training straight away.
 **Given** `content/`
 **Then** it holds reviewed bokmål JSON with permanent kebab-case ids for: the six seed Exercises (Benkpress stang, Knebøy stang, Skulderpress stang, Bicepscurl manualer, Nedtrekk maskin, Triceps pushdown kabel), their Equipment types and sprite mapping (Benk med stang, Knebøystativ, Manualstativ, Nedtrekksapparat, Kabelapparat, generic Apparat), a seed Split "Helkropp A/B" with planned Set counts, and the first Buddy lines (greeting happy, Set logged, rest, zero-Set) (AR-22, FR-11)
 **And** records will reference content only by id
+**And** every Buddy line that uses the User's name also has a variant without it, used until the name is set in Story 2.2 (e.g. "Helt greit. Noen dager blir det sånn – vi tar det neste gang!")
 
 **Given** a first launch with no plan
 **When** the app starts
@@ -872,6 +873,9 @@ So that I can see my habit grow, with rest Weeks shown kindly.
 **Given** the streak line
 **Then** it shows "n uker på rad", "Beste rekke: n uker" and "Fremgang ▶"; after a Streak ends it shows "Neste økt starter en ny rekke" and never a "streak broken" message
 
+**Given** a pure `rules/` sign-up Week function
+**Then** Vitest tests verify the sign-up Week is the ISO Week of the first `GoalChange` (written by onboarding Step 3) or, for a profile without one, of the first `SplitChosen`; it is derived, never stored (AR-7)
+
 **Given** my first Week after sign-up
 **Then** the calendar shows only the current Week and Buddy says "Første uke! Vi tar det i ditt tempo."
 
@@ -888,7 +892,7 @@ So that I have a warm reason to come back, never a guilty one.
 **Acceptance Criteria:**
 
 **Given** a pure `rules/` Mood function
-**Then** Vitest tests verify (FR-19, SM-4): happy by default; sad only when the whole previous calendar Week had no Session with `loggedSetCount ≥ 1`; never sad before the first full Week after sign-up has ended; happy again as soon as a counting Session is saved; a zero-Set Session never changes Mood; missing one or two planned Sessions never makes Buddy sad
+**Then** Vitest tests verify (FR-19, SM-4): happy by default; sad only when the whole previous calendar Week had no Session with `loggedSetCount ≥ 1`; never sad before the first full Week after sign-up has ended (sign-up Week from Story 4.3); happy again as soon as a counting Session is saved; a zero-Set Session never changes Mood; missing one or two planned Sessions never makes Buddy sad
 
 **Given** Mood happy
 **Then** on Hjem Buddy waves, the heart Emote bubble shows, and the Speech box has an encouraging greeting from `content/` (e.g. "Hei John! Én økt til, så er ukemålet i boks.")
@@ -1095,6 +1099,9 @@ So that my Buddy and history are safe and can follow me.
 **Given** the email is already taken
 **Then** an ink error line with "!" under the field says the email is in use and offers "Bruk en annen e-post"; no local data is lost (the "Logg inn på den kontoen" choice arrives in Story 6.3)
 
+**Given** Innstillinger (Story 5.1)
+**Then** it gains a "Konto" section showing the account email, or "Kontoen lages når du er på nett igjen." for a pending account; Stories 6.2–6.4 add sync status, "Logg inn" and "Logg ut" to this section
+
 ### Story 6.2: Sync my data in the background of normal use
 
 As John,
@@ -1153,8 +1160,8 @@ So that an expired token never blocks my workout.
 **When** I sign in again
 **Then** sync resumes from the stored cursor and the outbox is pushed with nothing lost
 
-**Given** Innstillinger → konto
-**Then** it shows the account email, sync status and "Logg ut"; logging out keeps local data on the device unless I confirm removing it in place
+**Given** Innstillinger → konto (Story 6.1)
+**Then** it adds "Logg ut" next to the account email and sync status; logging out keeps local data on the device unless I confirm removing it in place
 
 ### Story 6.5: Buddy's personal touch with AI
 

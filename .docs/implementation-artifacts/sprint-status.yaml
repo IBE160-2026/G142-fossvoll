@@ -1,0 +1,102 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 12-06-2026 22:25
+last_updated: 12-06-2026 22:25
+project: Your Gym
+project_key: NOKEY
+tracking_system: file-system
+story_location: .docs/implementation-artifacts
+development_status:
+  epic-1: backlog
+  1-1-scaffold-and-deploy-the-reproute-skeleton: backlog
+  1-2-pikselstua-design-system-and-app-shell: backlog
+  1-3-installable-offline-app-with-a-local-data-store: backlog
+  1-4-seed-content-and-a-hjem-with-buddy-and-start-økt: backlog
+  1-5-start-a-session-and-generate-the-gym-room: backlog
+  1-6-walk-buddy-between-stations: backlog
+  1-7-log-a-set-in-one-tap: backlog
+  1-8-fix-a-set-and-use-shared-stations: backlog
+  1-9-xp-bar-and-mini-map: backlog
+  1-10-finish-at-the-garderobe-with-one-celebration: backlog
+  1-11-zero-set-finishes-and-stale-sessions: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-onboarding-frame-and-account-step: backlog
+  2-2-meet-buddy-and-make-him-mine: backlog
+  2-3-set-my-goals: backlog
+  2-4-tick-the-equipment-my-gym-has: backlog
+  2-5-hverdagen-din-reality-check: backlog
+  2-6-pick-a-split-and-start-my-first-workout: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-see-my-plan: backlog
+  3-2-edit-the-workouts-in-my-split: backlog
+  3-3-add-exercises-from-the-library: backlog
+  3-4-build-my-own-workout: backlog
+  3-5-full-exercise-library-content: backlog
+  3-6-endre-mål: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-ukemål-card-with-this-week-s-progress: backlog
+  4-2-pick-another-workout-with-bytt: backlog
+  4-3-streak-calendar-and-milestones: backlog
+  4-4-buddy-s-mood: backlog
+  4-5-fremgang-overview-and-history: backlog
+  4-6-progress-charts-with-table-views: backlog
+  4-7-fix-a-past-session-in-økt-detalj: backlog
+  epic-4-retrospective: optional
+
+  epic-5: backlog
+  5-1-choose-my-effort-scale: backlog
+  5-2-rate-effort-when-i-log-a-set: backlog
+  5-3-how-to-button-and-view: backlog
+  5-4-how-to-animations-for-the-six-launch-exercises: backlog
+  5-5-progression-nudge: backlog
+  epic-5-retrospective: optional
+
+  epic-6: backlog
+  6-1-create-my-account: backlog
+  6-2-sync-my-data-in-the-background-of-normal-use: backlog
+  6-3-sign-in-on-another-device-and-merge: backlog
+  6-4-stay-usable-when-my-login-expires: backlog
+  6-5-buddy-s-personal-touch-with-ai: backlog
+  epic-6-retrospective: optional
+
+  epic-7: backlog
+  7-1-buddy-tab-and-changing-buddy-s-look: backlog
+  7-2-recolor-my-room: backlog
+  7-3-premium-as-a-mock-up: backlog
+  7-4-sound-vibration-motion-controls-and-privacy-settings: backlog
+  7-5-weekly-greeting-from-buddy: backlog
+  epic-7-retrospective: optional
