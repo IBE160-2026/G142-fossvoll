@@ -21,7 +21,7 @@ Finne neste BMad-steg etter arkitekturen (bmad-help), og deretter bryte PRD, ark
   7. Gjør den til din: rom, innstillinger, hilsen og Premium (5)
 - Brukerbeslutninger skrevet inn i dokumentet: standard Innsats-skala = Lett/middels/tung (PRD Q13); «veldig tungt»-terskler RPE ≥ 9,5, 9–10 på 1–10 og «Tung» (PRD Q10); FR-6-konfliktregel: 1 poeng per «ja» (jobb, travle helger, barn, skole), realistisk maks = 6 − poeng (min. 2), Buddy foreslår maks når ukemålet er over; Gym Room før onboarding; deploy tidlig; 7 epics.
 - Validering: alle FR, NFR, AR og UX-DR dekket; to fremoveravhengigheter rettet (1.5 og 7.1).
-- `epics.md` er ikke committet.
+- `epics.md` committet som `6b3867a` («Legg til epics og stories for RepRoute») og pushet til `origin/main` sammen med loggen.
 - Lukket i issues.md: Innsats-skala (Q13) og «veldig tungt»-terskler (Q10).
 
 ### Åpne punkter
