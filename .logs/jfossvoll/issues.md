@@ -25,3 +25,4 @@
 - [ ] 2026-12-04 [arkitektur-reproute](993-2026-12-04-22-01-21-arkitektur-reproute.md) — del forklaringssiden for arkitekturen med sensor (artifact er privat)
 - [ ] 2026-12-04 [arkitektur-reproute](993-2026-12-04-22-01-21-arkitektur-reproute.md) — før lansering: backup til R2, oppetidsovervåking og e-post for tilbakestilling av passord
 - [ ] 2026-12-06 [epics-og-stories-reproute](992-2026-12-06-22-17-49-epics-og-stories-reproute.md) — før beslutningene fra epics (Q10, Q13, FR-6-konfliktregelen) tilbake til PRD-en
+- [ ] 2026-12-06 [sprint-planning-reproute](991-2026-12-06-22-25-26-sprint-planning-reproute.md) — rett EXPERIENCE.md (State Patterns → First launch offline): passordet lagres aldri lokalt (AR-20)
