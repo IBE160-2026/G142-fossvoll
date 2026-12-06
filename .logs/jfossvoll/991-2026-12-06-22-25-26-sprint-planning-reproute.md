@@ -21,7 +21,7 @@ Finne neste BMad-steg etter epics (bmad-help), og deretter kjøre sprint plannin
 - `.docs/planning-artifacts/epics.md` endret (10 linjer inn, 3 ut).
 - Ny fil `.docs/implementation-artifacts/sprint-status.yaml`: 7 epics, 45 stories (alle `backlog`), 7 retrospektiver (`optional`). Skriptets advarsler gjaldt bare dokumenttittelen og «## Epic List» og er ufarlige.
 - Story-nøklene inneholder æ/ø/å (f.eks. `3-6-endre-mål`), fordi skriptet bygger dem fra titlene.
-- `epics.md` og `sprint-status.yaml` er ikke committet.
+- `epics.md` og `sprint-status.yaml` committet som `ddcf8bc` («Sprint planning for RepRoute: readiness fixes and sprint status») og pushet til `origin/main` sammen med loggen.
 
 ### Åpne punkter
 - Rett EXPERIENCE.md (State Patterns → First launch offline): passordet lagres aldri lokalt (AR-20).
