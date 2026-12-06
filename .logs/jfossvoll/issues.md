@@ -19,8 +19,9 @@
 - [x] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — avklar de gjenværende [ASSUMPTION]-taggene i UX-spinene (XP per sett, fullføringsbonus, startnivå m.m.) (løst 2026-12-04)
 - [x] 2026-11-26 [ux-reproute](994-2026-11-26-20-43-29-ux-reproute.md) — bekreft koblingen fra øvelse til sprite (én tegning per utstyrstype); fasilitatoren bestemte den alene da spørsmål g ikke ble forstått (løst 2026-12-04)
 - [x] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — avgjør i arkitekturen: synk-konflikter mellom enheter og opptatt e-post ved offline-opprettet konto (PRD Q12) (løst 2026-12-04)
-- [ ] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bestem standard Innsats-skala (PRD Q13)
-- [ ] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bekreft «veldig tungt»-tersklene som stopper progresjonsforslaget (PRD Q10)
+- [x] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bestem standard Innsats-skala (PRD Q13) (løst 2026-12-06)
+- [x] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bekreft «veldig tungt»-tersklene som stopper progresjonsforslaget (PRD Q10) (løst 2026-12-06)
 - [ ] 2026-12-04 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — oppdater briefen også med UX-endringene som nå er ført inn i PRD-en (PRD Q7)
 - [ ] 2026-12-04 [arkitektur-reproute](993-2026-12-04-22-01-21-arkitektur-reproute.md) — del forklaringssiden for arkitekturen med sensor (artifact er privat)
 - [ ] 2026-12-04 [arkitektur-reproute](993-2026-12-04-22-01-21-arkitektur-reproute.md) — før lansering: backup til R2, oppetidsovervåking og e-post for tilbakestilling av passord
+- [ ] 2026-12-06 [epics-og-stories-reproute](992-2026-12-06-22-17-49-epics-og-stories-reproute.md) — før beslutningene fra epics (Q10, Q13, FR-6-konfliktregelen) tilbake til PRD-en
