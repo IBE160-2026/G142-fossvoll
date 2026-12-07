@@ -51,3 +51,22 @@ Pushe branchen for story 1.1 og åpne en PR.
 
 ### Åpne punkter
 - Ingen nye. Deploy-oppsettet står allerede i `issues.md`.
+
+## 2026-12-08 kl. 00:02 — jfossvoll
+
+### Oppgave
+Sette opp Railway og Supabase for deploy av story 1.1.
+
+### Plan
+- Railway via CLI (5.78.0, `railway login` gjort av brukeren): prosjekt, tjenester, variabler og domene.
+- Supabase via dashbordet (brukeren), deretter en tilkoblingstest med `railway run`.
+
+### Resultat
+- Railway-prosjektet `reproute` med tjenestene `backend`, `frontend` og `proxy`, deres variabler og en tilfeldig `JWT_SECRET` (64 tegn, aldri vist). Domene: https://proxy-production-9860eeb8.up.railway.app
+- Railway har avviklet `railway.toml` (config as code), og nye tjenester leser den ikke. Etter beslutning fra brukeren ligger bygge- og deploy-innstillingene (Dockerfile path, healthcheck, pre-deploy `alembic upgrade head`, restart) nå på tjenestene, satt med API-et. `railway.toml` ble fjernet, og `docs/deploy.md` og specen ble oppdatert. Commit `5bf9c61`, pushet til PR #1, med grønn CI.
+- Supabase-prosjektet `lutcjgmjktytzlczlfer`: `DATABASE_URL` (session pooler, port 5432) er satt på backend. Tilkoblingstesten svarte PostgreSQL 17.12. Databasepassordet ble tilbakestilt fordi det første havnet i chatten.
+- GitHub-secreten `RAILWAY_TOKEN` er satt og testet read-only mot prosjektet.
+- Første forsøk på å lage tokenet automatisk ble blokkert av auto mode, så brukeren satte det selv.
+
+### Åpne punkter
+- Supabase Free pauser prosjektet etter en uke uten aktivitet. Sjekk at det er aktivt før sensor tester appen.

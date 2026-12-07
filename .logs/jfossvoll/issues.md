@@ -29,3 +29,4 @@
 - [ ] 2026-12-07 [story-1-1-skjelett-reproute](990-2026-12-07-22-49-59-story-1-1-skjelett-reproute.md) — sett opp Supabase, Railway og RAILWAY_TOKEN etter docs/deploy.md, bekreft URL-en på telefon, og sett story 1.1 til done
 - [ ] 2026-12-07 [story-1-1-skjelett-reproute](990-2026-12-07-22-49-59-story-1-1-skjelett-reproute.md) — story 1.2: legg til COPY av frontend/public i frontend/Dockerfile når mappen opprettes
 - [ ] 2026-12-07 [story-1-1-skjelett-reproute](990-2026-12-07-22-49-59-story-1-1-skjelett-reproute.md) — story 1.3: sjekk om cacheComponents og partialPrefetching kolliderer med det offline Serwist-skallet
+- [ ] 2026-12-08 [story-1-1-skjelett-reproute](990-2026-12-07-22-49-59-story-1-1-skjelett-reproute.md) — Supabase Free pauser etter en uke uten aktivitet: sjekk at prosjektet er aktivt før sensor tester
