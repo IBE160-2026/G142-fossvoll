@@ -70,3 +70,22 @@ Sette opp Railway og Supabase for deploy av story 1.1.
 
 ### Åpne punkter
 - Supabase Free pauser prosjektet etter en uke uten aktivitet. Sjekk at det er aktivt før sensor tester appen.
+
+## 2026-12-08 kl. 00:14 — jfossvoll
+
+### Oppgave
+Pushe og merge PR #1, og følge med på den første deployen til Railway.
+
+### Plan
+- Merge PR #1 når CI er grønn, og følge med på kjøringen på `main`.
+- Rette det som feiler, og verifisere den offentlige URL-en.
+
+### Resultat
+- PR #1 er merget (`53bbcdb`).
+- Første deploy feilet på healthchecken: uvicorn med `HOST=::` lytter bare på IPv6, mens Railways healthcheck bruker IPv4. Pre-deploy kjørte Alembic, og migrasjon `0001` er lagt på Supabase.
+- Private networking i prosjektet er IPv4 og IPv6, så `HOST` (backend) og `HOSTNAME` (frontend) ble fjernet i Railway. Deploy-jobben ble kjørt på nytt og ble grønn.
+- Alle tre deployene har status SUCCESS. https://proxy-production-9860eeb8.up.railway.app viser Hjem (`lang="nb"`, «Hjem – RepRoute»). `/api/health` svarer ok, `/api` gir JSON-feilformen, http videresendes til https, og `/api/docs` er skjult. Playwright-smoke mot produksjon ble grønn (2/2).
+- Feilrådet om `HOST=::` er rettet i `docs/deploy.md`, i `backend/Dockerfile` og i specen, på branchen `fix/deploy-docs-ipv4`.
+
+### Åpne punkter
+- Brukeren må bekrefte at URL-en virker på telefon. Deretter settes story 1.1 til `done`.
