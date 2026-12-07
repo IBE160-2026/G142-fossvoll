@@ -24,6 +24,6 @@ RUN useradd --system --uid 10001 app && chown -R app /app
 USER app
 
 EXPOSE 8000
-# PORT defaults to 8000. HOST defaults to IPv4; set HOST=:: where the private
-# network needs IPv6 (see docs/deploy.md).
+# PORT defaults to 8000. Keep HOST at 0.0.0.0: `--host ::` makes uvicorn IPv6-only
+# (asyncio sets IPV6_V6ONLY), and Railway's IPv4 healthcheck then fails.
 CMD ["sh", "-c", "exec uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips '*'"]
