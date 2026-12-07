@@ -36,3 +36,18 @@ Kjøre `bmad-build` på story 1.1 (`1-1-scaffold-and-deploy-the-reproute-skeleto
 - Sett opp Supabase, Railway (tjenestene `backend`, `frontend` og `proxy`, variablene) og GitHub-secreten `RAILWAY_TOKEN` etter `docs/deploy.md`, merge til `main` og bekreft at URL-en virker på telefon. Sett deretter story 1.1 til `done` i specen og i sprint-status.
 - Story 1.2: når `frontend/public/` opprettes, legg til `COPY` av `public/` i `frontend/Dockerfile`. Standalone-bygget tar den ikke med selv.
 - Story 1.3: sjekk om `cacheComponents` og `partialPrefetching` i `frontend/next.config.ts` kolliderer med det offline Serwist-skallet (står i `deferred-work.md`).
+
+## 2026-12-07 kl. 23:05 — jfossvoll
+
+### Oppgave
+Pushe branchen for story 1.1 og åpne en PR.
+
+### Plan
+- Logget inn `gh` (`gh auth login`, gjort av brukeren), pushet branchen og opprettet PR-en mot `main`.
+
+### Resultat
+- Branchen `story/1-1-scaffold-reproute` er pushet til origin.
+- PR #1: https://github.com/IBE160-2026/G142-fossvoll/pull/1. Det er første gang CI kjører på GitHub.
+
+### Åpne punkter
+- Ingen nye. Deploy-oppsettet står allerede i `issues.md`.
