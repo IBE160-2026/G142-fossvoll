@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  frontend:
+    name: Frontend lint + Vitest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+
+  backend:
+    name: Backend ruff + pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  e2e:
+    name: Compose + Playwright smoke
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the stack (no .env, no secrets)
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Playwright smoke
+        run: npx playwright test
+        working-directory: frontend
+        env:
+          BASE_URL: http://localhost
+      - name: Compose logs
+        if: failure()
+        run: docker compose logs --no-color
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/test-results
+          if-no-files-found: ignore
+
+  deploy:
+    name: Deploy to Railway
+    needs: [frontend, backend, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_CLI_VERSION: "5.78.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm install -g "@railway/cli@${RAILWAY_CLI_VERSION}"
+      # `railway up --ci` returns when the build is uploaded, not when the deployment is
+      # healthy. Backend goes first so it usually rolls out before the proxy, but nothing
+      # here waits for that; check Railway after a green run (docs/deploy.md step 5).
+      - name: Deploy backend (runs Alembic as pre-deploy)
+        run: railway up backend --path-as-root --service backend --ci
+      - name: Deploy frontend (build context is the repo root)
+        run: railway up --service frontend --ci
+      - name: Deploy proxy
+        run: railway up proxy --path-as-root --service proxy --ci

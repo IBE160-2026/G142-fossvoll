@@ -1,0 +1,26 @@
+# RepRoute's single public origin.
+# Locally (Compose) Caddy listens on :80. On Railway it listens on $PORT and
+# Railway terminates TLS, so Caddy speaks plain HTTP everywhere.
+{
+	auto_https off
+	admin off
+}
+
+:{$PORT:80} {
+	encode zstd gzip
+
+	# Backend routes are mounted at /api, so the prefix is kept.
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy {$BACKEND_UPSTREAM:backend:8000}
+	}
+
+	handle {
+		reverse_proxy {$FRONTEND_UPSTREAM:frontend:3000}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
