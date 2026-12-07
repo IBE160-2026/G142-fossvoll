@@ -35,6 +35,7 @@ context:
 **Decisions (human, 2026-12-07):**
 - Deploy: build everything for Railway (Dockerfiles, `railway.toml` per service, CI deploy job, a `docs/deploy.md` checklist). The human creates the Railway project, Supabase project, Railway variables and the `RAILWAY_TOKEN` GitHub secret. The deploy AC counts as verified when the human confirms the URL works on a phone. Until then the story stays `in-review`.
 - Spec size: keep it as one spec (about 1,750 tokens) and don't split.
+- Railway config (human, 2026-12-07, during Railway setup): Railway has deprecated `railway.toml` (config as code), and new services don't read it. Build and deploy settings therefore live on the Railway services themselves (set through the API), not in git. The `railway.toml` files are removed, and `docs/deploy.md` lists the settings. This replaces "`railway.toml` per service" above.
 
 ## I/O & Edge-Case Matrix
 
@@ -74,7 +75,7 @@ context:
 - [x] `proxy/Caddyfile`, `proxy/Dockerfile` -- `:{$PORT:80}`, `auto_https off`, upstreams from env with Compose-name defaults
 - [x] `docker-compose.yml` -- proxy (port 80), frontend, backend, postgres:17 with a healthcheck; backend waits for the db
 - [x] `.github/workflows/ci.yml` -- on push and PR: frontend lint and Vitest, backend ruff and pytest, then a job that runs `docker compose up` and Playwright smoke. A `deploy` job `needs` all of these and runs only on push to `main`, with `railway up --ci` per service
-- [x] `{frontend,backend,proxy}/railway.toml` -- Dockerfile build, healthcheck, backend `preDeployCommand = "alembic upgrade head"`
+- [x] ~~`{frontend,backend,proxy}/railway.toml`~~ -- replaced by service settings on Railway (see Decisions): Dockerfile path, healthcheck, backend pre-deploy `alembic upgrade head`, restart on failure
 - [x] `CONTRIBUTING.md` -- AR-29 conventions: glossary names, kg decimals, integer XP and counts, UTC ISO timestamps, error shape, strings in `content/`
 - [x] `docs/deploy.md` -- Railway/Supabase/GitHub setup checklist for the human: Railway services and root dirs, private networking, variables, Supabase session pooler URL, and the `RAILWAY_TOKEN` secret
 
@@ -90,8 +91,9 @@ context:
 - `frontend/package.json` has `"type": "module"`, so both configs use `import.meta.dirname`. Content is imported via the `@content/*` alias (tsconfig + Vitest).
 - `outputFileTracingRoot` equals `turbopack.root` (repo root), so the standalone server is at `frontend/server.js` inside the image.
 - Compose's backend runs `alembic upgrade head` before uvicorn; on Railway Alembic is the pre-deploy command instead.
-- Railway: backend and proxy are uploaded with `railway up <dir> --path-as-root`; frontend from the repo root with its Config file path set to `/frontend/railway.toml`. Backend binds `${HOST:-0.0.0.0}`; deploy.md tells the human to set `HOST=::`/`HOSTNAME=::` for private networking.
+- Railway: backend and proxy are uploaded with `railway up <dir> --path-as-root`; frontend from the repo root with Dockerfile path `frontend/Dockerfile` set on the service. Backend binds `${HOST:-0.0.0.0}`; deploy.md tells the human to set `HOST=::`/`HOSTNAME=::` for private networking.
 - Not verified here: the Railway deploy and the GitHub Actions run itself (no tokens). Everything in Verification passed locally.
+- 2026-12-07 Railway setup: the project `reproute` has services `backend`, `frontend` and `proxy`, and the proxy domain is https://proxy-production-9860eeb8.up.railway.app. Service settings were set through `serviceInstanceUpdate`, because `railwayConfigFile` is rejected as deprecated. The `railway.toml` files were removed. PR #1 CI was green before this change.
 
 ## Spec Change Log
 

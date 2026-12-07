@@ -16,13 +16,14 @@ Når alt er satt opp, deployer CI automatisk etter hver grønne push til `main` 
 
 - [ ] Opprett et tomt Railway-prosjekt (ikke koble til GitHub-repoet; CI laster opp koden med `railway up`).
 - [ ] Opprett tre tomme tjenester med **nøyaktig** disse navnene (CI bruker dem): `backend`, `frontend`, `proxy`.
-- [ ] La **Root Directory** stå tomt på alle tre. CI velger mappe selv:
+- [ ] La **Root Directory** stå tomt på alle tre. CI velger mappe selv.
+- [ ] Sett bygge- og deploy-innstillingene på hver tjeneste (Settings i dashbordet, eller `railway api` med `serviceInstanceUpdate`). Railway har avviklet `railway.toml` (config as code), så innstillingene ligger på tjenestene og ikke i repoet:
 
-| Tjeneste | CI laster opp | Config file path (Settings → Config-as-code) | Dockerfile |
-| --- | --- | --- | --- |
-| `backend` | `backend/` som rot (`--path-as-root`) | standard (`/railway.toml`) | `backend/Dockerfile` |
-| `frontend` | hele repoet (bygget trenger `content/`) | **`/frontend/railway.toml`** | `frontend/Dockerfile` |
-| `proxy` | `proxy/` som rot (`--path-as-root`) | standard (`/railway.toml`) | `proxy/Dockerfile` |
+| Tjeneste | CI laster opp | Dockerfile path | Pre-deploy | Healthcheck (timeout) | Restart |
+| --- | --- | --- | --- | --- | --- |
+| `backend` | `backend/` som rot (`--path-as-root`) | `Dockerfile` | `alembic upgrade head` | `/api/health` (60 s) | on failure, 3 forsøk |
+| `frontend` | hele repoet (bygget trenger `content/`) | **`frontend/Dockerfile`** | – | `/` (60 s) | on failure, 3 forsøk |
+| `proxy` | `proxy/` som rot (`--path-as-root`) | `Dockerfile` | – | `/api/health` (120 s) | on failure, 3 forsøk |
 
 - [ ] Gi **bare `proxy`** et offentlig domene (Settings → Networking → Generate Domain). `backend` og `frontend` skal ikke ha offentlige domener.
 - [ ] Sjekk at private networking er på (standard). Tjenestene når hverandre på `<navn>.railway.internal`.
@@ -77,4 +78,4 @@ Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er s
 
 - **502 fra proxy:** sjekk `FRONTEND_UPSTREAM`/`BACKEND_UPSTREAM`, at `HOST`/`HOSTNAME` er `::`, og at `PORT` er 8000/3000.
 - **Backend starter ikke:** se etter `refusing to start` i loggen (svak `JWT_SECRET`) eller Alembic-feil i pre-deploy (feil `DATABASE_URL`).
-- **Frontend-bygget finner ikke `content/`:** tjenesten mangler config file path `/frontend/railway.toml`, eller den ble lastet opp fra feil mappe.
+- **Frontend-bygget finner ikke `content/`:** tjenesten mangler Dockerfile path `frontend/Dockerfile`, eller den ble lastet opp fra feil mappe.
