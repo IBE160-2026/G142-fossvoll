@@ -26,3 +26,6 @@
 - [ ] 2026-12-04 [arkitektur-reproute](993-2026-12-04-22-01-21-arkitektur-reproute.md) — før lansering: backup til R2, oppetidsovervåking og e-post for tilbakestilling av passord
 - [ ] 2026-12-06 [epics-og-stories-reproute](992-2026-12-06-22-17-49-epics-og-stories-reproute.md) — før beslutningene fra epics (Q10, Q13, FR-6-konfliktregelen) tilbake til PRD-en
 - [ ] 2026-12-06 [sprint-planning-reproute](991-2026-12-06-22-25-26-sprint-planning-reproute.md) — rett EXPERIENCE.md (State Patterns → First launch offline): passordet lagres aldri lokalt (AR-20)
+- [ ] 2026-12-07 [story-1-1-skjelett-reproute](990-2026-12-07-22-49-59-story-1-1-skjelett-reproute.md) — sett opp Supabase, Railway og RAILWAY_TOKEN etter docs/deploy.md, bekreft URL-en på telefon, og sett story 1.1 til done
+- [ ] 2026-12-07 [story-1-1-skjelett-reproute](990-2026-12-07-22-49-59-story-1-1-skjelett-reproute.md) — story 1.2: legg til COPY av frontend/public i frontend/Dockerfile når mappen opprettes
+- [ ] 2026-12-07 [story-1-1-skjelett-reproute](990-2026-12-07-22-49-59-story-1-1-skjelett-reproute.md) — story 1.3: sjekk om cacheComponents og partialPrefetching kolliderer med det offline Serwist-skallet
