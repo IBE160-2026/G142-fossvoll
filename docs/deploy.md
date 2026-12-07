@@ -40,14 +40,12 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `JWT_SECRET` | ny tilfeldig verdi, minst 32 tegn, f.eks. `openssl rand -base64 48` |
 | `DATABASE_URL` | Supabase session pooler-URL fra steg 1 |
 | `PORT` | `8000` |
-| `HOST` | `::` (lytter på IPv6 og IPv4, som private networking krever) |
 
 **frontend**
 
 | Variabel | Verdi |
 | --- | --- |
 | `PORT` | `3000` |
-| `HOSTNAME` | `::` |
 
 **proxy**
 
@@ -76,6 +74,6 @@ Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er s
 
 ## Feilsøking
 
-- **502 fra proxy:** sjekk `FRONTEND_UPSTREAM`/`BACKEND_UPSTREAM`, at `HOST`/`HOSTNAME` er `::`, og at `PORT` er 8000/3000.
+- **502 fra proxy:** sjekk `FRONTEND_UPSTREAM`/`BACKEND_UPSTREAM`, og at `PORT` er 8000/3000. Ikke sett `HOST=::` eller `HOSTNAME=::`: uvicorn lytter da bare på IPv6, og Railways healthcheck (IPv4) når den ikke. Private networking i dette prosjektet støtter IPv4 og IPv6 (`railway private-network status`).
 - **Backend starter ikke:** se etter `refusing to start` i loggen (svak `JWT_SECRET`) eller Alembic-feil i pre-deploy (feil `DATABASE_URL`).
 - **Frontend-bygget finner ikke `content/`:** tjenesten mangler Dockerfile path `frontend/Dockerfile`, eller den ble lastet opp fra feil mappe.

@@ -91,7 +91,7 @@ context:
 - `frontend/package.json` has `"type": "module"`, so both configs use `import.meta.dirname`. Content is imported via the `@content/*` alias (tsconfig + Vitest).
 - `outputFileTracingRoot` equals `turbopack.root` (repo root), so the standalone server is at `frontend/server.js` inside the image.
 - Compose's backend runs `alembic upgrade head` before uvicorn; on Railway Alembic is the pre-deploy command instead.
-- Railway: backend and proxy are uploaded with `railway up <dir> --path-as-root`; frontend from the repo root with Dockerfile path `frontend/Dockerfile` set on the service. Backend binds `${HOST:-0.0.0.0}`; deploy.md tells the human to set `HOST=::`/`HOSTNAME=::` for private networking.
+- Railway: backend and proxy are uploaded with `railway up <dir> --path-as-root`; frontend from the repo root with Dockerfile path `frontend/Dockerfile` set on the service. Backend binds `${HOST:-0.0.0.0}`. 2026-12-08: the first deploy failed its healthcheck with `HOST=::`, because uvicorn on `::` is IPv6-only and Railway's healthcheck uses IPv4. The private network is dual-stack, so `HOST`/`HOSTNAME` are unset (IPv4 defaults) and deploy.md was corrected. A rerun deployed all three services, and the public URL passed the Playwright smoke.
 - Not verified here: the Railway deploy and the GitHub Actions run itself (no tokens). Everything in Verification passed locally.
 - 2026-12-07 Railway setup: the project `reproute` has services `backend`, `frontend` and `proxy`, and the proxy domain is https://proxy-production-9860eeb8.up.railway.app. Service settings were set through `serviceInstanceUpdate`, because `railwayConfigFile` is rejected as deprecated. The `railway.toml` files were removed. PR #1 CI was green before this change.
 
