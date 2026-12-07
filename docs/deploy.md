@@ -1,0 +1,80 @@
+# Deploy til Railway – sjekkliste
+
+Koden og CI er klare. Disse stegene gjør et menneske én gang, fordi de krever kontoer og hemmeligheter. Ingen verdier fra denne lista skal i git.
+
+Når alt er satt opp, deployer CI automatisk etter hver grønne push til `main` (jobben `deploy` i `.github/workflows/ci.yml`).
+
+## 1. Supabase (database)
+
+- [ ] Opprett et Supabase-prosjekt (region nær brukerne, f.eks. Frankfurt eller Stockholm).
+- [ ] Gå til **Connect → Session pooler** og kopier URL-en (IPv4, port **5432**). Den ser slik ut:
+      `postgresql://postgres.<prosjekt-ref>:<passord>@aws-0-<region>.pooler.supabase.com:5432/postgres`
+- [ ] Ikke bruk «Direct connection» (bare IPv6) eller «Transaction pooler» (port 6543).
+- [ ] Backend gjør `postgresql://` om til `postgresql+asyncpg://` selv, så URL-en kan limes inn som den er.
+
+## 2. Railway-prosjekt og tjenester
+
+- [ ] Opprett et tomt Railway-prosjekt (ikke koble til GitHub-repoet; CI laster opp koden med `railway up`).
+- [ ] Opprett tre tomme tjenester med **nøyaktig** disse navnene (CI bruker dem): `backend`, `frontend`, `proxy`.
+- [ ] La **Root Directory** stå tomt på alle tre. CI velger mappe selv:
+
+| Tjeneste | CI laster opp | Config file path (Settings → Config-as-code) | Dockerfile |
+| --- | --- | --- | --- |
+| `backend` | `backend/` som rot (`--path-as-root`) | standard (`/railway.toml`) | `backend/Dockerfile` |
+| `frontend` | hele repoet (bygget trenger `content/`) | **`/frontend/railway.toml`** | `frontend/Dockerfile` |
+| `proxy` | `proxy/` som rot (`--path-as-root`) | standard (`/railway.toml`) | `proxy/Dockerfile` |
+
+- [ ] Gi **bare `proxy`** et offentlig domene (Settings → Networking → Generate Domain). `backend` og `frontend` skal ikke ha offentlige domener.
+- [ ] Sjekk at private networking er på (standard). Tjenestene når hverandre på `<navn>.railway.internal`.
+
+## 3. Railway-variabler
+
+Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her.
+
+**backend**
+
+| Variabel | Verdi |
+| --- | --- |
+| `APP_ENV` | `production` |
+| `JWT_SECRET` | ny tilfeldig verdi, minst 32 tegn, f.eks. `openssl rand -base64 48` |
+| `DATABASE_URL` | Supabase session pooler-URL fra steg 1 |
+| `PORT` | `8000` |
+| `HOST` | `::` (lytter på IPv6 og IPv4, som private networking krever) |
+
+**frontend**
+
+| Variabel | Verdi |
+| --- | --- |
+| `PORT` | `3000` |
+| `HOSTNAME` | `::` |
+
+**proxy**
+
+| Variabel | Verdi |
+| --- | --- |
+| `FRONTEND_UPSTREAM` | `frontend.railway.internal:3000` |
+| `BACKEND_UPSTREAM` | `backend.railway.internal:8000` |
+
+`PORT` på proxy setter Railway selv; Caddy lytter på `$PORT` og snakker ren HTTP (Railway tar seg av HTTPS).
+
+Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er standardverdien eller er kortere enn 32 tegn. Da står det én JSON-linje med `"refusing to start"` i loggen.
+
+## 4. GitHub
+
+- [ ] Lag et **project token** i Railway (Project Settings → Tokens), for miljøet `production`.
+- [ ] Legg det inn som repository secret `RAILWAY_TOKEN` (GitHub → Settings → Secrets and variables → Actions).
+- [ ] Anbefalt: branch protection på `main` som krever jobbene `Frontend lint + Vitest`, `Backend ruff + pytest` og `Compose + Playwright smoke`.
+
+## 5. Første deploy og sjekk
+
+- [ ] Merge til `main` og vent på grønn CI. `deploy` kjører backend → frontend → proxy. Backend kjører `alembic upgrade head` som pre-deploy.
+- [ ] En grønn `deploy`-jobb betyr bare at tjenestene er bygget og lastet opp. Sjekk at alle tre deployments står som **Active** i Railway, og åpne URL-en for å bekrefte.
+- [ ] Åpne `https://<proxy-domenet>/` på telefonen: siden «Hjem» vises, og fanen heter «Hjem – RepRoute».
+- [ ] Åpne `https://<proxy-domenet>/api/health`: svaret er `{"status":"ok"}`.
+- [ ] Bekreft i story 1.1 at dette virker. Først da er deploy-kriteriet oppfylt.
+
+## Feilsøking
+
+- **502 fra proxy:** sjekk `FRONTEND_UPSTREAM`/`BACKEND_UPSTREAM`, at `HOST`/`HOSTNAME` er `::`, og at `PORT` er 8000/3000.
+- **Backend starter ikke:** se etter `refusing to start` i loggen (svak `JWT_SECRET`) eller Alembic-feil i pre-deploy (feil `DATABASE_URL`).
+- **Frontend-bygget finner ikke `content/`:** tjenesten mangler config file path `/frontend/railway.toml`, eller den ble lastet opp fra feil mappe.

@@ -1,0 +1,17 @@
+# Context for frontend/Dockerfile (built from the repo root)
+.git
+.github
+.docs
+.logs
+.claude
+_bmad
+docs
+backend
+proxy
+**/node_modules
+**/.next
+**/test-results
+**/playwright-report
+**/.env
+**/.env.*
+**/.DS_Store
