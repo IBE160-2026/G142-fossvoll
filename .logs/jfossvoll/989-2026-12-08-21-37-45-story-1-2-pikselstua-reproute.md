@@ -33,3 +33,17 @@ Kjøre `bmad-build` på story 1.2 (`1-2-pikselstua-design-system-and-app-shell`)
 - Story 1.3: legg til `viewportFit: "cover"` med håndtering av safe area (topp og bunn) når appen gjøres installerbar.
 - Story 1.4: test at ButtonPrimary faller tilbake til `pixel-label` under 360 px når START ØKT kommer (står i `deferred-work.md`).
 - Sjekk med en WebKit-kjøring i Playwright at ChoiceDialog gir fokus tilbake i Safari etter et trykk (står i `deferred-work.md`).
+
+## 2026-12-08 kl. 21:41 — jfossvoll
+
+### Oppgave
+Pushe branchen for story 1.2 og åpne en PR.
+
+### Plan
+- Pushe `story/1-2-pikselstua-design-system`, opprette en PR mot `main` og følge med på CI.
+
+### Resultat
+- PR #4: https://github.com/IBE160-2026/G142-fossvoll/pull/4. CI er grønn (frontend, backend, Compose og Playwright med shell- og a11y-specs). Deploy er hoppet over, siden det er en PR.
+
+### Åpne punkter
+- Ingen nye.
