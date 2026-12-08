@@ -1,18 +1,137 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../features/kit/kit.css";
 
-/* Placeholder only. Pikselstua tokens and fonts arrive in Story 1.2. */
+/* ---------------------------------------------------------------------------
+   Pikselstua depth: outline, bevel, inset line, drop, pressed, focus halo.
+   Everything is one box-shadow stack, so each part is its own custom property.
+   Registered as non-inheriting, so a parent's focus halo never leaks into children.
+   --------------------------------------------------------------------------- */
+@property --px-ol {
+  syntax: "*";
+  inherits: false;
+}
+@property --px-inner {
+  syntax: "*";
+  inherits: false;
+}
+@property --px-drop {
+  syntax: "*";
+  inherits: false;
+}
+@property --px-ring {
+  syntax: "*";
+  inherits: false;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --px: var(--spacing-px);
+  --px-n: calc(-1 * var(--spacing-px));
+  /* Focus ring geometry (DESIGN.md Focus ring): from the control's outline outward,
+     halo gap, ring, halo. */
+  --focus-ring-gap: calc(var(--spacing-px) + var(--focus-ring-halo-width));
+  --focus-ring-spread: calc(
+    var(--spacing-px) + var(--focus-ring-halo-width) * 2 + var(--focus-ring-width)
+  );
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+@layer base {
+  /* The wall: planked terracotta, 18 px plank + 6 px stripe. The only gradient in the UI. */
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-surface-wall);
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-surface-wall) 0 calc(6 * var(--px)),
+      var(--color-surface-wall-stripe) calc(6 * var(--px)) calc(8 * var(--px))
+    );
+    color: var(--color-ink);
+    @apply type-body;
+  }
+
+  /* Focus ring, keyboard only. Two-tone (halo, ring, halo) outside bars. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-gap);
+  }
+  :focus-visible:not(.px-box) {
+    box-shadow: 0 0 0 var(--focus-ring-spread) var(--focus-ring-halo);
+  }
+  /* Inside bars: a single mustard ring, no halo. */
+  .bar :focus-visible {
+    outline-color: var(--focus-ring-color-on-bar);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: none;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Verdana, Geneva, sans-serif;
+@layer components {
+  .px-box {
+    box-shadow:
+      var(--px-inner, 0 0 #0000), var(--px-ol, 0 0 #0000), var(--px-drop, 0 0 #0000),
+      var(--px-ring, 0 0 #0000);
+  }
+  /* 3 px outline on four sides; the corners stay open, which draws the notch. */
+  .px-outline {
+    --px-ol:
+      0 var(--px-n) 0 0 var(--px-ol-color, var(--color-outline)),
+      0 var(--px) 0 0 var(--px-ol-color, var(--color-outline)),
+      var(--px-n) 0 0 0 var(--px-ol-color, var(--color-outline)),
+      var(--px) 0 0 0 var(--px-ol-color, var(--color-outline));
+  }
+  /* Inset line just inside the outline (RPG box). */
+  .px-inset {
+    --px-inner: inset 0 0 0 var(--px) var(--px-inset-color, var(--color-surface-card-inset));
+  }
+  /* Bevel: light top-left, dark bottom-right. */
+  .px-bevel {
+    --px-inner:
+      inset var(--px) var(--px) 0 var(--px-bevel-light, var(--color-surface-card-bevel)),
+      inset var(--px-n) var(--px-n) 0 var(--px-bevel-dark, var(--color-surface-card-inset));
+  }
+  /* Hard drop. The outline already covers the first 3 px, so it reaches 6 px down. */
+  .px-drop {
+    --px-drop: 0 calc(2 * var(--px)) 0 0 var(--color-drop);
+  }
+  /* Pressed: down 3 px, the drop goes away, the bevel flips. */
+  .px-press:active:not(:disabled, [aria-disabled="true"]) {
+    transform: translateY(var(--px));
+    --px-drop: 0 0 #0000;
+  }
+  .px-press.px-bevel:active:not(:disabled, [aria-disabled="true"]) {
+    --px-inner:
+      inset var(--px) var(--px) 0 var(--px-bevel-dark, var(--color-surface-card-inset)),
+      inset var(--px-n) var(--px-n) 0 var(--px-bevel-light, var(--color-surface-card-bevel));
+  }
+  /* Two-tone focus on boxes: the halo sits under the ink outline. */
+  .px-box:focus-visible {
+    --px-ring: 0 0 0 var(--focus-ring-spread) var(--focus-ring-halo);
+  }
+  .bar .px-box:focus-visible {
+    --px-ring: 0 0 #0000;
+  }
+}
+
+/* Blinking cue: 2 Hz, stops after 5 s on the visible frame. */
+@keyframes px-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@utility animate-px-blink {
+  animation: px-blink 0.5s steps(1, end) 10;
+}
+
+/* OS reduced motion: every loop stops on its resting (readable) frame. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,0 +1,159 @@
+/* Shared kit styles. Colors and sizes come from the generated component tokens
+   (src/styles/tokens.css); depth comes from the px-* classes in globals.css. */
+
+@layer components {
+  /* ---------- RPG box ---------- */
+  .rpg-box {
+    background-color: var(--rpg-box-background);
+    color: var(--color-ink);
+    --px-ol-color: var(--rpg-box-outline);
+    --px-inset-color: var(--rpg-box-inset);
+  }
+
+  /* ---------- Bars (header, tab bar) ---------- */
+  .header-bar {
+    background-color: var(--header-bar-background);
+    color: var(--header-bar-foreground);
+    box-shadow:
+      inset 0 var(--px-n) 0 var(--header-bar-highlight),
+      0 var(--px) 0 var(--header-bar-edge);
+  }
+
+  .tab-bar {
+    background-color: var(--tab-bar-background);
+    color: var(--tab-bar-foreground);
+    box-shadow:
+      inset 0 var(--px) 0 var(--tab-bar-highlight),
+      0 var(--px-n) 0 var(--tab-bar-edge);
+  }
+  .tab-link {
+    position: relative;
+    color: var(--tab-bar-foreground);
+  }
+  .tab-link[aria-current="page"] {
+    color: var(--tab-bar-active);
+  }
+  .tab-link[aria-current="page"] .tab-icon {
+    background-color: var(--tab-bar-active-frame);
+  }
+  /* Active indicator: the non-colour cue. Top edge in the bottom bar. */
+  .tab-link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: var(--px-n);
+    height: var(--tab-bar-active-indicator-size);
+    background-color: var(--tab-bar-active-indicator);
+  }
+  @media (width >= theme(--breakpoint-desktop)) {
+    .tab-bar {
+      box-shadow: var(--px) 0 0 var(--tab-bar-edge);
+    }
+    /* Left edge in the rail. */
+    .tab-link[aria-current="page"]::before {
+      left: var(--px-n);
+      right: auto;
+      top: 12%;
+      bottom: 12%;
+      width: var(--tab-bar-active-indicator-size);
+      height: auto;
+    }
+  }
+
+  /* ---------- Button primary ---------- */
+  .btn-primary {
+    background-color: var(--button-primary-background);
+    color: var(--button-primary-foreground);
+    --px-ol-color: var(--button-primary-outline);
+    --px-bevel-light: var(--button-primary-bevel-light);
+    --px-bevel-dark: var(--button-primary-bevel-dark);
+  }
+  .btn-primary .btn-label {
+    text-shadow: var(--px) var(--px) 0 var(--button-primary-label-shadow);
+  }
+
+  /* ---------- Button secondary ---------- */
+  .btn-secondary {
+    background-color: var(--button-secondary-background);
+    color: var(--button-secondary-foreground);
+    --px-ol-color: var(--button-secondary-outline);
+    --px-bevel-light: var(--button-secondary-bevel-light);
+    --px-bevel-dark: var(--button-secondary-bevel-dark);
+  }
+
+  /* Busy primary and disabled secondary share the disabled look. */
+  .btn-primary[aria-disabled="true"],
+  .btn-secondary:disabled {
+    background-color: var(--button-disabled-background);
+    color: var(--button-disabled-foreground);
+    --px-ol-color: var(--button-disabled-outline);
+    --px-bevel-light: var(--button-disabled-bevel-light);
+    --px-bevel-dark: var(--button-disabled-bevel-dark);
+    --px-drop: 0 0 #0000;
+    cursor: default;
+  }
+  .btn-primary[aria-disabled="true"] .btn-label {
+    text-shadow: none;
+  }
+
+  /* ---------- Icon button ---------- */
+  .icon-button {
+    color: var(--icon-button-foreground-on-card);
+  }
+  .bar .icon-button {
+    color: var(--icon-button-foreground-on-bar);
+  }
+  .icon-button:active {
+    transform: translateY(var(--px));
+  }
+
+  /* ---------- Text link ---------- */
+  .text-link {
+    color: var(--text-link-foreground);
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: var(--px);
+  }
+
+  /* ---------- Speech box ---------- */
+  .speech-tag {
+    background-color: var(--speech-box-name-tag-background);
+    color: var(--speech-box-name-tag-foreground);
+    --px-ol-color: var(--color-outline);
+  }
+  .speech-more {
+    color: var(--speech-box-more-indicator);
+  }
+
+  /* ---------- Choice dialog ---------- */
+  .choice-dialog {
+    background-color: var(--choice-dialog-background);
+    color: var(--choice-dialog-foreground);
+    --px-ol-color: var(--color-outline);
+    --px-inset-color: var(--color-surface-card-inset);
+  }
+  .choice-dialog::backdrop {
+    background-color: var(--color-drop);
+  }
+  .choice-cursor {
+    color: var(--choice-dialog-cursor);
+    visibility: hidden;
+  }
+  /* The ▶ cursor and selected fill follow focus; with nothing focused, the safe first option. */
+  .choice-options:not(:focus-within) .choice-option:first-child,
+  .choice-option:focus {
+    background-color: var(--choice-dialog-selected-background);
+  }
+  .choice-options:not(:focus-within) .choice-option:first-child .choice-cursor,
+  .choice-option:focus .choice-cursor {
+    visibility: visible;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    background-color: var(--toast-background);
+    color: var(--toast-foreground);
+    --px-ol-color: var(--color-outline);
+  }
+}
