@@ -1,14 +1,45 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 import ui from "../../content/ui.nb.json" with { type: "json" };
 
-/** Every shipped view, with its document title and HTTP status. */
+/** Every shipped view, with its document title, HTTP status and whether it is a tab view. */
 export const VIEWS = [
-  { path: "/", title: `${ui["screen.hjem.title"]} – ${ui["app.name"]}`, status: 200 },
-  { path: "/plan", title: `${ui["screen.plan.title"]} – ${ui["app.name"]}`, status: 200 },
-  { path: "/fremgang", title: `${ui["screen.fremgang.title"]} – ${ui["app.name"]}`, status: 200 },
-  { path: "/buddy", title: `${ui["screen.buddy.title"]} – ${ui["app.name"]}`, status: 200 },
-  { path: "/komponenter", title: `${ui["screen.komponenter.title"]} – ${ui["app.name"]}`, status: 200 },
+  { path: "/", title: `${ui["screen.hjem.title"]} – ${ui["app.name"]}`, status: 200, tab: true },
+  { path: "/plan", title: `${ui["screen.plan.title"]} – ${ui["app.name"]}`, status: 200, tab: true },
+  { path: "/fremgang", title: `${ui["screen.fremgang.title"]} – ${ui["app.name"]}`, status: 200, tab: true },
+  { path: "/buddy", title: `${ui["screen.buddy.title"]} – ${ui["app.name"]}`, status: 200, tab: true },
+  {
+    path: "/komponenter",
+    title: `${ui["screen.komponenter.title"]} – ${ui["app.name"]}`,
+    status: 200,
+    tab: false,
+  },
   // Any unknown path: the bokmål not-found view.
-  { path: "/finnes-ikke", title: `${ui["screen.not-found.title"]} – ${ui["app.name"]}`, status: 404 },
+  {
+    path: "/finnes-ikke",
+    title: `${ui["screen.not-found.title"]} – ${ui["app.name"]}`,
+    status: 404,
+    tab: false,
+  },
 ] as const;
+
+const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** WCAG 2.2 AA violations on the page as it is now, one line each. */
+export async function axeViolations(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_22_AA).analyze();
+  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+/** Controls (links, buttons, focusable) visible on the page that are under 44 × 44 px. */
+export async function smallControls(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("a, button, [tabindex='0']")]
+      .filter((el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed")
+      .map((el) => ({ el: el.textContent?.trim() || el.getAttribute("aria-label"), r: el.getBoundingClientRect() }))
+      .filter(({ r }) => r.width < 44 || r.height < 44)
+      .map(({ el, r }) => `${el} ${r.width}×${r.height}`),
+  );
+}
 
 export { ui };

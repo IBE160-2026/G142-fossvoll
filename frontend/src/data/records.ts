@@ -1,0 +1,44 @@
+import type { Table } from "dexie";
+import { stampEditable } from "./clock";
+import { db, SCHEMA_VERSION, type EditableRecord, type EditableType, type RecordData } from "./db";
+import { getDeviceId } from "./device";
+import { appendOutbox, toOutboxEntry } from "./outbox";
+
+interface WriteEditableOptions<T extends EditableRecord> {
+  table: Table<T, string>;
+  type: EditableType;
+  id: string;
+  /** The record's next fields from the previous record; `undefined` means no write. */
+  build: (prev: T | undefined) => RecordData<T> | undefined;
+}
+
+/**
+ * Writes one editable record and its outbox entry in one `rw` transaction. Stamps
+ * `updatedAt`, `deviceId` and `schemaVersion`, and keeps `deletedAt`. Resolves only
+ * after the commit; if anything throws, neither is stored and the promise rejects.
+ * Returns the stored record (the previous one when `build` made no change).
+ */
+export async function writeEditable<T extends EditableRecord>({
+  table,
+  type,
+  id,
+  build,
+}: WriteEditableOptions<T>): Promise<T | undefined> {
+  const deviceId = await getDeviceId();
+  return db.transaction("rw", table, db.outbox, async () => {
+    const prev = await table.get(id);
+    const data = build(prev);
+    if (data === undefined) return prev;
+    const record = {
+      ...data,
+      id,
+      updatedAt: stampEditable(prev?.updatedAt),
+      deviceId,
+      deletedAt: prev?.deletedAt ?? null,
+      schemaVersion: SCHEMA_VERSION,
+    } as T;
+    await table.put(record);
+    await appendOutbox(toOutboxEntry(type, record));
+    return record;
+  });
+}

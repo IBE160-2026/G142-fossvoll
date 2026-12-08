@@ -9,3 +9,12 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-2-pikselstua-design-system-and-app-shell.md`
   summary: On Safari, ChoiceDialog may not return focus to the invoker after a tap, because WebKit doesn't focus buttons on click, so `document.activeElement` is body.
   evidence: Unverified (would be medium; iPhone is the main target). Settle it by adding a WebKit Playwright project and running the dialog focus-return test there.
+- source_spec: `.docs/implementation-artifacts/spec-1-3-installable-offline-app-with-a-local-data-store.md`
+  summary: After a deploy, the new service worker (`skipWaiting`, `clientsClaim`, `cleanupOutdatedCaches`) may delete chunks an already-open tab still needs, which could break it offline.
+  evidence: Unverified (would be medium). Settle it by keeping a tab open across a redeploy, then going offline and switching tabs. If it breaks, add a "new version" reload on `controllerchange` or drop `skipWaiting`.
+- source_spec: `.docs/implementation-artifacts/spec-1-3-installable-offline-app-with-a-local-data-store.md`
+  summary: Nothing tests that online navigations under service worker control get the network HTML rather than the precached copy.
+  evidence: A meaningful test needs server HTML that differs from the precache, for example a `context.route` rewrite of the document. Add it when the e2e harness gets build-variant support.
+- source_spec: `.docs/implementation-artifacts/spec-1-3-installable-offline-app-with-a-local-data-store.md`
+  summary: The iPhone invite says "Trykk Del og så «Legg til på Hjem-skjerm»", but current iOS Safari can hide Share behind the "•••" menu.
+  evidence: Unverified (would be medium; the copy is human-owned). Settle it on a real iPhone. If it's wrong, the human picks new copy.

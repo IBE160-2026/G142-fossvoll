@@ -24,6 +24,8 @@ ENV NODE_ENV=production \
 # Standalone output is rooted at the repo root, so the server sits in frontend/.
 COPY --from=build --chown=node:node /repo/frontend/.next/standalone ./
 COPY --from=build --chown=node:node /repo/frontend/.next/static ./frontend/.next/static
+# App icons (public/ is not part of the standalone output).
+COPY --from=build --chown=node:node /repo/frontend/public ./frontend/public
 USER node
 EXPOSE 3000
 CMD ["node", "frontend/server.js"]

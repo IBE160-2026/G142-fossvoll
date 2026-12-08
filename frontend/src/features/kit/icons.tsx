@@ -75,3 +75,9 @@ export const CursorIcon = pixelIcon(
 );
 /** ▼ more indicator. */
 export const MoreIcon = pixelIcon(7, 4, "M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z");
+/** Cloud with a slash: the Offline indicator. */
+export const OfflineIcon = pixelIcon(
+  12,
+  9,
+  "M1 0h1v1h-1zM2 1h1v1h-1zM5 1h3v1h-3zM3 2h1v1h-1zM8 2h1v1h-1zM2 3h3v1h-3zM9 3h2v1h-2zM1 4h1v1h-1zM5 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM2 6h6v1h-6zM9 6h2v1h-2zM8 7h1v1h-1zM9 8h1v1h-1z",
+);

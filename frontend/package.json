@@ -13,13 +13,20 @@
     "lint": "eslint",
     "test": "vitest run",
     "e2e": "playwright test",
-    "tokens": "node scripts/generate-tokens.mjs"
+    "tokens": "node scripts/generate-tokens.mjs",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "5.3.1",
+    "@serwist/turbopack": "9.6.0",
+    "dexie": "4.4.7",
+    "dexie-react-hooks": "4.4.0",
+    "esbuild-wasm": "0.28.2",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "serwist": "9.6.0",
+    "uuid": "14.0.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -30,6 +37,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "fake-indexeddb": "6.2.9",
     "fontkit": "3.0.0",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
