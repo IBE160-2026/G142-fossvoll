@@ -47,3 +47,19 @@ Pushe branchen for story 1.2 og åpne en PR.
 
 ### Åpne punkter
 - Ingen nye.
+
+## 2026-12-08 kl. 21:50 — jfossvoll
+
+### Oppgave
+Merge PR #4 og følge med på deployen av story 1.2.
+
+### Plan
+- Merge når CI er grønn, følge med på kjøringen på `main` og verifisere produksjon.
+
+### Resultat
+- PR #4 er merget (`59700db`). Deploy-jobben er grønn, og alle tre tjenestene har status SUCCESS.
+- I produksjon svarer `/`, `/plan` og `/komponenter` 200 med riktig tittel, `/finnes-ikke` svarer 404 med «Fant ikke siden – RepRoute», og `/api/health` svarer ok. Hele Playwright-suiten mot produksjons-URL-en er grønn (48/48), inkludert axe.
+- Sprint-status: story 1.2 er satt til `done` på branchen `chore/story-1-2-done`.
+
+### Åpne punkter
+- Ingen nye.
