@@ -89,3 +89,21 @@ Pushe og merge PR #1, og følge med på den første deployen til Railway.
 
 ### Åpne punkter
 - Brukeren må bekrefte at URL-en virker på telefon. Deretter settes story 1.1 til `done`.
+
+## 2026-12-08 kl. 21:00 — jfossvoll
+
+### Oppgave
+Merge PR #2 og sette story 1.1 til done etter at brukeren har testet på telefon.
+
+### Plan
+- Merge PR #2 når CI er grønn, og følge med på deployen.
+- Sette specen og sprint-status til done når brukeren har bekreftet at det virker på telefon.
+
+### Resultat
+- PR #2 er merget (`0c32bbc`). Deployen var grønn, og alle tre tjenestene har status SUCCESS.
+- Brukeren åpnet først `/api/health` (en lenke fra oppsummeringen) og så JSON-svaret. Etterpå åpnet brukeren roten og bekreftet at Hjem-siden vises på telefonen.
+- Specen har status `done`, og i sprint-status er `1-1-scaffold-and-deploy-the-reproute-skeleton` satt til `done` (epic-1 er fortsatt in-progress). Gjort på branchen `chore/story-1-1-done`.
+- Lukket i `issues.md`: punktet om deploy-oppsett og telefonsjekk.
+
+### Åpne punkter
+- Ingen nye.
