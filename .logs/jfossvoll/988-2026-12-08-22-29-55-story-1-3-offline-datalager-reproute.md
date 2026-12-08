@@ -30,3 +30,17 @@ Kjøre `bmad-build` på story 1.3 (`1-3-installable-offline-app-with-a-local-dat
 ### Åpne punkter
 - Test på en ekte iPhone: at teksten «Trykk Del og så "Legg til på Hjem-skjerm"» stemmer med dagens Safari, installasjon fra Hjem-skjermen og offline-start (står i `deferred-work.md`).
 - Sjekk at en åpen fane overlever en ny deploy og så offline (`skipWaiting`/`cleanupOutdatedCaches`, står i `deferred-work.md`).
+
+## 2026-12-08 kl. 22:33 — jfossvoll
+
+### Oppgave
+Pushe branchen for story 1.3 og åpne en PR.
+
+### Plan
+- Pushe `story/1-3-offline-data-store`, opprette en PR mot `main` og følge med på CI.
+
+### Resultat
+- PR #6: https://github.com/IBE160-2026/G142-fossvoll/pull/6. CI er grønn (frontend, backend, Compose og Playwright med offline-specen). Deploy er hoppet over, siden det er en PR.
+
+### Åpne punkter
+- Ingen nye.
