@@ -29,7 +29,7 @@ Bygge story 1.6 med `bmad-build`. Buddy skal gå til en stasjon, taggen, Gardero
     - samt flere manglende tester
   - Ett funn er utsatt til `deferred-work.md`: ingen WebKit/iPhone-testing av gåing. Resten er avvist med begrunnelse.
 - **Verifisert:** lint og tsc er rene, Vitest 196/196 og Playwright 109/109 mot en nybygd `docker compose`.
-- Story 1.6 står som `review` i `sprint-status.yaml`.
+- Story 1.6 er satt til `done` i `sprint-status.yaml` etter deploy, på brukerens beskjed, via branchen `chore/story-1-6-done`. Den ble PR #13, som ble merget til `main` (`f1153ee`) etter grønn CI. Telefontesten står fortsatt som åpent punkt.
 - Løst fra 1.5: berøringsbrukere på 375 px når nå alle stasjoner og Garderoben (Edge chip, styrespak og kamera som følger Buddy).
 
 ### Åpne punkter
