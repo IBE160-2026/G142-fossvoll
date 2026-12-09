@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-08-2026 22:29
+last_updated: 12-09-2026 17:35
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -38,7 +38,7 @@ development_status:
   epic-1: in-progress
   1-1-scaffold-and-deploy-the-reproute-skeleton: done
   1-2-pikselstua-design-system-and-app-shell: done
-  1-3-installable-offline-app-with-a-local-data-store: review
+  1-3-installable-offline-app-with-a-local-data-store: done
   1-4-seed-content-and-a-hjem-with-buddy-and-start-økt: backlog
   1-5-start-a-session-and-generate-the-gym-room: backlog
   1-6-walk-buddy-between-stations: backlog
