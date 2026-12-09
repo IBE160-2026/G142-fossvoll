@@ -41,3 +41,7 @@
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — story 1.6: berøringsbrukere på 375 px når ikke stasjoner/Garderobe utenfor skjermen før Edge chip/gåing finnes
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — sjekk at dokumenttittelen «Treningsrommet: Helkropp A – RepRoute» blir stående etter klientnavigasjon (route announcer leser den statiske tittelen først)
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — test Treningsrommet på ekte telefon, også liggende (2×)
+- [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — før Epic 6: rett arkitekturen så synk tåler at SessionFinished.id = Session-id (nøkkel (type, id) eller egen finish-id + sessionId)
+- [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — mål START ØKT → rom mot 100 ms-budsjettet på ekte telefon
+- [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — sjekk 200 % tekststørrelse (bare tekst) i Treningsrommet på 320 px: forskjøvne tagger må ikke overlappe
+- [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — test IndexedDB-oppgradering med to faner (gammel v2-fane åpen mens ny fane oppgraderer til v4)
