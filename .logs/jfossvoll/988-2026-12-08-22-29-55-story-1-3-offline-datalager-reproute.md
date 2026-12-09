@@ -44,3 +44,19 @@ Pushe branchen for story 1.3 og åpne en PR.
 
 ### Åpne punkter
 - Ingen nye.
+
+## 2026-12-09 kl. 17:35 — jfossvoll
+
+### Oppgave
+Merge PR #6 og følge med på deployen av story 1.3.
+
+### Plan
+- Merge når CI er grønn, følge med på kjøringen på `main` og verifisere produksjon.
+
+### Resultat
+- PR #6 er merget (`f7f38a1`). Deploy-jobben er grønn, og alle tre tjenestene har status SUCCESS.
+- I produksjon serveres `/manifest.webmanifest`, `/serwist/sw.js` og ikonene med riktig innholdstype. Hele Playwright-suiten mot HTTPS-URL-en er grønn (65/65), inkludert offline-reload, fanebytte offline, precachet JS og CSS og Chromes installerbarhetssjekk.
+- Sprint-status: story 1.3 er satt til `done` på branchen `chore/story-1-3-done`.
+
+### Åpne punkter
+- Ingen nye. Testen på ekte iPhone står fortsatt i `issues.md`.
