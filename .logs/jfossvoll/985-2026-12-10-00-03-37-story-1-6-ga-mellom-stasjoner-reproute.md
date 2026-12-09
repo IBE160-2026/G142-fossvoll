@@ -14,7 +14,7 @@ Bygge story 1.6 med `bmad-build`. Buddy skal gå til en stasjon, taggen, Gardero
 - Arbeidsgang: kartlegging av UX-dokumentene med en subagent, spec, implementering med en subagent, tre reviewere (blind hunter, edge case hunter og verification gap), triage og patcher. Branch: `story/1-6-walk-buddy`.
 
 ### Resultat
-- **Commit:** `2798f76` (feat: walk Buddy between stations (story 1.6)), på `story/1-6-walk-buddy`. Den er pushet til `origin/story/1-6-walk-buddy`, og PR #12 er åpnet: https://github.com/IBE160-2026/G142-fossvoll/pull/12.
+- **Commit:** `2798f76` (feat: walk Buddy between stations (story 1.6)), på `story/1-6-walk-buddy`. Den er pushet til `origin/story/1-6-walk-buddy`, og PR #12 er åpnet: https://github.com/IBE160-2026/G142-fossvoll/pull/12. CI var grønn, og PR #12 ble merget til `main` (merge-commit `3a76e4f`). Deploy til Railway fra `main` gikk grønt: alle fire jobbene lyktes. Røyktest i produksjon ga 200 på `/`, `/rom` og `/api/health`.
 - **room-layout.ts:** rene hjelpere for ståplass, slot for x, gåtid, fotspor, 8-retnings snapping med dødsone, gulvbånd og nærmeste stasjon forbi kanten. Alle har Vitest.
 - **Buddy:** nye gårammer `buddy-walk.tsx` (fra `a-walk0`/`a-walk1` i `app-pikselstua-1.html`), props for `pose` og `facing`, og speiling med `scaleX(-1)`.
 - **Styrespak:** `Joystick.tsx`, `art/joystick.tsx` og `use-coarse-pointer.ts`. Den vises bare på berøringsskjermer under 1024 px, er `aria-hidden`, og bruker pointer capture.
