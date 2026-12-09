@@ -1,4 +1,4 @@
-/* Hjem: the room scene's window sky and Buddy's idle loop. */
+/* Hjem: the room scene's window sky and Buddy's idle and walk loops. */
 
 @layer components {
   /* Only the sky colour follows local time. */
@@ -18,6 +18,15 @@
      open frame. */
   .buddy-idle {
     animation: buddy-idle 4s steps(1, end) infinite;
+  }
+
+  /* Strip of two walk frames, 0.25 s each (a 0.5 s cycle), stepped. The art faces right;
+     walking left mirrors him. The global reduced-motion rule stops it on the first frame. */
+  .buddy-walk {
+    animation: buddy-walk 0.5s steps(1, end) infinite;
+  }
+  .buddy[data-facing="left"] {
+    transform: scaleX(-1);
   }
 }
 
@@ -39,5 +48,15 @@
   }
   90% {
     transform: translateX(calc(-2 * var(--buddy-frame)));
+  }
+}
+
+@keyframes buddy-walk {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(calc(-1 * var(--buddy-frame)));
   }
 }

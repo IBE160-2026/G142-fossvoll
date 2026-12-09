@@ -33,3 +33,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-5-start-a-session-and-generate-the-gym-room.md`
   summary: A tab still on the old code while another tab upgrades IndexedDB (v2 → v4) may fail its writes or block the upgrade.
   evidence: Unverified (would be medium). This applies to every schema bump. Settle it with a two-tab Playwright upgrade test; if it fails, add a Dexie `versionchange` handler that closes the DB and reloads.
+- source_spec: `.docs/implementation-artifacts/spec-1-6-walk-buddy-between-stations.md`
+  summary: Walking in the Gym Room is tested only in Chromium. On iOS Safari, Joystick pointer capture with `touch-action: none`, taps on the non-button Edge chip and slot areas, and focus-on-click on tags are untested.
+  evidence: Unverified (would be medium; iPhone is the main target). Settle it on a real iPhone (tap-to-walk, Edge chip, Joystick drag) or with a WebKit/iPhone Playwright project for the walk tests.

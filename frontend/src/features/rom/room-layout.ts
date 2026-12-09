@@ -104,3 +104,119 @@ export function exercisesPastEdges(
   });
   return { start, end };
 }
+
+// ---------- Walking (Story 1.6) ----------
+// Buddy's position is kept in art px (his sprite's top-left), so it survives a scale change.
+
+/** Walk speed in art px per second (840 CSS px/s at 3×: one slot in 0.2 s). */
+export const WALK_SPEED = 280;
+/** No walk takes longer than this, in seconds. */
+export const WALK_MAX_SECONDS = 1.2;
+/** Footsteps on the walk path are this many art px apart. */
+export const FOOTSTEP_SPACING = 8;
+/** The Joystick's floor band: Buddy may rise this many art px above his standing row. */
+export const FLOOR_BAND_ROWS = 8;
+/** The Joystick ignores a drag closer than this to its centre, in CSS px. */
+export const JOYSTICK_DEADZONE = 12;
+
+/**
+ * Where Buddy can be sent: a station or the Garderobe. A station's `index` is 0-based in
+ * station order (the bench is 0), not the 1-based Workout number on its tag badge.
+ */
+export type Spot = { kind: "station"; index: number } | { kind: "garderobe" };
+
+export interface ArtPoint {
+  x: number;
+  y: number;
+}
+
+/** The slot of a spot: stations follow the door, the Garderobe is last. */
+export function spotSlot(spot: Spot, stationCount: number): number {
+  return spot.kind === "station" ? spot.index + 1 : slotCount(stationCount) - 1;
+}
+
+/**
+ * Buddy's top-left (art px) when he stands centred in `slot` on the standing row; in the
+ * Garderobe slot that puts his feet on its mint rug.
+ */
+export function slotStandingPoint(slot: number, buddyWidth: number): ArtPoint {
+  return { x: slot * SLOT_WIDTH + Math.floor((SLOT_WIDTH - buddyWidth) / 2), y: BUDDY_TOP };
+}
+
+/** The spot whose slot holds art-px x (Buddy's centre); the door slot is no spot. */
+export function spotAtX(x: number, stationCount: number): Spot | undefined {
+  const last = slotCount(stationCount) - 1;
+  const slot = Math.min(Math.max(0, Math.floor(x / SLOT_WIDTH)), last);
+  if (slot === 0) return undefined;
+  if (slot === last) return { kind: "garderobe" };
+  return { kind: "station", index: slot - 1 };
+}
+
+/** A walk's duration in seconds: `distance` CSS px at the walk speed, capped at 1.2 s. */
+export function walkDuration(distance: number, scale: number): number {
+  return Math.min(WALK_MAX_SECONDS, distance / (WALK_SPEED * scale));
+}
+
+/**
+ * The walk path's footsteps (art px centres) from `from` to `to`: one every 8 art px along
+ * the straight line, neither on the start nor on the target, alternating one row up and down.
+ */
+export function footsteps(from: ArtPoint, to: ArtPoint): ArtPoint[] {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const distance = Math.hypot(dx, dy);
+  const count = Math.max(0, Math.ceil(distance / FOOTSTEP_SPACING) - 1);
+  const steps: ArtPoint[] = [];
+  for (let k = 1; k <= count; k++) {
+    const t = (k * FOOTSTEP_SPACING) / distance;
+    steps.push({
+      x: Math.round(from.x + dx * t),
+      y: Math.round(from.y + dy * t) + (k % 2 === 1 ? -1 : 1),
+    });
+  }
+  return steps;
+}
+
+/**
+ * A Joystick drag (CSS px from its centre, y down) snapped to one of 8 directions 45° apart,
+ * as a unit vector; `undefined` inside the deadzone.
+ */
+export function snapDirection(dx: number, dy: number, deadzone = JOYSTICK_DEADZONE): ArtPoint | undefined {
+  if (Math.hypot(dx, dy) < deadzone) return undefined;
+  const sector = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
+  const angle = (sector * Math.PI) / 4;
+  // Exact zeros and ±1 on the axes, so a straight drag never drifts.
+  const round = (v: number) => (Math.abs(v) < 1e-9 ? 0 : Math.abs(Math.abs(v) - 1) < 1e-9 ? Math.sign(v) : v);
+  return { x: round(Math.cos(angle)), y: round(Math.sin(angle)) };
+}
+
+/**
+ * Clamps Buddy's top-left (art px) to the room and to the floor band: from 8 rows above his
+ * standing row down to it.
+ */
+export function clampToFloor(point: ArtPoint, stationCount: number, buddyWidth: number): ArtPoint {
+  const maxX = slotCount(stationCount) * SLOT_WIDTH - buddyWidth;
+  return {
+    x: Math.min(Math.max(0, point.x), maxX),
+    y: Math.min(Math.max(BUDDY_TOP - FLOOR_BAND_ROWS, point.y), BUDDY_TOP),
+  };
+}
+
+/**
+ * The nearest station (0-based) past an edge of the view, as the Edge chip counts it (its
+ * centre past the edge); `undefined` when none is.
+ */
+export function stationPastEdge(
+  edge: "start" | "end",
+  stationCount: number,
+  scale: number,
+  camera: number,
+  viewport: number,
+): number | undefined {
+  if (edge === "start") {
+    for (let i = stationCount - 1; i >= 0; i--) if (stationCenter(i, scale) < camera) return i;
+  } else {
+    for (let i = 0; i < stationCount; i++) if (stationCenter(i, scale) > camera + viewport) return i;
+  }
+  return undefined;
+}

@@ -1,0 +1,23 @@
+// GENERATED from the UX mockup key-gym-room.html: the `joy` symbol (32 x 32 art px), split into
+// the base (ring, 8 notches and the well under the knob) and the knob, so the held state can
+// offset the knob. Ink and cream use the `--joystick-*` tokens; the shading keeps the art's
+// own colours. Path data in art pixels, drawn with crisp edges.
+import type { ArtPath } from "@/features/hjem/art/ArtPaths";
+
+export const JOYSTICK_ART_SIZE = 32;
+
+/** The base: outer ring, notches and groove; the well shows where the knob moved away. */
+export const JOYSTICK_BASE: readonly ArtPath[] = [
+  { fill: "var(--joystick-outline)", d: "M14 0h4v1h-4zM10 1h12v1h-12zM8 2h3v1h-3zM15 2h2v1h-2zM21 2h3v1h-3zM7 3h2v1h-2zM15 3h2v1h-2zM23 3h2v1h-2zM5 4h2v1h-2zM25 4h2v1h-2zM4 5h2v1h-2zM26 5h2v1h-2zM4 6h1v1h-1zM6 6h2v1h-2zM24 6h2v1h-2zM27 6h1v1h-1zM3 7h1v1h-1zM6 7h2v1h-2zM24 7h2v1h-2zM28 7h1v1h-1zM2 8h2v1h-2zM28 8h2v1h-2zM2 9h1v1h-1zM29 9h1v1h-1zM1 10h2v1h-2zM29 10h2v1h-2zM1 11h1v1h-1zM30 11h1v1h-1zM1 12h1v1h-1zM30 12h1v1h-1zM1 13h1v1h-1zM30 13h1v1h-1zM0 14h2v1h-2zM30 14h2v1h-2zM0 15h4v1h-4zM28 15h4v1h-4zM0 16h4v1h-4zM28 16h4v1h-4zM0 17h2v1h-2zM30 17h2v1h-2zM1 18h1v1h-1zM30 18h1v1h-1zM1 19h1v1h-1zM30 19h1v1h-1zM1 20h1v1h-1zM30 20h1v1h-1zM1 21h2v1h-2zM29 21h2v1h-2zM2 22h1v1h-1zM29 22h1v1h-1zM2 23h2v1h-2zM28 23h2v1h-2zM3 24h1v1h-1zM6 24h2v1h-2zM24 24h2v1h-2zM28 24h1v1h-1zM4 25h1v1h-1zM6 25h2v1h-2zM24 25h2v1h-2zM27 25h1v1h-1zM4 26h2v1h-2zM26 26h2v1h-2zM5 27h2v1h-2zM25 27h2v1h-2zM7 28h2v1h-2zM15 28h2v1h-2zM23 28h2v1h-2zM8 29h3v1h-3zM15 29h2v1h-2zM21 29h3v1h-3zM10 30h12v1h-12zM14 31h4v1h-4z" },
+  { fill: "var(--joystick-base)", d: "M11 2h4v1h-4zM17 2h4v1h-4zM9 3h6v1h-6zM17 3h6v1h-6zM7 4h18v1h-18zM6 5h6v1h-6zM20 5h6v1h-6zM5 6h1v1h-1zM8 6h2v1h-2zM12 6h8v1h-8zM22 6h2v1h-2zM26 6h1v1h-1zM4 7h2v1h-2zM10 7h12v1h-12zM26 7h2v1h-2zM4 8h3v1h-3zM9 8h6v1h-6zM17 8h6v1h-6zM25 8h3v1h-3zM3 9h4v1h-4zM8 9h4v1h-4zM20 9h4v1h-4zM25 9h4v1h-4zM3 10h3v1h-3zM7 10h4v1h-4zM21 10h4v1h-4zM26 10h3v1h-3zM2 11h4v1h-4zM7 11h3v1h-3zM22 11h3v1h-3zM26 11h4v1h-4zM2 12h3v1h-3zM6 12h3v1h-3zM23 12h3v1h-3zM27 12h3v1h-3zM2 13h3v1h-3zM6 13h3v1h-3zM23 13h3v1h-3zM27 13h3v1h-3zM2 14h3v1h-3zM6 14h3v1h-3zM23 14h3v1h-3zM27 14h3v1h-3zM4 15h1v1h-1zM6 15h2v1h-2zM24 15h2v1h-2zM27 15h1v1h-1zM4 16h1v1h-1zM6 16h2v1h-2zM24 16h2v1h-2zM27 16h1v1h-1zM2 17h3v1h-3zM6 17h3v1h-3zM23 17h3v1h-3zM27 17h3v1h-3zM2 18h3v1h-3zM6 18h3v1h-3zM23 18h3v1h-3zM27 18h3v1h-3zM2 19h3v1h-3zM6 19h3v1h-3zM23 19h3v1h-3zM27 19h3v1h-3zM2 20h4v1h-4zM7 20h3v1h-3zM22 20h3v1h-3zM26 20h4v1h-4zM3 21h3v1h-3zM7 21h4v1h-4zM21 21h4v1h-4zM26 21h3v1h-3zM3 22h4v1h-4zM8 22h4v1h-4zM20 22h4v1h-4zM25 22h4v1h-4zM4 23h3v1h-3zM9 23h6v1h-6zM17 23h6v1h-6zM25 23h3v1h-3zM4 24h2v1h-2zM10 24h12v1h-12zM26 24h2v1h-2zM5 25h1v1h-1zM8 25h2v1h-2zM12 25h8v1h-8zM22 25h2v1h-2zM26 25h1v1h-1zM6 26h6v1h-6zM20 26h6v1h-6zM7 27h18v1h-18zM9 28h6v1h-6zM17 28h6v1h-6zM11 29h4v1h-4zM17 29h4v1h-4z" },
+  { fill: "#EBCDA6", d: "M12 5h8v1h-8zM10 6h2v1h-2zM20 6h2v1h-2zM8 7h2v1h-2zM22 7h2v1h-2zM7 8h2v1h-2zM23 8h2v1h-2zM7 9h1v1h-1zM24 9h1v1h-1zM6 10h1v1h-1zM25 10h1v1h-1zM6 11h1v1h-1zM25 11h1v1h-1zM5 12h1v1h-1zM26 12h1v1h-1zM5 13h1v1h-1zM26 13h1v1h-1zM5 14h1v1h-1zM26 14h1v1h-1zM5 15h1v1h-1zM26 15h1v1h-1zM5 16h1v1h-1zM26 16h1v1h-1zM5 17h1v1h-1zM26 17h1v1h-1zM5 18h1v1h-1zM26 18h1v1h-1zM5 19h1v1h-1zM26 19h1v1h-1zM6 20h1v1h-1zM25 20h1v1h-1zM6 21h1v1h-1zM25 21h1v1h-1zM7 22h1v1h-1zM24 22h1v1h-1zM7 23h2v1h-2zM23 23h2v1h-2zM8 24h2v1h-2zM22 24h2v1h-2zM10 25h2v1h-2zM20 25h2v1h-2zM12 26h8v1h-8z" },
+  { fill: "#EBCDA6", d: "M15 8h2v1h-2zM12 9h8v1h-8zM11 10h10v1h-10zM10 11h12v1h-12zM9 12h14v1h-14zM9 13h14v1h-14zM9 14h14v1h-14zM8 15h16v1h-16zM8 16h16v1h-16zM9 17h14v1h-14zM9 18h14v1h-14zM9 19h14v1h-14zM10 20h12v1h-12zM11 21h10v1h-10zM12 22h8v1h-8zM15 23h2v1h-2z" },
+];
+
+/** The knob, centred on the base at rest. */
+export const JOYSTICK_KNOB: readonly ArtPath[] = [
+  { fill: "var(--joystick-outline)", d: "M15 8h2v1h-2zM12 9h8v1h-8zM11 10h2v1h-2zM19 10h2v1h-2zM10 11h1v1h-1zM21 11h1v1h-1zM9 12h2v1h-2zM21 12h2v1h-2zM9 13h1v1h-1zM22 13h1v1h-1zM9 14h1v1h-1zM22 14h1v1h-1zM8 15h2v1h-2zM22 15h2v1h-2zM8 16h2v1h-2zM22 16h2v1h-2zM9 17h1v1h-1zM22 17h1v1h-1zM9 18h1v1h-1zM22 18h1v1h-1zM9 19h2v1h-2zM21 19h2v1h-2zM10 20h1v1h-1zM21 20h1v1h-1zM11 21h2v1h-2zM19 21h2v1h-2zM12 22h8v1h-8zM15 23h2v1h-2z" },
+  { fill: "var(--joystick-knob)", d: "M16 10h3v1h-3zM15 11h6v1h-6zM14 12h7v1h-7zM13 13h9v1h-9zM12 14h10v1h-10zM11 15h11v1h-11zM10 16h11v1h-11zM10 17h10v1h-10zM10 18h9v1h-9zM11 19h7v1h-7zM11 20h6v1h-6zM13 21h3v1h-3z" },
+  { fill: "#EBCDA6", d: "M21 16h1v1h-1zM20 17h2v1h-2zM19 18h3v1h-3zM18 19h3v1h-3zM17 20h4v1h-4zM16 21h3v1h-3z" },
+  { fill: "#FFFFFF", d: "M13 10h3v1h-3zM11 11h4v1h-4zM11 12h3v1h-3zM10 13h3v1h-3zM10 14h2v1h-2zM10 15h1v1h-1z" },
+];

@@ -7,9 +7,40 @@
     image-rendering: pixelated;
   }
 
-  /* The camera pans the room; the global reduced-motion rule makes it instant. */
+  /* The camera pans the room; the global reduced-motion rule makes it instant. While Buddy
+     moves, the camera follows him frame by frame, so no transition. */
   .room-world {
     transition: transform 0.3s ease-out;
+  }
+  .room-world[data-following] {
+    transition: none;
+  }
+
+  /* ---------- Walking ---------- */
+  /* Buddy and the decorative layers let taps through to the slot under them. */
+  .room-buddy,
+  .walk-path,
+  .next-marker {
+    pointer-events: none;
+  }
+  .room-slot-hit {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- Joystick (touch screens under 1024 px) ---------- */
+  .joystick {
+    position: fixed;
+    z-index: 10;
+    left: calc(16px + env(safe-area-inset-left));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: var(--joystick-size);
+    height: var(--joystick-size);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* ---------- Machine Station tag ---------- */
@@ -103,7 +134,9 @@
     color: var(--edge-chip-foreground);
     --px-ol-color: var(--edge-chip-outline);
     font: var(--edge-chip-text);
-    pointer-events: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .edge-chip-start {
     left: calc(3 * var(--px));
