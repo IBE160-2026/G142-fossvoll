@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { VIEWS, ui } from "./views";
+import { VIEWS, smallControls, ui } from "./views";
 
-const TAB_PATHS: readonly string[] = ["/", "/plan", "/fremgang", "/buddy"];
-const TAB_VIEWS = VIEWS.filter((v) => TAB_PATHS.includes(v.path));
+const TAB_VIEWS = VIEWS.filter((v) => v.tab);
 const PLACEHOLDERS: Record<string, string> = {
   "/": ui["screen.hjem.placeholder"],
   "/plan": ui["screen.plan.placeholder"],
@@ -39,14 +38,7 @@ test.describe("every view", () => {
     test(`${path}: every control is at least 44 × 44 px`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(path);
-      const small = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>("a, button, [tabindex='0']")]
-          .filter((el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed")
-          .map((el) => ({ el: el.textContent?.trim() || el.getAttribute("aria-label"), r: el.getBoundingClientRect() }))
-          .filter(({ r }) => r.width < 44 || r.height < 44)
-          .map(({ el, r }) => `${el} ${r.width}×${r.height}`),
-      );
-      expect(small).toEqual([]);
+      expect(await smallControls(page)).toEqual([]);
     });
   }
 
@@ -81,6 +73,34 @@ test.describe("every view", () => {
 });
 
 test.describe("tab shell", () => {
+  for (const view of TAB_VIEWS) {
+    test(`${view.path}: teal header bar with RepRoute above the content`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(view.path);
+      const header = page.getByRole("banner");
+      await expect(header).toHaveCount(1);
+      const name = header.getByText(ui["app.name"], { exact: true });
+      await expect(name).toBeVisible();
+      expect(await name.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Pixelify Sans");
+      expect(await header.locator(".header-bar").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+        "rgb(29, 74, 76)",
+      );
+      const headerBox = (await header.boundingBox())!;
+      const mainBox = (await page.getByRole("main").boundingBox())!;
+      expect(headerBox.y).toBe(0);
+      expect(mainBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+      // Online: no Offline indicator.
+      await expect(page.getByRole("button", { name: ui["offline.indicator"] })).toHaveCount(0);
+    });
+  }
+
+  test("the viewport covers the notch and the app links its manifest", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/apple-touch-icon.png");
+  });
+
   test("tapping Plan on a 375 px phone marks it active and shows the placeholder", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");

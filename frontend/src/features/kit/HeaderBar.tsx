@@ -11,11 +11,16 @@ interface HeaderBarProps {
   onBack?: () => void;
   /** Element for the title; the view's own `<h1>` lives elsewhere unless this says so. */
   titleAs?: "h1" | "h2" | "p";
+  /** Trailing controls (e.g. the Offline indicator). The slot keeps a 44 px height. */
+  end?: ReactNode;
   className?: string;
 }
 
-/** Teal bar for inner screens: optional back button, title and a muted sub-line. Wraps. */
-export function HeaderBar({ title, sub, onBack, titleAs = "p", className }: HeaderBarProps) {
+/**
+ * Teal bar for inner screens: optional back button, title, a muted sub-line and optional
+ * trailing controls. Wraps.
+ */
+export function HeaderBar({ title, sub, onBack, titleAs = "p", end, className }: HeaderBarProps) {
   const Title = titleAs;
   return (
     <div className={cx("bar header-bar flex items-center gap-2 px-2 py-2", className)}>
@@ -24,6 +29,7 @@ export function HeaderBar({ title, sub, onBack, titleAs = "p", className }: Head
         <Title className="type-title">{title}</Title>
         {sub && <p className="type-caption text-on-bar-muted">{sub}</p>}
       </div>
+      {end !== undefined && <div className="flex min-h-(--icon-button-size) shrink-0 items-center">{end}</div>}
     </div>
   );
 }
