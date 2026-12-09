@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+import ui from "@content/ui.nb.json";
+import { BUDDY_LINE_CATEGORIES, content, format, GENERIC_SPRITE_ID, SEED_SPLIT_ID } from "./index";
+
+const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
+// Pictographic characters, flags and variation selectors (no emoji anywhere in content).
+const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u{FE0F}\u{200D}]/u;
+
+const allIds = [
+  ...content.exercises.map((e) => e.id),
+  ...content.equipment.map((e) => e.id),
+  ...content.sprites.map((s) => s.id),
+  ...content.splits.map((s) => s.id),
+  ...content.splits.flatMap((s) => s.workouts.map((w) => w.id)),
+  ...content.buddyLines.map((l) => l.id),
+];
+
+/** Every string in the content, deep. */
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(strings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
+  return [];
+}
+
+describe("content ids", () => {
+  it("are unique", () => {
+    expect(new Set(allIds).size).toBe(allIds.length);
+  });
+
+  it.each(allIds)("%s is a permanent kebab-case slug", (id) => {
+    expect(id).toMatch(ID);
+  });
+
+  it("use their type's prefix", () => {
+    for (const e of content.exercises) expect(e.id).toMatch(/^exercise\./);
+    for (const e of content.equipment) expect(e.id).toMatch(/^equipment\./);
+    for (const s of content.sprites) expect(s.id).toMatch(/^sprite\./);
+    for (const s of content.splits) expect(s.id).toMatch(/^split\./);
+    for (const w of content.splits.flatMap((s) => s.workouts)) expect(w.id).toMatch(/^workout\./);
+    for (const l of content.buddyLines) expect(l.id).toMatch(/^buddy\./);
+  });
+});
+
+describe("content references", () => {
+  const ids = (list: { id: string }[]) => new Set(list.map((x) => x.id));
+
+  it("every Exercise's Equipment exists", () => {
+    const equipment = ids(content.equipment);
+    for (const e of content.exercises) expect(equipment, e.id).toContain(e.equipmentId);
+  });
+
+  it("every Equipment's sprite exists, and the generic fallback too", () => {
+    const sprites = ids(content.sprites);
+    for (const e of content.equipment) expect(sprites, e.id).toContain(e.spriteId);
+    expect(sprites).toContain(GENERIC_SPRITE_ID);
+  });
+
+  it("every planned Exercise exists, with a whole number of Sets ≥ 1", () => {
+    const exercises = ids(content.exercises);
+    for (const w of content.splits.flatMap((s) => s.workouts)) {
+      expect(w.exercises.length, w.id).toBeGreaterThan(0);
+      for (const e of w.exercises) {
+        expect(exercises, w.id).toContain(e.exerciseId);
+        expect(Number.isInteger(e.plannedSets) && e.plannedSets >= 1, w.id).toBe(true);
+      }
+    }
+  });
+});
+
+describe("seed content", () => {
+  const nameOf = (id: string) => content.exercises.find((e) => e.id === id)?.name;
+
+  it("has six Exercises on five Equipment types", () => {
+    expect(content.exercises).toHaveLength(6);
+    expect(content.equipment).toHaveLength(5);
+    expect(new Set(content.exercises.map((e) => e.equipmentId)).size).toBe(5);
+  });
+
+  it("Knebøy and Skulderpress (stang) share the Knebøystativ, so Helkropp A has 5 stations (Story 1.5)", () => {
+    const equipmentOf = (id: string) => content.exercises.find((e) => e.id === id)?.equipmentId;
+    expect(equipmentOf("exercise.squat-barbell")).toBe("equipment.squat-rack");
+    expect(equipmentOf("exercise.shoulder-press-barbell")).toBe("equipment.squat-rack");
+    const a = content.splits.find((s) => s.id === SEED_SPLIT_ID)!.workouts[0];
+    expect(new Set(a.exercises.map((x) => equipmentOf(x.exerciseId))).size).toBe(5);
+  });
+
+  it("seeds Helkropp A/B: the same six Exercises, 3 Sets each, in two orders", () => {
+    const split = content.splits.find((s) => s.id === SEED_SPLIT_ID)!;
+    expect(split.name).toBe("Helkropp A/B");
+    const [a, b] = split.workouts;
+    expect([a.id, a.name, b.id, b.name]).toEqual([
+      "workout.full-body-a",
+      "Helkropp A",
+      "workout.full-body-b",
+      "Helkropp B",
+    ]);
+    expect(a.exercises.map((e) => nameOf(e.exerciseId))).toEqual([
+      "Benkpress",
+      "Knebøy",
+      "Skulderpress",
+      "Bicepscurl",
+      "Nedtrekk",
+      "Triceps pushdown",
+    ]);
+    expect(b.exercises.map((e) => nameOf(e.exerciseId))).toEqual([
+      "Knebøy",
+      "Nedtrekk",
+      "Benkpress",
+      "Triceps pushdown",
+      "Skulderpress",
+      "Bicepscurl",
+    ]);
+    // 18 Sets × 15 XP + 50 = the PRD's 320 XP bar.
+    for (const w of [a, b]) expect(w.exercises.reduce((n, e) => n + e.plannedSets, 0) * 15 + 50).toBe(320);
+  });
+});
+
+describe("Buddy lines", () => {
+  it.each(content.buddyLines.map((l) => [l.id, l] as const))("%s: at most one ! and no emoji", (_, line) => {
+    for (const text of [line.text, line.textNoName].filter((t) => t !== undefined)) {
+      expect(text.split("!").length - 1, text).toBeLessThanOrEqual(1);
+      expect(text).not.toMatch(EMOJI);
+      expect(text.trim()).toBe(text);
+      expect(text.length).toBeGreaterThan(0);
+    }
+  });
+
+  it.each(content.buddyLines.map((l) => [l.id, l] as const))("%s: {name} only with a no-name variant", (_, line) => {
+    if (line.text.includes("{name}")) {
+      expect(line.textNoName).toBeDefined();
+    }
+    if (line.textNoName !== undefined) {
+      expect(line.text).toContain("{name}");
+      expect(line.textNoName).not.toContain("{name}");
+      expect(line.textNoName).not.toMatch(/[{}]/);
+    }
+    // No other placeholders.
+    expect(line.text.replaceAll("{name}", "")).not.toMatch(/[{}]/);
+  });
+
+  it("every category is a known BuddyLineCategory, used once", () => {
+    const categories = content.buddyLines.map((l) => l.category);
+    for (const c of categories) expect(BUDDY_LINE_CATEGORIES).toContain(c);
+    expect(new Set(categories).size).toBe(categories.length);
+  });
+
+  it("has a line for every category Hjem and the coming stories use", () => {
+    const categories = new Set(content.buddyLines.map((l) => l.category));
+    for (const c of ["greeting-happy", "set-logged", "rest", "zero-set", "room-coming-soon"]) expect(categories).toContain(c);
+  });
+});
+
+describe("all content strings", () => {
+  it("have no emoji", () => {
+    for (const s of [...strings(content), ...strings(ui)]) expect(s).not.toMatch(EMOJI);
+  });
+});
+
+describe("format", () => {
+  it("fills placeholders and leaves unknown ones", () => {
+    expect(format("Neste: {workout}", { workout: "Helkropp A" })).toBe("Neste: Helkropp A");
+    expect(format("til nivå {level}", { level: 2 })).toBe("til nivå 2");
+    expect(format("Hei, {name}!", {})).toBe("Hei, {name}!");
+    expect(format("{constructor}", {})).toBe("{constructor}");
+  });
+});

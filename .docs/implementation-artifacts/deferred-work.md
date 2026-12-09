@@ -18,3 +18,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-3-installable-offline-app-with-a-local-data-store.md`
   summary: The iPhone invite says "Trykk Del og så «Legg til på Hjem-skjerm»", but current iOS Safari can hide Share behind the "•••" menu.
   evidence: Unverified (would be medium; the copy is human-owned). Settle it on a real iPhone. If it's wrong, the human picks new copy.
+- source_spec: `.docs/implementation-artifacts/spec-1-4-seed-content-and-a-hjem-with-buddy-and-start-okt.md`
+  summary: The Hjem "200 % text" e2e check uses CSS `zoom: 2`, which scales the whole layout, so text-only overflow (WCAG 1.4.4) in the HUD row ("XP" + "til nivå 2") and the caption strip is unverified.
+  evidence: Unverified (would be medium). Settle it with a run at 320 px with a root `font-size: 200%` (or browser text zoom), checking for clipping and horizontal scroll in the HUD and caption strip.

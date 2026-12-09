@@ -1,0 +1,10 @@
+{
+  "exercises": [
+    { "id": "exercise.bench-press-barbell", "name": "Benkpress", "equipmentId": "equipment.barbell-bench" },
+    { "id": "exercise.squat-barbell", "name": "Knebøy", "equipmentId": "equipment.squat-rack" },
+    { "id": "exercise.shoulder-press-barbell", "name": "Skulderpress", "equipmentId": "equipment.squat-rack" },
+    { "id": "exercise.biceps-curl-dumbbell", "name": "Bicepscurl", "equipmentId": "equipment.dumbbell-rack" },
+    { "id": "exercise.lat-pulldown-machine", "name": "Nedtrekk", "equipmentId": "equipment.lat-pulldown-machine" },
+    { "id": "exercise.triceps-pushdown-cable", "name": "Triceps pushdown", "equipmentId": "equipment.cable-machine" }
+  ]
+}

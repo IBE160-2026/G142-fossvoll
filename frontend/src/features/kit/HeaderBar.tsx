@@ -9,8 +9,11 @@ interface HeaderBarProps {
   sub?: ReactNode;
   /** Shows the back icon button ("Tilbake"). */
   onBack?: () => void;
-  /** Element for the title; the view's own `<h1>` lives elsewhere unless this says so. */
-  titleAs?: "h1" | "h2" | "p";
+  /**
+   * Element for the title; the view's own `<h1>` lives elsewhere unless this says so.
+   * `div` for a title made of blocks (the Hjem HUD).
+   */
+  titleAs?: "h1" | "h2" | "p" | "div";
   /** Trailing controls (e.g. the Offline indicator). The slot keeps a 44 px height. */
   end?: ReactNode;
   className?: string;

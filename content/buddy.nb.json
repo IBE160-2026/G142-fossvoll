@@ -1,0 +1,31 @@
+{
+  "lines": [
+    {
+      "id": "buddy.greeting-happy",
+      "category": "greeting-happy",
+      "text": "Hei, {name}! Klar for en økt sammen?",
+      "textNoName": "Hei! Klar for en økt sammen?"
+    },
+    {
+      "id": "buddy.set-logged",
+      "category": "set-logged",
+      "text": "Sterkt sett! Du bestemmer tempoet."
+    },
+    {
+      "id": "buddy.rest",
+      "category": "rest",
+      "text": "Pust ut litt. Klar når du er."
+    },
+    {
+      "id": "buddy.zero-set",
+      "category": "zero-set",
+      "text": "Helt greit, {name}. Noen dager blir det sånn – vi tar det neste gang!",
+      "textNoName": "Helt greit. Noen dager blir det sånn – vi tar det neste gang!"
+    },
+    {
+      "id": "buddy.room-coming-soon",
+      "category": "room-coming-soon",
+      "text": "Treningsrommet bygges nå. Snart kan vi trene sammen!"
+    }
+  ]
+}

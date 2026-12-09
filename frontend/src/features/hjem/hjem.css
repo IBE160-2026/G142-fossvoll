@@ -1,0 +1,43 @@
+/* Hjem: the room scene's window sky and Buddy's idle loop. */
+
+@layer components {
+  /* Only the sky colour follows local time. */
+  .room-scene[data-sky="day"] {
+    --room-scene-sky: var(--room-scene-sky-day);
+  }
+  .room-scene[data-sky="evening"] {
+    --room-scene-sky: var(--room-scene-sky-evening);
+  }
+  .room-scene[data-sky="night"] {
+    --room-scene-sky: var(--room-scene-sky-night);
+  }
+
+  /* Strip of three 144 px frames: open, breathe, blink. 0.4 s per breathe frame, and one
+     0.2 s blink on the open frame every 4 s. Stepped, so it never tweens. The global
+     reduced-motion rule stops it on the open frame. */
+  .buddy-idle {
+    --buddy-frame: var(--spacing-buddy-dashboard-width);
+    animation: buddy-idle 4s steps(1, end) infinite;
+  }
+}
+
+@keyframes buddy-idle {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  95%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70% {
+    transform: translateX(calc(-1 * var(--buddy-frame)));
+  }
+  90% {
+    transform: translateX(calc(-2 * var(--buddy-frame)));
+  }
+}

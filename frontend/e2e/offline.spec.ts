@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import buddy from "../../content/buddy.nb.json" with { type: "json" };
 import { VIEWS, axeViolations, smallControls, ui } from "./views";
+
+const greetingLine = buddy.lines.find((l) => l.category === "greeting-happy")!;
+const GREETING = "textNoName" in greetingLine && greetingLine.textNoName ? greetingLine.textNoName : greetingLine.text;
 
 const IPHONE_SAFARI =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
@@ -301,28 +305,31 @@ test.describe("local data store", () => {
             };
           }),
       );
-    await expect.poll(async () => (await read()).settings.length).toBe(1);
+    await waitForAppStart(page);
     const { settings, outbox, deviceId } = await read();
     expect(deviceId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(settings).toHaveLength(1);
     const record = settings[0] as Record<string, unknown>;
     expect(record).toMatchObject({ id: "user-settings", timeZone: "Europe/Oslo", deviceId, deletedAt: null, schemaVersion: 1 });
-    expect(outbox).toEqual([
-      {
-        seq: 1,
-        id: "user-settings",
-        type: "UserSettings",
-        schemaVersion: 1,
-        updatedAt: record.updatedAt,
-        deviceId,
-        deletedAt: null,
-        data: { timeZone: "Europe/Oslo" },
-      },
-    ]);
+    // The first entry is user-settings itself; the plan seed (hjem.spec.ts) follows it.
+    expect(outbox[0]).toEqual({
+      seq: 1,
+      id: "user-settings",
+      type: "UserSettings",
+      schemaVersion: 1,
+      updatedAt: expect.any(String),
+      deviceId,
+      deletedAt: null,
+      data: { timeZone: "Europe/Oslo" },
+    });
+    const userSettingsEntries = outbox.filter((e) => (e as { id: string }).id === "user-settings");
+    // The latest user-settings entry matches the stored record.
+    expect(userSettingsEntries.at(-1)).toMatchObject({ updatedAt: record.updatedAt, data: { timeZone: "Europe/Oslo" } });
 
     // A second start writes nothing new.
     await page.reload();
     await waitForAppStart(page);
-    expect((await read()).outbox).toHaveLength(1);
+    expect((await read()).outbox).toHaveLength(outbox.length);
   });
 });
 
@@ -340,6 +347,8 @@ test.describe("Home Screen invitation", () => {
       await page.goto("/");
       const invite = page.getByText(ui["install.invite"]);
       await expect(invite).toBeVisible();
+      // The invite takes the greeting's place in the one Speech box.
+      await expect(page.getByText(GREETING)).toHaveCount(0);
       expect(await axeViolations(page)).toEqual([]);
       expect(await smallControls(page)).toEqual([]);
 
@@ -351,6 +360,7 @@ test.describe("Home Screen invitation", () => {
       await page.goto("/");
       await page.getByRole("button", { name: ui["install.ok"], exact: true }).click();
       await expect(invite).toHaveCount(0);
+      await expect(page.getByText(GREETING)).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
       await expect.poll(() => readDeviceSetting(page, "homeScreenInviteDismissed")).toBe(true);
 

@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type RecordData, type UserSettings } from "./db";
-import { writeEditable } from "./records";
+import { recordData, writeEditable } from "./records";
 
 /** The singleton's id. */
 export const USER_SETTINGS_ID = "user-settings";
@@ -41,7 +41,9 @@ export async function updateUserSettings(patch: Partial<RecordData<UserSettings>
       const unchanged =
         prev !== undefined &&
         (Object.keys(changes) as (keyof typeof changes)[]).every((key) => prev[key] === changes[key]);
-      return unchanged ? undefined : { timeZone: prev?.timeZone ?? deviceTimeZone(), ...changes };
+      if (unchanged) return undefined;
+      // Keeps every other field of the previous record (e.g. activeSplitId).
+      return { ...(prev ? recordData(prev) : { timeZone: deviceTimeZone() }), ...changes };
     },
   });
   return record!;

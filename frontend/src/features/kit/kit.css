@@ -156,4 +156,31 @@
     color: var(--toast-foreground);
     --px-ol-color: var(--color-outline);
   }
+
+  /* ---------- XP bar ---------- */
+  .xp-bar {
+    background-color: var(--xp-bar-track);
+    --px-ol-color: var(--xp-bar-frame);
+    --px-inner: inset 0 var(--px) 0 var(--xp-bar-track-shade);
+  }
+  .bar .xp-bar {
+    --px-ol-color: var(--xp-bar-frame-on-bar);
+  }
+  .xp-bar-fill {
+    background-color: var(--xp-bar-fill);
+    box-shadow:
+      inset 0 var(--px) 0 var(--xp-bar-fill-light),
+      inset 0 var(--px-n) 0 var(--xp-bar-fill-dark);
+  }
+  .xp-bar-tick {
+    background-color: var(--xp-bar-track-shade);
+  }
+
+  /* ---------- Level badge ---------- */
+  .level-badge {
+    background-color: var(--level-badge-background);
+    color: var(--level-badge-foreground);
+    --px-ol-color: var(--color-outline);
+    --px-inner: inset var(--px-n) var(--px-n) 0 var(--level-badge-bevel-dark);
+  }
 }

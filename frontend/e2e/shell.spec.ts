@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { VIEWS, smallControls, ui } from "./views";
 
 const TAB_VIEWS = VIEWS.filter((v) => v.tab);
+// Hjem has no placeholder: its START ØKT button shows instead (see hjem.spec.ts).
 const PLACEHOLDERS: Record<string, string> = {
-  "/": ui["screen.hjem.placeholder"],
   "/plan": ui["screen.plan.placeholder"],
   "/fremgang": ui["screen.fremgang.placeholder"],
   "/buddy": ui["screen.buddy.placeholder"],
@@ -79,9 +79,16 @@ test.describe("tab shell", () => {
       await page.goto(view.path);
       const header = page.getByRole("banner");
       await expect(header).toHaveCount(1);
-      const name = header.getByText(ui["app.name"], { exact: true });
-      await expect(name).toBeVisible();
-      expect(await name.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Pixelify Sans");
+      if (view.path === "/") {
+        // On Hjem the HUD takes the title slot: Level and the XP bar, no "RepRoute".
+        await expect(header.getByText(`${ui["hud.level"]} 1`)).toBeVisible();
+        await expect(header.getByRole("progressbar", { name: ui["xp.bar.label"] })).toBeVisible();
+        await expect(header.getByText(ui["app.name"], { exact: true })).toHaveCount(0);
+      } else {
+        const name = header.getByText(ui["app.name"], { exact: true });
+        await expect(name).toBeVisible();
+        expect(await name.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Pixelify Sans");
+      }
       expect(await header.locator(".header-bar").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
         "rgb(29, 74, 76)",
       );
@@ -140,7 +147,12 @@ test.describe("tab shell", () => {
       await expect(link).toHaveAttribute("aria-current", "page");
       const h1 = page.getByRole("heading", { level: 1 });
       await expect(h1).toBeFocused();
-      await expect(page.getByText(PLACEHOLDERS[view.path])).toBeVisible();
+      if (view.path === "/") {
+        await expect(h1).toHaveText(ui["screen.hjem.title"]);
+        await expect(page.getByRole("button", { name: new RegExp(ui["hjem.start"], "i") })).toBeVisible();
+      } else {
+        await expect(page.getByText(PLACEHOLDERS[view.path])).toBeVisible();
+      }
     }
   });
 
@@ -220,9 +232,9 @@ test.describe("Pikselstua look", () => {
   });
 
   test("focus ring: two-tone on cards, single mustard inside bars", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/plan");
     await page.keyboard.press("Tab");
-    // First tab stop on Hjem is in the Tab bar.
+    // First tab stop on Plan is in the Tab bar.
     const inBar = await page.evaluate(() => {
       const s = getComputedStyle(document.activeElement!);
       return { outline: s.outlineColor, style: s.outlineStyle, shadow: s.boxShadow, bar: !!document.activeElement!.closest(".bar") };
