@@ -34,7 +34,7 @@ Bygge story 1.5 med `bmad-build`. START ØKT skal skrive `SessionStarted` med et
     - art for hver sprite
   - 4 er utsatt til `deferred-work.md`. Resten er avvist med begrunnelse i Review Triage Log i specen.
 - **Verifisert:** lint og tsc er rene, Vitest 178/178 og Playwright 92/92 mot en nybygd `docker compose`.
-- Story 1.5 er satt til `done` i `sprint-status.yaml` etter deploy, på brukerens beskjed, via branchen `chore/story-1-5-done`. Telefontesten står fortsatt som åpent punkt.
+- Story 1.5 er satt til `done` i `sprint-status.yaml` etter deploy, på brukerens beskjed, via branchen `chore/story-1-5-done`. Den ble PR #11, som ble merget til `main` (`bc6f79b`) etter grønn CI. Telefontesten står fortsatt som åpent punkt.
 - Punktet fra 1.4 om room-coming-soon og `deviceSettings` er løst.
 
 ### Åpne punkter

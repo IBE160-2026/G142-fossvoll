@@ -15,8 +15,9 @@ import { RoomView } from "./RoomView";
 /**
  * Treningsrommet, full screen (no Tab bar): the header (Back, the Workout name as the
  * `<h1>`, "Øvelse n av N") over the room generated from the open Session's snapshot.
- * Back and the Garderobe ask "Avslutte uten å logge noe?"; Avslutt writes a zero-Set
- * finish and returns to Hjem. With no open Session it replaces itself with Hjem.
+ * Back, and Buddy arriving at the Garderobe, ask "Avslutte uten å logge noe?"; Avslutt
+ * writes a zero-Set finish and returns to Hjem. A station arrival does nothing yet (the
+ * Logging sheet comes in Story 1.7). With no open Session it replaces itself with Hjem.
  */
 export function RomScreen() {
   const router = useRouter();
@@ -67,7 +68,14 @@ export function RomScreen() {
           onBack={() => session && setAsking(true)}
         />
       </header>
-      {session && <RoomView snapshot={session.snapshot} onGarderobe={() => setAsking(true)} />}
+      {session && (
+        <RoomView
+          snapshot={session.snapshot}
+          onArrive={(spot) => {
+            if (spot.kind === "garderobe") setAsking(true);
+          }}
+        />
+      )}
       <ChoiceDialog
         open={asking}
         question={ui["rom.finish-empty.question"]}

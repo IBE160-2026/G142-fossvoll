@@ -12,16 +12,20 @@ interface StationTagProps {
   /** Shared by several Exercises: a second tag edge shows 6 px behind it. */
   shared: boolean;
   style?: CSSProperties;
+  /** A tap, click or Enter: Buddy walks to the station. */
+  onActivate: () => void;
 }
 
 /**
  * A MachineStation tag: a cream, focusable button (≥ 44 px) with the number badge and the
- * Exercise. In Story 1.5 activating it only focuses it (the room pans to it); Story 1.6
- * makes Buddy walk there.
+ * Exercise. Activating it (tap, click or Enter) focuses it and walks Buddy there.
  */
-export function StationTag({ number, exercise, label, next, shared, style }: StationTagProps) {
-  // Safari does not focus a button on click; focusing it pans the camera.
-  const focus = (event: MouseEvent<HTMLButtonElement>) => event.currentTarget.focus();
+export function StationTag({ number, exercise, label, next, shared, style, onActivate }: StationTagProps) {
+  const activate = (event: MouseEvent<HTMLButtonElement>) => {
+    // Safari does not focus a button on click; focus keeps the tag the keyboard's place.
+    event.currentTarget.focus();
+    onActivate();
+  };
   return (
     <span className="station-tag-slot absolute" style={style} data-shared={shared || undefined}>
       {shared && <span className="station-tag-shared px-box px-outline" aria-hidden="true" />}
@@ -29,7 +33,7 @@ export function StationTag({ number, exercise, label, next, shared, style }: Sta
         type="button"
         aria-label={label}
         data-camera-target=""
-        onClick={focus}
+        onClick={activate}
         className="station-tag px-box px-outline px-drop relative flex min-h-(--machine-station-tag-min-height) items-center py-1 pr-3 pl-12 text-left"
       >
         {exercise}
