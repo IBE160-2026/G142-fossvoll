@@ -21,11 +21,6 @@
       "category": "zero-set",
       "text": "Helt greit, {name}. Noen dager blir det sånn – vi tar det neste gang!",
       "textNoName": "Helt greit. Noen dager blir det sånn – vi tar det neste gang!"
-    },
-    {
-      "id": "buddy.room-coming-soon",
-      "category": "room-coming-soon",
-      "text": "Treningsrommet bygges nå. Snart kan vi trene sammen!"
     }
   ]
 }

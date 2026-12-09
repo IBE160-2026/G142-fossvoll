@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
-import { BUDDY_LINE_CATEGORIES, content, format, GENERIC_SPRITE_ID, SEED_SPLIT_ID } from "./index";
+import { BUDDY_LINE_CATEGORIES, content, format, GENERIC_SPRITE_ID, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
 // Pictographic characters, flags and variation selectors (no emoji anywhere in content).
@@ -147,7 +147,9 @@ describe("Buddy lines", () => {
 
   it("has a line for every category Hjem and the coming stories use", () => {
     const categories = new Set(content.buddyLines.map((l) => l.category));
-    for (const c of ["greeting-happy", "set-logged", "rest", "zero-set", "room-coming-soon"]) expect(categories).toContain(c);
+    for (const c of BUDDY_LINE_CATEGORIES) expect(categories).toContain(c);
+    // Story 1.5 builds the Gym Room, so the temporary "room coming soon" line is gone.
+    expect(content.buddyLines.map((l) => l.id)).not.toContain("buddy.room-coming-soon");
   });
 });
 
@@ -163,5 +165,29 @@ describe("format", () => {
     expect(format("til nivå {level}", { level: 2 })).toBe("til nivå 2");
     expect(format("Hei, {name}!", {})).toBe("Hei, {name}!");
     expect(format("{constructor}", {})).toBe("{constructor}");
+  });
+});
+
+describe("spriteIdOf", () => {
+  it("gives the Equipment's own sprite", () => {
+    expect(spriteIdOf("equipment.squat-rack")).toBe("sprite.squat-rack");
+  });
+
+  it("falls back to the generic Apparat for unknown Equipment or a missing sprite", () => {
+    expect(spriteIdOf("equipment.rowing-machine")).toBe(GENERIC_SPRITE_ID);
+    const data = { equipment: [{ id: "equipment.x", name: "X", spriteId: "sprite.x" }], sprites: [] };
+    expect(spriteIdOf("equipment.x", data)).toBe(GENERIC_SPRITE_ID);
+  });
+});
+
+describe("Gym Room strings (Story 1.5)", () => {
+  it("have their placeholders", () => {
+    expect(format(ui["rom.progress"], { n: 1, total: 6 })).toBe("Øvelse 1 av 6");
+    expect(format(ui["rom.document-title"], { workout: "Helkropp A" })).toBe("Treningsrommet: Helkropp A");
+    expect(format(ui["rom.edge-chip"], { n: 5 })).toBe("5 til");
+    const name = format(ui["rom.tag.name"], { exercise: "Benkpress", n: 1, total: 6 });
+    expect(format(ui["rom.tag.next"], { name })).toBe("Benkpress, øvelse 1 av 6, neste");
+    expect(ui["rom.finish-empty.question"]).toBe("Avslutte uten å logge noe?");
+    expect(ui["rom.garderobe.name"]).toBe("Garderobe – avslutt økta");
   });
 });

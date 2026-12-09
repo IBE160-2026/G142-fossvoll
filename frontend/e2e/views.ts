@@ -23,6 +23,15 @@ export const VIEWS = [
   },
 ] as const;
 
+/**
+ * The Gym Room. Not in VIEWS: it needs an open Session (started from Hjem), else it
+ * replaces itself with Hjem. Its title carries the Workout name.
+ */
+export const ROOM_VIEW = {
+  path: "/rom",
+  title: (workout: string) => `${ui["rom.document-title"].replace("{workout}", workout)} – ${ui["app.name"]}`,
+} as const;
+
 const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** WCAG 2.2 AA violations on the page as it is now, one line each. */

@@ -162,7 +162,7 @@ test.describe("offline cold load", () => {
       .toBeGreaterThan(0);
   });
 
-  test("a service worker controls the page and precaches the five page routes", async ({ page }) => {
+  test("a service worker controls the page and precaches the six page routes", async ({ page }) => {
     await page.goto("/");
     await waitForServiceWorker(page);
     const cached = await page.evaluate(async () => {
@@ -172,7 +172,7 @@ test.describe("offline cold load", () => {
       }
       return urls;
     });
-    for (const path of ["/", "/plan", "/fremgang", "/buddy", "/komponenter"]) expect(cached).toContain(path);
+    for (const path of ["/", "/plan", "/fremgang", "/buddy", "/komponenter", "/rom"]) expect(cached).toContain(path);
     expect(cached.some((p) => p.endsWith(".woff2"))).toBe(true);
   });
 });
