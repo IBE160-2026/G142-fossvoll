@@ -26,7 +26,7 @@ Story 1.4 tar også med to ting fra før: testen for ButtonPrimary under 360 px 
 - Implementasjonen ble gjort av en subagent. Etterpå gikk tre reviewere gjennom diffen: blind-hunter, edge-case og verification-gap.
 
 ### Resultat
-- Commit `ab6b707` på `story/1-4-seed-content-hjem` (lokal, ikke pushet).
+- Commit `ab6b707` på `story/1-4-seed-content-hjem`. Grenen er pushet, og PR #8 er åpnet: https://github.com/IBE160-2026/G142-fossvoll/pull/8
 - Innhold:
   - `content/{exercises,equipment,splits,buddy}.nb.json`
   - en typet loader `frontend/src/content/` med innholdstester
