@@ -14,7 +14,7 @@ Bygge story 1.5 med `bmad-build`. START ØKT skal skrive `SessionStarted` med et
 - Arbeidsgang: subagenter (kartlegging, implementering og tre reviewere: blind hunter, edge case hunter og verification gap), deretter triage og patcher. Branch: `story/1-5-gym-room`.
 
 ### Resultat
-- **Commit:** `dd09a8e` (feat: start a Session and generate the Gym Room). Den er pushet til `origin/story/1-5-gym-room`, og PR #10 er åpnet: https://github.com/IBE160-2026/G142-fossvoll/pull/10
+- **Commit:** `dd09a8e` (feat: start a Session and generate the Gym Room). Den er pushet til `origin/story/1-5-gym-room`, og PR #10 er åpnet: https://github.com/IBE160-2026/G142-fossvoll/pull/10. CI var grønn, og PR #10 ble merget til `main` (merge-commit `d9145de`). Deploy til Railway fra `main` gikk grønt: alle fire jobbene lyktes. Røyktest i produksjon (https://proxy-production-9860eeb8.up.railway.app) ga 200 på `/`, `/rom` og `/api/health`, og `/rom` har tittelen «Treningsrommet – RepRoute».
 - **Innhold:** romstrenger i `content/ui.nb.json`. `buddy.room-coming-soon` er fjernet.
 - **rules:** `stations.ts`, `session.ts` (`openSession`, `toRotationHistory`) og `local-date.ts`, alle med Vitest.
 - **data:** `session.ts` med `startOrResumeSession`, `finishZeroSetSession`, `useOpenSession` og `useSessionEvents`.
@@ -34,7 +34,7 @@ Bygge story 1.5 med `bmad-build`. START ØKT skal skrive `SessionStarted` med et
     - art for hver sprite
   - 4 er utsatt til `deferred-work.md`. Resten er avvist med begrunnelse i Review Triage Log i specen.
 - **Verifisert:** lint og tsc er rene, Vitest 178/178 og Playwright 92/92 mot en nybygd `docker compose`.
-- Story 1.5 har status `review` i `sprint-status.yaml`. Den settes til `done` etter deploy.
+- Story 1.5 er satt til `done` i `sprint-status.yaml` etter deploy, på brukerens beskjed, via branchen `chore/story-1-5-done`. Telefontesten står fortsatt som åpent punkt.
 - Punktet fra 1.4 om room-coming-soon og `deviceSettings` er løst.
 
 ### Åpne punkter
