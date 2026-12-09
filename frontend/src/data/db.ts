@@ -19,12 +19,58 @@ export interface EditableRecord {
 /** A record's own fields, without the envelope. */
 export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>;
 
-/** Editable record types that go into the outbox. Later stories add Set, Workout, Split. */
-export type EditableType = "UserSettings";
+/** Editable record types that go into the outbox. Story 1.7 adds Set. */
+export type EditableType = "UserSettings" | "Split" | "Workout";
+
+/** Immutable event types. Story 1.5 adds SessionStarted and SessionFinished. */
+export type EventType = "SplitChosen";
+
+/** What an outbox entry carries: an editable record or an event. */
+export type OutboxType = EditableType | EventType;
 
 export interface UserSettings extends EditableRecord {
   /** IANA time zone, e.g. "Europe/Oslo". */
   timeZone: string;
+  /** The Split the rotation runs on; unset until the plan is seeded (or chosen in Epic 2). */
+  activeSplitId?: string;
+}
+
+/** A training plan: an ordered set of Workouts (`Workout.splitId`). */
+export interface Split extends EditableRecord {
+  /** The content template it was made from, e.g. `split.full-body-ab`. */
+  templateId: string;
+}
+
+/** One planned Exercise in a Workout: content ids and counts only, never copied text. */
+export interface WorkoutExercise {
+  exerciseId: string;
+  plannedSets: number;
+}
+
+export interface Workout extends EditableRecord {
+  splitId: string;
+  /** The content template it was made from, e.g. `workout.full-body-a` (gives its name). */
+  templateId: string;
+  /** Rotation order within the Split, from 0. */
+  position: number;
+  exercises: WorkoutExercise[];
+}
+
+/** Data of each event type. */
+export interface EventDataMap {
+  SplitChosen: { splitId: string; templateId: string };
+}
+
+/** An immutable event: written once, never changed or deleted. */
+export interface EventRecord<T extends EventType = EventType> {
+  /** UUIDv7. */
+  id: string;
+  type: T;
+  /** UTC ISO 8601. */
+  occurredAt: string;
+  deviceId: string;
+  schemaVersion: number;
+  data: EventDataMap[T];
 }
 
 /**
@@ -35,10 +81,12 @@ export interface OutboxEntry {
   /** Auto-increment order of writes on this device. */
   seq?: number;
   id: string;
-  type: EditableType;
+  type: OutboxType;
   schemaVersion: number;
+  /** For an event: its `occurredAt`. */
   updatedAt: string;
   deviceId: string;
+  /** Always null for an event. */
   deletedAt: string | null;
   data: Record<string, unknown>;
 }
@@ -53,6 +101,9 @@ export class RepRouteDb extends Dexie {
   userSettings!: Table<UserSettings, string>;
   outbox!: Table<OutboxEntry, number>;
   deviceSettings!: Table<DeviceSettingRow, string>;
+  splits!: Table<Split, string>;
+  workouts!: Table<Workout, string>;
+  events!: Table<EventRecord, string>;
 
   constructor() {
     super("reproute");
@@ -60,6 +111,12 @@ export class RepRouteDb extends Dexie {
       userSettings: "id",
       outbox: "++seq, id",
       deviceSettings: "key",
+    });
+    // v2 (Story 1.4): the plan and the event log. Earlier tables carry over unchanged.
+    this.version(2).stores({
+      splits: "id",
+      workouts: "id, splitId",
+      events: "id, type",
     });
   }
 }

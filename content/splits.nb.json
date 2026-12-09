@@ -1,0 +1,34 @@
+{
+  "splits": [
+    {
+      "id": "split.full-body-ab",
+      "name": "Helkropp A/B",
+      "workouts": [
+        {
+          "id": "workout.full-body-a",
+          "name": "Helkropp A",
+          "exercises": [
+            { "exerciseId": "exercise.bench-press-barbell", "plannedSets": 3 },
+            { "exerciseId": "exercise.squat-barbell", "plannedSets": 3 },
+            { "exerciseId": "exercise.shoulder-press-barbell", "plannedSets": 3 },
+            { "exerciseId": "exercise.biceps-curl-dumbbell", "plannedSets": 3 },
+            { "exerciseId": "exercise.lat-pulldown-machine", "plannedSets": 3 },
+            { "exerciseId": "exercise.triceps-pushdown-cable", "plannedSets": 3 }
+          ]
+        },
+        {
+          "id": "workout.full-body-b",
+          "name": "Helkropp B",
+          "exercises": [
+            { "exerciseId": "exercise.squat-barbell", "plannedSets": 3 },
+            { "exerciseId": "exercise.lat-pulldown-machine", "plannedSets": 3 },
+            { "exerciseId": "exercise.bench-press-barbell", "plannedSets": 3 },
+            { "exerciseId": "exercise.triceps-pushdown-cable", "plannedSets": 3 },
+            { "exerciseId": "exercise.shoulder-press-barbell", "plannedSets": 3 },
+            { "exerciseId": "exercise.biceps-curl-dumbbell", "plannedSets": 3 }
+          ]
+        }
+      ]
+    }
+  ]
+}

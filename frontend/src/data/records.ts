@@ -4,6 +4,13 @@ import { db, SCHEMA_VERSION, type EditableRecord, type EditableType, type Record
 import { getDeviceId } from "./device";
 import { appendOutbox, toOutboxEntry } from "./outbox";
 
+/** A record's own fields, without the envelope (`id`, `updatedAt`, `deviceId`, …). */
+export function recordData<T extends EditableRecord>(record: T): RecordData<T> {
+  const data: Partial<T> = { ...record };
+  for (const key of ["id", "updatedAt", "deviceId", "deletedAt", "schemaVersion"] as const) delete data[key];
+  return data as RecordData<T>;
+}
+
 interface WriteEditableOptions<T extends EditableRecord> {
   table: Table<T, string>;
   type: EditableType;

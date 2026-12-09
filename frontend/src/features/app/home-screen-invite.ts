@@ -1,26 +1,28 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import ui from "@content/ui.nb.json";
 import { setDeviceSetting, useDeviceSetting } from "@/data/device-settings";
-import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
-import { SpeechBox } from "@/features/kit/SpeechBox";
 import { shouldInviteToHomeScreen } from "./platform";
 
 const noSubscribe = () => () => {};
 const never = () => false;
 
+export interface HomeScreenInvite {
+  /** `pending` while the dismissal flag loads, so a dismissed invite never flashes. */
+  state: "pending" | "show" | "hidden";
+  /** "Ok": hides it for good on this device and moves focus to the view's `<h1>`. */
+  dismiss: () => Promise<void>;
+}
+
 /**
  * Buddy invites iPhone Safari users (not running from the Home Screen) to add the app to
- * the Home Screen, once: "Ok" hides it for good on this device.
+ * the Home Screen, once. Hjem shows it in its one Speech box, in place of the greeting.
  */
-export function HomeScreenInvite() {
+export function useHomeScreenInvite(): HomeScreenInvite {
   const eligible = useSyncExternalStore(noSubscribe, shouldInviteToHomeScreen, never);
-  // undefined while loading: wait, so a dismissed invite never flashes.
   const dismissed = useDeviceSetting("homeScreenInviteDismissed");
   // Hides it for this page view even if storing the dismissal fails.
   const [hidden, setHidden] = useState(false);
-  if (!eligible || hidden || dismissed === undefined || dismissed === true) return null;
 
   const dismiss = async () => {
     try {
@@ -33,10 +35,9 @@ export function HomeScreenInvite() {
     }
   };
 
-  return (
-    <SpeechBox
-      pages={[ui["install.invite"]]}
-      actions={<ButtonSecondary onClick={() => void dismiss()}>{ui["install.ok"]}</ButtonSecondary>}
-    />
-  );
+  let state: HomeScreenInvite["state"];
+  if (!eligible || hidden || dismissed === true) state = "hidden";
+  else if (dismissed === undefined) state = "pending";
+  else state = "show";
+  return { state, dismiss };
 }

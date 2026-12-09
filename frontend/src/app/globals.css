@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 @import "../features/kit/kit.css";
+@import "../features/hjem/hjem.css";
 
 /* ---------------------------------------------------------------------------
    Pikselstua depth: outline, bevel, inset line, drop, pressed, focus halo.
