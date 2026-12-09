@@ -7,7 +7,6 @@ const line = (category: string) => {
   return "textNoName" in found && found.textNoName ? found.textNoName : found.text;
 };
 const GREETING = line("greeting-happy");
-const ROOM_COMING_SOON = line("room-coming-soon");
 const NEXT_A = ui["hjem.next"].replace("{workout}", "Helkropp A");
 
 const startButton = (page: Page) => page.getByRole("button", { name: new RegExp(ui["hjem.start"], "i") });
@@ -97,29 +96,6 @@ test.describe("Hjem on a 375 × 812 phone", () => {
 
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
-  });
-
-  test("START ØKT: Buddy says the room is being built, announced once", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByText(GREETING)).toBeVisible();
-    await page.evaluate(() => {
-      const w = window as unknown as { statuses: string[] };
-      w.statuses = [];
-      const status = document.querySelector('[role="status"]')!;
-      new MutationObserver(() => {
-        const text = status.textContent ?? "";
-        if (text) w.statuses.push(text);
-      }).observe(status, { childList: true, characterData: true, subtree: true });
-    });
-    await startButton(page).click();
-    await expect(page.getByRole("main").getByText(ROOM_COMING_SOON)).toBeVisible();
-    await expect(page.getByText(GREETING)).toHaveCount(0);
-    await expect(page.getByRole("status")).toHaveText(ROOM_COMING_SOON);
-    await expect
-      .poll(() => page.evaluate(() => (window as unknown as { statuses: string[] }).statuses))
-      .toEqual([ROOM_COMING_SOON]);
-    // Still on Hjem: no Session, no Gym Room yet.
-    await expect(page).toHaveURL(/\/$/);
   });
 });
 
@@ -233,6 +209,8 @@ test.describe("reflow and motion", () => {
     await page.goto("/");
     const strip = buddyImage(page).locator("svg");
     expect(await strip.evaluate((el) => getComputedStyle(el).animationName)).toBe("buddy-idle");
+    // One frame of the strip at Hjem's 6×.
+    expect(await strip.evaluate((el) => getComputedStyle(el).getPropertyValue("--buddy-frame").trim())).toBe("144px");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();

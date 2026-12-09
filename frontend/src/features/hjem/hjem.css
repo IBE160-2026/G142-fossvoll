@@ -12,11 +12,11 @@
     --room-scene-sky: var(--room-scene-sky-night);
   }
 
-  /* Strip of three 144 px frames: open, breathe, blink. 0.4 s per breathe frame, and one
-     0.2 s blink on the open frame every 4 s. Stepped, so it never tweens. The global
-     reduced-motion rule stops it on the open frame. */
+  /* Strip of three frames (144 px each on Hjem; Buddy sets --buddy-frame for his scale):
+     open, breathe, blink. 0.4 s per breathe frame, and one 0.2 s blink on the open frame
+     every 4 s. Stepped, so it never tweens. The global reduced-motion rule stops it on the
+     open frame. */
   .buddy-idle {
-    --buddy-frame: var(--spacing-buddy-dashboard-width);
     animation: buddy-idle 4s steps(1, end) infinite;
   }
 }

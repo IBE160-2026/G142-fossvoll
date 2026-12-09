@@ -21,3 +21,15 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-4-seed-content-and-a-hjem-with-buddy-and-start-okt.md`
   summary: The Hjem "200 % text" e2e check uses CSS `zoom: 2`, which scales the whole layout, so text-only overflow (WCAG 1.4.4) in the HUD row ("XP" + "til nivå 2") and the caption strip is unverified.
   evidence: Unverified (would be medium). Settle it with a run at 320 px with a root `font-size: 200%` (or browser text zoom), checking for clipping and horizontal scroll in the HUD and caption strip.
+- source_spec: `.docs/implementation-artifacts/spec-1-5-start-a-session-and-generate-the-gym-room.md`
+  summary: The sync contract conflicts with AR-14. `SessionFinished.id` equals the Session id, but AD-7/AR-19 and the spine store events in one `records` table and keep the "LWW winner per id", so a Session's start and finish would collide on the server.
+  evidence: Pre-existing in the planning docs. The client now keys `events` by `[type+id]` (Story 1.5). Before Epic 6, decide in the architecture whether to key records and outbox merges by `(type, id)`, or to give `SessionFinished` its own id plus a `sessionId`.
+- source_spec: `.docs/implementation-artifacts/spec-1-5-start-a-session-and-generate-the-gym-room.md`
+  summary: The Gym Room's "200 % text" e2e uses CSS `zoom: 2`, so text-only enlargement of the staggered tags (fixed 52 px row offset) and the header is unverified.
+  evidence: Unverified (would be medium). Settle it with a 320 px run at root `font-size: 200%` in `/rom`, checking for overlapping tags, clipping and sideways scroll.
+- source_spec: `.docs/implementation-artifacts/spec-1-5-start-a-session-and-generate-the-gym-room.md`
+  summary: Nothing measures START ØKT → room navigation against the 100 ms budget. The start waits for `getDeviceId()` and the rw transaction before `router.push`.
+  evidence: Unverified (would be medium). Settle it by timing the tap on a real mid-range phone (Performance panel or a `performance.now()` mark around `start()`).
+- source_spec: `.docs/implementation-artifacts/spec-1-5-start-a-session-and-generate-the-gym-room.md`
+  summary: A tab still on the old code while another tab upgrades IndexedDB (v2 → v4) may fail its writes or block the upgrade.
+  evidence: Unverified (would be medium). This applies to every schema bump. Settle it with a two-tab Playwright upgrade test; if it fails, add a Dexie `versionchange` handler that closes the DB and reloads.

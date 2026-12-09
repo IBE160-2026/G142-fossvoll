@@ -41,7 +41,7 @@ export interface SplitTemplate {
 }
 
 /** Every Buddy line category (content.test.ts checks the JSON against it). */
-export const BUDDY_LINE_CATEGORIES = ["greeting-happy", "set-logged", "rest", "zero-set", "room-coming-soon"] as const;
+export const BUDDY_LINE_CATEGORIES = ["greeting-happy", "set-logged", "rest", "zero-set"] as const;
 
 export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];
 
@@ -81,4 +81,13 @@ export function format(template: string, values: Record<string, string | number>
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
     Object.hasOwn(values, key) ? String(values[key]) : match,
   );
+}
+
+/**
+ * The sprite id for an Equipment type: its own when both it and its sprite are in the
+ * content, else the generic "Apparat" sprite.
+ */
+export function spriteIdOf(equipmentId: string, data: Pick<Content, "equipment" | "sprites"> = content): string {
+  const spriteId = data.equipment.find((e) => e.id === equipmentId)?.spriteId;
+  return spriteId && data.sprites.some((s) => s.id === spriteId) ? spriteId : GENERIC_SPRITE_ID;
 }

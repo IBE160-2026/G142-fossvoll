@@ -1,4 +1,5 @@
 import { Dexie, type Table } from "dexie";
+import type { SessionFinish, SessionSnapshot } from "@/rules/session";
 
 /** Schema version stamped on every record and outbox entry. */
 export const SCHEMA_VERSION = 1;
@@ -22,8 +23,8 @@ export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>
 /** Editable record types that go into the outbox. Story 1.7 adds Set. */
 export type EditableType = "UserSettings" | "Split" | "Workout";
 
-/** Immutable event types. Story 1.5 adds SessionStarted and SessionFinished. */
-export type EventType = "SplitChosen";
+/** Immutable event types. */
+export type EventType = "SplitChosen" | "SessionStarted" | "SessionFinished";
 
 /** What an outbox entry carries: an editable record or an event. */
 export type OutboxType = EditableType | EventType;
@@ -59,11 +60,15 @@ export interface Workout extends EditableRecord {
 /** Data of each event type. */
 export interface EventDataMap {
   SplitChosen: { splitId: string; templateId: string };
+  /** The immutable snapshot of the Workout the Session runs. Its event id is the Session id. */
+  SessionStarted: SessionSnapshot;
+  /** The frozen finish. Its event id equals the Session id; a second one is rejected. */
+  SessionFinished: SessionFinish;
 }
 
 /** An immutable event: written once, never changed or deleted. */
 export interface EventRecord<T extends EventType = EventType> {
-  /** UUIDv7. */
+  /** UUIDv7. Unique per type: a `SessionFinished` reuses its Session's id. */
   id: string;
   type: T;
   /** UTC ISO 8601. */
@@ -103,7 +108,8 @@ export class RepRouteDb extends Dexie {
   deviceSettings!: Table<DeviceSettingRow, string>;
   splits!: Table<Split, string>;
   workouts!: Table<Workout, string>;
-  events!: Table<EventRecord, string>;
+  /** Keyed by `[type+id]`: a Session's start and finish share its id. */
+  events!: Table<EventRecord, [EventType, string]>;
 
   constructor() {
     super("reproute");
@@ -118,6 +124,20 @@ export class RepRouteDb extends Dexie {
       workouts: "id, splitId",
       events: "id, type",
     });
+    // v3 + v4 (Story 1.5): `SessionFinished.id` equals its Session's (`SessionStarted`) id,
+    // so events are keyed by [type+id] instead of id. IndexedDB cannot change a primary key
+    // in place: v3 moves the log aside, v4 recreates `events` and moves it back. A fresh
+    // install creates v4 directly; an upgrade runs both steps in one version change.
+    this.version(3)
+      .stores({ events: null, eventsMove: "[type+id]" })
+      .upgrade(async (tx) => {
+        await tx.table("eventsMove").bulkAdd(await tx.table("events").toArray());
+      });
+    this.version(4)
+      .stores({ eventsMove: null, events: "[type+id], id, type" })
+      .upgrade(async (tx) => {
+        await tx.table("events").bulkAdd(await tx.table("eventsMove").toArray());
+      });
   }
 }
 

@@ -3,7 +3,7 @@ import { Dexie } from "dexie";
 import { describe, expect, it } from "vitest";
 import { db } from "./db";
 
-describe("schema v2 upgrade", () => {
+describe("schema upgrades", () => {
   it("keeps a Story 1.3 (v1) database and adds splits, workouts and events", async () => {
     db.close();
     await Dexie.delete("reproute");
@@ -14,11 +14,46 @@ describe("schema v2 upgrade", () => {
     v1.close();
 
     await db.open();
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(4);
     expect((await db.userSettings.get("user-settings"))?.timeZone).toBe("Europe/Oslo");
     expect(await db.outbox.count()).toBe(1);
     expect(await db.splits.count()).toBe(0);
+    expect(await db.events.count()).toBe(0);
     expect(db.workouts.schema.indexes.map((i) => i.name)).toEqual(["splitId"]);
-    expect(db.events.schema.indexes.map((i) => i.name)).toEqual(["type"]);
+  });
+
+  it("moves a Story 1.4 (v2) event log to the [type+id] key, keeping every event", async () => {
+    db.close();
+    await Dexie.delete("reproute");
+    const v2 = new Dexie("reproute");
+    v2.version(1).stores({ userSettings: "id", outbox: "++seq, id", deviceSettings: "key" });
+    v2.version(2).stores({ splits: "id", workouts: "id, splitId", events: "id, type" });
+    const chosen = {
+      id: "0193a000-0000-7000-8000-000000000001",
+      type: "SplitChosen",
+      occurredAt: "2026-12-09T18:00:00.000Z",
+      deviceId: "device",
+      schemaVersion: 1,
+      data: { splitId: "split-1", templateId: "split.full-body-ab" },
+    };
+    await v2.table("events").add(chosen);
+    await v2.table("splits").put({ id: "split-1", templateId: "split.full-body-ab" });
+    v2.close();
+
+    await db.open();
+    expect(db.verno).toBe(4);
+    expect(db.events.schema.primKey.keyPath).toEqual(["type", "id"]);
+    expect(db.events.schema.indexes.map((i) => i.name).sort()).toEqual(["id", "type"]);
+    expect(db.tables.map((t) => t.name)).not.toContain("eventsMove");
+    expect(await db.events.toArray()).toEqual([chosen]);
+    expect(await db.events.get(["SplitChosen", chosen.id])).toEqual(chosen);
+    expect(await db.splits.count()).toBe(1);
+
+    // A Session's start and finish can now share its id.
+    const sessionId = "0193a000-0000-7000-8000-000000000002";
+    await db.events.add({ ...chosen, id: sessionId, type: "SessionStarted" } as never);
+    await db.events.add({ ...chosen, id: sessionId, type: "SessionFinished" } as never);
+    expect(await db.events.where("id").equals(sessionId).count()).toBe(2);
+    await expect(db.events.add({ ...chosen, id: sessionId, type: "SessionFinished" } as never)).rejects.toThrow();
   });
 });

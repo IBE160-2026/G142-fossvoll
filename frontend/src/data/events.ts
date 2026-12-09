@@ -7,16 +7,19 @@ import { appendOutbox, eventOutboxEntry } from "./outbox";
  * Appends one immutable event and its outbox entry in one `rw` transaction. Called inside
  * the caller's own transaction it joins it (that scope must include `events`, `outbox` and
  * `deviceSettings`), so the event commits or rolls back with the caller's other writes.
+ * `id` defaults to a new UUIDv7; a `SessionFinished` passes its Session's id. An event of
+ * the same type and id already stored makes it reject (nothing is written).
  */
 export async function appendEvent<T extends EventType>(
   type: T,
   data: EventDataMap[T],
   occurredAt: string = new Date().toISOString(),
+  id: string = uuidv7(),
 ): Promise<EventRecord<T>> {
   const deviceId = await getDeviceId();
   return db.transaction("rw", db.events, db.outbox, async () => {
     const event: EventRecord<T> = {
-      id: uuidv7(),
+      id,
       type,
       occurredAt,
       deviceId,

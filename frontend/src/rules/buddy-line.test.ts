@@ -30,8 +30,5 @@ describe("buddyLine", () => {
 
   it("gives the reviewed Hjem greeting", () => {
     expect(buddyLine(content.buddyLines, "greeting-happy")).toBe("Hei! Klar for en økt sammen?");
-    expect(buddyLine(content.buddyLines, "room-coming-soon")).toBe(
-      "Treningsrommet bygges nå. Snart kan vi trene sammen!",
-    );
   });
 });

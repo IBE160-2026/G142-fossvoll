@@ -179,7 +179,7 @@ describe("loadPlan", () => {
 describe("appendEvent", () => {
   it("writes the event and its outbox entry with occurredAt as updatedAt", async () => {
     const event = await appendEvent("SplitChosen", { splitId: "s", templateId: SEED_SPLIT_ID }, "2026-12-09T10:00:00.000Z");
-    expect(await db.events.get(event.id)).toEqual(event);
+    expect(await db.events.get(["SplitChosen", event.id])).toEqual(event);
     expect(await listOutbox()).toEqual([
       expect.objectContaining({ id: event.id, type: "SplitChosen", updatedAt: "2026-12-09T10:00:00.000Z", deletedAt: null }),
     ]);
