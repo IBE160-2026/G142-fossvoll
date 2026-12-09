@@ -27,6 +27,7 @@ Story 1.4 tar også med to ting fra før: testen for ButtonPrimary under 360 px 
 
 ### Resultat
 - Commit `ab6b707` på `story/1-4-seed-content-hjem`. Grenen er pushet, og PR #8 er åpnet: https://github.com/IBE160-2026/G142-fossvoll/pull/8
+- PR #8 ble merget til `main` (merge-commit `7eb0e01`) etter grønn CI. CI-kjøringen på `main` og «Deploy to Railway» ble grønne, og produksjon serverer den nye Hjem (HTML-en har HUD, «Buddy, glad» og «Start økt»). Story 1.4 er satt til `done` på grenen `chore/story-1-4-done` (`238f55b`) etter deploy. Brukeren valgte å gjøre det uten telefontesten først.
 - Innhold:
   - `content/{exercises,equipment,splits,buddy}.nb.json`
   - en typet loader `frontend/src/content/` med innholdstester
@@ -51,6 +52,6 @@ Story 1.4 tar også med to ting fra før: testen for ButtonPrimary under 360 px 
 - Lukket punkt fra 2026-12-08: testen for at ButtonPrimary faller tilbake til pixel-label under 360 px. Den er nå i `hjem.spec.ts` (20 px ved 320 og 375 px, 30 px ved 1280 px).
 
 ### Åpne punkter
-- Test Hjem på telefonen etter deploy: START ØKT og «Neste: Helkropp A» skal synes uten scrolling, Buddy skal puste og blunke, og himmelen skal skifte om kvelden og natten. Sett så story 1.4 til `done`.
+- Test Hjem på telefonen (storyen står allerede som `done`): START ØKT og «Neste: Helkropp A» skal synes uten scrolling, Buddy skal puste og blunke, og himmelen skal skifte om kvelden og natten.
 - Sjekk 200 % tekststørrelse (bare tekst, ikke zoom) på 320 px: HUD-raden og bildeteksten «Neste:» må ikke klippes (står i `deferred-work.md`).
 - Story 1.5: bytt ut den midlertidige START ØKT-replikken (`buddy.room-coming-soon`) med selve rommet. Husk også at transaksjoner som kaller `appendEvent`, må ta med `deviceSettings`.
