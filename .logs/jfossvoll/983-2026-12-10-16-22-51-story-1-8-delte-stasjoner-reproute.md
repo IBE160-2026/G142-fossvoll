@@ -1,0 +1,32 @@
+# Story 1.8: Delte stasjoner og fremdrift i rommet (RepRoute)
+
+## 2026-12-10 kl. 16:22 — jfossvoll
+
+### Oppgave
+Implementere specen for story 1.8 (som subagent i `bmad-build`). Rommet skal følge de loggede settene: hvilken øvelse hver tagg viser, taggens tilstand (ferdig/neste/senere), hvor NESTE står, «Øvelse n av N» og Edge chips. På en delt stasjon skal arket tilby «Bytt til <øvelse>».
+
+### Plan
+- Spec: [spec-1-8-shared-stations-and-room-progress.md](../../.docs/implementation-artifacts/spec-1-8-shared-stations-and-room-progress.md). Fiksing av sett (pip-dialog, endre og slette) er flyttet til story 1.8b.
+- Rene regler i `rules/stations.ts` først, med enhetstester. Deretter rommet (tagger, NESTE, Edge chips) og så arket (Bytt til, gjenopptak på øvelsen til det nyeste settet, dokket panel når alt er ferdig). Til slutt e2e.
+
+### Resultat
+- **Regler** (`frontend/src/rules/stations.ts`): `exerciseDone`, `stationDone`, `nextExercise`, `exerciseState`, `stationState`, `notDoneCount`. I tillegg tar `sessionProgress(snapshot, sets)` og `stationCurrentExercise(station, sets, activeId?)` nå imot settene. En øvelse er ferdig når antall levende sett ≥ planlagte sett.
+- **Rom:**
+  - `RoomView` tar imot `sets` og `active`, og taggnavnet får tilstand per øvelse (", ferdig" / ", neste").
+  - `StationTag` har `state`: en ferdig tagg er mint, med ✓ i merket.
+  - NESTE står over Garderoben når alt er ferdig.
+  - Edge chips teller bare øvelser som ikke er ferdige, og hopper over ferdige stasjoner. `stationPastEdge` har fått `eligible`.
+- **Ark:**
+  - `RomScreen` har `exerciseId` i det åpne arket og en ny `handleSwitch`.
+  - `LoggingSheet` viser «Bytt til …»-knapper (som tekstlenke med ▶ og minst 44 px).
+  - Når alt er ferdig sier toppfeltet «Alle øvelsene er ferdige». Det dokkede panelet viser «Garderobe» og «Gå til garderoben når du er ferdig».
+- **Avvik fra specen:** NESTE over Garderoben ble helt skjult bak skiltet «GARDEROBE · FERDIG». Den henger nå under skiltet (skiltet måles) og tegnes bak Buddy. Avviket er beskrevet i specens Implementation Notes.
+- **Tester:**
+  - Ny `frontend/e2e/stations.spec.ts` med 9 tester. Den dekker matrisen, tastatur-AC-en (18 sett via tagger og Bytt til), axe på en ferdig tagg og 320 px.
+  - Nye hjelpere i `e2e/room.ts`: `seedSets`, `openSessionId` og `EXERCISES_A`.
+- **Verifisert:** lint, `tsc`, Vitest (261 tester) og Playwright mot ny Docker-stack (138 tester). Alt grønt. Jeg sjekket også skjermbilder ved 375, 812 × 375 og 1280.
+- Koden er ikke committet. Det gjør brukeren eller `bmad-build`.
+
+### Åpne punkter
+- Tekstgjennomgang: «Alle øvelsene er ferdige», «Garderobe» og «Gå til garderoben når du er ferdig» er flagget for copy review i specen.
+- Ved 2× (liggende telefon) dekker Buddy deler av NESTE-markøren når han står i Garderoben. Det er bare pynt, men bør vurderes visuelt på ekte telefon.
