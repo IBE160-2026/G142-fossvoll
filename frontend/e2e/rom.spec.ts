@@ -1,120 +1,31 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+  backButton,
+  buddy,
+  buddyFrame,
+  buddySlot,
+  cameraOffset,
+  dialog,
+  edgeChip,
+  garderobe,
+  joystick,
+  joystickCentre,
+  NEXT_A,
+  PROGRESS_1,
+  recordWalks,
+  room,
+  scrollsSideways,
+  startButton,
+  startSession,
+  tag,
+  TAGS_A,
+  touchDrag,
+  waitForAppStart,
+  waitForArrival,
+  waitForServiceWorker,
+  walkLog,
+} from "./room";
 import { axeViolations, ROOM_VIEW, smallControls, ui } from "./views";
-
-const NEXT_A = ui["hjem.next"].replace("{workout}", "Helkropp A");
-const PROGRESS_1 = ui["rom.progress"].replace("{n}", "1").replace("{total}", "6");
-
-/** The tags' accessible names for Helkropp A, in station order. */
-const TAGS_A = [
-  "Benkpress, øvelse 1 av 6, neste",
-  "Knebøy, øvelse 2 av 6. Knebøystativ, også Skulderpress",
-  "Bicepscurl, øvelse 4 av 6",
-  "Nedtrekk, øvelse 5 av 6",
-  "Triceps pushdown, øvelse 6 av 6",
-];
-
-const startButton = (page: Page) => page.getByRole("button", { name: new RegExp(ui["hjem.start"], "i") });
-const backButton = (page: Page) => page.getByRole("button", { name: ui["a11y.back"], exact: true });
-const garderobe = (page: Page) => page.getByRole("button", { name: ui["rom.garderobe.name"], exact: true });
-const tag = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const dialog = (page: Page) => page.getByRole("dialog", { name: ui["rom.finish-empty.question"] });
-const edgeChip = (page: Page) => page.locator(".edge-chip");
-const buddy = (page: Page) => page.getByRole("img", { name: ui["buddy.a11y.happy"], exact: true });
-const room = (page: Page) => page.locator(".room-viewport");
-const joystick = (page: Page) => page.locator(".joystick");
-
-/** Room slots are 56 art px wide: the door is slot 0, the stations 1–5, the Garderobe 6. */
-const SLOT_ART_WIDTH = 56;
-
-/**
- * Where Buddy's centre is, in slots from the room's start (5.5 = centred in the cable
- * station's slot). Mirroring him does not change his box.
- */
-async function buddySlot(page: Page, scale = 3): Promise<number> {
-  const [body, world] = await Promise.all([buddy(page).boundingBox(), page.locator(".room-world").boundingBox()]);
-  return (body!.x + body!.width / 2 - world!.x) / (SLOT_ART_WIDTH * scale);
-}
-
-/** The camera offset (CSS px) the room is drawn at. */
-const cameraOffset = (page: Page) =>
-  page.locator(".room-world").evaluate((el) => 0 - new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
-
-/** Waits for Buddy to finish a tap-to-walk (the room drops its walk target). */
-async function waitForArrival(page: Page) {
-  await expect(room(page)).not.toHaveAttribute("data-walk-target");
-}
-
-/**
- * Logs, in the page, each click and each change of the room's walk target with its
- * `performance.now()` time ("" when Buddy arrives).
- */
-async function recordWalks(page: Page) {
-  await page.evaluate(() => {
-    const viewport = document.querySelector(".room-viewport")!;
-    const log: [number, string][] = [];
-    (window as unknown as { walkLog: typeof log }).walkLog = log;
-    new MutationObserver(() =>
-      log.push([performance.now(), viewport.getAttribute("data-walk-target") ?? ""]),
-    ).observe(viewport, { attributeFilter: ["data-walk-target"] });
-    document.addEventListener("click", () => log.push([performance.now(), "click"]), true);
-  });
-}
-const walkLog = (page: Page) => page.evaluate(() => (window as unknown as { walkLog: [number, string][] }).walkLog);
-
-/** A real touch drag (pointer type "touch") from one point to another, held for `holdMs`. */
-async function touchDrag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, holdMs: number) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [to] });
-  await page.waitForTimeout(holdMs);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await cdp.detach();
-}
-
-/** The Joystick's centre in the viewport. */
-async function joystickCentre(page: Page) {
-  const box = (await joystick(page).boundingBox())!;
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-/** The width of one frame of Buddy's idle strip, set for his scale. */
-const buddyFrame = (page: Page) =>
-  page
-    .getByRole("img", { name: ui["buddy.a11y.happy"], exact: true })
-    .locator(".buddy-idle")
-    .evaluate((el) => getComputedStyle(el).getPropertyValue("--buddy-frame").trim());
-
-async function waitForAppStart(page: Page) {
-  await expect(page.locator("html")).toHaveAttribute("data-app-started", "true");
-}
-
-/** Waits until the service worker has installed (precache done) and controls the page. */
-async function waitForServiceWorker(page: Page) {
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (navigator.serviceWorker.controller) return;
-    await new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }));
-  });
-}
-
-/** Fresh install → Hjem → START ØKT → the Gym Room. */
-async function startSession(page: Page) {
-  await page.goto("/");
-  await waitForAppStart(page);
-  await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
-  await startButton(page).click();
-  await expect(page).toHaveURL(/\/rom$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Helkropp A" })).toBeVisible();
-}
-
-/** Whether the page can scroll sideways (robust under CSS zoom). */
-const scrollsSideways = (page: Page) =>
-  page.evaluate(() => {
-    window.scrollTo(10_000, window.scrollY);
-    const x = window.scrollX;
-    window.scrollTo(0, window.scrollY);
-    return x > 0;
-  });
 
 /** The Session events, straight from IndexedDB. */
 const readSessionEvents = (page: Page) =>
@@ -343,13 +254,14 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await expect(page.locator(".room-edge-fade-start")).toHaveCount(1);
     expect(await scrollsSideways(page)).toBe(false);
 
-    // Back to the first tag: the camera pans back; Enter walks Buddy there and keeps the focus.
+    // Back to the first tag: the camera pans back; Enter walks Buddy there, and on arrival
+    // the Logging sheet opens with focus on its title (Story 1.7).
     await tag(page, TAGS_A[0]).focus();
     await expect(tag(page, TAGS_A[0])).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Enter");
     await waitForArrival(page);
     expect(await buddySlot(page)).toBeCloseTo(1.5);
-    await expect(tag(page, TAGS_A[0])).toBeFocused();
+    await expect(page.getByRole("heading", { level: 2, name: "Benkpress" })).toBeFocused();
     // Centred on Buddy at the bench: the rack is in view too, 3 Exercises are past the end.
     await expect(page.locator(".edge-chip-end")).toHaveText("3 til");
     await expect(dialog(page)).toBeHidden();
@@ -444,23 +356,26 @@ test("a failed start write stores nothing and stays on Hjem; the next tap opens 
   expect((await readSessionEvents(page)).events).toHaveLength(1);
 });
 
-test("at 1280 px the whole room fits: no Edge chip", async ({ page }) => {
+test("at 1280 px the room sits beside the docked 360 px panel; the camera shows the rest", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await startSession(page);
   await expect(page.locator(".station-tag")).toHaveCount(5);
-  for (const name of TAGS_A) await expect(tag(page, name)).toBeInViewport({ ratio: 1 });
-  await expect(garderobe(page)).toBeInViewport({ ratio: 1 });
-  await expect(edgeChip(page)).toHaveCount(0);
+  // The 1176 px room in a 920 px view: the cable station is past the end edge.
+  expect(await room(page).evaluate((el) => el.clientWidth)).toBe(1280 - 360);
+  for (const name of TAGS_A.slice(0, 4)) await expect(tag(page, name)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".edge-chip-end")).toHaveText("1 til");
   // A mouse only: no Joystick. A click on a tag focuses it and walks Buddy there.
   await expect(joystick(page)).toHaveCount(0);
   await tag(page, TAGS_A[3]).click();
-  await expect(tag(page, TAGS_A[3])).toBeFocused();
   await waitForArrival(page);
   expect(await buddySlot(page)).toBeCloseTo(4.5);
   await expect(page).toHaveURL(/\/rom$/);
-  // The room fits: the camera never moves.
-  expect(await cameraOffset(page)).toBe(0);
-  await expect(page.locator(".room-edge-fade-start, .room-edge-fade-end")).toHaveCount(0);
+  // Focus moves on to the docked sheet's title.
+  await expect(page.getByRole("heading", { level: 2, name: "Nedtrekk" })).toBeFocused();
+  // Keyboard focus on the Garderobe pans the camera to the far end.
+  await garderobe(page).focus();
+  await expect(garderobe(page)).toBeInViewport({ ratio: 1 });
+  expect(await cameraOffset(page)).toBe(1176 - 920);
   expect(await axeViolations(page)).toEqual([]);
 });
 
@@ -471,21 +386,21 @@ test.describe("click-to-walk at 1280 px", () => {
     await startSession(page);
     await recordWalks(page);
 
-    // Door → Kabelapparat (5 slots, 1.0 s): facing right, walk pose, path and brackets.
-    await tag(page, TAGS_A[4]).click();
-    await expect(room(page)).toHaveAttribute("data-walk-target", "station-4");
+    // Door → Nedtrekk (4 slots, 0.8 s): facing right, walk pose, path and brackets.
+    await tag(page, TAGS_A[3]).click();
+    await expect(room(page)).toHaveAttribute("data-walk-target", "station-3");
     await expect(buddy(page).locator(".buddy-walk")).toHaveCount(1);
     await expect(buddy(page)).not.toHaveAttribute("data-facing");
     const path = page.locator(".walk-path");
     await expect(path).toHaveAttribute("aria-hidden", "true");
     await expect(path.locator(".walk-path-target")).toHaveCount(1);
     await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(5.5);
+    expect(await buddySlot(page)).toBeCloseTo(4.5);
     await expect(path).toHaveCount(0);
     await expect(buddy(page).locator(".buddy-idle")).toHaveCount(1);
 
-    // Cable → bench: mirrored while he walks left, the walk cycle running.
-    await tag(page, TAGS_A[0]).click();
+    // Lat → rack: mirrored while he walks left, the walk cycle running.
+    await tag(page, TAGS_A[1]).click();
     await expect(buddy(page)).toHaveAttribute("data-facing", "left");
     await expect(buddy(page).locator(".buddy-walk")).toHaveCount(1);
     expect(await buddy(page).locator(".buddy-walk").evaluate((el) => getComputedStyle(el).animationName)).toBe(
@@ -493,7 +408,7 @@ test.describe("click-to-walk at 1280 px", () => {
     );
     expect(await buddy(page).evaluate((el) => getComputedStyle(el).transform)).toBe("matrix(-1, 0, 0, 1, 0, 0)");
     await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(1.5);
+    expect(await buddySlot(page)).toBeCloseTo(2.5);
 
     // Each walk took at most 1.3 s from its click to its arrival.
     const log = await walkLog(page);
@@ -507,7 +422,8 @@ test.describe("click-to-walk at 1280 px", () => {
 
   test("a new target mid-walk retargets within 100 ms; one arrival, at the new target", async ({ page }) => {
     await startSession(page);
-    await tag(page, TAGS_A[4]).click();
+    // At the dumbbell rack the camera shows the bench and the lat station both.
+    await tag(page, TAGS_A[2]).click();
     await waitForArrival(page);
 
     await recordWalks(page);
@@ -529,18 +445,18 @@ test.describe("click-to-walk at 1280 px", () => {
   test("a click on a station's art walks there; the door slot and the floor do nothing", async ({ page }) => {
     await startSession(page);
     const world = (await page.locator(".room-world").boundingBox())!;
-    // The dumbbell rack's slot (slot 3), on its art.
-    await page.mouse.click(world.x + 3.5 * 168, world.y + 40 * 3);
-    await expect(room(page)).toHaveAttribute("data-walk-target", "station-2");
-    await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(3.5);
-
     await recordWalks(page);
     // The door slot, and the floor between the tag rows.
     await page.mouse.click(world.x + 0.5 * 168, world.y + 40 * 3);
     await page.mouse.click(world.x + 2 * 168, world.y + 58 * 3);
     await page.waitForTimeout(200);
     expect((await walkLog(page)).filter(([, what]) => what !== "click")).toEqual([]);
+    expect(await buddySlot(page)).toBeCloseTo(0.5);
+
+    // The dumbbell rack's slot (slot 3), on its art.
+    await page.mouse.click(world.x + 3.5 * 168, world.y + 40 * 3);
+    await expect(room(page)).toHaveAttribute("data-walk-target", "station-2");
+    await waitForArrival(page);
     expect(await buddySlot(page)).toBeCloseTo(3.5);
   });
 });

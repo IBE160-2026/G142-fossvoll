@@ -1,10 +1,10 @@
 {
   "equipment": [
-    { "id": "equipment.barbell-bench", "name": "Benk med stang", "spriteId": "sprite.barbell-bench" },
-    { "id": "equipment.squat-rack", "name": "Knebøystativ", "spriteId": "sprite.squat-rack" },
-    { "id": "equipment.dumbbell-rack", "name": "Manualstativ", "spriteId": "sprite.dumbbell-rack" },
-    { "id": "equipment.lat-pulldown-machine", "name": "Nedtrekksapparat", "spriteId": "sprite.lat-pulldown-machine" },
-    { "id": "equipment.cable-machine", "name": "Kabelapparat", "spriteId": "sprite.cable-machine" }
+    { "id": "equipment.barbell-bench", "name": "Benk med stang", "spriteId": "sprite.barbell-bench", "kgStep": 2.5 },
+    { "id": "equipment.squat-rack", "name": "Knebøystativ", "spriteId": "sprite.squat-rack", "kgStep": 2.5 },
+    { "id": "equipment.dumbbell-rack", "name": "Manualstativ", "spriteId": "sprite.dumbbell-rack", "kgStep": 1 },
+    { "id": "equipment.lat-pulldown-machine", "name": "Nedtrekksapparat", "spriteId": "sprite.lat-pulldown-machine", "kgStep": 2.5 },
+    { "id": "equipment.cable-machine", "name": "Kabelapparat", "spriteId": "sprite.cable-machine", "kgStep": 2.5 }
   ],
   "sprites": [
     { "id": "sprite.barbell-bench", "name": "Benk med stang" },

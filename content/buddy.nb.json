@@ -21,6 +21,16 @@
       "category": "zero-set",
       "text": "Helt greit, {name}. Noen dager blir det sånn – vi tar det neste gang!",
       "textNoName": "Helt greit. Noen dager blir det sånn – vi tar det neste gang!"
+    },
+    {
+      "id": "buddy.first-time",
+      "category": "first-time",
+      "text": "Første gang! Velg en vekt som føles grei."
+    },
+    {
+      "id": "buddy.save-failed",
+      "category": "save-failed",
+      "text": "Jeg fikk ikke lagret settet. Prøv igjen?"
     }
   ]
 }

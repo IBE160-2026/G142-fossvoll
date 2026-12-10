@@ -81,3 +81,15 @@ export const OfflineIcon = pixelIcon(
   9,
   "M1 0h1v1h-1zM2 1h1v1h-1zM5 1h3v1h-3zM3 2h1v1h-1zM8 2h1v1h-1zM2 3h3v1h-3zM9 3h2v1h-2zM1 4h1v1h-1zM5 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM2 6h6v1h-6zM9 6h2v1h-2zM8 7h1v1h-1zM9 8h1v1h-1z",
 );
+/** − on a Stepper. */
+export const MinusIcon = pixelIcon(7, 7, "M0 3h7v1h-7z");
+/** + on a Stepper. */
+export const PlusIcon = pixelIcon(7, 7, "M3 0h1v3h-1zM0 3h7v1h-7zM3 4h1v3h-1z");
+/** ✓ done (Set pips, Mini-map). */
+export const CheckIcon = pixelIcon(
+  7,
+  5,
+  "M6 0h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1z",
+);
+/** "!" beside an inline error line ("Sjekk tallet"). */
+export const AlertIcon = pixelIcon(2, 7, "M0 0h2v4h-2zM0 5h2v2h-2z");

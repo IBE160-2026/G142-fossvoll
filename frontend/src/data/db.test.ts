@@ -14,7 +14,7 @@ describe("schema upgrades", () => {
     v1.close();
 
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(5);
     expect((await db.userSettings.get("user-settings"))?.timeZone).toBe("Europe/Oslo");
     expect(await db.outbox.count()).toBe(1);
     expect(await db.splits.count()).toBe(0);
@@ -41,7 +41,7 @@ describe("schema upgrades", () => {
     v2.close();
 
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(5);
     expect(db.events.schema.primKey.keyPath).toEqual(["type", "id"]);
     expect(db.events.schema.indexes.map((i) => i.name).sort()).toEqual(["id", "type"]);
     expect(db.tables.map((t) => t.name)).not.toContain("eventsMove");
@@ -55,5 +55,34 @@ describe("schema upgrades", () => {
     await db.events.add({ ...chosen, id: sessionId, type: "SessionFinished" } as never);
     expect(await db.events.where("id").equals(sessionId).count()).toBe(2);
     await expect(db.events.add({ ...chosen, id: sessionId, type: "SessionFinished" } as never)).rejects.toThrow();
+  });
+
+  it("adds sets to a Story 1.5 (v4) database, keeping every event and outbox entry", async () => {
+    db.close();
+    await Dexie.delete("reproute");
+    const v4 = new Dexie("reproute");
+    v4.version(1).stores({ userSettings: "id", outbox: "++seq, id", deviceSettings: "key" });
+    v4.version(2).stores({ splits: "id", workouts: "id, splitId", events: "id, type" });
+    v4.version(3).stores({ events: null, eventsMove: "[type+id]" });
+    v4.version(4).stores({ eventsMove: null, events: "[type+id], id, type" });
+    const started = {
+      id: "0193a000-0000-7000-8000-000000000003",
+      type: "SessionStarted",
+      occurredAt: "2026-12-10T18:00:00.000Z",
+      deviceId: "device",
+      schemaVersion: 1,
+      data: { workoutId: "w", templateId: "workout.full-body-a", exercises: [] },
+    };
+    await v4.table("events").add(started);
+    await v4.table("outbox").add({ id: started.id, type: "SessionStarted" });
+    v4.close();
+
+    await db.open();
+    expect(db.verno).toBe(5);
+    expect(await db.events.toArray()).toEqual([started]);
+    expect(await db.outbox.count()).toBe(1);
+    expect(await db.sets.count()).toBe(0);
+    expect(db.sets.schema.primKey.keyPath).toBe("id");
+    expect(db.sets.schema.indexes.map((i) => i.name).sort()).toEqual(["exerciseId", "sessionId"]);
   });
 });

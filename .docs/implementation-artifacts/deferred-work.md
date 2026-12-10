@@ -36,3 +36,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-6-walk-buddy-between-stations.md`
   summary: Walking in the Gym Room is tested only in Chromium. On iOS Safari, Joystick pointer capture with `touch-action: none`, taps on the non-button Edge chip and slot areas, and focus-on-click on tags are untested.
   evidence: Unverified (would be medium; iPhone is the main target). Settle it on a real iPhone (tap-to-walk, Edge chip, Joystick drag) or with a WebKit/iPhone Playwright project for the walk tests.
+- source_spec: `.docs/implementation-artifacts/spec-1-7-log-a-set-in-one-tap.md`
+  summary: Story 1.7b — Buddy's log reaction: after LOGG SETT he lifts (1.2 s), then cheers (0.7 s) with a heart, then sips from his mint bottle during the rest state (UX-DR30). It never delays logging and is static under reduced motion.
+  evidence: Split from Story 1.7 (human, 2026-12-10) to keep the spec near the size target. Art: `a-lift0/1`, `a-cheer0/1` and `emote-heart` are in `ux-designs/ux-RepRoute-2026-11-21/mockups/buddy-1.html`; no sip frames exist (only `s-bottle`). Decision: draw a new 2-frame sip pose from the idle frame plus the bottle.

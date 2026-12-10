@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
-import { BUDDY_LINE_CATEGORIES, content, format, GENERIC_SPRITE_ID, SEED_SPLIT_ID, spriteIdOf } from "./index";
+import { BUDDY_LINE_CATEGORIES, content, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
 // Pictographic characters, flags and variation selectors (no emoji anywhere in content).
@@ -175,7 +175,7 @@ describe("spriteIdOf", () => {
 
   it("falls back to the generic Apparat for unknown Equipment or a missing sprite", () => {
     expect(spriteIdOf("equipment.rowing-machine")).toBe(GENERIC_SPRITE_ID);
-    const data = { equipment: [{ id: "equipment.x", name: "X", spriteId: "sprite.x" }], sprites: [] };
+    const data = { equipment: [{ id: "equipment.x", name: "X", spriteId: "sprite.x", kgStep: 2.5 }], sprites: [] };
     expect(spriteIdOf("equipment.x", data)).toBe(GENERIC_SPRITE_ID);
   });
 });
@@ -189,5 +189,33 @@ describe("Gym Room strings (Story 1.5)", () => {
     expect(format(ui["rom.tag.next"], { name })).toBe("Benkpress, øvelse 1 av 6, neste");
     expect(ui["rom.finish-empty.question"]).toBe("Avslutte uten å logge noe?");
     expect(ui["rom.garderobe.name"]).toBe("Garderobe – avslutt økta");
+  });
+});
+
+describe("Logging strings and steps (Story 1.7)", () => {
+  it("every Equipment has a kg step: 1 on the dumbbell rack, else 2,5", () => {
+    for (const e of content.equipment) expect(e.kgStep, e.id).toBe(e.id === "equipment.dumbbell-rack" ? 1 : 2.5);
+    expect(kgStepOf("equipment.unknown")).toBe(2.5);
+  });
+
+  it("have their placeholders", () => {
+    const meta = format(ui["logging.meta"], { n: 2, total: 3 });
+    expect(format(ui["logging.meta.from-last"], { meta })).toBe("Sett 2 av 3 · fylt inn fra sist");
+    expect(format(ui["logging.toast"], { n: 1, kg: "60", reps: 8 })).toBe("Sett 1 logget · 60 kg × 8");
+    expect(format(ui["logging.status"], { n: 1, kg: "60", reps: 8, xp: 15 })).toBe(
+      "Sett 1 logget, 60 kilo, 8 reps. Pluss 15 XP.",
+    );
+    expect(format(ui["stepper.kg.valuetext"], { value: "62,5" })).toBe("62,5 kilo");
+    expect(format(ui["stepper.reps.valuetext"], { value: 8 })).toBe("8 reps");
+    expect(format(ui["logging.rest.count-up"], { time: "0:45" })).toBe("Pause 0:45");
+    expect(ui["logging.docked.go"]).toBe("Gå til apparatet for å logge");
+    expect(ui["stepper.invalid"]).toBe("Sjekk tallet");
+  });
+
+  it("Buddy has the first-time and save-failed lines", () => {
+    const text = (category: string) => content.buddyLines.find((l) => l.category === category)?.text;
+    expect(text("first-time")).toBe("Første gang! Velg en vekt som føles grei.");
+    expect(text("save-failed")).toBe("Jeg fikk ikke lagret settet. Prøv igjen?");
+    expect(text("rest")).toBe("Pust ut litt. Klar når du er.");
   });
 });

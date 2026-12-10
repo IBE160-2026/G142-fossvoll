@@ -3,6 +3,8 @@
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
+import { format } from "@/content";
+import { parseDecimal, validKg, validReps } from "@/rules/logging";
 import {
   ButtonPrimary,
   ButtonSecondary,
@@ -13,6 +15,7 @@ import {
   IconButton,
   RpgBox,
   SpeechBox,
+  Stepper,
   TabBar,
   TextLink,
   Toast,
@@ -38,6 +41,8 @@ export function KitDemo() {
   const announce = useStatus();
   const [dialog, setDialog] = useState<DialogStep>("closed");
   const [toastKey, setToastKey] = useState(0);
+  const [kg, setKg] = useState("62,5");
+  const [reps, setReps] = useState("0");
   const pressed = () => announce(ui["kit.button.pressed-status"]);
 
   const cancelDialog = () => {
@@ -140,6 +145,41 @@ export function KitDemo() {
         {toastKey > 0 && (
           <Toast key={toastKey} message={ui["kit.toast.text"]} onDismiss={() => setToastKey(0)} />
         )}
+      </Section>
+
+      <Section title={ui["kit.section.stepper"]}>
+        {/* kg on a barbell (2,5 kg steps) and reps in the invalid state. */}
+        <div className="stepper-container">
+          <div className="stepper-pair">
+            <Stepper
+              label={ui["stepper.kg.label"]}
+              unit={ui["stepper.kg.unit"]}
+              value={kg}
+              onValueChange={setKg}
+              step={2.5}
+              min={0}
+              max={500}
+              valueText={(value) => format(ui["stepper.kg.valuetext"], { value })}
+              decreaseLabel={ui["stepper.kg.decrease"]}
+              increaseLabel={ui["stepper.kg.increase"]}
+              invalid={!validKg(parseDecimal(kg))}
+              invalidText={ui["stepper.invalid"]}
+            />
+            <Stepper
+              label={ui["stepper.reps.label"]}
+              unit={ui["stepper.reps.unit"]}
+              value={reps}
+              onValueChange={setReps}
+              step={1}
+              min={1}
+              valueText={(value) => format(ui["stepper.reps.valuetext"], { value })}
+              decreaseLabel={ui["stepper.reps.decrease"]}
+              increaseLabel={ui["stepper.reps.increase"]}
+              invalid={!validReps(parseDecimal(reps))}
+              invalidText={ui["stepper.invalid"]}
+            />
+          </div>
+        </div>
       </Section>
 
       <Section title={ui["kit.section.status"]}>

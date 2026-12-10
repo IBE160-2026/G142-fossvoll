@@ -57,15 +57,20 @@ export async function startOrResumeSession(
 /**
  * Finishes a Session with no Sets logged: appends `SessionFinished` with the Session's id,
  * `loggedSetCount: 0` and `finishedAt`, and its outbox entry, in one `rw` transaction.
- * Rejects (writing nothing) when the Session does not exist or is already finished.
+ * Rejects (writing nothing) when the Session does not exist, is already finished, or has
+ * a live Set (a finish with Sets is Story 1.10's).
  */
 export async function finishZeroSetSession(sessionId: string, now: Date = new Date()): Promise<void> {
-  await db.transaction("rw", [db.events, db.outbox, db.deviceSettings], async () => {
+  await db.transaction("rw", [db.events, db.outbox, db.deviceSettings, db.sets], async () => {
     if (!(await db.events.get(["SessionStarted", sessionId]))) {
       throw new Error(`Session ${sessionId} does not exist`);
     }
     if (await db.events.get(["SessionFinished", sessionId])) {
       throw new Error(`Session ${sessionId} is already finished`);
+    }
+    const sets = await db.sets.where("sessionId").equals(sessionId).toArray();
+    if (sets.some((s) => !s.deletedAt)) {
+      throw new Error(`Session ${sessionId} has logged Sets`);
     }
     const finishedAt = now.toISOString();
     await appendEvent("SessionFinished", { loggedSetCount: 0, finishedAt }, finishedAt, sessionId);

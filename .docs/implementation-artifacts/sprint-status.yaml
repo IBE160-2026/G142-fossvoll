@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-10-2026 00:18
+last_updated: 12-10-2026 15:40
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -42,7 +42,7 @@ development_status:
   1-4-seed-content-and-a-hjem-with-buddy-and-start-økt: done
   1-5-start-a-session-and-generate-the-gym-room: done
   1-6-walk-buddy-between-stations: done
-  1-7-log-a-set-in-one-tap: backlog
+  1-7-log-a-set-in-one-tap: review
   1-8-fix-a-set-and-use-shared-stations: backlog
   1-9-xp-bar-and-mini-map: backlog
   1-10-finish-at-the-garderobe-with-one-celebration: backlog

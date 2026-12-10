@@ -183,4 +183,64 @@
     --px-ol-color: var(--color-outline);
     --px-inner: inset var(--px-n) var(--px-n) 0 var(--level-badge-bevel-dark);
   }
+
+  /* ---------- Stepper ---------- */
+  .stepper {
+    background-color: var(--stepper-background);
+    color: var(--color-ink);
+    --px-ol-color: var(--color-outline);
+    --px-inset-color: var(--color-surface-card-inset);
+  }
+  .stepper-button {
+    width: var(--stepper-button-size);
+    height: var(--stepper-button-size);
+    background-color: var(--stepper-button);
+    color: var(--color-ink);
+    --px-ol-color: var(--color-outline);
+    --px-bevel-light: var(--stepper-button-bevel-light);
+    --px-bevel-dark: var(--stepper-button-bevel-dark);
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stepper-input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    text-align: center;
+    font: var(--stepper-value);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stepper-unit {
+    font: var(--stepper-unit);
+    letter-spacing: 0.06em;
+    color: var(--color-ink-muted);
+  }
+  .stepper-error {
+    color: var(--text-field-error-foreground);
+    font: var(--text-field-error-text);
+  }
+  .stepper-error-icon {
+    color: var(--text-field-error-icon);
+  }
+  /* kg and reps side by side; one per row only when their container (a sheet or a screen
+     marked `stepper-container`) is narrower than --stepper-stack-below (360 px: container
+     queries cannot read custom properties), so the 360 px docked sheet keeps them side by side. */
+  .stepper-container {
+    container-type: inline-size;
+  }
+  .stepper-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--spacing-4);
+  }
+  @container (width < 360px) {
+    .stepper-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }
