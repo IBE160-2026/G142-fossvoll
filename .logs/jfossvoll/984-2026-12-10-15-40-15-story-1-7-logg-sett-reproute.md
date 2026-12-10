@@ -15,7 +15,7 @@ Gikk inn via `bmad-help`, som anbefalte neste steg i Epic 1. Brukeren ba om å s
 - Gangen: en implementasjons-subagent bygde specen, og tre uavhengige reviewere (blind, edge case og verification gap) gikk gjennom endringene. Funnene ble triagert og fikset av samme subagent. Til slutt kjørte jeg full verifisering selv.
 
 ### Resultat
-- **Branch:** `story/1-7-log-a-set`, commit `903b289` *feat: log a Set in one tap (story 1.7)*. Lokalt, ikke pushet.
+- **Branch:** `story/1-7-log-a-set`, commit `903b289` *feat: log a Set in one tap (story 1.7)*. Pushet og PR åpnet: [#14](https://github.com/IBE160-2026/G142-fossvoll/pull/14).
 - **Data**
   - Ny Dexie-versjon 5 med tabellen `sets`. Endringen er additiv.
   - `src/data/sets.ts` med `logSet`, som skriver settet og outbox-oppføringen i én transaksjon og avviser økter som mangler eller er avsluttet.
