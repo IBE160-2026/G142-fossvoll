@@ -25,6 +25,11 @@ Implementere specen for story 1.8 (som subagent i `bmad-build`). Rommet skal fø
   - Ny `frontend/e2e/stations.spec.ts` med 9 tester. Den dekker matrisen, tastatur-AC-en (18 sett via tagger og Bytt til), axe på en ferdig tagg og 320 px.
   - Nye hjelpere i `e2e/room.ts`: `seedSets`, `openSessionId` og `EXERCISES_A`.
 - **Verifisert:** lint, `tsc`, Vitest (261 tester) og Playwright mot ny Docker-stack (138 tester). Alt grønt. Jeg sjekket også skjermbilder ved 375, 812 × 375 og 1280.
+- **Etter review:**
+  - «Bytt til» beholder arkets nøkkel, mens skjemaet nøkles på øvelsen. Dermed glir ikke arket opp på nytt ved bytte.
+  - `exercisesPastEdges` har fått parameteren `remainingPerStation`.
+  - Nye tester: ", neste" for en annen øvelse på delt stasjon (e2e og enhetstest), ny ankomst etter bytte, «Delvis ferdig» med Buddy ved stativet, og at arket ikke monteres på nytt.
+  - `stations.spec.ts` (10 tester) og enhetstestene for regler og layout er grønne.
 - Koden er ikke committet. Det gjør brukeren eller `bmad-build`.
 
 ### Åpne punkter
