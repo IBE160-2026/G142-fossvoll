@@ -75,8 +75,15 @@
     font: 700 13px/1 Verdana, Geneva, "DejaVu Sans", sans-serif;
     letter-spacing: 0;
   }
-  .station-tag-badge[data-next] {
+  .station-tag-badge[data-state="next"] {
     background-color: var(--machine-station-tag-badge-next);
+  }
+  /* Done: a mint tag and badge, the ✓ in place of the number (never colour alone). */
+  .station-tag[data-state="done"] {
+    background-color: var(--machine-station-tag-background-done);
+  }
+  .station-tag-badge[data-state="done"] {
+    background-color: var(--machine-station-tag-badge-done);
   }
   /* A station shared by several Exercises: a second tag edge 6 px behind the tag. */
   .station-tag-shared {
@@ -94,6 +101,10 @@
     color: var(--next-marker-foreground);
     --px-ol-color: var(--next-marker-outline);
     white-space: nowrap;
+  }
+  /* All done: it hangs under the Garderobe sign, its top edge at `top`. */
+  .next-marker[data-at="garderobe"] {
+    transform: translate(-50%, 0);
   }
 
   /* ---------- Garderobe sign ---------- */

@@ -8,7 +8,7 @@ import type { SetRecord } from "@/data/db";
 import { logSet, type LoggedSetResult } from "@/data/sets";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { cx } from "@/features/kit/cx";
-import { CheckIcon, CursorIcon } from "@/features/kit/icons";
+import { CheckIcon, CursorIcon, RightIcon } from "@/features/kit/icons";
 import { Stepper } from "@/features/kit/Stepper";
 import { buddyLine } from "@/rules/buddy-line";
 import {
@@ -47,8 +47,12 @@ interface LoggingSheetProps {
   sessionId: string;
   /** Open at a station for this Exercise; `undefined` between stations (docked only). */
   exercise?: SheetExercise;
-  /** Between stations (docked): the NESTE Exercise, by id. */
+  /** Between stations (docked): the NESTE Exercise, by id; `undefined` when all are done (the Garderobe). */
   nextExerciseId?: string;
+  /** At a shared station: its other not-done Exercises (ids), each offered as "Bytt til <Exercise>". */
+  switchTo?: readonly string[];
+  /** "Bytt til <Exercise>" tapped: reopen the sheet for that Exercise. */
+  onSwitch?: (exerciseId: string) => void;
   /** The Session's live Sets. */
   sessionSets: readonly SetRecord[];
   /**
@@ -69,8 +73,10 @@ interface LoggingSheetProps {
 /**
  * The Logging sheet. On a phone it sits under the room (sticky to the bottom, sliding up);
  * docked it is a 360 px right panel that stays up between stations. At a station: the
- * Exercise as the title, "Sett n av N", Set pips, kg and reps Steppers prefilled from the
- * newest Set of that Exercise, a sticky LOGG SETT and a caption strip with the rest state.
+ * Exercise as the title, "Bytt til <Exercise>" for a shared station's other not-done
+ * Exercises, "Sett n av N", Set pips, kg and reps Steppers prefilled from the newest Set of
+ * that Exercise, a sticky LOGG SETT and a caption strip with the rest state. Docked between
+ * stations it points at the NESTE Exercise, or at the Garderobe once all are done.
  */
 export function LoggingSheet({ docked, exercise, nextExerciseId, ...rest }: LoggingSheetProps) {
   const titleId = useId();
@@ -84,10 +90,10 @@ export function LoggingSheet({ docked, exercise, nextExerciseId, ...rest }: Logg
             {ui["logging.docked.next"]}
           </p>
           <h2 id={titleId} tabIndex={-1} className="logging-sheet-title">
-            {nextExerciseId ? exerciseName(nextExerciseId) : ""}
+            {nextExerciseId ? exerciseName(nextExerciseId) : ui["logging.docked.garderobe"]}
           </h2>
           <p className="logging-sheet-caption logging-sheet-strip px-box px-outline mt-2 px-3 py-2">
-            {ui["logging.docked.go"]}
+            {nextExerciseId ? ui["logging.docked.go"] : ui["logging.docked.finish"]}
           </p>
         </div>
       </section>
@@ -99,7 +105,8 @@ export function LoggingSheet({ docked, exercise, nextExerciseId, ...rest }: Logg
       className="logging-sheet stepper-container"
       data-docked={docked ? "" : undefined}
     >
-      <OpenSheet titleId={titleId} exercise={exercise} {...rest} />
+      {/* Keyed by the Exercise: "Bytt til" resets the form without remounting the sheet. */}
+      <OpenSheet key={exercise.exerciseId} titleId={titleId} exercise={exercise} {...rest} />
     </section>
   );
 }
@@ -117,6 +124,8 @@ function OpenSheet({
   latest,
   focusRequest,
   speech,
+  switchTo = [],
+  onSwitch,
   onLogged,
   onSaveFailed,
 }: OpenSheetProps) {
@@ -140,6 +149,22 @@ function OpenSheet({
         </h2>
         <SetPips planned={exercise.plannedSets} done={count} />
       </div>
+      {switchTo.length > 0 && (
+        <ul className="flex flex-wrap gap-x-4">
+          {switchTo.map((id) => (
+            <li key={id}>
+              <button
+                type="button"
+                className="text-link type-body logging-switch inline-flex min-h-(--text-link-min-height) items-center gap-2 px-1 text-left"
+                onClick={() => onSwitch?.(id)}
+              >
+                {format(ui["logging.switch"], { exercise: exerciseName(id) })}
+                <RightIcon scale={2} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="logging-sheet-meta">{latest ? format(ui["logging.meta.from-last"], { meta }) : meta}</p>
     </>
   );

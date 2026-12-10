@@ -192,6 +192,22 @@ describe("Gym Room strings (Story 1.5)", () => {
   });
 });
 
+describe("Room progress strings (Story 1.8)", () => {
+  it("have their placeholders", () => {
+    const name = format(ui["rom.tag.name"], { exercise: "Benkpress", n: 1, total: 6 });
+    expect(format(ui["rom.tag.done"], { name })).toBe("Benkpress, øvelse 1 av 6, ferdig");
+    const shoulder = format(ui["rom.tag.name"], { exercise: "Skulderpress", n: 3, total: 6 });
+    const others = format(ui["rom.tag.done"], { name: "Knebøy" });
+    expect(format(ui["rom.tag.shared"], { name: shoulder, equipment: "Knebøystativ", others })).toBe(
+      "Skulderpress, øvelse 3 av 6. Knebøystativ, også Knebøy, ferdig",
+    );
+    expect(format(ui["logging.switch"], { exercise: "Skulderpress" })).toBe("Bytt til Skulderpress");
+    expect(ui["rom.progress.done"]).toBe("Alle øvelsene er ferdige");
+    expect(ui["logging.docked.garderobe"]).toBe("Garderobe");
+    expect(ui["logging.docked.finish"]).toBe("Gå til garderoben når du er ferdig");
+  });
+});
+
 describe("Logging strings and steps (Story 1.7)", () => {
   it("every Equipment has a kg step: 1 on the dumbbell rack, else 2,5", () => {
     for (const e of content.equipment) expect(e.kgStep, e.id).toBe(e.id === "equipment.dumbbell-rack" ? 1 : 2.5);

@@ -72,7 +72,7 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     for (const [i, name] of TAGS_A.entries()) await expect(tags.nth(i)).toHaveAccessibleName(name);
     await expect(tags).toHaveText(["Benkpress", "Knebøy", "Bicepscurl", "Nedtrekk", "Triceps pushdown"]);
     await expect(main.locator(".station-tag-badge")).toHaveText(["1", "2", "4", "5", "6"]);
-    await expect(main.locator(".station-tag-badge[data-next]")).toHaveText("1");
+    await expect(main.locator(".station-tag-badge[data-state=next]")).toHaveText("1");
     // Only the shared Knebøystativ has the second tag edge.
     await expect(main.locator("[data-shared] .station-tag-shared")).toHaveCount(1);
     await expect(main.locator(".station-tag-slot").nth(1).locator(".station-tag-shared")).toHaveCount(1);
