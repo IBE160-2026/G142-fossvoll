@@ -30,6 +30,10 @@ Implementere specen for story 1.8 (som subagent i `bmad-build`). Rommet skal fø
   - `exercisesPastEdges` har fått parameteren `remainingPerStation`.
   - Nye tester: ", neste" for en annen øvelse på delt stasjon (e2e og enhetstest), ny ankomst etter bytte, «Delvis ferdig» med Buddy ved stativet, og at arket ikke monteres på nytt.
   - `stations.spec.ts` (10 tester) og enhetstestene for regler og layout er grønne.
+- **Ustabil resume-test (`logging.spec.ts:341`):**
+  - Rommet panorerte kameraet med CSS-overgangen på 0,3 s ved første plassering. Det skjedde allerede i 1.7 (målt mot baseline), men 1.8 endret timingen slik at testen målte midt i panoreringen.
+  - `RoomView` slår nå av overgangen under første plassering, så kameraet kutter rett til Buddy.
+  - Resultat: 200 av 201 gjentak var grønne; den ene feilen fra første kjøring ble ikke fanget.
 - Koden er ikke committet. Det gjør brukeren eller `bmad-build`.
 
 ### Åpne punkter
