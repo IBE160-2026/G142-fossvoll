@@ -44,3 +44,21 @@ Gikk inn via `bmad-help`, som anbefalte neste steg i Epic 1. Brukeren ba om å s
 - Test loggearket på en ekte iPhone: sticky LOGG SETT, talltastaturet, hold-repetisjon, og at arket legger seg til høyre i liggende modus. Sett story 1.7 til done etter deploy og telefontest.
 - Midlertidig fram til story 1.10: Tilbake med logget sett går rett til Hjem, og Garderoben gjør ingenting når det finnes sett. Story 1.10 må erstatte begge.
 - Ved dobbelttrykk leser skjermleseren bare den siste statusmeldingen («Sett 2 …»). Vurder om hvert sett skal annonseres.
+
+## 2026-12-10 kl. 15:57 — jfossvoll
+
+### Oppgave
+Sett story 1.7 til done. Story 1.7 var merget og deployet, men sto på `review` i påvente av telefontest.
+
+### Plan
+- Brukeren svarte «mark 1.7 as done» på tilbudet om å sette 1.7 til done når telefontesten var bestått.
+- Oppdaterte `sprint-status.yaml` og lukket telefontest-punktet i `issues.md`.
+
+### Resultat
+- `.docs/implementation-artifacts/sprint-status.yaml`: `1-7-log-a-set-in-one-tap: done`, `last_updated: 12-10-2026 15:57`. Endringen er ikke committet.
+- Specen (`spec-1-7-log-a-set-in-one-tap.md`) hadde allerede `status: 'done'`.
+- Lukket i `issues.md`: «test loggearket på ekte iPhone … sett 1.7 til done etter deploy og telefontest».
+- Neste story er 1.8 (Fix a Set and use shared stations), som kjøres med `bmad-build` i et nytt kontekstvindu.
+
+### Åpne punkter
+Ingen nye. Punktene fra forrige seksjon (1.7b, gjennomgang av tekster, midlertidig oppførsel fram til 1.10, skjermleser ved dobbelttrykk) står fortsatt åpne i `issues.md`.
