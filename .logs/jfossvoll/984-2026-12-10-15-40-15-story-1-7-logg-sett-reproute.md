@@ -55,7 +55,7 @@ Sett story 1.7 til done. Story 1.7 var merget og deployet, men sto på `review` 
 - Oppdaterte `sprint-status.yaml` og lukket telefontest-punktet i `issues.md`.
 
 ### Resultat
-- `.docs/implementation-artifacts/sprint-status.yaml`: `1-7-log-a-set-in-one-tap: done`, `last_updated: 12-10-2026 15:57`. Endringen er ikke committet.
+- `.docs/implementation-artifacts/sprint-status.yaml`: `1-7-log-a-set-in-one-tap: done`, `last_updated: 12-10-2026 15:57`. Committet som `39740b9` og pushet til `main` sammen med loggcommiten `828fbac`.
 - Specen (`spec-1-7-log-a-set-in-one-tap.md`) hadde allerede `status: 'done'`.
 - Lukket i `issues.md`: «test loggearket på ekte iPhone … sett 1.7 til done etter deploy og telefontest».
 - Neste story er 1.8 (Fix a Set and use shared stations), som kjøres med `bmad-build` i et nytt kontekstvindu.
