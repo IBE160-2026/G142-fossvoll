@@ -44,7 +44,7 @@ Implementere specen for story 1.8 (som subagent i `bmad-build`). Rommet skal fø
 - **Status:**
   - Specen har status `done`.
   - `sprint-status.yaml`: `1-8-fix-a-set-and-use-shared-stations: review` og den nye `1-8b-fix-a-set: backlog`.
-- **Commit:** `bec0013` *feat: shared stations and room progress (story 1.8)* på branchen `story/1-8-shared-stations`. Ikke pushet.
+- **Commit:** `bec0013` *feat: shared stations and room progress (story 1.8)* på branchen `story/1-8-shared-stations`. Pushet, og PR er åpnet: [#15](https://github.com/IBE160-2026/G142-fossvoll/pull/15). Ikke merget.
 
 ### Åpne punkter
 - Story 1.8b: rette et sett (pip-dialog med Endre og Slett, ekstra pips). Den ligger i `deferred-work.md` og i sprint-status.
