@@ -8,6 +8,7 @@ export { LevelBadge } from "./LevelBadge";
 export { RpgBox } from "./RpgBox";
 export { SpeechBox } from "./SpeechBox";
 export { StatusProvider, useStatus } from "./StatusRegion";
+export { Stepper, STEPPER_HOLD_DELAY_MS, STEPPER_HOLD_REPEAT_MS } from "./Stepper";
 export { RouteFocus } from "./RouteFocus";
 export { TabBar, TABS } from "./TabBar";
 export { TextLink } from "./TextLink";

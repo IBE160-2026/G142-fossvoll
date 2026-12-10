@@ -15,6 +15,8 @@ export interface Equipment {
   id: string;
   name: string;
   spriteId: string;
+  /** The kg step of the Logging sheet's − / +: 2.5 on barbell, machine and cable, 1 on dumbbell. */
+  kgStep: number;
 }
 
 export interface Sprite {
@@ -41,7 +43,14 @@ export interface SplitTemplate {
 }
 
 /** Every Buddy line category (content.test.ts checks the JSON against it). */
-export const BUDDY_LINE_CATEGORIES = ["greeting-happy", "set-logged", "rest", "zero-set"] as const;
+export const BUDDY_LINE_CATEGORIES = [
+  "greeting-happy",
+  "set-logged",
+  "rest",
+  "zero-set",
+  "first-time",
+  "save-failed",
+] as const;
 
 export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];
 
@@ -75,6 +84,14 @@ export const GENERIC_SPRITE_ID = "sprite.generic-machine";
 
 /** The temporary plan seeded on first start (Epic 2 replaces it with onboarding). */
 export const SEED_SPLIT_ID = "split.full-body-ab";
+
+/** The kg step for Equipment the content does not know. */
+export const DEFAULT_KG_STEP = 2.5;
+
+/** The kg step of an Equipment type's − / + (2.5, or 1 on the dumbbell rack). */
+export function kgStepOf(equipmentId: string, data: Pick<Content, "equipment"> = content): number {
+  return data.equipment.find((e) => e.id === equipmentId)?.kgStep ?? DEFAULT_KG_STEP;
+}
 
 /** Fills `{key}` placeholders in a content string, e.g. `format("Neste: {workout}", { workout })`. */
 export function format(template: string, values: Record<string, string | number>): string {

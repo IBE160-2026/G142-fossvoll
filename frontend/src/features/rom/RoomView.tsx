@@ -61,11 +61,11 @@ const JOYSTICK_MARGIN = JOYSTICK_SIZE + 16;
 const DOOR_SPOT = slotStandingPoint(0, BUDDY_WIDTH);
 
 /**
- * A spot's key for `data-walk-target` and `data-arrived`: "station-<index>" with the
- * 0-based station index (the bench is "station-0", though its tag badge reads 1), or
- * "garderobe".
+ * A spot's key for `data-walk-target`, `data-arrived` and the `data-spot` of its tag (or
+ * the Garderobe button): "station-<index>" with the 0-based station index (the bench is
+ * "station-0", though its tag badge reads 1), or "garderobe".
  */
-const spotKey = (spot: Spot) => (spot.kind === "station" ? `station-${spot.index}` : "garderobe");
+export const spotKey = (spot: Spot) => (spot.kind === "station" ? `station-${spot.index}` : "garderobe");
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The clock `requestAnimationFrame` stamps its frames with (used in handlers only). */
 const clock = () => performance.now();
@@ -204,6 +204,17 @@ interface RoomViewProps {
    * `index` is 0-based in station order, not the 1-based number on its tag badge.
    */
   onArrive: (spot: Spot) => void;
+  /**
+   * Buddy leaves where he stands: a walk starts towards `destination` (never a walk to the
+   * spot he already stands on), or the Joystick first moves him (`destination` undefined).
+   * Under reduced motion it fires just before the instant arrival.
+   */
+  onLeave?: (destination?: Spot) => void;
+  /**
+   * Where Buddy stands on load (a 0-based station index; resuming a Session): placed there
+   * with the camera on him, without an arrival. Default: the entrance door.
+   */
+  initialStation?: number;
 }
 
 /** A tap-to-walk in progress: a straight line in art px, timed in ms. */
@@ -226,7 +237,7 @@ interface Walk {
  * through refs and transforms. React state changes on start, stop and arrival, and mid-walk
  * only when the camera's move changes the Edge chips or fades.
  */
-export function RoomView({ snapshot, onArrive }: RoomViewProps) {
+export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomViewProps) {
   const scale = useRoomScale();
   const list = useMemo(() => stations(snapshot), [snapshot]);
   const { next, total } = sessionProgress(snapshot);
@@ -250,16 +261,20 @@ export function RoomView({ snapshot, onArrive }: RoomViewProps) {
   const [arrived, setArrived] = useState<string | undefined>(undefined);
 
   // Per frame, in refs: Buddy's top-left (art px), the walk or Joystick drive, the camera.
-  const position = useRef<ArtPoint>(DOOR_SPOT);
+  const position = useRef<ArtPoint>(
+    initialStation !== undefined && initialStation >= 0 && initialStation < list.length
+      ? slotStandingPoint(initialStation + 1, BUDDY_WIDTH)
+      : DOOR_SPOT,
+  );
   const walking = useRef<Walk | null>(null);
   const steering = useRef<{ direction?: ArtPoint; moved: boolean } | null>(null);
   const frame = useRef(0);
   const lastFrame = useRef(0);
   const cameraNow = useRef(camera);
-  const live = useRef({ scale, width, viewport, sizes: [] as number[], onArrive });
+  const live = useRef({ scale, width, viewport, sizes: [] as number[], onArrive, onLeave });
 
   useLayoutEffect(() => {
-    live.current = { scale, width, viewport, sizes: list.map((s) => s.exercises.length), onArrive };
+    live.current = { scale, width, viewport, sizes: list.map((s) => s.exercises.length), onArrive, onLeave };
   });
   useLayoutEffect(() => {
     cameraNow.current = camera;
@@ -377,6 +392,7 @@ export function RoomView({ snapshot, onArrive }: RoomViewProps) {
         // He leaves the spot he arrived at.
         steering.current.moved = true;
         setArrived(undefined);
+        live.current.onLeave?.();
       }
       position.current = next;
       placeBuddy();
@@ -410,6 +426,7 @@ export function RoomView({ snapshot, onArrive }: RoomViewProps) {
       position.current = to;
       placeBuddy();
       followBuddy();
+      if (distance > 0) live.current.onLeave?.(spot);
       arrive(spot);
       return;
     }
@@ -419,6 +436,8 @@ export function RoomView({ snapshot, onArrive }: RoomViewProps) {
     setPose("walk");
     setFollowing(true);
     runLoop();
+    // After the walk is set, so focus moved to the destination does not pan the camera.
+    live.current.onLeave?.(spot);
   };
 
   // ---------- Joystick ----------
@@ -474,6 +493,18 @@ export function RoomView({ snapshot, onArrive }: RoomViewProps) {
     const index = stationPastEdge(edge, list.length, scale, cameraNow.current, viewport);
     if (index !== undefined) walkTo({ kind: "station", index });
   };
+
+  // Placed at a station on load: once the viewport is measured, the camera starts on him.
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    if (placed.current || viewport === 0) return;
+    placed.current = true;
+    if (initialStation === undefined) return;
+    placeBuddy();
+    followBuddy();
+    setCameraTarget(cameraNow.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the first measure
+  }, [viewport]);
 
   useLayoutEffect(() => {
     const element = viewportRef.current;
@@ -575,6 +606,7 @@ export function RoomView({ snapshot, onArrive }: RoomViewProps) {
               number={shown.number}
               exercise={exerciseName(shown.exerciseId)}
               label={tagLabel(station, next, total)}
+              spot={spotKey({ kind: "station", index: i })}
               next={i === nextIndex}
               shared={station.exercises.length > 1}
               style={{ left: stationCenter(i, scale), top: tagTop(i, scale), maxWidth: tagMaxWidth }}
@@ -596,6 +628,7 @@ export function RoomView({ snapshot, onArrive }: RoomViewProps) {
             className="garderobe-button px-box absolute inset-0"
             aria-label={ui["rom.garderobe.name"]}
             data-camera-target=""
+            data-spot="garderobe"
             onClick={() => walkTo({ kind: "garderobe" })}
           />
         </span>

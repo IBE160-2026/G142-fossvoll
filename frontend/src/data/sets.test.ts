@@ -1,0 +1,150 @@
+import "fake-indexeddb/auto";
+import { Dexie } from "dexie";
+import { validate, version } from "uuid";
+import { describe, expect, it, vi } from "vitest";
+import { db, SCHEMA_VERSION } from "./db";
+import { getDeviceId } from "./device";
+import { listOutbox } from "./outbox";
+import { ensureSeedPlan, loadPlan } from "./plan";
+import { finishZeroSetSession, startOrResumeSession } from "./session";
+import { findLatestSet, listSessionSets, logSet } from "./sets";
+import { setNow, withEmptyDb } from "./test-db";
+import { ensureUserSettings } from "./user-settings";
+
+withEmptyDb();
+
+const BENCH = "exercise.bench-press-barbell";
+const SQUAT = "exercise.squat-barbell";
+
+/** A fresh install with an open Session on Helkropp A. Returns its id. */
+async function openSession(): Promise<string> {
+  await ensureUserSettings();
+  await ensureSeedPlan();
+  const plan = (await loadPlan())!;
+  return startOrResumeSession(plan.workouts[0]);
+}
+
+const setOutbox = async () => (await listOutbox()).filter((e) => e.type === "Set");
+
+describe("logSet", () => {
+  it("writes the Set and its outbox entry in one commit, and returns its number", async () => {
+    const sessionId = await openSession();
+    setNow("2026-12-10T18:00:00.000Z");
+    const { set, number } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 62.5, reps: 8 });
+    const deviceId = await getDeviceId();
+
+    expect(validate(set.id) && version(set.id)).toBe(7);
+    expect(number).toBe(1);
+    expect(await db.sets.get(set.id)).toEqual({
+      id: set.id,
+      sessionId,
+      exerciseId: BENCH,
+      weightKg: 62.5,
+      reps: 8,
+      loggedAt: "2026-12-10T18:00:00.000Z",
+      updatedAt: "2026-12-10T18:00:00.000Z",
+      deviceId,
+      deletedAt: null,
+      schemaVersion: SCHEMA_VERSION,
+    });
+    expect(await setOutbox()).toEqual([
+      expect.objectContaining({
+        id: set.id,
+        type: "Set",
+        schemaVersion: SCHEMA_VERSION,
+        updatedAt: "2026-12-10T18:00:00.000Z",
+        deviceId,
+        deletedAt: null,
+        data: { sessionId, exerciseId: BENCH, weightKg: 62.5, reps: 8, loggedAt: "2026-12-10T18:00:00.000Z" },
+      }),
+    ]);
+  });
+
+  it("numbers each Exercise's Sets in the Session; extra Sets keep counting", async () => {
+    const sessionId = await openSession();
+    const numbers = [];
+    for (let i = 0; i < 4; i++)
+      numbers.push((await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 })).number);
+    numbers.push((await logSet({ sessionId, exerciseId: SQUAT, weightKg: 80, reps: 5 })).number);
+    expect(numbers).toEqual([1, 2, 3, 4, 1]);
+  });
+
+  it("two taps racing write two Sets, numbered 1 and 2", async () => {
+    const sessionId = await openSession();
+    const results = await Promise.all([
+      logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 }),
+      logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 }),
+    ]);
+    expect(results.map((r) => r.number).sort()).toEqual([1, 2]);
+    expect(await db.sets.count()).toBe(2);
+    expect(await setOutbox()).toHaveLength(2);
+  });
+
+  it("rejects a finished Session, writing nothing", async () => {
+    const sessionId = await openSession();
+    await finishZeroSetSession(sessionId);
+    await expect(logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 })).rejects.toThrow("already finished");
+    expect(await db.sets.count()).toBe(0);
+    expect(await setOutbox()).toEqual([]);
+  });
+
+  it("rejects a missing Session, writing nothing", async () => {
+    await openSession();
+    await expect(logSet({ sessionId: "no-such-session", exerciseId: BENCH, weightKg: 60, reps: 8 })).rejects.toThrow(
+      "does not exist",
+    );
+    expect(await db.sets.count()).toBe(0);
+    expect(await setOutbox()).toEqual([]);
+  });
+
+  it("rejects values that cannot be logged", async () => {
+    const sessionId = await openSession();
+    for (const [weightKg, reps] of [
+      [60, 0],
+      [60, 7.5],
+      [-1, 8],
+      [500.5, 8],
+      [Number.NaN, 8],
+    ]) {
+      await expect(logSet({ sessionId, exerciseId: BENCH, weightKg, reps })).rejects.toThrow("invalid");
+    }
+    expect(await db.sets.count()).toBe(0);
+  });
+
+  it("an outbox write that fails rolls the Set back", async () => {
+    const sessionId = await openSession();
+    vi.spyOn(db.outbox, "add").mockImplementationOnce(() => Dexie.Promise.reject(new Error("outbox add failed")));
+    await expect(logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 })).rejects.toThrow("outbox add failed");
+    expect(await db.sets.count()).toBe(0);
+    expect(await setOutbox()).toEqual([]);
+    // The next tap logs.
+    expect((await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 })).number).toBe(1);
+  });
+});
+
+describe("reading Sets", () => {
+  it("lists a Session's live Sets oldest first, and finds an Exercise's newest across Sessions", async () => {
+    const first = await openSession();
+    const a = (await logSet({ sessionId: first, exerciseId: BENCH, weightKg: 55, reps: 10 })).set;
+    const b = (await logSet({ sessionId: first, exerciseId: BENCH, weightKg: 60, reps: 8 })).set;
+    await db.sets.update(b.id, { deletedAt: "2026-12-10T18:05:00.000Z" });
+    expect((await listSessionSets(first)).map((s) => s.id)).toEqual([a.id]);
+    expect((await findLatestSet(BENCH))?.id).toBe(a.id);
+
+    await db.events.add({
+      id: first,
+      type: "SessionFinished",
+      occurredAt: "2026-12-10T19:00:00.000Z",
+      deviceId: "test",
+      schemaVersion: SCHEMA_VERSION,
+      data: { loggedSetCount: 1, finishedAt: "2026-12-10T19:00:00.000Z" },
+    });
+    const plan = (await loadPlan())!;
+    const second = await startOrResumeSession(plan.workouts[1]);
+    expect(second).not.toBe(first);
+    expect(await listSessionSets(second)).toEqual([]);
+    const c = (await logSet({ sessionId: second, exerciseId: BENCH, weightKg: 62.5, reps: 6 })).set;
+    expect((await findLatestSet(BENCH))?.id).toBe(c.id);
+    expect(await findLatestSet(SQUAT)).toBeUndefined();
+  });
+});

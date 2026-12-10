@@ -9,6 +9,7 @@ import { getDeviceId } from "./device";
 import { listOutbox } from "./outbox";
 import { ensureSeedPlan, loadPlan } from "./plan";
 import { finishZeroSetSession, listSessionEvents, startOrResumeSession } from "./session";
+import { logSet } from "./sets";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings, updateUserSettings } from "./user-settings";
 
@@ -209,6 +210,14 @@ describe("finishZeroSetSession", () => {
     const results = await Promise.allSettled([finishZeroSetSession(id), finishZeroSetSession(id)]);
     expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
     expect(await sessionCounts()).toEqual({ started: 1, finished: 1, outbox: 2 });
+  });
+
+  it("rejects a Session with a logged Set, writing nothing (a finish with Sets is Story 1.10's)", async () => {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    await logSet({ sessionId: id, exerciseId: "exercise.bench-press-barbell", weightKg: 60, reps: 8 });
+    await expect(finishZeroSetSession(id)).rejects.toThrow("has logged Sets");
+    expect(await sessionCounts()).toEqual({ started: 1, finished: 0, outbox: 1 });
   });
 
   it("rejects an unknown Session", async () => {

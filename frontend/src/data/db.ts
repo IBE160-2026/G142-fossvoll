@@ -20,8 +20,8 @@ export interface EditableRecord {
 /** A record's own fields, without the envelope. */
 export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>;
 
-/** Editable record types that go into the outbox. Story 1.7 adds Set. */
-export type EditableType = "UserSettings" | "Split" | "Workout";
+/** Editable record types that go into the outbox. */
+export type EditableType = "UserSettings" | "Split" | "Workout" | "Set";
 
 /** Immutable event types. */
 export type EventType = "SplitChosen" | "SessionStarted" | "SessionFinished";
@@ -55,6 +55,22 @@ export interface Workout extends EditableRecord {
   /** Rotation order within the Split, from 0. */
   position: number;
   exercises: WorkoutExercise[];
+}
+
+/**
+ * One logged Set: an editable record (Story 1.8 edits and tombstones it). Its number in the
+ * Session, the prefill and the station are derived, never stored.
+ */
+export interface SetRecord extends EditableRecord {
+  /** The Session (its `SessionStarted` id) the Set was logged in. */
+  sessionId: string;
+  exerciseId: string;
+  /** Kilograms as a decimal (`62.5`); 0 for bodyweight. */
+  weightKg: number;
+  /** A whole number ≥ 1. */
+  reps: number;
+  /** UTC ISO 8601: when LOGG SETT was tapped. */
+  loggedAt: string;
 }
 
 /** Data of each event type. */
@@ -110,6 +126,7 @@ export class RepRouteDb extends Dexie {
   workouts!: Table<Workout, string>;
   /** Keyed by `[type+id]`: a Session's start and finish share its id. */
   events!: Table<EventRecord, [EventType, string]>;
+  sets!: Table<SetRecord, string>;
 
   constructor() {
     super("reproute");
@@ -138,6 +155,8 @@ export class RepRouteDb extends Dexie {
       .upgrade(async (tx) => {
         await tx.table("events").bulkAdd(await tx.table("eventsMove").toArray());
       });
+    // v5 (Story 1.7): logged Sets. Additive; earlier tables carry over unchanged.
+    this.version(5).stores({ sets: "id, sessionId, exerciseId" });
   }
 }
 

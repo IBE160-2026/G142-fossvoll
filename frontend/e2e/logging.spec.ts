@@ -1,0 +1,633 @@
+import { expect, test, type Page } from "@playwright/test";
+import content from "../../content/buddy.nb.json" with { type: "json" };
+import {
+  backButton,
+  buddy,
+  buddySlot,
+  room,
+  scrollsSideways,
+  startButton,
+  startSession,
+  tag,
+  TAGS_A,
+  waitForAppStart,
+  waitForArrival,
+  waitForServiceWorker,
+} from "./room";
+import { axeViolations, smallControls, ui } from "./views";
+
+const line = (category: string) => content.lines.find((l) => l.category === category)!.text;
+const FIRST_TIME = line("first-time");
+const SAVE_FAILED = line("save-failed");
+const REST = line("rest");
+
+const sheet = (page: Page, exercise: string) => page.getByRole("region", { name: exercise, exact: true });
+const title = (page: Page, exercise: string) => page.getByRole("heading", { level: 2, name: exercise, exact: true });
+const logButton = (page: Page) => page.getByRole("button", { name: ui["logging.log"], exact: true });
+const kg = (page: Page) => page.getByRole("spinbutton", { name: ui["stepper.kg.label"], exact: true });
+const reps = (page: Page) => page.getByRole("spinbutton", { name: ui["stepper.reps.label"], exact: true });
+const toast = (page: Page) => page.locator(".toast", { hasText: /^Sett \d+ logget/ });
+const pips = (page: Page) =>
+  page.getByRole("list", { name: ui["logging.pips.label"], exact: true }).getByRole("listitem");
+
+/** Walks Buddy to a station by its tag (focused first, so the camera shows it) and waits for him. */
+async function walkTo(page: Page, tagName: string) {
+  await tag(page, tagName).focus();
+  await tag(page, tagName).click();
+  await waitForArrival(page);
+}
+
+/** Records, in the page, every message the status region announces. */
+async function recordStatus(page: Page) {
+  await page.evaluate(() => {
+    const region = document.querySelector('[role="status"]')!;
+    const log: string[] = [];
+    (window as unknown as { statusLog: string[] }).statusLog = log;
+    new MutationObserver(() => {
+      const text = region.textContent?.trim();
+      if (text) log.push(text);
+    }).observe(region, { childList: true, characterData: true, subtree: true });
+  });
+}
+const statusLog = (page: Page) => page.evaluate(() => (window as unknown as { statusLog: string[] }).statusLog);
+
+/** Every row of an IndexedDB store. */
+const readStore = (page: Page, store: string) =>
+  page.evaluate(
+    (name) =>
+      new Promise<Record<string, unknown>[]>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const request = idb.transaction(name, "readonly").objectStore(name).getAll();
+          request.onsuccess = () => {
+            idb.close();
+            resolve(request.result);
+          };
+          request.onerror = () => reject(request.error);
+        };
+      }),
+    store,
+  );
+
+/** Types a Set's values and taps LOGG SETT. */
+async function logValues(page: Page, weight: string, count: string) {
+  await kg(page).fill(weight);
+  await reps(page).fill(count);
+  await logButton(page).click();
+}
+
+test.describe("the Logging sheet on a 375 × 812 phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("first time: it opens on arrival with focus on its title, at 10 reps and 0 kg", async ({ page }) => {
+    await startSession(page);
+    // At the door there is no sheet.
+    await expect(logButton(page)).toHaveCount(0);
+    await walkTo(page, TAGS_A[0]);
+
+    await expect(title(page, "Benkpress")).toBeFocused();
+    const bench = sheet(page, "Benkpress");
+    await expect(bench.getByText("Sett 1 av 3", { exact: true })).toBeVisible();
+    await expect(pips(page)).toHaveText(["Sett 1, nå", "Sett 2", "Sett 3"]);
+    await expect(kg(page)).toHaveValue("0");
+    await expect(kg(page)).toHaveAttribute("aria-valuetext", "0 kilo");
+    await expect(reps(page)).toHaveValue("10");
+    await expect(reps(page)).toHaveAttribute("aria-valuetext", "10 reps");
+    await expect(kg(page)).toHaveAttribute("inputmode", "decimal");
+    await expect(bench.getByText(FIRST_TIME, { exact: true })).toBeVisible();
+    await expect(bench.getByText(ui["logging.caption.ready"], { exact: true })).toBeVisible();
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+    // It slides up under the room.
+    expect(await bench.evaluate((el) => getComputedStyle(el).animationName)).toBe("logging-sheet-up");
+
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    expect(await scrollsSideways(page)).toBe(false);
+  });
+
+  test("reduced motion: no slide; a walk to another station collapses and reopens it at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await startSession(page);
+    await tag(page, TAGS_A[0]).focus();
+    await page.keyboard.press("Enter");
+    await expect(title(page, "Benkpress")).toBeFocused();
+    expect(await sheet(page, "Benkpress").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await tag(page, TAGS_A[1]).focus();
+    await page.keyboard.press("Enter");
+    await expect(title(page, "Knebøy")).toBeFocused();
+    await expect(sheet(page, "Benkpress")).toHaveCount(0);
+    await expect(page.getByText("Sett 1 av 3", { exact: true })).toBeVisible();
+  });
+
+  test("one tap logs a Set: Toast, one status message, the next Set prefilled, rest", async ({ page }) => {
+    // Stamp each commit of a write transaction over `sets`, and the Toast's insertion.
+    await page.addInitScript(() => {
+      const w = window as unknown as { setCommits: number[]; toastAt?: number };
+      w.setCommits = [];
+      const transaction = IDBDatabase.prototype.transaction;
+      IDBDatabase.prototype.transaction = function (
+        this: IDBDatabase,
+        ...args: Parameters<IDBDatabase["transaction"]>
+      ): IDBTransaction {
+        const tx = transaction.apply(this, args);
+        const names = typeof args[0] === "string" ? [args[0]] : [...args[0]];
+        if (args[1] === "readwrite" && names.includes("sets")) {
+          tx.addEventListener("complete", () => w.setCommits.push(performance.now()));
+        }
+        return tx;
+      };
+      new MutationObserver(() => {
+        if (w.toastAt === undefined && document.querySelector(".toast")?.textContent?.includes("logget")) {
+          w.toastAt = performance.now();
+        }
+      }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+    await startSession(page);
+    const sessionId = (await readStore(page, "events"))[0].id;
+    await walkTo(page, TAGS_A[0]);
+    await kg(page).fill("60");
+    await reps(page).fill("8");
+    await recordStatus(page);
+
+    await logButton(page).click();
+    await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");
+    // Acknowledged within 150 ms of the commit.
+    const { setCommits, toastAt } = await page.evaluate(() => {
+      const w = window as unknown as { setCommits: number[]; toastAt: number };
+      return { setCommits: w.setCommits, toastAt: w.toastAt };
+    });
+    expect(setCommits).toHaveLength(1);
+    expect(toastAt - setCommits[0]).toBeGreaterThanOrEqual(0);
+    expect(toastAt - setCommits[0]).toBeLessThan(150);
+
+    const bench = sheet(page, "Benkpress");
+    await expect(bench.getByText("Sett 2 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
+    await expect(pips(page)).toHaveText(["Sett 1, logget", "Sett 2, nå", "Sett 3"]);
+    await expect(kg(page)).toHaveValue("60");
+    await expect(reps(page)).toHaveValue("8");
+    await expect(bench.getByText(REST, { exact: true })).toBeVisible();
+    await expect(bench.getByText(/^Pause 0:0\d$/)).toBeVisible();
+    await expect(bench.getByText(FIRST_TIME)).toHaveCount(0);
+    // Buddy keeps his idle pose (his reaction is Story 1.7b).
+    await expect(page.locator(".buddy-idle")).toHaveCount(1);
+
+    // Exactly one announcement for the Set.
+    await page.waitForTimeout(400);
+    expect(await statusLog(page)).toEqual(["Sett 1 logget, 60 kilo, 8 reps. Pluss 15 XP."]);
+
+    // IndexedDB: the Set and its outbox entry.
+    const sets = await readStore(page, "sets");
+    expect(sets).toEqual([
+      expect.objectContaining({
+        sessionId,
+        exerciseId: "exercise.bench-press-barbell",
+        weightKg: 60,
+        reps: 8,
+        deletedAt: null,
+        schemaVersion: 1,
+      }),
+    ]);
+    const outbox = (await readStore(page, "outbox")).filter((e) => e.type === "Set");
+    expect(outbox).toEqual([expect.objectContaining({ id: sets[0].id, type: "Set" })]);
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("a double tap logs two Sets: the Toast says Sett 2", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await recordStatus(page);
+    await logButton(page).dblclick();
+    await expect(toast(page)).toHaveText("Sett 2 logget · 0 kg × 10");
+    await expect.poll(async () => (await readStore(page, "sets")).length).toBe(2);
+    await expect(pips(page)).toHaveText(["Sett 1, logget", "Sett 2, logget", "Sett 3, nå"]);
+    // One announcement per Set; a second commit within the status region's 50 ms settle
+    // replaces the first, so the last one always says Sett 2.
+    await page.waitForTimeout(400);
+    const log = await statusLog(page);
+    expect(log.at(-1)).toBe("Sett 2 logget, 0 kilo, 10 reps. Pluss 15 XP.");
+    expect(log.length).toBeLessThanOrEqual(2);
+  });
+
+  test("an invalid value says Sjekk tallet; LOGG SETT focuses it and logs nothing", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    // Not while typing: clearing a field to type a new number says nothing yet.
+    await kg(page).fill("");
+    await expect(kg(page)).not.toHaveAttribute("aria-invalid");
+    await kg(page).fill("60");
+    await reps(page).fill("0");
+    await expect(reps(page)).not.toHaveAttribute("aria-invalid");
+    await expect(page.getByText(ui["stepper.invalid"])).toHaveCount(0);
+    // Leaving the field invalid shows it.
+    await kg(page).focus();
+    await expect(reps(page)).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByText(ui["stepper.invalid"], { exact: true })).toBeVisible();
+    await expect(reps(page)).toHaveAccessibleDescription(ui["stepper.invalid"]);
+    await logButton(page).click();
+    await expect(reps(page)).toBeFocused();
+
+    // Both invalid: kg first.
+    await kg(page).fill("");
+    await logButton(page).click();
+    await expect(kg(page)).toBeFocused();
+    await kg(page).fill("501");
+    await expect(kg(page)).toHaveAttribute("aria-invalid", "true");
+
+    await page.waitForTimeout(300);
+    await expect(toast(page)).toHaveCount(0);
+    expect(await readStore(page, "sets")).toEqual([]);
+
+    // A decimal point is fine and reads with a comma.
+    await kg(page).fill("62.5");
+    await reps(page).fill("8");
+    await expect(kg(page)).toHaveAttribute("aria-valuetext", "62,5 kilo");
+    await expect(page.getByText(ui["stepper.invalid"])).toHaveCount(0);
+    await logButton(page).click();
+    await expect(toast(page)).toHaveText("Sett 1 logget · 62,5 kg × 8");
+    await expect(kg(page)).toHaveValue("62,5");
+  });
+
+  test("steps: + adds 1 kg on the dumbbell rack and 2,5 on the barbell; arrows step; holding repeats", async ({
+    page,
+  }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[2]);
+    await expect(title(page, "Bicepscurl")).toBeFocused();
+    await kg(page).fill("10");
+    await page.getByRole("button", { name: ui["stepper.kg.increase"], exact: true }).click();
+    await expect(kg(page)).toHaveValue("11");
+    await kg(page).press("ArrowUp");
+    await expect(kg(page)).toHaveValue("12");
+    await kg(page).press("ArrowDown");
+    await expect(kg(page)).toHaveValue("11");
+    await page.getByRole("button", { name: ui["stepper.reps.decrease"], exact: true }).click();
+    await expect(reps(page)).toHaveValue("9");
+
+    await walkTo(page, TAGS_A[0]);
+    await expect(title(page, "Benkpress")).toBeFocused();
+    await kg(page).fill("10");
+    const plus = page.getByRole("button", { name: ui["stepper.kg.increase"], exact: true });
+    await plus.click();
+    await expect(kg(page)).toHaveValue("12,5");
+    await expect(kg(page)).toHaveAttribute("aria-valuenow", "12.5");
+    await expect(kg(page)).toHaveAttribute("aria-valuetext", "12,5 kilo");
+    // − never goes below 0.
+    await kg(page).fill("1");
+    await page.getByRole("button", { name: ui["stepper.kg.decrease"], exact: true }).click();
+    await expect(kg(page)).toHaveValue("0");
+
+    // Held for 750 ms: repeats from 400 ms, every 100 ms (4 steps, give or take one).
+    const box = (await plus.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(750);
+    await page.mouse.up();
+    const held = Number((await kg(page).inputValue()).replace(",", "."));
+    expect(held).toBeGreaterThanOrEqual(3 * 2.5);
+    expect(held).toBeLessThanOrEqual(5 * 2.5);
+    // The release after a hold is not one more step.
+    await page.waitForTimeout(200);
+    expect(Number((await kg(page).inputValue()).replace(",", "."))).toBe(held);
+  });
+
+  test("over plan: a 4th Set is saved as Sett 4 av 3, with no extra pips", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    for (let n = 1; n <= 3; n++) {
+      await logButton(page).click();
+      await expect(toast(page)).toHaveText(`Sett ${n} logget · 0 kg × 10`);
+    }
+    await expect(page.getByText("Sett 4 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
+    await expect(pips(page)).toHaveText(["Sett 1, logget", "Sett 2, logget", "Sett 3, logget"]);
+    await logButton(page).click();
+    await expect(toast(page)).toHaveText("Sett 4 logget · 0 kg × 10");
+    await expect.poll(async () => (await readStore(page, "sets")).length).toBe(4);
+    await expect(pips(page)).toHaveCount(3);
+  });
+
+  test("walking away collapses the sheet and focuses the destination; it opens there on arrival", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await expect(title(page, "Benkpress")).toBeFocused();
+    await logButton(page).click();
+    await expect(toast(page)).toBeVisible();
+
+    await tag(page, TAGS_A[3]).focus();
+    await expect(sheet(page, "Benkpress")).toBeVisible();
+    await tag(page, TAGS_A[3]).click();
+    await expect(room(page)).toHaveAttribute("data-walk-target", "station-3");
+    await expect(sheet(page, "Benkpress")).toHaveCount(0);
+    await expect(tag(page, TAGS_A[3])).toBeFocused();
+    await waitForArrival(page);
+    await expect(title(page, "Nedtrekk")).toBeFocused();
+    await expect(sheet(page, "Nedtrekk").getByText("Sett 1 av 3", { exact: true })).toBeVisible();
+    // The rest count-up runs since the last Set of the Session.
+    await expect(sheet(page, "Nedtrekk").getByText(REST, { exact: true })).toBeVisible();
+
+    // To the Garderobe: the sheet collapses and its button takes focus.
+    await page.getByRole("button", { name: ui["rom.garderobe.name"], exact: true }).focus();
+    await expect(sheet(page, "Nedtrekk")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(sheet(page, "Nedtrekk")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: ui["rom.garderobe.name"], exact: true })).toBeFocused();
+    await waitForArrival(page);
+    // With a Set logged the zero-Set question never asks (a finish with Sets is Story 1.10).
+    await page.waitForTimeout(200);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("resume: Buddy is back at the station of the newest Set with the sheet open", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[1]);
+    await expect(title(page, "Knebøy")).toBeFocused();
+    await logValues(page, "80", "5");
+    await expect(toast(page)).toHaveText("Sett 1 logget · 80 kg × 5");
+
+    // Back keeps the open Session; START ØKT reopens it with focus on the <h1>.
+    await backButton(page).click();
+    await expect(page).toHaveURL(/\/$/);
+    await waitForAppStart(page);
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/rom$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Helkropp A" })).toBeFocused();
+    await expect(sheet(page, "Knebøy").getByText("Sett 2 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
+    expect(await buddySlot(page)).toBeCloseTo(2.5);
+    // The camera starts on him.
+    await expect(buddy(page)).toBeInViewport({ ratio: 1 });
+    await expect(room(page)).not.toHaveAttribute("data-arrived");
+
+    // A full reload: the same.
+    await page.reload();
+    await expect(sheet(page, "Knebøy")).toBeVisible();
+    await expect(kg(page)).toHaveValue("80");
+    await expect(reps(page)).toHaveValue("5");
+    expect(await buddySlot(page)).toBeCloseTo(2.5);
+    await expect(buddy(page)).toBeInViewport({ ratio: 1 });
+    expect(await readStore(page, "sets")).toHaveLength(1);
+
+    // He walks on from there.
+    await walkTo(page, TAGS_A[0]);
+    expect(await buddySlot(page)).toBeCloseTo(1.5);
+    await expect(title(page, "Benkpress")).toBeFocused();
+  });
+
+  test("next Session: the prefill comes from the last Session's newest Set", async ({ page }) => {
+    await startSession(page);
+    const sessionId = (await readStore(page, "events"))[0].id as string;
+    await walkTo(page, TAGS_A[0]);
+    await logValues(page, "60", "8");
+    await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");
+
+    // Finish it (Story 1.10 does this in the app): Helkropp B is next.
+    await page.evaluate(
+      (id) =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open("reproute");
+          open.onsuccess = () => {
+            const tx = open.result.transaction("events", "readwrite");
+            const finishedAt = new Date().toISOString();
+            tx.objectStore("events").add({
+              id,
+              type: "SessionFinished",
+              occurredAt: finishedAt,
+              deviceId: "e2e",
+              schemaVersion: 1,
+              data: { loggedSetCount: 1, finishedAt },
+            });
+            tx.oncomplete = () => {
+              open.result.close();
+              resolve();
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+      sessionId,
+    );
+    await page.goto("/");
+    await waitForAppStart(page);
+    await startButton(page).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Helkropp B" })).toBeVisible();
+    // A new Session starts at the door, with no sheet.
+    await expect(logButton(page)).toHaveCount(0);
+    await walkTo(page, "Benkpress, øvelse 3 av 6");
+    const bench = sheet(page, "Benkpress");
+    await expect(bench.getByText("Sett 1 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
+    await expect(kg(page)).toHaveValue("60");
+    await expect(reps(page)).toHaveValue("8");
+    await expect(bench.getByText(FIRST_TIME)).toHaveCount(0);
+  });
+
+  test("a failed save retries silently, then Buddy asks; Prøv igjen logs it once", async ({ page }) => {
+    // The first three Set writes throw (the tap and its two silent retries).
+    await page.addInitScript(() => {
+      const add = IDBObjectStore.prototype.add;
+      let failures = 3;
+      IDBObjectStore.prototype.add = function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+        if (this.name === "sets" && failures > 0) {
+          failures--;
+          throw new DOMException("sets add failed (e2e)", "UnknownError");
+        }
+        return add.call(this, value, key);
+      };
+    });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await logValues(page, "60", "8");
+
+    const bench = sheet(page, "Benkpress");
+    await expect(page.getByRole("main").getByText(SAVE_FAILED, { exact: true })).toBeVisible();
+    await expect(toast(page)).toHaveCount(0);
+    await expect(kg(page)).toHaveValue("60");
+    await expect(reps(page)).toHaveValue("8");
+    await expect(bench.getByText("Sett 1 av 3", { exact: true })).toBeVisible();
+    expect(await readStore(page, "sets")).toEqual([]);
+    expect((await readStore(page, "outbox")).filter((e) => e.type === "Set")).toEqual([]);
+
+    await page.getByRole("button", { name: ui["logging.retry"], exact: true }).click();
+    await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");
+    await expect(page.getByRole("main").getByText(SAVE_FAILED)).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(await readStore(page, "sets")).toHaveLength(1);
+  });
+
+  test("a failed save survives walking away; Prøv igjen there stores it once", async ({ page }) => {
+    await page.addInitScript(() => {
+      const add = IDBObjectStore.prototype.add;
+      let failures = 3;
+      IDBObjectStore.prototype.add = function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+        if (this.name === "sets" && failures > 0) {
+          failures--;
+          throw new DOMException("sets add failed (e2e)", "UnknownError");
+        }
+        return add.call(this, value, key);
+      };
+    });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await logValues(page, "60", "8");
+    await expect(page.getByRole("main").getByText(SAVE_FAILED, { exact: true })).toBeVisible();
+
+    await walkTo(page, TAGS_A[1]);
+    await expect(title(page, "Knebøy")).toBeFocused();
+    // Buddy still asks, in the room, not in the Knebøy sheet.
+    await expect(page.getByRole("main").getByText(SAVE_FAILED, { exact: true })).toBeVisible();
+    await expect(sheet(page, "Knebøy").getByText(SAVE_FAILED)).toHaveCount(0);
+
+    await page.getByRole("button", { name: ui["logging.retry"], exact: true }).click();
+    await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");
+    await expect(page.getByRole("main").getByText(SAVE_FAILED)).toHaveCount(0);
+    await page.waitForTimeout(300);
+    const sets = await readStore(page, "sets");
+    expect(sets).toEqual([
+      expect.objectContaining({ exerciseId: "exercise.bench-press-barbell", weightKg: 60, reps: 8 }),
+    ]);
+  });
+
+  test("arriving again at the open station keeps what is typed and focuses the title", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await kg(page).fill("70");
+    await tag(page, TAGS_A[0]).focus();
+    await page.keyboard.press("Enter");
+    await expect(title(page, "Benkpress")).toBeFocused();
+    await expect(kg(page)).toHaveValue("70");
+    await tag(page, TAGS_A[0]).click();
+    await expect(title(page, "Benkpress")).toBeFocused();
+    await expect(kg(page)).toHaveValue("70");
+  });
+
+  test("turning to 812 × 375 docks the open sheet as the 360 px right panel", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await expect(sheet(page, "Benkpress")).toBeVisible();
+    await page.setViewportSize({ width: 812, height: 375 });
+    await expect
+      .poll(async () => {
+        const box = (await sheet(page, "Benkpress").boundingBox())!;
+        return [box.x, box.width];
+      })
+      .toEqual([812 - 360, 360]);
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+  });
+});
+
+test.describe("the Joystick on a 375 × 812 touch screen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("its first move collapses the sheet and focuses the tag of the station Buddy left", async ({ page }) => {
+    await startSession(page);
+    await tag(page, TAGS_A[0]).tap();
+    await waitForArrival(page);
+    await expect(title(page, "Benkpress")).toBeFocused();
+    // The Joystick sits in the room, never over the sheet.
+    const stick = (await page.locator(".joystick").boundingBox())!;
+    const sheetBox = (await sheet(page, "Benkpress").boundingBox())!;
+    expect(stick.y + stick.height).toBeLessThanOrEqual(sheetBox.y);
+
+    const centre = { x: stick.x + stick.width / 2, y: stick.y + stick.height / 2 };
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [centre] });
+    // Straight up: he stays in the bench's slot.
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: centre.x, y: centre.y - 40 }] });
+    await expect(sheet(page, "Benkpress")).toHaveCount(0);
+    await expect(tag(page, TAGS_A[0])).toBeFocused();
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+    // Released in the bench's slot: he arrives there again and the sheet reopens.
+    await expect(title(page, "Benkpress")).toBeFocused();
+  });
+});
+
+test.describe("docked", () => {
+  test("1280 × 800: a 360 px right panel; between stations it points to the NESTE Exercise", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await startSession(page);
+    const header = (await page.locator("main header").boundingBox())!;
+    const panel = sheet(page, `${ui["logging.docked.next"]} Benkpress`);
+    await expect(panel.getByText(ui["logging.docked.go"], { exact: true })).toBeVisible();
+    await expect(panel.getByText(ui["logging.docked.next"], { exact: true })).toBeVisible();
+    await expect(logButton(page)).toHaveCount(0);
+    const box = (await panel.boundingBox())!;
+    expect([box.x, box.width]).toEqual([920, 360]);
+    expect(box.y).toBeCloseTo(header.y + header.height, 0);
+    expect(box.y + box.height).toBeCloseTo(800, 0);
+    expect(await panel.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain("rgba");
+    expect(await axeViolations(page)).toEqual([]);
+
+    await walkTo(page, TAGS_A[2]);
+    const curl = sheet(page, "Bicepscurl");
+    await expect(title(page, "Bicepscurl")).toBeFocused();
+    expect((await curl.boundingBox())!.x).toBe(920);
+    // kg and reps side by side.
+    const [k, r] = [(await kg(page).boundingBox())!, (await reps(page).boundingBox())!];
+    expect(k.y).toBe(r.y);
+    expect(r.x).toBeGreaterThan(k.x + k.width);
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+    await logButton(page).click();
+    await expect(toast(page)).toHaveText("Sett 1 logget · 0 kg × 10");
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await scrollsSideways(page)).toBe(false);
+  });
+
+  test("812 × 375: docked beside the room; LOGG SETT in view", async ({ page }) => {
+    await page.setViewportSize({ width: 812, height: 375 });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    const box = (await sheet(page, "Benkpress").boundingBox())!;
+    expect([box.x, box.width]).toEqual([812 - 360, 360]);
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+    expect(await scrollsSideways(page)).toBe(false);
+    expect(await axeViolations(page)).toEqual([]);
+  });
+});
+
+test.describe("reflow", () => {
+  test("320 × 640: LOGG SETT in view, axe clean, no small controls, no sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+    // Narrower than 360 px: the Steppers stack.
+    const [k, r] = [(await kg(page).boundingBox())!, (await reps(page).boundingBox())!];
+    expect(r.y).toBeGreaterThan(k.y + k.height);
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    expect(await scrollsSideways(page)).toBe(false);
+  });
+
+  test("200 % text: LOGG SETT in view, no sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 1280 });
+    await startSession(page);
+    await page.evaluate(() => {
+      document.documentElement.style.zoom = "2";
+    });
+    await tag(page, TAGS_A[0]).click();
+    await waitForArrival(page);
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+    expect(await scrollsSideways(page)).toBe(false);
+  });
+});
+
+test("offline: a Set logged offline is still there after reopening, with Buddy at its station", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await startSession(page);
+  await waitForServiceWorker(page);
+  await context.setOffline(true);
+  await walkTo(page, TAGS_A[2]);
+  await logValues(page, "12", "10");
+  await expect(toast(page)).toHaveText("Sett 1 logget · 12 kg × 10");
+
+  const response = await page.reload();
+  expect(response?.fromServiceWorker()).toBe(true);
+  await expect(sheet(page, "Bicepscurl").getByText("Sett 2 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
+  await expect(kg(page)).toHaveValue("12");
+  expect(await buddySlot(page)).toBeCloseTo(3.5);
+  // At 375 px the dumbbell rack is past the start view: the camera starts on Buddy.
+  await expect(buddy(page)).toBeInViewport({ ratio: 1 });
+  expect(await readStore(page, "sets")).toEqual([expect.objectContaining({ weightKg: 12, reps: 10 })]);
+});
