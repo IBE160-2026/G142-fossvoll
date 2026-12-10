@@ -34,8 +34,22 @@ Implementere specen for story 1.8 (som subagent i `bmad-build`). Rommet skal fø
   - Rommet panorerte kameraet med CSS-overgangen på 0,3 s ved første plassering. Det skjedde allerede i 1.7 (målt mot baseline), men 1.8 endret timingen slik at testen målte midt i panoreringen.
   - `RoomView` slår nå av overgangen under første plassering, så kameraet kutter rett til Buddy.
   - Resultat: 200 av 201 gjentak var grønne; den ene feilen fra første kjøring ble ikke fanget.
-- Koden er ikke committet. Det gjør brukeren eller `bmad-build`.
+- **Sluttsjekk (hovedøkta):**
+  - lint, `tsc`, Vitest (263 tester) og hele Playwright-suiten (139 tester) mot ny Docker-stack. Alt grønt.
+  - Resume-testen gikk 20 av 20 ganger.
+- **Ustabil Edge chip-test (`rom.spec.ts:195`):** den feiler også på 1.7-baseline (4 av 40 kjøringer), så den ble ikke rettet i 1.8. Den er ført i `deferred-work.md`.
+- **Review:** 18 funn.
+  - 7 ble fikset: 5 nye eller utvidede tester og 2 små kodeendringer.
+  - 11 ble avvist med begrunnelse. Hele triageloggen står i specen.
+- **Status:**
+  - Specen har status `done`.
+  - `sprint-status.yaml`: `1-8-fix-a-set-and-use-shared-stations: review` og den nye `1-8b-fix-a-set: backlog`.
+- **Commit:** `bec0013` *feat: shared stations and room progress (story 1.8)* på branchen `story/1-8-shared-stations`. Ikke pushet.
 
 ### Åpne punkter
+- Story 1.8b: rette et sett (pip-dialog med Endre og Slett, ekstra pips). Den ligger i `deferred-work.md` og i sprint-status.
+- Gå gjennom teksten «Bytt til …» og tag-navnet «…, ferdig».
+- Push branchen, åpne PR og merge etter grønn CI. Sett 1.8 til done etter deploy og telefontest av «Bytt til» og tag-tilstandene.
+- En ferdig øvelse på en delt stasjon kan ikke åpnes igjen fra arket før Mini-map kommer i 1.9, fordi «Bytt til» bare viser øvelser som ikke er ferdige.
 - Tekstgjennomgang: «Alle øvelsene er ferdige», «Garderobe» og «Gå til garderoben når du er ferdig» er flagget for copy review i specen.
 - Ved 2× (liggende telefon) dekker Buddy deler av NESTE-markøren når han står i Garderoben. Det er bare pynt, men bør vurderes visuelt på ekte telefon.
