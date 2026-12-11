@@ -22,7 +22,7 @@ Implementere story 1.9 etter spec-en: XP-regler, XP-bar i romheaderen, «+15 XP�
 - Review (bmad-build, tre lag): 16 funn. 1 intent_gap (skjulte tagger under arket), avgjort av Jens: kameraet følger fokus. 2 patcher (Joystick-trykk og `xp.label`). 13 avvist med begrunnelse i spec-ens Review Triage Log.
 - Beslutninger i spec-en: opptjente sett teller med tombstones, XP-popen vises over Buddy, og spec-en beholdes i full størrelse.
 - Verifisert etter patchene: lint, `tsc`, Vitest (304) og full Playwright (170) grønne mot nybygd Docker-stack.
-- Committet som `8194cc5` på `story/1-9-xp-bar-and-mini-map`. Spec-en er satt til done, og sprint status for 1.9 er `review`. Pushet og åpnet som PR #18 (https://github.com/IBE160-2026/G142-fossvoll/pull/18).
+- Committet som `8194cc5` på `story/1-9-xp-bar-and-mini-map`. Spec-en er satt til done, og sprint status for 1.9 er `review`. Pushet og åpnet som PR #18 (https://github.com/IBE160-2026/G142-fossvoll/pull/18). CI grønn, PR-en er merget til main (`8bf4906`) og deployet til Railway (CI-kjøring 48843540928, alle jobber grønne).
 
 ### Åpne punkter
 - Test 1.9 på ekte iPhone (Mini-map-trykk, pop over Buddy, XP-bar i smal header, rad som brytes, kamera mot fokusert tag).
