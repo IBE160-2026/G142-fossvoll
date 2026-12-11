@@ -83,16 +83,21 @@ Deliver RepRoute's core loop end to end, fully offline and saved locally: John o
 - **Gym Room:**
   - Entrance door at the start end and the Garderobe ("GARDEROBE · FERDIG", mint rug) at the far end.
   - One station per Equipment type, in the order of each type's first Exercise. Exercises on the same Equipment share a station.
+  - **Zig-zag layout:** every second station stands on a front row 72 art px further down the floor; stations are 40 art px apart along the room. The door and the Garderobe stay on the back wall, and each tag sits under its own machine.
+  - **Floor props** (mats, plants, kettlebells, dumbbells, medicine balls) sit at seeded-random spots that are the same for a Workout every time, never on a machine, tag, door, Garderobe or Buddy's walking lines. Decorative only.
   - Station tags are cream, ≥ 44 px, and show the station's current Exercise and its number.
   - A NESTE marker points at the next station. When the room is wider than the screen, the camera follows Buddy, with an edge fade and an Edge chip "N til ▶".
-- **Walking:** any walk takes ≤ 1.2 s along a drawn path. The Joystick is touch only. Tap-to-walk works on touch, and click-to-walk on desktop.
+- **Walking:** any tap-to-walk takes ≤ 1.2 s along a drawn path. Tap-to-walk works on touch, and click-to-walk on desktop (no keyboard joystick).
+- **Floating Joystick (touch only):** hidden until a finger holds the floor (≈ 0.2 s) or drags past a 12 px deadzone; it then appears centred under that finger (128 px, see-through: base 45 %, knob 80 % opacity) and hides on release. 8 directions; speed scales with drag distance (30–100 % of 400 px/s at 3×, slower than tap-to-walk). A quick tap stays a tap; a press on a tag, box or Edge chip is never a Joystick. Taking it cancels a tap-to-walk. Buddy may roam the whole visible floor; a release counts as arriving only near a station or the Garderobe. After a Joystick stop the camera stays on Buddy. There is no left/right Joystick side setting any more.
 - **Room focus order:** Back → station tags (Workout order, each once) → Garderobe. Enter walks Buddy there.
   - The Joystick, Mini-map, Edge chip, NESTE marker and walk path are `aria-hidden` and out of the tab order.
+- **Exercise boxes (phone):** on arrival, one small box per Exercise at that station appears under its tag, in Workout order ("▶ Knebøy"; done = mint + ✓), named "Logg Knebøy" ("…, ferdig") for screen readers. Focus moves to the first box; tapping one opens the Logging sheet for that Exercise. The Garderobe gets one box, "▶ Avslutt økta". Walking on removes them. The sheet never pops up on its own on a phone, so walking is never interrupted.
 - **Logging sheet:**
-  - Opens on arrival at a station (never at the door), prefilled from the last Set in this Session or the last Session. The first time ever, it defaults to 10 reps and 0 kg.
+  - Phone: opens from an Exercise box. Docked (≥ 1024 px width or below 480 px height, as a 360 px right panel): opens on arrival for the Exercise Buddy walked to. Never at the door. Collapses when Buddy walks away.
+  - Prefilled from the last Set in this Session or the last Session. The first time ever, it defaults to 10 reps and 0 kg, and Buddy's "Første gang! …" hint goes in the caption strip's first line (never a Speech box inside the sheet).
+  - At a shared station with another unlogged Exercise, a one-tap "Bytt til <Exercise>" switch sits under the title.
   - kg steps by 2.5 on barbell, machine and cable, and by 1 on dumbbell. Reps step by 1.
-  - LOGG SETT is sticky and never hidden.
-  - It docks as a 360 px right panel at ≥ 1024 px width or below 480 px height.
+  - **Fixed height on a phone, never scrolls:** title + pips, the Bytt til row (kept even when empty), "Sett n av N", the Steppers, LOGG SETT and a two-line caption strip. The room above shrinks instead, and its vertical camera keeps the machine in use and its tag in view above the sheet.
 - **Log feedback:** Buddy lifts, then cheers with a heart; then "+15 XP" pops, the XP bar steps up, a Toast shows ≥ 5 s, and the rest state appears (optional count-up, never a countdown). The status region gets exactly one message, e.g. "Sett 1 logget, 60 kilo, 8 reps. Pluss 15 XP."
 - **Finish:** a ≤ 2 s animation (any tap skips). One combined Level-up card ("ØKT FULLFØRT!" / "NIVÅ n!") shows the actual Set count and XP total, with one twinkle burst. Then two skippable questions (Lett · Passe · Tung; Lav · Grei · Høy) and a kind Buddy feedback line.
 - **Reduced motion:** stops loops on a readable frame, makes walks instant, cuts the camera and makes XP pops static. Blinking cues stop after 5 s, at ≤ 2 Hz.
@@ -110,4 +115,4 @@ Deliver RepRoute's core loop end to end, fully offline and saved locally: John o
   - Epic 4 extends Hjem and edits Sets from history.
   - Epic 5 adds Effort, How-To and nudges to the Logging sheet.
   - Epic 6 consumes the outbox for sync.
-  - Epic 7 adds the motion, sound and vibration toggles.
+  - Epic 7 adds the motion, sound and vibration toggles. The Joystick side setting (Styrespak) is dropped by the floating Joystick, although Story 7.4 and the architecture's device-local settings list still name it.

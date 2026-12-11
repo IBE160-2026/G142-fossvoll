@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format, GENERIC_SPRITE_ID, spriteIdOf } from "@/content";
@@ -54,6 +54,7 @@ import {
   stationFeetRow,
   stationPastEdge,
   stationRow,
+  stationsInView,
   ROW_DROP,
   SLOT_WIDTH,
   STATION_PITCH,
@@ -68,6 +69,7 @@ import { StationSprite } from "./StationSprite";
 import { StationTag } from "./StationTag";
 import { useCoarsePointer } from "./use-coarse-pointer";
 import { useRoomScale } from "./use-room-scale";
+import { XpPop } from "./XpPop";
 
 /** The door's last art row is the scene's dark base row. */
 const DOOR_TOP = BASE_ROW - (ENTRANCE_DOOR.height - 1);
@@ -266,6 +268,17 @@ interface RoomViewProps {
   onChoose?: (exerciseId: string) => void;
   /** The Garderobe's box ("Avslutt økta") picked. */
   onChooseFinish?: () => void;
+  /**
+   * A walk asked for from outside the room (a Mini-map square): each new `key` sends Buddy
+   * to that station (0-based) by tap-to-walk, as a tap on its art would.
+   */
+  walkRequest?: { station: number; key: number };
+  /** That request was not walked (a finger holds the Joystick), so no arrival follows. */
+  onWalkRequestIgnored?: (key: number) => void;
+  /** Per station, whether it is in view (the Edge chips' rule); on each change once measured. */
+  onViewChange?: (inView: boolean[]) => void;
+  /** A logged Set's XP: each new `key` pops "+<xp> XP" over Buddy. */
+  xpPop?: { key: number; xp: number };
 }
 
 /** A tap-to-walk in progress: a straight line in art px, timed in ms. */
@@ -299,6 +312,10 @@ export function RoomView({
   choosing,
   onChoose,
   onChooseFinish,
+  walkRequest,
+  onWalkRequestIgnored,
+  onViewChange,
+  xpPop,
 }: RoomViewProps) {
   const scale = useRoomScale();
   const list = useMemo(() => stations(snapshot), [snapshot]);
@@ -338,10 +355,16 @@ export function RoomView({
   // the view moves down just enough to keep that machine and its tag in sight.
   const activeSprite =
     active && list[active.station] ? stationSprite(spriteIdOf(list[active.station].equipmentId)) : undefined;
-  const cameraY =
+  const activeCameraY =
     active && activeSprite && viewportHeight > 0
       ? cameraYFor(active.station, activeSprite.height, scale, viewportHeight)
       : 0;
+  // A focused tag or the Garderobe button below (or above) the view moves it to show the
+  // control fully (e.g. a front-row tag under a phone's sheet). Kept for this sheet only: a
+  // new sheet (or none) and any walk go back to the active machine's rule.
+  const activeKey = active ? `${active.station}:${active.exerciseId}` : "";
+  const [focusCamera, setFocusCamera] = useState<{ activeKey: string; y: number } | null>(null);
+  const cameraY = focusCamera && focusCamera.activeKey === activeKey ? focusCamera.y : activeCameraY;
   const cameraYNow = useRef(cameraY);
   useLayoutEffect(() => {
     cameraYNow.current = cameraY;
@@ -365,10 +388,10 @@ export function RoomView({
   const frame = useRef(0);
   const lastFrame = useRef(0);
   const cameraNow = useRef(camera);
-  const live = useRef({ scale, width, viewport, viewportHeight, cameraY, count: list.length, remaining, onArrive, onLeave });
+  const live = useRef({ scale, width, viewport, viewportHeight, cameraY, activeKey, count: list.length, remaining, onArrive, onLeave });
 
   useLayoutEffect(() => {
-    live.current = { scale, width, viewport, viewportHeight, cameraY, count: list.length, remaining, onArrive, onLeave };
+    live.current = { scale, width, viewport, viewportHeight, cameraY, activeKey, count: list.length, remaining, onArrive, onLeave };
   });
   useLayoutEffect(() => {
     cameraNow.current = camera;
@@ -384,13 +407,23 @@ export function RoomView({
     element.style.transform = `translate(${Math.round(x * scale)}px, ${Math.round(y * scale)}px)`;
   };
 
-  /** Whether the Edge chips and fades would change between two camera offsets. */
+  /**
+   * Whether the Edge chips, the fades or the stations in view (the Mini-map's bracket) would
+   * change between two camera offsets.
+   */
   const chipsChange = (from: number, to: number) => {
-    const { scale, width, viewport, remaining } = live.current;
+    const { scale, width, viewport, remaining, count } = live.current;
     const a = exercisesPastEdges(remaining, scale, from, viewport);
     const b = exercisesPastEdges(remaining, scale, to, viewport);
     const max = maxCamera(width, viewport);
-    return a.start !== b.start || a.end !== b.end || (from > 0) !== (to > 0) || (from < max) !== (to < max);
+    const inView = (camera: number) => stationsInView(count, scale, camera, viewport).join();
+    return (
+      a.start !== b.start ||
+      a.end !== b.end ||
+      (from > 0) !== (to > 0) ||
+      (from < max) !== (to < max) ||
+      inView(from) !== inView(to)
+    );
   };
 
   /** Centres the camera on Buddy (clamped), without a transition. */
@@ -428,6 +461,16 @@ export function RoomView({
     const left = (box.left - worldBox.left) / zoom;
     const boxWidth = box.width / zoom;
     setCameraTarget(cameraToShow(cameraNow.current, left - FOCUS_MARGIN, left + boxWidth + FOCUS_MARGIN, width, viewport));
+    // Vertically too: the whole control inside the view (a cut under reduced motion).
+    const { viewportHeight, activeKey } = live.current;
+    if (viewportHeight === 0) return;
+    const top = (box.top - worldBox.top) / zoom;
+    const bottom = top + box.height / zoom;
+    const current = cameraYNow.current;
+    let y = current;
+    if (bottom + FOCUS_MARGIN > y + viewportHeight) y = Math.ceil(bottom + FOCUS_MARGIN - viewportHeight);
+    if (top - FOCUS_MARGIN < y) y = Math.max(0, Math.floor(top - FOCUS_MARGIN));
+    if (y !== current) setFocusCamera({ activeKey, y });
   };
 
   /**
@@ -510,10 +553,12 @@ export function RoomView({
   /**
    * Sends Buddy to a spot from wherever he is (a new target mid-walk retargets at once).
    * Under reduced motion he is placed there, the camera cuts and he arrives in this frame.
+   * Returns false when he cannot go (a finger holds the Joystick).
    */
-  const walkTo = (spot: Spot) => {
+  const walkTo = (spot: Spot): boolean => {
     // The Joystick has him while a finger is on it.
-    if (steering.current) return;
+    if (steering.current) return false;
+    setFocusCamera(null);
     const { scale, count } = live.current;
     const from = { ...position.current };
     const to = slotStandingPoint(spotSlot(spot, count), count, BUDDY_WIDTH);
@@ -526,7 +571,7 @@ export function RoomView({
       followBuddy();
       if (distance > 0) live.current.onLeave?.(spot);
       arrive(spot);
-      return;
+      return true;
     }
     walking.current = { spot, from, to, start: clock(), duration: walkDuration(distance, scale) * 1000 };
     setArrived(undefined);
@@ -536,12 +581,25 @@ export function RoomView({
     runLoop();
     // After the walk is set, so focus moved to the destination does not pan the camera.
     live.current.onLeave?.(spot);
+    return true;
   };
+
+  // A Mini-map square: walk to its station (an arrival follows, also when he stands there).
+  useEffect(() => {
+    if (!walkRequest) return;
+    if (walkRequest.station < 0 || walkRequest.station >= list.length) return;
+    if (!walkTo({ kind: "station", index: walkRequest.station })) onWalkRequestIgnored?.(walkRequest.key);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per request
+  }, [walkRequest?.key]);
 
   // ---------- Joystick ----------
   const handleJoystickPress = () => {
-    // Touching the Joystick cancels a tap-to-walk and its path.
+    // Touching the Joystick cancels a tap-to-walk and its path; the parent hears he left
+    // for nowhere (e.g. a Mini-map square's request is dropped).
+    const cancelled = walking.current !== null;
     walking.current = null;
+    setFocusCamera(null);
+    if (cancelled) live.current.onLeave?.();
     steering.current = { moved: false, strength: 0 };
     setPath(null);
     setPose("idle");
@@ -681,6 +739,12 @@ export function RoomView({
         : undefined;
   const edges = exercisesPastEdges(remaining, scale, camera, viewport);
   const measured = viewport > 0;
+  // The stations in view, for the Mini-map's bracket: reported on each change once measured.
+  const inViewKey = measured ? stationsInView(list.length, scale, camera, viewport).join() : "";
+  useEffect(() => {
+    if (inViewKey) onViewChange?.(inViewKey.split(",").map((v) => v === "true"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on a change of the set only
+  }, [inViewKey]);
   // Same-row neighbours stand two pitches apart.
   const tagMaxWidth = 2 * STATION_PITCH * scale - 24;
 
@@ -774,6 +838,7 @@ export function RoomView({
         )}
         <div ref={buddyRef} className="room-buddy absolute top-0 left-0">
           <Buddy label={ui["buddy.a11y.happy"]} scale={scale} pose={pose} facing={facing} />
+          {xpPop && <XpPop key={xpPop.key} xp={xpPop.xp} />}
         </div>
         {list.map((station, i) => {
           const shown = stationCurrentExercise(station, sets, active?.station === i ? active.exerciseId : undefined);

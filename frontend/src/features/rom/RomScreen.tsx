@@ -6,20 +6,22 @@ import ui from "@content/ui.nb.json";
 import { documentTitle } from "@/app/document-title";
 import { content, format } from "@/content";
 import { finishZeroSetSession, useOpenSession } from "@/data/session";
-import { useLatestSet, useSessionSets, type LoggedSetResult } from "@/data/sets";
+import { useEarnedSetCount, useLatestSet, useSessionSets, type LoggedSetResult } from "@/data/sets";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { ChoiceDialog } from "@/features/kit/ChoiceDialog";
 import { HeaderBar } from "@/features/kit/HeaderBar";
 import { SpeechBox } from "@/features/kit/SpeechBox";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { Toast } from "@/features/kit/Toast";
+import { XpBar } from "@/features/kit/XpBar";
 import { LoggingSheet } from "@/features/logging/LoggingSheet";
 import { useDocked } from "@/features/logging/use-docked";
 import { buddyLine } from "@/rules/buddy-line";
 import { formatDecimal, latestSet, resumeStationIndex } from "@/rules/logging";
-import { exerciseDone, sessionProgress, stationCurrentExercise, stations } from "@/rules/stations";
+import { exerciseDone, exerciseState, sessionProgress, stationCurrentExercise, stations } from "@/rules/stations";
 import { workoutName } from "@/rules/workout-name";
-import { XP_PER_SET } from "@/rules/xp";
+import { XP_PER_SET, xpFill, xpTotal } from "@/rules/xp";
+import { MiniMap, type MiniMapSquare } from "./MiniMap";
 import type { Spot } from "./room-layout";
 import { RoomView, spotKey } from "./RoomView";
 
@@ -34,6 +36,13 @@ interface OpenSheet {
   key: number;
   /** Grows by one per arrival or switch (focus to the title); 0 on resume (focus stays on the `<h1>`). */
   focus: number;
+}
+
+/** A Mini-map square's walk: to its Exercise's station, then the sheet opens for that Exercise. */
+interface WalkRequest {
+  station: number;
+  exerciseId: string;
+  key: number;
 }
 
 /** The focusable control for a spot: a station tag or the Garderobe button. */
@@ -55,6 +64,11 @@ const focusSpot = (key: string) => document.querySelector<HTMLElement>(`[data-sp
  * Garderobe, ask "Avslutte uten å logge noe?" while no Set is logged (a finish with Sets is
  * Story 1.10's; until then Back just returns to Hjem). With no open Session it replaces
  * itself with Hjem.
+ *
+ * The header carries the Session's XP bar (15 per Set ever logged here, capped short of the
+ * finish bonus) and, on its own row, the Mini-map: a tap on a square walks Buddy to that
+ * Exercise's station and opens the sheet for exactly that Exercise, done or not, with no
+ * Exercise boxes. Each logged Set pops "+15 XP" over Buddy.
  */
 export function RomScreen() {
   const router = useRouter();
@@ -62,6 +76,7 @@ export function RomScreen() {
   const docked = useDocked();
   const session = useOpenSession();
   const sets = useSessionSets(session?.id);
+  const earned = useEarnedSetCount(session?.id);
   const [asking, setAsking] = useState(false);
   // The ref guards a double tap on Avslutt; the state re-runs the redirect when a failed
   // finish clears it (e.g. the Session was finished in another tab meanwhile).
@@ -80,6 +95,13 @@ export function RomScreen() {
   // Sets that could not be saved, in order: Buddy asks until "Prøv igjen" retries them all.
   // Kept through walks and other Sets' commits, so none is dropped.
   const [failed, setFailed] = useState<(() => void)[]>([]);
+  // A Mini-map square's walk, until Buddy arrives (or walks elsewhere).
+  const [walkRequest, setWalkRequest] = useState<WalkRequest | null>(null);
+  const walkRequests = useRef(0);
+  // Per station, whether it is in view (the Mini-map's bracket).
+  const [inView, setInView] = useState<boolean[]>([]);
+  const [xpPop, setXpPop] = useState<{ key: number; xp: number } | null>(null);
+  const pops = useRef(0);
 
   const list = useMemo(() => (session ? stations(session.snapshot) : []), [session]);
   const name = session ? (workoutName(session.snapshot, content) ?? "") : "";
@@ -93,6 +115,25 @@ export function RomScreen() {
       : [];
   const latest = useLatestSet(shown?.exerciseId);
   const hasSets = (sets?.length ?? 0) > 0;
+  const total = session ? xpTotal(session.snapshot) : 0;
+  const xp = xpFill(earned ?? 0, total);
+  // Each Exercise's station (0-based), in Workout order.
+  const stationOf = useMemo(() => {
+    const map = new Map<number, number>();
+    list.forEach((s, i) => s.exercises.forEach((e) => map.set(e.number, i)));
+    return map;
+  }, [list]);
+  const squares: MiniMapSquare[] =
+    session && sets
+      ? list
+          .flatMap((s) => s.exercises)
+          .sort((a, b) => a.number - b.number)
+          .map((e) => ({
+            number: e.number,
+            state: exerciseState(e, sets, progress?.next),
+            inView: inView[stationOf.get(e.number) ?? -1] ?? false,
+          }))
+      : [];
 
   // Once the Session and its Sets have loaded: where Buddy starts (the station of the
   // newest Set, with the sheet open there, or the door). Derived each time, never stored.
@@ -139,6 +180,19 @@ export function RomScreen() {
   };
 
   const handleArrive = (spot: Spot) => {
+    // A Mini-map square's walk: the sheet opens for its Exercise (done or not), no boxes.
+    const request = walkRequest;
+    if (request) setWalkRequest(null);
+    if (request && spot.kind === "station" && spot.index === request.station && list[spot.index]) {
+      setChoosing(null);
+      if (sheet?.station === spot.index) {
+        setSheet({ ...sheet, exerciseId: request.exerciseId, focus: sheet.focus + 1 });
+      } else {
+        openings.current += 1;
+        setSheet({ station: spot.index, exerciseId: request.exerciseId, key: openings.current, focus: 1 });
+      }
+      return;
+    }
     if (spot.kind === "garderobe") {
       if (docked) {
         if (!hasSets) setAsking(true);
@@ -180,6 +234,10 @@ export function RomScreen() {
   };
 
   const handleLeave = (destination?: Spot) => {
+    // Walking elsewhere (or taking the Joystick) drops a Mini-map square's request.
+    if (walkRequest && (destination?.kind !== "station" || destination.index !== walkRequest.station)) {
+      setWalkRequest(null);
+    }
     const from: Spot | undefined = sheet ? { kind: "station", index: sheet.station } : choosing?.spot;
     if (!from) return;
     setSheet(null);
@@ -201,8 +259,23 @@ export function RomScreen() {
     if (!hasSets) setAsking(true);
   };
 
+  // A Mini-map square: Buddy walks to its Exercise's station (a held Joystick ignores it).
+  const handleSquare = (number: number) => {
+    const station = stationOf.get(number);
+    const exercise = session?.snapshot.exercises[number - 1];
+    if (station === undefined || !exercise) return;
+    walkRequests.current += 1;
+    setWalkRequest({ station, exerciseId: exercise.exerciseId, key: walkRequests.current });
+  };
+
+  const handleWalkRequestIgnored = (key: number) => {
+    setWalkRequest((request) => (request?.key === key ? null : request));
+  };
+
   const handleLogged = ({ set, number }: LoggedSetResult) => {
     const kg = formatDecimal(set.weightKg);
+    pops.current += 1;
+    setXpPop({ key: pops.current, xp: XP_PER_SET });
     toasts.current += 1;
     setToast({ key: toasts.current, message: format(ui["logging.toast"], { n: number, kg, reps: set.reps }) });
     announce(format(ui["logging.status"], { n: number, kg, reps: set.reps, xp: XP_PER_SET }));
@@ -246,7 +319,25 @@ export function RomScreen() {
                 : undefined
           }
           onBack={handleBack}
+          end={
+            session ? (
+              <div className="flex items-center gap-2">
+                <span className="type-pixel-label uppercase" aria-hidden="true">
+                  {ui["hud.xp"]}
+                </span>
+                <XpBar
+                  className="w-[clamp(64px,24vw,160px)]"
+                  label={ui["xp.bar.label"]}
+                  description={ui["xp.bar.description"]}
+                  value={xp}
+                  max={total}
+                  valueText={format(ui["xp.bar.valuetext.session"], { xp, total })}
+                />
+              </div>
+            ) : undefined
+          }
         />
+        {squares.length > 0 && <MiniMap squares={squares} onSelect={handleSquare} className="bar header-bar py-1" />}
       </header>
       {ready && (
         <div
@@ -263,6 +354,10 @@ export function RomScreen() {
               choosing={choosing ?? undefined}
               onChoose={handleChoose}
               onChooseFinish={handleChooseFinish}
+              walkRequest={walkRequest ?? undefined}
+              onWalkRequestIgnored={handleWalkRequestIgnored}
+              onViewChange={setInView}
+              xpPop={xpPop ?? undefined}
             />
             {toast && (
               <Toast

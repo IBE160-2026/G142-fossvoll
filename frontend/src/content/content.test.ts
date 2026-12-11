@@ -185,6 +185,8 @@ describe("Gym Room strings (Story 1.5)", () => {
     expect(format(ui["rom.progress"], { n: 1, total: 6 })).toBe("Øvelse 1 av 6");
     expect(format(ui["rom.document-title"], { workout: "Helkropp A" })).toBe("Treningsrommet: Helkropp A");
     expect(format(ui["rom.edge-chip"], { n: 5 })).toBe("5 til");
+    expect(format(ui["xp.bar.valuetext.session"], { xp: 120, total: 320 })).toBe("120 av 320 XP");
+    expect(format(ui["xp.pop.amount"], { xp: 15 })).toBe("+15");
     const name = format(ui["rom.tag.name"], { exercise: "Benkpress", n: 1, total: 6 });
     expect(format(ui["rom.tag.next"], { name })).toBe("Benkpress, øvelse 1 av 6, neste");
     expect(ui["rom.finish-empty.question"]).toBe("Avslutte uten å logge noe?");

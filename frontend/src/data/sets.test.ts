@@ -7,7 +7,7 @@ import { getDeviceId } from "./device";
 import { listOutbox } from "./outbox";
 import { ensureSeedPlan, loadPlan } from "./plan";
 import { finishZeroSetSession, startOrResumeSession } from "./session";
-import { deleteSet, editSet, findLatestSet, listSessionSets, logSet } from "./sets";
+import { countEarnedSets, deleteSet, editSet, findLatestSet, listSessionSets, logSet } from "./sets";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings } from "./user-settings";
 
@@ -298,5 +298,28 @@ describe("deleteSet", () => {
     await expect(deleteSet(set.id)).rejects.toThrow("outbox add failed");
     expect(await db.sets.get(set.id)).toEqual(set);
     expect(await setOutbox()).toHaveLength(1);
+  });
+});
+
+describe("countEarnedSets", () => {
+  it("counts every Set ever logged in the Session, tombstones and extra Sets included", async () => {
+    const sessionId = await openSession();
+    expect(await countEarnedSets(sessionId)).toBe(0);
+    const logged = [];
+    for (let k = 0; k < 4; k++) {
+      logged.push((await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 })).set);
+    }
+    await logSet({ sessionId, exerciseId: SQUAT, weightKg: 80, reps: 5 });
+    expect(await countEarnedSets(sessionId)).toBe(5);
+    await deleteSet(logged[0].id);
+    await editSet(logged[1].id, { weightKg: 62.5, reps: 8 });
+    expect(await countEarnedSets(sessionId)).toBe(5);
+    expect(await listSessionSets(sessionId)).toHaveLength(4);
+  });
+
+  it("counts only that Session's Sets", async () => {
+    const sessionId = await openSession();
+    await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    expect(await countEarnedSets("another-session")).toBe(0);
   });
 });

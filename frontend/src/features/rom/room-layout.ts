@@ -173,6 +173,17 @@ export function exercisesPastEdges(
   return { start, end };
 }
 
+/**
+ * Per station: whether it is in view, by the Edge chips' rule (its centre is neither before
+ * the view's start nor past its end). The Mini-map's bracket surrounds these.
+ */
+export function stationsInView(stationCount: number, scale: number, camera: number, viewport: number): boolean[] {
+  return Array.from({ length: stationCount }, (_, i) => {
+    const center = stationCenter(i, scale);
+    return center >= camera && center <= camera + viewport;
+  });
+}
+
 // ---------- Walking (Story 1.6) ----------
 // Buddy's position is kept in art px (his sprite's top-left), so it survives a scale change.
 
