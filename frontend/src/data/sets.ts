@@ -5,6 +5,7 @@ import { stampEditable } from "./clock";
 import { db, SCHEMA_VERSION, type SetRecord } from "./db";
 import { getDeviceId } from "./device";
 import { appendOutbox, toOutboxEntry } from "./outbox";
+import { recordData, writeEditable } from "./records";
 
 /** What LOGG SETT writes: the Session, the Exercise and the values. */
 export interface LogSetInput extends SetValues {
@@ -52,6 +53,51 @@ export async function logSet(input: LogSetInput, now: Date = new Date()): Promis
     const number = setNumber(await db.sets.where("sessionId").equals(sessionId).toArray(), exerciseId);
     return { set, number };
   });
+}
+
+/** The stored Set, or a throw when there is none or it is a tombstone (call inside the write). */
+function liveSet(id: string, prev: SetRecord | undefined): SetRecord {
+  if (!prev) throw new Error(`Set ${id} does not exist`);
+  if (prev.deletedAt) throw new Error(`Set ${id} is already deleted`);
+  return prev;
+}
+
+/**
+ * Endre sett: new kg and reps for a stored Set, last-write-wins. Writes the Set (same id,
+ * Session, Exercise and `loggedAt`; a later `updatedAt`, this device) and its outbox entry
+ * in one `rw` transaction and resolves after the commit with the stored Set. Unchanged
+ * values write nothing. Rejects, writing nothing, invalid values and a missing or deleted Set.
+ */
+export async function editSet(id: string, values: SetValues): Promise<SetRecord> {
+  const { weightKg, reps } = values;
+  if (!validKg(weightKg) || !validReps(reps)) throw new Error(`Set values ${weightKg} kg × ${reps} are invalid`);
+  const stored = await writeEditable<SetRecord>({
+    table: db.sets,
+    type: "Set",
+    id,
+    build: (prev) => {
+      const set = liveSet(id, prev);
+      if (set.weightKg === weightKg && set.reps === reps) return undefined;
+      return { ...recordData(set), weightKg, reps };
+    },
+  });
+  return stored!;
+}
+
+/**
+ * Slett sett: a tombstone (`deletedAt`, the row is kept), never a hard delete. Writes it
+ * and its outbox entry in one `rw` transaction and resolves after the commit with the
+ * stored tombstone. Rejects, writing nothing, a missing or already-deleted Set.
+ */
+export async function deleteSet(id: string): Promise<SetRecord> {
+  const stored = await writeEditable<SetRecord>({
+    table: db.sets,
+    type: "Set",
+    id,
+    tombstone: true,
+    build: (prev) => recordData(liveSet(id, prev)),
+  });
+  return stored!;
 }
 
 /** A Session's live Sets, oldest first (by UUIDv7 id). */

@@ -8,6 +8,7 @@ import {
   prefill,
   resumeStationIndex,
   setNumber,
+  setPips,
   stepValue,
   validateSet,
   type LoggedSet,
@@ -133,6 +134,54 @@ describe("setNumber", () => {
 
   it("gives 15 XP per Set", () => {
     expect(XP_PER_SET).toBe(15);
+  });
+});
+
+describe("setPips", () => {
+  const states = (pips: { state: string }[]) => pips.map((p) => p.state);
+
+  it("no Sets: now, then todo, one per planned Set", () => {
+    expect(setPips(3, [], BENCH)).toEqual([
+      { n: 1, state: "now" },
+      { n: 2, state: "todo" },
+      { n: 3, state: "todo" },
+    ]);
+  });
+
+  it("Benkpress 60 × 8 logged, plan 3: done (with its Set), now, todo", () => {
+    const first = set(BENCH, 60, 8);
+    expect(setPips(3, [set(SQUAT, 80, 5), first], BENCH)).toEqual([
+      { n: 1, state: "done", set: first },
+      { n: 2, state: "now" },
+      { n: 3, state: "todo" },
+    ]);
+  });
+
+  it("pip n is the n-th live Set, oldest first by id, whatever the input order", () => {
+    const [a, b, c] = [set(BENCH, 60, 8), set(BENCH, 62.5, 8), set(BENCH, 65, 6)];
+    expect(setPips(3, [c, a, b], BENCH).map((p) => p.set)).toEqual([a, b, c]);
+  });
+
+  it("a deleted Set leaves no pip: 2 of 3 live → done, done, now", () => {
+    const [a, b, c] = [set(BENCH, 60, 8), set(BENCH, 60, 8, "2026-12-10T18:05:00.000Z"), set(BENCH, 60, 8)];
+    const pips = setPips(3, [a, b, c], BENCH);
+    expect(states(pips)).toEqual(["done", "done", "now"]);
+    expect(pips.map((p) => p.set)).toEqual([a, c, undefined]);
+  });
+
+  it("over plan: 4 Sets, plan 3 → 4 done pips, no now pip", () => {
+    const sets = Array.from({ length: 4 }, () => set(BENCH, 60, 8));
+    const pips = setPips(3, sets, BENCH);
+    expect(states(pips)).toEqual(["done", "done", "done", "done"]);
+    expect(pips.map((p) => p.n)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("exactly the plan: all done, no now pip", () => {
+    expect(states(setPips(3, [set(BENCH, 60, 8), set(BENCH, 60, 8), set(BENCH, 60, 8)], BENCH))).toEqual([
+      "done",
+      "done",
+      "done",
+    ]);
   });
 });
 

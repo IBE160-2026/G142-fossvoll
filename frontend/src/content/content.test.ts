@@ -228,6 +228,29 @@ describe("Logging strings and steps (Story 1.7)", () => {
     expect(ui["stepper.invalid"]).toBe("Sjekk tallet");
   });
 
+  it("Fix a Set (Story 1.8b): pip names, the dialog and its status messages", () => {
+    expect(format(ui["logging.pip.done"], { n: 1, kg: "62,5", reps: 8 })).toBe("Sett 1, 62,5 kilo, 8 reps, logget");
+    expect(format(ui["logging.pip.now"], { n: 2 })).toBe("Sett 2, nå");
+    expect(format(ui["logging.pip.todo"], { n: 3 })).toBe("Sett 3");
+    expect(ui["logging.set.question"]).toBe(ui["kit.dialog.question"]);
+    expect([ui["logging.set.cancel"], ui["logging.set.edit"], ui["logging.set.delete"]]).toEqual([
+      "Avbryt",
+      "Endre sett",
+      "Slett sett",
+    ]);
+    expect([ui["logging.set.delete-question"], ui["logging.set.keep"], ui["logging.set.delete-confirm"]]).toEqual([
+      "Slette settet?",
+      "Behold",
+      "Slett",
+    ]);
+    expect(format(ui["logging.set.edit-title"], { n: 2 })).toBe("Endre sett 2");
+    expect(ui["logging.set.save"]).toBe("Lagre");
+    expect(format(ui["logging.set.status-edited"], { n: 2, kg: "62,5", reps: 8 })).toBe(
+      "Sett 2 endret, 62,5 kilo, 8 reps.",
+    );
+    expect(format(ui["logging.set.status-deleted"], { n: 2 })).toBe("Sett 2 slettet.");
+  });
+
   it("Buddy has the first-time and save-failed lines", () => {
     const text = (category: string) => content.buddyLines.find((l) => l.category === category)?.text;
     expect(text("first-time")).toBe("Første gang! Velg en vekt som føles grei.");

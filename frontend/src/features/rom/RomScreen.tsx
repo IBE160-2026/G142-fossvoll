@@ -50,7 +50,8 @@ const focusSpot = (key: string) => document.querySelector<HTMLElement>(`[data-sp
  * A station arrival opens the sheet for the Exercise its tag shows, with focus on its
  * title; at a shared station "Bytt til <Exercise>" reopens it for another not-done Exercise
  * there. Buddy walking away collapses it and focuses where he goes (or the tag he left).
- * Each logged Set gives a Toast and one status message. Reopening the Session puts Buddy at
+ * Each logged Set gives a Toast and one status message; editing or deleting one through its
+ * pip gives one status message (Buddy's save-failed line when the write fails). Reopening the Session puts Buddy at
  * the station of its newest Set with the sheet open on that Set's Exercise. The tags, NESTE,
  * "Øvelse n av N" and the Edge chips follow the Session's live Sets. Back, and Buddy arriving at the
  * Garderobe, ask "Avslutte uten å logge noe?" while no Set is logged (a finish with Sets is
@@ -289,6 +290,8 @@ export function RomScreen() {
               speech={speech}
               onLogged={handleLogged}
               onSaveFailed={handleSaveFailed}
+              onSetChanged={announce}
+              onSetChangeFailed={() => announce(SAVE_FAILED_LINE)}
             />
           )}
         </div>

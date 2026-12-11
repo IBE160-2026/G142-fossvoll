@@ -164,7 +164,7 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
 
     const bench = sheet(page, "Benkpress");
     await expect(bench.getByText("Sett 2 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
-    await expect(pips(page)).toHaveText(["Sett 1, logget", "Sett 2, nå", "Sett 3"]);
+    await expect(pips(page)).toHaveText(["Sett 1, 60 kilo, 8 reps, logget", "Sett 2, nå", "Sett 3"]);
     await expect(kg(page)).toHaveValue("60");
     await expect(reps(page)).toHaveValue("8");
     await expect(bench.getByText(REST, { exact: true })).toBeVisible();
@@ -201,7 +201,11 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await logButton(page).dblclick();
     await expect(toast(page)).toHaveText("Sett 2 logget · 0 kg × 10");
     await expect.poll(async () => (await readStore(page, "sets")).length).toBe(2);
-    await expect(pips(page)).toHaveText(["Sett 1, logget", "Sett 2, logget", "Sett 3, nå"]);
+    await expect(pips(page)).toHaveText([
+      "Sett 1, 0 kilo, 10 reps, logget",
+      "Sett 2, 0 kilo, 10 reps, logget",
+      "Sett 3, nå",
+    ]);
     // One announcement per Set; a second commit within the status region's 50 ms settle
     // replaces the first, so the last one always says Sett 2.
     await page.waitForTimeout(400);
@@ -292,7 +296,9 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     expect(Number((await kg(page).inputValue()).replace(",", "."))).toBe(held);
   });
 
-  test("over plan: a 4th Set is saved as Sett 4 av 3, with no extra pips", async ({ page }) => {
+  test("over plan: a 4th Set is saved as Sett 4 av 3 and gets its own done pip, with no now pip", async ({
+    page,
+  }) => {
     await startSession(page);
     await walkTo(page, TAGS_A[0]);
     for (let n = 1; n <= 3; n++) {
@@ -300,11 +306,14 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
       await expect(toast(page)).toHaveText(`Sett ${n} logget · 0 kg × 10`);
     }
     await expect(page.getByText("Sett 4 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
-    await expect(pips(page)).toHaveText(["Sett 1, logget", "Sett 2, logget", "Sett 3, logget"]);
+    const logged = (n: number) => `Sett ${n}, 0 kilo, 10 reps, logget`;
+    await expect(pips(page)).toHaveText([logged(1), logged(2), logged(3)]);
     await logButton(page).click();
     await expect(toast(page)).toHaveText("Sett 4 logget · 0 kg × 10");
     await expect.poll(async () => (await readStore(page, "sets")).length).toBe(4);
-    await expect(pips(page)).toHaveCount(3);
+    await expect(pips(page)).toHaveText([logged(1), logged(2), logged(3), logged(4)]);
+    await expect(page.getByText("Sett 5 av 3 · fylt inn fra sist", { exact: true })).toBeVisible();
+    await expect(page.locator('.set-pip[data-state="now"]')).toHaveCount(0);
   });
 
   test("walking away collapses the sheet and focuses the destination; it opens there on arrival", async ({ page }) => {
