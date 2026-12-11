@@ -67,7 +67,8 @@ function newer(a: SessionStartedEvent, b: SessionStartedEvent): boolean {
 
 /**
  * The open Session: the newest `SessionStarted` with no `SessionFinished` of the same id,
- * or `undefined`. At most one Session is open. (Story 1.11 adds the stale rule.)
+ * or `undefined`. At most one Session is unfinished-and-newest. Staleness is separate
+ * (`currentOpenSession`, `staleSessions`): the room still loads this one so Fortsett works.
  */
 export function openSession(events: readonly SessionEvent[]): OpenSession | undefined {
   const finished = new Set(events.filter((e) => e.type === "SessionFinished").map((e) => e.id));
@@ -97,4 +98,59 @@ export function toRotationHistory(events: readonly SessionEvent[]): RotationSess
         loggedSetCount: finish?.loggedSetCount ?? 0,
       };
     });
+}
+
+/** A Session with no activity for longer than this is stale (AD-18). */
+export const STALE_AFTER_MS = 4 * 60 * 60 * 1000;
+
+/** The latest activity per Session id (UTC ISO): its Sets' `loggedAt` / `updatedAt`. */
+export type LastActivity = ReadonlyMap<string, string>;
+
+/** Every unfinished Session, newest first. */
+function unfinishedNewestFirst(events: readonly SessionEvent[]): SessionStartedEvent[] {
+  const finished = new Set(events.filter((e) => e.type === "SessionFinished").map((e) => e.id));
+  return events
+    .filter((e): e is SessionStartedEvent => e.type === "SessionStarted" && !finished.has(e.id))
+    .sort((a, b) => (newer(a, b) ? -1 : newer(b, a) ? 1 : 0));
+}
+
+/** When the Session last saw activity: the latest of its start and its Sets' times. */
+export function lastActivityOf(start: SessionStartedEvent, activity: LastActivity): number {
+  const setTime = Date.parse(activity.get(start.id) ?? "");
+  const startTime = Date.parse(start.occurredAt);
+  return Number.isNaN(setTime) ? startTime : Math.max(startTime, setTime);
+}
+
+const isStale = (start: SessionStartedEvent, activity: LastActivity, now: Date) =>
+  now.getTime() - lastActivityOf(start, activity) > STALE_AFTER_MS;
+
+const toOpen = (e: SessionStartedEvent): OpenSession => ({ id: e.id, startedAt: e.occurredAt, snapshot: e.data });
+
+/**
+ * The open Session (AD-18): the newest unfinished one, unless it is stale. Older unfinished
+ * Sessions are never open. Writes nothing.
+ */
+export function currentOpenSession(
+  events: readonly SessionEvent[],
+  activity: LastActivity,
+  now: Date,
+): OpenSession | undefined {
+  const [newest] = unfinishedNewestFirst(events);
+  return newest && !isStale(newest, activity, now) ? toOpen(newest) : undefined;
+}
+
+/** A stale Session and when it last saw activity (UTC ISO; the start when it has none). */
+export interface StaleSession extends OpenSession {
+  lastActivityAt: string;
+}
+
+/**
+ * Stale Sessions, newest first: every unfinished Session except the open one (older ones
+ * are stale at once; the newest is stale after 4 h without activity). Writes nothing.
+ */
+export function staleSessions(events: readonly SessionEvent[], activity: LastActivity, now: Date): StaleSession[] {
+  const unfinished = unfinishedNewestFirst(events);
+  return unfinished
+    .filter((e, i) => i > 0 || isStale(e, activity, now))
+    .map((e) => ({ ...toOpen(e), lastActivityAt: new Date(lastActivityOf(e, activity)).toISOString() }));
 }

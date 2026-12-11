@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { nextWorkout } from "./rotation";
 import {
+  currentOpenSession,
   openSession,
+  staleSessions,
   toRotationHistory,
   type SessionEvent,
   type SessionFinishedEvent,
@@ -91,5 +93,50 @@ describe("toRotationHistory", () => {
     expect(nextWorkout([A, B], toRotationHistory(open))).toBe(A);
     const done: SessionEvent[] = [started("s1", "2026-12-09T18:00:00.000Z"), finished("s1", "2026-12-09T19:00:00.000Z", 3)];
     expect(nextWorkout([A, B], toRotationHistory(done))).toBe(B);
+  });
+});
+
+describe("AD-18 state: open, stale, finished", () => {
+  const h = (n: number) => n * 3600_000;
+  const t0 = Date.parse("2026-12-10T08:00:00.000Z");
+  const at = (ms: number) => new Date(t0 + ms);
+  const ev = [started("a", "2026-12-10T08:00:00.000Z")];
+
+  it("open within 4 h, stale after (exactly 4 h is not stale)", () => {
+    expect(currentOpenSession(ev, new Map(), at(h(4) - 1))?.id).toBe("a");
+    expect(currentOpenSession(ev, new Map(), at(h(4)))?.id).toBe("a");
+    expect(currentOpenSession(ev, new Map(), at(h(4) + 1))).toBeUndefined();
+    expect(staleSessions(ev, new Map(), at(h(4)))).toEqual([]);
+    expect(staleSessions(ev, new Map(), at(h(4) + 1)).map((s) => s.id)).toEqual(["a"]);
+  });
+
+  it("a Set's activity (logged or edited) keeps it open", () => {
+    const activity = new Map([["a", "2026-12-10T12:30:00.000Z"]]);
+    expect(currentOpenSession(ev, activity, at(h(8)))?.id).toBe("a");
+    expect(currentOpenSession(ev, activity, at(h(9)))).toBeUndefined();
+    expect(staleSessions(ev, activity, at(h(9)))[0].lastActivityAt).toBe("2026-12-10T12:30:00.000Z");
+  });
+
+  it("a stale Session without Sets reports its start as last activity", () => {
+    expect(staleSessions(ev, new Map(), at(h(5)))[0].lastActivityAt).toBe("2026-12-10T08:00:00.000Z");
+  });
+
+  it("finished is neither open nor stale", () => {
+    const done = [...ev, finished("a", "2026-12-10T09:00:00.000Z", 2)];
+    expect(currentOpenSession(done, new Map(), at(h(1)))).toBeUndefined();
+    expect(staleSessions(done, new Map(), at(h(50)))).toEqual([]);
+  });
+
+  it("at most one is open: the newest; older unfinished ones are stale at once", () => {
+    const two = [started("a", "2026-12-10T08:00:00.000Z"), started("b", "2026-12-10T09:00:00.000Z")];
+    expect(currentOpenSession(two, new Map(), at(h(2)))?.id).toBe("b");
+    expect(staleSessions(two, new Map(), at(h(2))).map((s) => s.id)).toEqual(["a"]);
+    expect(staleSessions(two, new Map(), at(h(10))).map((s) => s.id)).toEqual(["b", "a"]);
+  });
+
+  it("a stale Session with a Set still counts as started in its start Week (the rotation sees it unfinished)", () => {
+    const rows = toRotationHistory(ev);
+    expect(rows).toEqual([{ workoutId: "w-a", source: "rotation", finishedAt: null, loggedSetCount: 0 }]);
+    expect(ev[0].data.localStartDate).toBe("2026-12-09");
   });
 });

@@ -394,3 +394,18 @@ describe("recordSessionFeedback", () => {
     expect(level(finishesOf(await db.events.toArray()))).toBe(2);
   });
 });
+
+describe("startOrResumeSession: stale Sessions (AD-18)", () => {
+  it("starts a new Session when the open one has been inactive for over 4 h", async () => {
+    const [a] = await seeded();
+    setNow("2026-12-09T08:00:00.000Z");
+    const first = await startOrResumeSession(a);
+    setNow("2026-12-09T12:00:00.000Z");
+    expect(await startOrResumeSession(a)).toBe(first);
+    setNow("2026-12-09T12:00:01.000Z");
+    const second = await startOrResumeSession(a);
+    expect(second).not.toBe(first);
+    // Stale writes nothing: the first Session is still unfinished.
+    expect(await sessionCounts()).toEqual({ started: 2, finished: 0, outbox: 2 });
+  });
+});

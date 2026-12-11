@@ -1,3 +1,4 @@
+import buddyJson from "../../content/buddy.nb.json" with { type: "json" };
 import { expect, test, type Page } from "@playwright/test";
 import {
   backButton,
@@ -159,6 +160,10 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("main").getByRole("heading", { level: 1, name: ui["screen.hjem.title"] })).toBeFocused();
     await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
+    // Buddy's zero-Set line: the Speech box text and the one status message.
+    const zeroLine = buddyJson.lines.find((l) => l.category === "zero-set")!.textNoName!;
+    await expect(page.getByText(zeroLine, { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText(zeroLine);
     const { events, outbox } = await readSessionEvents(page);
     expect(events.filter((e) => e.type === "SessionFinished")).toEqual([
       expect.objectContaining({ id: sessionId, data: { loggedSetCount: 0, finishedAt: expect.any(String) } }),

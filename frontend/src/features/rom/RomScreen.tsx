@@ -15,6 +15,7 @@ import { SpeechBox } from "@/features/kit/SpeechBox";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { Toast } from "@/features/kit/Toast";
 import { XpBar } from "@/features/kit/XpBar";
+import { clearFinishOnArrival, peekFinishOnArrival, setZeroSetNotice } from "@/features/hjem/notices";
 import { LoggingSheet } from "@/features/logging/LoggingSheet";
 import { useDocked } from "@/features/logging/use-docked";
 import { buddyLine } from "@/rules/buddy-line";
@@ -226,6 +227,16 @@ export function RomScreen() {
     }
   };
 
+  // Hjem's "Avslutt og lagre" for a stale Session: the normal finish at once, whatever is left.
+  const ready0 = session && sets && start?.sessionId === session.id;
+  useEffect(() => {
+    if (!ready0 || peekFinishOnArrival() !== session.id) return;
+    clearFinishOnArrival();
+    // Deferred a tick: it sets state, which an effect body must not do synchronously.
+    if (sets.length > 0) setTimeout(() => void finishWithSets(), 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready0]);
+
   /** Back, the Garderobe box or a docked arrival there: ask, or finish at once when all is done. */
   const requestFinish = () => {
     if (!session || !sets || finished || finishing.current) return;
@@ -240,7 +251,8 @@ export function RomScreen() {
     setLeaving(true);
     try {
       await finishZeroSetSession(session.id);
-      // Hjem's <h1> takes focus on the view change (RouteFocus).
+      // Hjem shows Buddy's zero-Set line; its <h1> takes focus on the view change (RouteFocus).
+      setZeroSetNotice();
       router.replace("/");
     } catch (error: unknown) {
       // E.g. finished meanwhile in another tab: the live query then leaves the room.
