@@ -46,7 +46,8 @@ export async function smallControls(page: Page): Promise<string[]> {
     [...document.querySelectorAll<HTMLElement>("a, button, [tabindex='0']")]
       .filter((el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed")
       .map((el) => ({ el: el.textContent?.trim() || el.getAttribute("aria-label"), r: el.getBoundingClientRect() }))
-      .filter(({ r }) => r.width < 44 || r.height < 44)
+      // Whole px: a transformed room can measure 43.999996 for a 44 px control.
+      .filter(({ r }) => Math.round(r.width) < 44 || Math.round(r.height) < 44)
       .map(({ el, r }) => `${el} ${r.width}×${r.height}`),
   );
 }

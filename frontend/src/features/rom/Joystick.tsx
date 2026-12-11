@@ -1,89 +1,169 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { MouseEvent, PointerEvent } from "react";
 import { ArtPaths } from "@/features/hjem/art/ArtPaths";
 import { JOYSTICK_ART_SIZE, JOYSTICK_BASE, JOYSTICK_KNOB } from "./art/joystick";
-import { snapDirection, type ArtPoint } from "./room-layout";
+import { JOYSTICK_DEADZONE, joystickStrength, snapDirection, type ArtPoint } from "./room-layout";
 
-/** The Joystick's size in CSS px (`spacing.joystick`: the 32 px art at 3×). */
-export const JOYSTICK_SIZE = 96;
+/** The Joystick's size in CSS px (`spacing.joystick`: the 32 px art at 4×). */
+export const JOYSTICK_SIZE = 128;
 /** How far the held knob leans towards the drag, in art px. */
 const KNOB_TRAVEL = 4;
+/** A finger held this long (ms) without moving brings the Joystick up under it. */
+export const JOYSTICK_HOLD_MS = 180;
 
-interface JoystickProps {
-  /** A finger on the Joystick: it takes over from any tap-to-walk. */
+interface FloatingJoystickHandlers {
+  /** A finger took the Joystick: it takes over from any tap-to-walk. */
   onPress: () => void;
-  /** The drag snapped to 8 directions (a unit vector); `undefined` inside the deadzone. */
-  onDirection: (direction: ArtPoint | undefined) => void;
+  /**
+   * The drag from where the finger went down, snapped to 8 directions (a unit vector;
+   * `undefined` inside the deadzone), and how hard it pushes (0.3–1: further is faster).
+   */
+  onDirection: (direction: ArtPoint | undefined, strength: number) => void;
   /** The finger lifted (or the browser cancelled the drag): Buddy stops. */
   onRelease: () => void;
+}
+
+/** Where the Joystick shows (its centre, CSS px in the room view) and where it points. */
+export interface JoystickState {
+  x: number;
+  y: number;
+  direction?: ArtPoint;
 }
 
 const sameDirection = (a: ArtPoint | undefined, b: ArtPoint | undefined) => a?.x === b?.x && a?.y === b?.y;
 
 /**
- * The touch Joystick: the pixel thumbstick (3×, 96 px), bottom-left. Press and drag in
- * 8 directions; release stops. Pointer events with pointer capture, so the drag keeps
- * working when the finger leaves it. Decorative for assistive tech and never focusable:
- * the station tags and click-to-walk are the complete alternative.
+ * The floating touch Joystick's input, for the room view: a finger held still on the floor
+ * (or dragged past the deadzone) brings the Joystick up centred under it, so either thumb
+ * can steer from wherever it rests. A quick tap stays a tap (the walk-to targets get their
+ * click). Touch only; a press on a button (a tag, the Garderobe) or an Edge chip is left alone.
+ *
+ * Spread the returned handlers on the room view; `joystick` is where to draw it, if shown.
  */
-export function Joystick({ onPress, onDirection, onRelease }: JoystickProps) {
-  const pointer = useRef<number | null>(null);
-  const steering = useRef<ArtPoint | undefined>(undefined);
-  const [direction, setDirection] = useState<ArtPoint | undefined>(undefined);
-  const [held, setHeld] = useState(false);
+export function useFloatingJoystick(enabled: boolean, { onPress, onDirection, onRelease }: FloatingJoystickHandlers) {
+  const [joystick, setJoystick] = useState<JoystickState | null>(null);
+  const touch = useRef<{ id: number; x: number; y: number; active: boolean; timer: number } | null>(null);
+  const steering = useRef<{ direction?: ArtPoint; strength: number }>({ strength: 0 });
+  // A drag that steered swallows the click its lift would make.
+  const swallowClick = useRef(false);
 
-  const steer = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const next = snapDirection(
-      event.clientX - (box.left + box.width / 2),
-      event.clientY - (box.top + box.height / 2),
-    );
-    if (sameDirection(steering.current, next)) return;
-    steering.current = next;
-    setDirection(next);
-    onDirection(next);
-  };
-
-  const handleDown = (event: PointerEvent<HTMLDivElement>) => {
-    // A finger, or the primary mouse or pen button only.
-    if (pointer.current !== null || event.button !== 0) return;
-    event.preventDefault();
-    pointer.current = event.pointerId;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setHeld(true);
+  const activate = (element: HTMLElement) => {
+    const t = touch.current;
+    if (!t || t.active) return;
+    t.active = true;
+    window.clearTimeout(t.timer);
+    try {
+      element.setPointerCapture(t.id);
+    } catch {
+      // The pointer is already gone; the lift or cancel ends it.
+    }
+    const box = element.getBoundingClientRect();
+    steering.current = { strength: 0 };
+    setJoystick({ x: t.x - box.left, y: t.y - box.top });
     onPress();
-    steer(event);
   };
 
-  const handleMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerId === pointer.current) steer(event);
+  const steer = (event: PointerEvent<HTMLElement>) => {
+    const t = touch.current;
+    if (!t) return;
+    const dx = event.clientX - t.x;
+    const dy = event.clientY - t.y;
+    const direction = snapDirection(dx, dy);
+    const strength = joystickStrength(dx, dy, JOYSTICK_SIZE / 2);
+    if (sameDirection(steering.current.direction, direction) && steering.current.strength === strength) return;
+    steering.current = { direction, strength };
+    setJoystick((j) => j && { ...j, direction });
+    onDirection(direction, strength);
   };
 
-  const handleUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerId !== pointer.current) return;
-    pointer.current = null;
-    steering.current = undefined;
-    setHeld(false);
-    setDirection(undefined);
+  const end = () => {
+    const t = touch.current;
+    if (!t) return;
+    window.clearTimeout(t.timer);
+    touch.current = null;
+    if (!t.active) return;
+    swallowClick.current = true;
+    setJoystick(null);
     onRelease();
   };
 
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+    // A new press: a drag's lift usually makes no click, so never swallow the next real one.
+    swallowClick.current = false;
+    if (!enabled || event.pointerType !== "touch" || touch.current) return;
+    const target = event.target as HTMLElement;
+    if (target.closest("button, a, input, .edge-chip")) return;
+    const element = event.currentTarget;
+    touch.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      active: false,
+      timer: window.setTimeout(() => activate(element), JOYSTICK_HOLD_MS),
+    };
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const t = touch.current;
+    if (!t || event.pointerId !== t.id) return;
+    if (!t.active) {
+      if (Math.hypot(event.clientX - t.x, event.clientY - t.y) < JOYSTICK_DEADZONE) return;
+      activate(event.currentTarget);
+    }
+    steer(event);
+  };
+
+  const onPointerUp = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerId === touch.current?.id) end();
+  };
+
+  const onClickCapture = (event: MouseEvent<HTMLElement>) => {
+    if (!swallowClick.current) return;
+    swallowClick.current = false;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  return {
+    joystick,
+    /** Stops steering without a release (e.g. the Joystick was turned off mid-drag). */
+    cancel: () => {
+      const t = touch.current;
+      if (t) window.clearTimeout(t.timer);
+      touch.current = null;
+      setJoystick(null);
+    },
+    handlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel: onPointerUp,
+      onClickCapture,
+      onContextMenu: (event: MouseEvent) => {
+        if (touch.current?.active) event.preventDefault();
+      },
+    },
+  };
+}
+
+/**
+ * The Joystick's art (4×, 128 px), centred on where the finger went down, its knob leaning
+ * towards the drag. Decorative for assistive tech and never focusable: the station tags and
+ * click-to-walk are the complete alternative.
+ */
+export function Joystick({ state }: { state: JoystickState }) {
+  const { x, y, direction } = state;
   const knob = direction
     ? `translate(${Math.round(direction.x * KNOB_TRAVEL)} ${Math.round(direction.y * KNOB_TRAVEL)})`
     : undefined;
-
   return (
     <div
       className="joystick"
-      data-held={held || undefined}
+      data-held=""
       aria-hidden="true"
-      onPointerDown={handleDown}
-      onPointerMove={handleMove}
-      onPointerUp={handleUp}
-      onPointerCancel={handleUp}
-      onContextMenu={(event) => event.preventDefault()}
+      style={{ left: x - JOYSTICK_SIZE / 2, top: y - JOYSTICK_SIZE / 2 }}
     >
       <svg
         className="room-sprite block"
@@ -93,7 +173,9 @@ export function Joystick({ onPress, onDirection, onRelease }: JoystickProps) {
         shapeRendering="crispEdges"
         focusable="false"
       >
-        <ArtPaths paths={JOYSTICK_BASE} />
+        <g className="joystick-base">
+          <ArtPaths paths={JOYSTICK_BASE} />
+        </g>
         <g className="joystick-knob" transform={knob}>
           <ArtPaths paths={JOYSTICK_KNOB} />
         </g>

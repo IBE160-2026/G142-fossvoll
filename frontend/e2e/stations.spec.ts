@@ -2,13 +2,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   buddySlot,
+  choiceBox,
   EXERCISES_A,
   garderobe,
+  openExercise,
   PROGRESS_1,
   room,
   scrollsSideways,
   seedSets,
-  SLOT_ART_WIDTH,
+  slotFromPx,
   startSession,
   tag,
   TAGS_A,
@@ -41,9 +43,13 @@ const TAGS_A_DONE = [
 
 /** Walks Buddy to a station by its tag (focused first, so the camera shows it) and waits for him. */
 async function walkTo(page: Page, index: number) {
+  // The Exercise the tag shows (its text, as written: CSS draws it in capitals).
+  const exercise = (await stationTag(page, index).textContent())!.trim();
   await stationTag(page, index).focus();
   await stationTag(page, index).click();
   await waitForArrival(page);
+  // On a phone, the arrival's box opens the sheet.
+  await openExercise(page, exercise);
 }
 
 /** Taps LOGG SETT and waits until the sheet reads the next Set ("Sett n av 3"). */
@@ -52,10 +58,10 @@ async function logOne(page: Page, exercise: string, next: number) {
   await expect(sheet(page, exercise).getByText(new RegExp(`^Sett ${next} av 3`))).toBeVisible();
 }
 
-/** Where the NESTE marker's centre is, in slots from the room's start (6.5 = the Garderobe). */
+/** Where the NESTE marker's centre is, as a fractional slot from the room's start (6.5 = the Garderobe). */
 async function markerSlot(page: Page, scale = 3) {
   const [box, world] = await Promise.all([marker(page).boundingBox(), page.locator(".room-world").boundingBox()]);
-  return (box!.x + box!.width / 2 - world!.x) / (SLOT_ART_WIDTH * scale);
+  return slotFromPx(box!.x + box!.width / 2 - world!.x, scale);
 }
 
 /** Every stored Set, oldest first. */
@@ -166,6 +172,10 @@ test.describe("room progress on a 375 × 812 phone", () => {
     await startSession(page);
     await tag(page, TAGS_A[1]).focus();
     await page.keyboard.press("Enter");
+    // The arrival's boxes: Knebøy first, focused.
+    await expect(choiceBox(page, "Knebøy")).toBeFocused();
+    await expect(choiceBox(page, "Skulderpress")).toBeVisible();
+    await page.keyboard.press("Enter");
     await expect(title(page, "Knebøy")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(switchButton(page, "Skulderpress")).toBeFocused();
@@ -235,7 +245,7 @@ test.describe("room progress on a 375 × 812 phone", () => {
     await page.locator(".edge-chip-start").click();
     await expect(room(page)).toHaveAttribute("data-walk-target", "station-1");
     await waitForArrival(page);
-    await expect(title(page, "Knebøy")).toBeFocused();
+    await expect(choiceBox(page, "Knebøy")).toBeFocused();
   });
 
   test("keyboard only: every Exercise logged to plan through the tags and Bytt til; every tag ferdig, NESTE over the Garderobe", async ({
@@ -259,6 +269,8 @@ test.describe("room progress on a 375 × 812 phone", () => {
     ];
     for (const [index, exercise] of stationsInOrder) {
       await stationTag(page, index).focus();
+      await page.keyboard.press("Enter");
+      await expect(choiceBox(page, exercise)).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(title(page, exercise)).toBeFocused();
       await logThree(exercise);
@@ -300,6 +312,8 @@ test.describe("room progress, docked at 1280 × 800", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("the end Edge chip hides when the stations past the end are all done", async ({ page }) => {
+    // At 1024 px the docked panel leaves a 664 px room view: the cable station is past its end.
+    await page.setViewportSize({ width: 1024, height: 800 });
     await startSession(page);
     await expect(page.locator(".edge-chip-end")).toHaveText("1 til");
     // The cable station done; the newest Set at the bench, so the camera starts at the door end.

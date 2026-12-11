@@ -200,7 +200,7 @@
   --spacing-tab-bar-height: 78px;
   --spacing-xp-bar-height: 21px;
   --spacing-pip: 24px;
-  --spacing-joystick: 96px;
+  --spacing-joystick: 128px;
   --spacing-level-badge-width: 56px;
   --spacing-level-badge-height: 46px;
   --spacing-cal-cell-width: 26px;
@@ -437,7 +437,7 @@
   --mini-map-bracket: #FFF4E4;
   --mini-map-square: 18px;
   --mini-map-hit: 44px;
-  --joystick-size: 96px;
+  --joystick-size: 128px;
   --joystick-base: #FFF4E4;
   --joystick-knob: #FFF4E4;
   --joystick-outline: #2B1C17;

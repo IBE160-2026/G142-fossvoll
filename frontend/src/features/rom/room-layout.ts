@@ -1,5 +1,7 @@
-// Gym Room geometry: a one-row strip of equal slots (door, stations, Garderobe), in art
-// pixels drawn at a whole-number scale. Pure, so the camera and Edge chip maths is tested.
+// Gym Room geometry, in art pixels drawn at a whole-number scale: the door at the start
+// end, the stations in a zig-zag (every second one on a front row further down the floor,
+// closer together than whole slots), and the Garderobe at the far end. Pure, so the camera
+// and Edge chip maths is tested.
 
 /** Room art scale: 3× (`spacing.art-room`), 2× on screens under 480 px tall. */
 export const ROOM_SCALE = 3;
@@ -7,8 +9,12 @@ export const ROOM_SCALE_SHORT = 2;
 /** Viewports shorter than this draw the room at 2×. */
 export const SHORT_VIEWPORT_MAX_HEIGHT = 479.98;
 
-/** Width of every slot (door, each station, Garderobe), in art px. */
+/** Width of a slot (the door's, the Garderobe's, one station's hit area at most), in art px. */
 export const SLOT_WIDTH = 56;
+/** Stations stand this many art px apart along the room (back and front rows alternate). */
+export const STATION_PITCH = 40;
+/** The front row stands this many art px further down the floor than the back row. */
+export const ROW_DROP = 72;
 /** Wall rows above the Hjem scene tile (room for the NESTE marker over tall machines). */
 export const TILE_Y = 12;
 /** The scene tile's dark base row (its art row 31), where the door and Garderobe stand. */
@@ -17,11 +23,9 @@ export const BASE_ROW = TILE_Y + 31;
 export const FLOOR_Y = TILE_Y + 44;
 /** Buddy's top row: he stands on the floor in front of the door, level with the stations. */
 export const BUDDY_TOP = TILE_Y + 14;
-/** Tags sit this many art rows under the station feet. */
+/** Tags sit this many art rows under their station's feet. */
 const TAG_GAP_ROWS = 3;
-/** Every second station's tag drops this many CSS px, so neighbouring tags never overlap. */
-export const TAG_STAGGER_PX = 52;
-/** Space under the lower tag row, in CSS px (a two-line tag and its drop). */
+/** Space under the front row's tags, in CSS px (a two-line tag and its drop). */
 const TAG_ROW_PX = 64;
 /** The Edge chip's top row: between the NESTE marker and the tag rows. */
 export const EDGE_CHIP_ROW = FLOOR_Y - 22;
@@ -31,34 +35,97 @@ export function slotCount(stationCount: number): number {
   return stationCount + 2;
 }
 
-/** The room's width in CSS px. */
-export function roomWidth(stationCount: number, scale: number): number {
-  return slotCount(stationCount) * SLOT_WIDTH * scale;
+/** Station `index`'s row: 0 on the back row (the bench, then every second one), 1 in front. */
+export function stationRow(index: number): 0 | 1 {
+  return index % 2 === 1 ? 1 : 0;
 }
 
-/** The left edge of a slot in CSS px (slot 0 is the door, the last the Garderobe). */
-export function slotLeft(slot: number, scale: number): number {
-  return slot * SLOT_WIDTH * scale;
+/** A slot's row: a station's own, the door and the Garderobe stand on the back row. */
+function slotRow(slot: number, stationCount: number): 0 | 1 {
+  return slot >= 1 && slot <= stationCount ? stationRow(slot - 1) : 0;
+}
+
+/** Where station `index`'s sprite feet stand, in art rows. */
+export function stationFeetRow(index: number): number {
+  return FLOOR_Y + stationRow(index) * ROW_DROP;
+}
+
+/** The centre of a slot in art px: the door, the stations `STATION_PITCH` apart, the Garderobe. */
+function slotCenterArt(slot: number, stationCount: number): number {
+  const half = SLOT_WIDTH / 2;
+  if (slot <= 0) return half;
+  const lastStation = SLOT_WIDTH + half + (stationCount - 1) * STATION_PITCH;
+  if (slot <= stationCount) return SLOT_WIDTH + half + (slot - 1) * STATION_PITCH;
+  // The Garderobe's slot starts half a slot past the last station's centre.
+  return stationCount > 0 ? lastStation + SLOT_WIDTH : SLOT_WIDTH + half;
+}
+
+/** The room's width in CSS px. */
+export function roomWidth(stationCount: number, scale: number): number {
+  return (slotCenterArt(stationCount + 1, stationCount) + SLOT_WIDTH / 2) * scale;
+}
+
+/** The left edge of a slot's `SLOT_WIDTH` box in CSS px (slot 0 is the door, the last the Garderobe). */
+export function slotLeft(slot: number, stationCount: number, scale: number): number {
+  return (slotCenterArt(slot, stationCount) - SLOT_WIDTH / 2) * scale;
 }
 
 /** The centre of station `index` (0-based) in CSS px. */
 export function stationCenter(index: number, scale: number): number {
-  return slotLeft(index + 1, scale) + (SLOT_WIDTH * scale) / 2;
+  return (SLOT_WIDTH + SLOT_WIDTH / 2 + index * STATION_PITCH) * scale;
 }
 
 /** The left edge of a sprite of `width` art px centred in a slot, on a whole art pixel. */
-export function spriteLeft(slot: number, width: number, scale: number): number {
-  return slotLeft(slot, scale) + Math.floor((SLOT_WIDTH - width) / 2) * scale;
+export function spriteLeft(slot: number, stationCount: number, width: number, scale: number): number {
+  return slotLeft(slot, stationCount, scale) + Math.floor((SLOT_WIDTH - width) / 2) * scale;
 }
 
-/** The top of station `index`'s tag in CSS px (every second one a row lower). */
+/** The top of station `index`'s tag in CSS px: under its sprite, on its row. */
 export function tagTop(index: number, scale: number): number {
-  return (FLOOR_Y + TAG_GAP_ROWS) * scale + (index % 2 === 1 ? TAG_STAGGER_PX : 0);
+  return (stationFeetRow(index) + TAG_GAP_ROWS) * scale;
 }
 
-/** The least height of the room's content in CSS px: art, both tag rows and their drops. */
+/** A tag's height in CSS px, with room for its drop (one line; tags never wrap at 3×). */
+export const TAG_HEIGHT_PX = 56;
+/** Floor props stand with their bottom rows between these art rows (lower ones are clipped on short views). */
+export const DECOR_FLOOR_TOP = BASE_ROW + 16;
+export const DECOR_FLOOR_BOTTOM = FLOOR_Y + ROW_DROP + 110;
+
+/**
+ * Where floor props keep out, in art px: each station's machine and its tag (tags are CSS px,
+ * so they are widest at 2×), the door and the Garderobe with its rug.
+ */
+export function decorKeepOut(stationCount: number, spriteHeights: readonly number[]): {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}[] {
+  const boxes = spriteHeights.map((height, i) => {
+    const centre = SLOT_WIDTH + SLOT_WIDTH / 2 + i * STATION_PITCH;
+    const feet = stationFeetRow(i);
+    return { left: centre - 38, top: feet - height - 14, right: centre + 38, bottom: feet + TAG_GAP_ROWS + 30 };
+  });
+  const garderobe = slotCenterArt(stationCount + 1, stationCount);
+  boxes.push({ left: 0, top: 0, right: SLOT_WIDTH, bottom: FLOOR_Y + 6 });
+  boxes.push({ left: garderobe - SLOT_WIDTH / 2, top: 0, right: garderobe + SLOT_WIDTH / 2, bottom: FLOOR_Y + 14 });
+  return boxes;
+}
+
+/**
+ * The vertical camera (CSS px) that keeps station `index` (its sprite of `spriteHeight` art
+ * px and its tag) in a room view `viewportHeight` tall: 0 when it fits from the top, else
+ * just enough to show the tag, never past the sprite's top.
+ */
+export function cameraYFor(index: number, spriteHeight: number, scale: number, viewportHeight: number): number {
+  const bottom = tagTop(index, scale) + TAG_HEIGHT_PX;
+  const top = (stationFeetRow(index) - spriteHeight - 4) * scale;
+  return Math.max(0, Math.min(Math.ceil(bottom - viewportHeight), Math.floor(top)));
+}
+
+/** The least height of the room's content in CSS px: art, both rows and the front row's tags. */
 export function roomContentHeight(scale: number): number {
-  return (FLOOR_Y + TAG_GAP_ROWS) * scale + TAG_STAGGER_PX + TAG_ROW_PX;
+  return (FLOOR_Y + ROW_DROP + TAG_GAP_ROWS) * scale + TAG_ROW_PX;
 }
 
 /** The camera's largest offset: 0 when the room fits the viewport. */
@@ -115,6 +182,10 @@ export const WALK_SPEED = 280;
 export const WALK_MAX_SECONDS = 1.2;
 /** Footsteps on the walk path are this many art px apart. */
 export const FOOTSTEP_SPACING = 8;
+/** The Joystick's top speed in art px per second (400 CSS px/s at 3×), slower than a tap-to-walk. */
+export const JOYSTICK_SPEED = 400 / ROOM_SCALE;
+/** The slowest a held Joystick moves him, as a share of its top speed. */
+export const JOYSTICK_MIN_STRENGTH = 0.3;
 /** The Joystick's floor band: Buddy may rise this many art px above his standing row. */
 export const FLOOR_BAND_ROWS = 8;
 /** The Joystick ignores a drag closer than this to its centre, in CSS px. */
@@ -131,26 +202,45 @@ export interface ArtPoint {
   y: number;
 }
 
-/** The slot of a spot: stations follow the door, the Garderobe is last. */
+/** The slot of a spot: stations follow the door, the Garderobe is last (slot `stationCount + 1`). */
 export function spotSlot(spot: Spot, stationCount: number): number {
   return spot.kind === "station" ? spot.index + 1 : slotCount(stationCount) - 1;
 }
 
 /**
- * Buddy's top-left (art px) when he stands centred in `slot` on the standing row; in the
- * Garderobe slot that puts his feet on its mint rug.
+ * Buddy's top-left (art px) when he stands centred on `slot`, on its row's standing row; in
+ * the Garderobe slot that puts his feet on its mint rug.
  */
-export function slotStandingPoint(slot: number, buddyWidth: number): ArtPoint {
-  return { x: slot * SLOT_WIDTH + Math.floor((SLOT_WIDTH - buddyWidth) / 2), y: BUDDY_TOP };
+export function slotStandingPoint(slot: number, stationCount: number, buddyWidth: number): ArtPoint {
+  return {
+    x: slotCenterArt(slot, stationCount) - SLOT_WIDTH / 2 + Math.floor((SLOT_WIDTH - buddyWidth) / 2),
+    y: BUDDY_TOP + slotRow(slot, stationCount) * ROW_DROP,
+  };
 }
 
-/** The spot whose slot holds art-px x (Buddy's centre); the door slot is no spot. */
-export function spotAtX(x: number, stationCount: number): Spot | undefined {
-  const last = slotCount(stationCount) - 1;
-  const slot = Math.min(Math.max(0, Math.floor(x / SLOT_WIDTH)), last);
-  if (slot === 0) return undefined;
-  if (slot === last) return { kind: "garderobe" };
-  return { kind: "station", index: slot - 1 };
+/**
+ * The spot nearest to Buddy's top-left `point` (art px): the station or Garderobe whose
+ * standing point is closest, within `radius` when given; the door is no spot.
+ */
+export function spotAtPoint(
+  point: ArtPoint,
+  stationCount: number,
+  buddyWidth: number,
+  radius = Infinity,
+): Spot | undefined {
+  let best = 0;
+  let bestDistance = Infinity;
+  for (let slot = 0; slot < slotCount(stationCount); slot++) {
+    const stand = slotStandingPoint(slot, stationCount, buddyWidth);
+    const distance = Math.hypot(stand.x - point.x, stand.y - point.y);
+    if (distance < bestDistance) {
+      best = slot;
+      bestDistance = distance;
+    }
+  }
+  if (best === 0 || bestDistance > radius) return undefined;
+  if (best === slotCount(stationCount) - 1) return { kind: "garderobe" };
+  return { kind: "station", index: best - 1 };
 }
 
 /** A walk's duration in seconds: `distance` CSS px at the walk speed, capped at 1.2 s. */
@@ -192,16 +282,32 @@ export function snapDirection(dx: number, dy: number, deadzone = JOYSTICK_DEADZO
 }
 
 /**
- * Clamps Buddy's top-left (art px) to the room and to the floor band: from 8 rows above his
- * standing row down to it.
+ * How hard a Joystick drag pushes (CSS px from its centre): 0 inside the deadzone, then from
+ * `JOYSTICK_MIN_STRENGTH` up to 1 at `radius`, in steps of 0.1 (so a drag only re-renders
+ * when the speed really changes).
  */
-export function clampToFloor(point: ArtPoint, stationCount: number, buddyWidth: number): ArtPoint {
-  const maxX = slotCount(stationCount) * SLOT_WIDTH - buddyWidth;
+export function joystickStrength(dx: number, dy: number, radius: number, deadzone = JOYSTICK_DEADZONE): number {
+  const distance = Math.hypot(dx, dy);
+  if (distance < deadzone) return 0;
+  const share = Math.min(1, (distance - deadzone) / Math.max(1, radius - deadzone));
+  return Math.round((JOYSTICK_MIN_STRENGTH + (1 - JOYSTICK_MIN_STRENGTH) * share) * 10) / 10;
+}
+
+/**
+ * Clamps Buddy's top-left (art px) to the room and to its floor: from 8 rows above the back
+ * row's standing row down to `maxY` (the bottom of what the room view shows), never less
+ * than the front row's standing row.
+ */
+export function clampToFloor(point: ArtPoint, stationCount: number, buddyWidth: number, maxY = 0): ArtPoint {
+  const maxX = roomWidth(stationCount, 1) - buddyWidth;
   return {
     x: Math.min(Math.max(0, point.x), maxX),
-    y: Math.min(Math.max(BUDDY_TOP - FLOOR_BAND_ROWS, point.y), BUDDY_TOP),
+    y: Math.min(Math.max(BUDDY_TOP - FLOOR_BAND_ROWS, point.y), Math.max(BUDDY_TOP + ROW_DROP, maxY)),
   };
 }
+
+/** A Joystick release counts as arriving only this close (art px) to a spot's standing point. */
+export const ARRIVE_RADIUS = 28;
 
 /**
  * The nearest station (0-based) past an edge of the view, as the Edge chip counts it (its

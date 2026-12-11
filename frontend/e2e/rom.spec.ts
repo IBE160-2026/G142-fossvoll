@@ -5,21 +5,23 @@ import {
   buddyFrame,
   buddySlot,
   cameraOffset,
+  choiceBox,
   dialog,
   edgeChip,
+  floorPoint,
   garderobe,
   joystick,
-  joystickCentre,
+  joystickDrag,
   NEXT_A,
   PROGRESS_1,
   recordWalks,
   room,
   scrollsSideways,
+  slotPx,
   startButton,
   startSession,
   tag,
   TAGS_A,
-  touchDrag,
   waitForAppStart,
   waitForArrival,
   waitForServiceWorker,
@@ -77,7 +79,8 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await expect(main.locator("[data-shared] .station-tag-shared")).toHaveCount(1);
     await expect(main.locator(".station-tag-slot").nth(1).locator(".station-tag-shared")).toHaveCount(1);
     await expect(garderobe(page)).toHaveCount(1);
-    await expect(edgeChip(page)).toHaveText("5 til");
+    // The bench and the rack in view; the dumbbell rack, lat and cable stations past the end.
+    await expect(edgeChip(page)).toHaveText("3 til");
     await expect(edgeChip(page)).toHaveAttribute("aria-hidden", "true");
     await expect(page.locator(".room-edge-fade-end")).toHaveCount(1);
     await expect(page.locator(".room-edge-fade-start")).toHaveCount(0);
@@ -170,7 +173,7 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("the Garderobe: Buddy walks there, then it asks; Esc keeps the Session and him on the rug", async ({
+  test("the Garderobe: Buddy walks there, its box asks; Esc keeps the Session and him on the rug", async ({
     page,
   }) => {
     await startSession(page);
@@ -180,11 +183,14 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await page.keyboard.press("Enter");
     await expect(room(page)).toHaveAttribute("data-walk-target", "garderobe");
     await expect(page.locator(".walk-path")).toHaveAttribute("aria-hidden", "true");
-    await expect(dialog(page)).toBeVisible();
-    // The dialog opens on arrival: Buddy stands on the Garderobe's rug.
+    // On arrival, on the Garderobe's rug: its box "Avslutt økta" takes focus; Enter asks.
+    await expect(choiceBox(page, ui["rom.choose.finish"])).toBeFocused();
     await expect(room(page)).not.toHaveAttribute("data-walk-target");
     await expect(page.locator(".walk-path")).toHaveCount(0);
     expect(await buddySlot(page)).toBeCloseTo(6.5);
+    await expect(dialog(page)).toBeHidden();
+    await page.keyboard.press("Enter");
+    await expect(dialog(page)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
     await expect(page).toHaveURL(/\/rom$/);
@@ -197,41 +203,41 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
   }) => {
     await startSession(page);
     expect(await cameraOffset(page)).toBe(0);
-    // "5 til ▶": the rack is the first station past the right edge.
+    // "3 til ▶": the dumbbell rack is the first station past the right edge.
     await page.locator(".edge-chip-end").click();
     await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(2.5);
-    // The camera followed him: centred on the rack.
-    expect(await cameraOffset(page)).toBe(Math.round(2.5 * 168 - 375 / 2));
-    await expect(page.locator(".edge-chip-end")).toHaveText("2 til");
-    await expect(page.locator(".edge-chip-start")).toHaveCount(0);
-    await expect(edgeChip(page)).toHaveAttribute("aria-hidden", "true");
+    expect(await buddySlot(page)).toBeCloseTo(3.5);
+    // The camera followed him: centred on the dumbbell rack.
+    expect(await cameraOffset(page)).toBe(Math.round(slotPx(3.5) - 375 / 2));
+    // The bench behind, the cable station ahead; the rack and lat station in view.
+    await expect(page.locator(".edge-chip-end")).toHaveText("1 til");
+    await expect(page.locator(".edge-chip-start")).toHaveText("1 til");
+    await expect(edgeChip(page).first()).toHaveAttribute("aria-hidden", "true");
 
-    // Then the lat station, then the Kabelapparat tag, now in view.
+    // Then the cable station, and its tag is in view.
     await page.locator(".edge-chip-end").click();
-    await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(4.5);
-    await tag(page, TAGS_A[4]).click();
     await waitForArrival(page);
     expect(await buddySlot(page)).toBeCloseTo(5.5);
     await expect(tag(page, TAGS_A[4])).toBeInViewport({ ratio: 1 });
-
     // Centred on the cable station the lat one is still in view: 4 Exercises are behind.
     await expect(page.locator(".edge-chip-start")).toHaveText("4 til");
+    await expect(page.locator(".edge-chip-end")).toHaveCount(0);
 
-    // A tap on the Garderobe's slot (its art, in view at the edge) walks there and asks.
+    // A tap on the Garderobe's slot (its art, in view) walks there; its box asks.
     await page.locator(".room-slot-hit").last().click();
-    await expect(dialog(page)).toBeVisible();
+    await waitForArrival(page);
     expect(await buddySlot(page)).toBeCloseTo(6.5);
+    await choiceBox(page, ui["rom.choose.finish"]).click();
+    await expect(dialog(page)).toBeVisible();
     await page.getByRole("button", { name: ui["rom.finish-empty.continue"] }).click();
     await expect(dialog(page)).toBeHidden();
 
-    // "◀ 5 til" walks back to the lat station, the nearest past the start edge.
-    await expect(page.locator(".edge-chip-start")).toHaveText("5 til");
+    // "◀ 4 til" walks back to the dumbbell rack, the nearest not-done station past the start edge.
+    await expect(page.locator(".edge-chip-start")).toHaveText("4 til");
     await page.locator(".edge-chip-start").click();
     await expect(buddy(page)).toHaveAttribute("data-facing", "left");
     await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(4.5);
+    expect(await buddySlot(page)).toBeCloseTo(3.5);
     expect(await scrollsSideways(page)).toBe(false);
   });
 
@@ -248,20 +254,20 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     }
     expect(order).toEqual([...TAGS_A, ui["rom.garderobe.name"]]);
 
-    // At the far end: the Edge chip points back ("◀ 5 til"); the end fade and chip are gone.
-    await expect(page.locator(".edge-chip-start")).toHaveText("5 til");
+    // At the far end: the Edge chip points back ("◀ 4 til"); the end fade and chip are gone.
+    await expect(page.locator(".edge-chip-start")).toHaveText("4 til");
     await expect(page.locator(".edge-chip-end")).toHaveCount(0);
     await expect(page.locator(".room-edge-fade-start")).toHaveCount(1);
     expect(await scrollsSideways(page)).toBe(false);
 
     // Back to the first tag: the camera pans back; Enter walks Buddy there, and on arrival
-    // the Logging sheet opens with focus on its title (Story 1.7).
+    // its box takes focus (it opens the Logging sheet).
     await tag(page, TAGS_A[0]).focus();
     await expect(tag(page, TAGS_A[0])).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Enter");
     await waitForArrival(page);
     expect(await buddySlot(page)).toBeCloseTo(1.5);
-    await expect(page.getByRole("heading", { level: 2, name: "Benkpress" })).toBeFocused();
+    await expect(choiceBox(page, "Benkpress")).toBeFocused();
     // Centred on Buddy at the bench: the rack is in view too, 3 Exercises are past the end.
     await expect(page.locator(".edge-chip-end")).toHaveText("3 til");
     await expect(dialog(page)).toBeHidden();
@@ -281,17 +287,19 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await recordWalks(page);
     await page.keyboard.press("Enter");
     expect(await buddySlot(page)).toBeCloseTo(4.5);
-    expect(await cameraOffset(page)).toBe(Math.round(4.5 * 168 - 375 / 2));
+    expect(await cameraOffset(page)).toBe(Math.round(slotPx(4.5) - 375 / 2));
     await expect(page.locator(".walk-path")).toHaveCount(0);
     expect((await walkLog(page)).filter(([, what]) => what !== "click")).toEqual([]);
     await expect(buddy(page)).not.toHaveAttribute("data-facing");
     await expect(buddy(page).locator(".buddy-walk")).toHaveCount(0);
     await expect(buddy(page).locator(".buddy-idle")).toHaveCount(1);
 
-    // The Garderobe: placed on the rug, and the dialog asks.
+    // The Garderobe: placed on the rug; its box asks.
     await garderobe(page).focus();
     await page.keyboard.press("Enter");
     expect(await buddySlot(page)).toBeCloseTo(6.5);
+    await expect(choiceBox(page, ui["rom.choose.finish"])).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(dialog(page)).toBeVisible();
   });
 });
@@ -360,10 +368,10 @@ test("at 1280 px the room sits beside the docked 360 px panel; the camera shows 
   await page.setViewportSize({ width: 1280, height: 800 });
   await startSession(page);
   await expect(page.locator(".station-tag")).toHaveCount(5);
-  // The 1176 px room in a 920 px view: the cable station is past the end edge.
+  // The 984 px room in a 920 px view: every station in view, only the Garderobe's end clipped.
   expect(await room(page).evaluate((el) => el.clientWidth)).toBe(1280 - 360);
-  for (const name of TAGS_A.slice(0, 4)) await expect(tag(page, name)).toBeInViewport({ ratio: 1 });
-  await expect(page.locator(".edge-chip-end")).toHaveText("1 til");
+  for (const name of TAGS_A) await expect(tag(page, name)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".edge-chip")).toHaveCount(0);
   // A mouse only: no Joystick. A click on a tag focuses it and walks Buddy there.
   await expect(joystick(page)).toHaveCount(0);
   await tag(page, TAGS_A[3]).click();
@@ -375,7 +383,7 @@ test("at 1280 px the room sits beside the docked 360 px panel; the camera shows 
   // Keyboard focus on the Garderobe pans the camera to the far end.
   await garderobe(page).focus();
   await expect(garderobe(page)).toBeInViewport({ ratio: 1 });
-  expect(await cameraOffset(page)).toBe(1176 - 920);
+  expect(await cameraOffset(page)).toBe(984 - 920);
   expect(await axeViolations(page)).toEqual([]);
 });
 
@@ -446,15 +454,15 @@ test.describe("click-to-walk at 1280 px", () => {
     await startSession(page);
     const world = (await page.locator(".room-world").boundingBox())!;
     await recordWalks(page);
-    // The door slot, and the floor between the tag rows.
-    await page.mouse.click(world.x + 0.5 * 168, world.y + 40 * 3);
-    await page.mouse.click(world.x + 2 * 168, world.y + 58 * 3);
+    // The door slot, and the floor under the front row.
+    await page.mouse.click(world.x + slotPx(0.5), world.y + 40 * 3);
+    await page.mouse.click(world.x + slotPx(2), world.y + 170 * 3);
     await page.waitForTimeout(200);
     expect((await walkLog(page)).filter(([, what]) => what !== "click")).toEqual([]);
     expect(await buddySlot(page)).toBeCloseTo(0.5);
 
-    // The dumbbell rack's slot (slot 3), on its art.
-    await page.mouse.click(world.x + 3.5 * 168, world.y + 40 * 3);
+    // The dumbbell rack (slot 3, on the back row), on its art.
+    await page.mouse.click(world.x + slotPx(3.5), world.y + 40 * 3);
     await expect(room(page)).toHaveAttribute("data-walk-target", "station-2");
     await waitForArrival(page);
     expect(await buddySlot(page)).toBeCloseTo(3.5);
@@ -464,112 +472,155 @@ test.describe("click-to-walk at 1280 px", () => {
 test.describe("the Joystick on a 375 × 812 touch screen", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
-  test("shows bottom-left, hidden from assistive tech; a drag right moves Buddy and the camera", async ({
+  test("comes up under a finger held on the floor, hidden from assistive tech; a drag right moves Buddy and the camera", async ({
     page,
   }) => {
     await startSession(page);
+    // No Joystick until a finger holds the floor.
+    await expect(joystick(page)).toHaveCount(0);
+    const finger = await floorPoint(page);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [finger] });
     const stick = joystick(page);
     await expect(stick).toBeVisible();
     await expect(stick).toHaveAttribute("aria-hidden", "true");
     expect(await stick.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(-1);
+    // 128 px (4×), centred on the finger.
     const box = (await stick.boundingBox())!;
-    expect([box.x, box.width, box.height]).toEqual([16, 96, 96]);
-    expect(812 - (box.y + box.height)).toBe(8);
+    expect([box.width, box.height]).toEqual([128, 128]);
+    expect(Math.abs(box.x + 64 - finger.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y + 64 - finger.y)).toBeLessThanOrEqual(1);
+    expect(await axeViolations(page)).toEqual([]);
 
-    // Drag right for a moment (about 1½ slots, so he lands mid-slot): Buddy walks right and
-    // the camera follows him.
-    const centre = await joystickCentre(page);
-    await touchDrag(page, centre, { x: centre.x + 40, y: centre.y }, 450);
+    // Drag right for a moment: Buddy walks right and the camera follows him.
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: finger.x + 60, y: finger.y }] });
+    await page.waitForTimeout(900);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+    await expect(joystick(page)).toHaveCount(0);
     const slot = await buddySlot(page);
     expect(slot).toBeGreaterThan(1);
     expect(slot).toBeLessThan(6);
     expect(await cameraOffset(page)).toBeGreaterThan(0);
     await expect(buddy(page).locator(".buddy-idle")).toHaveCount(1);
-    // Released in a station's slot, he stays where he is (no snapping) and arrives there.
+    // Released, he stays where he is (no snapping).
     await page.waitForTimeout(300);
     expect(await buddySlot(page)).toBeCloseTo(slot, 5);
-    await expect(room(page)).toHaveAttribute("data-arrived", `station-${Math.floor(slot) - 1}`);
-
-    expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     expect(await scrollsSideways(page)).toBe(false);
   });
 
-  test("touching the Joystick cancels a tap-to-walk and removes its path", async ({ page }) => {
+  test("a quick tap on the floor is no Joystick and no walk", async ({ page }) => {
+    await startSession(page);
+    await page.touchscreen.tap((await floorPoint(page)).x, (await floorPoint(page)).y);
+    await page.waitForTimeout(300);
+    await expect(joystick(page)).toHaveCount(0);
+    await expect(room(page)).not.toHaveAttribute("data-walk-target");
+    expect(await buddySlot(page)).toBeCloseTo(0.5);
+  });
+
+  test("a finger held on a tag is no Joystick: the tag walks Buddy there", async ({ page }) => {
+    await startSession(page);
+    const box = (await tag(page, TAGS_A[0]).boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+    await page.waitForTimeout(300);
+    await expect(joystick(page)).toHaveCount(0);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+    await waitForArrival(page);
+    expect(await buddySlot(page)).toBeCloseTo(1.5);
+  });
+
+  test("taking the Joystick cancels a tap-to-walk and removes its path", async ({ page }) => {
     await startSession(page);
     await garderobe(page).focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".walk-path")).toHaveCount(1);
-    const centre = await joystickCentre(page);
-    await touchDrag(page, centre, centre, 50);
+    await joystickDrag(page, 0, 0, 50);
     await expect(page.locator(".walk-path")).toHaveCount(0);
     await expect(room(page)).not.toHaveAttribute("data-walk-target");
-    // He stopped short of the Garderobe, and it never asks.
+    // He stopped short of the Garderobe, and nothing asks.
     const slot = await buddySlot(page);
     expect(slot).toBeLessThan(6.5);
     await page.waitForTimeout(1400);
     expect(await buddySlot(page)).toBeCloseTo(slot, 5);
     await expect(dialog(page)).toBeHidden();
-    await expect(room(page)).not.toHaveAttribute("data-arrived");
+    await expect(choiceBox(page, ui["rom.choose.finish"])).toHaveCount(0);
   });
 
-  test("a drag up lifts Buddy at most 8 art px above his standing row", async ({ page }) => {
+  test("a drag up lifts Buddy at most 8 art px above the back row", async ({ page }) => {
     await startSession(page);
     const before = (await buddy(page).boundingBox())!;
-    const centre = await joystickCentre(page);
-    await touchDrag(page, centre, { x: centre.x, y: centre.y - 40 }, 300);
+    await joystickDrag(page, 0, -60, 400);
     const after = (await buddy(page).boundingBox())!;
     expect(after.y - before.y).toBe(-8 * 3);
     expect(after.x).toBe(before.x);
-    // Released in the door slot: no arrival, nothing asks.
+    // Released by the door: no arrival, nothing asks.
     await expect(dialog(page)).toBeHidden();
     await expect(room(page)).not.toHaveAttribute("data-arrived");
+  });
+
+  test("a drag down walks Buddy across the whole floor, past the front row; no arrival out there", async ({
+    page,
+  }) => {
+    await startSession(page);
+    const before = (await buddy(page).boundingBox())!;
+    await joystickDrag(page, 0, 60, 2500);
+    const after = (await buddy(page).boundingBox())!;
+    // Past the front row's standing row (72 art px further down) to the bottom of the view.
+    expect(after.y - before.y).toBeGreaterThan(72 * 3);
+    const view = (await room(page).boundingBox())!;
+    expect(after.y + after.height).toBeLessThanOrEqual(view.y + view.height);
+    await page.waitForTimeout(300);
+    await expect(room(page)).not.toHaveAttribute("data-arrived");
+    await expect(page.locator(".station-choice")).toHaveCount(0);
   });
 
   test("the Edge chip is a tap target too", async ({ page }) => {
     await startSession(page);
     await page.locator(".edge-chip-end").tap();
     await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(2.5);
+    expect(await buddySlot(page)).toBeCloseTo(3.5);
   });
 
-  test("812 × 375 landscape: the Joystick shows; no sideways scroll", async ({ page }) => {
+  test("812 × 375 landscape: a held finger brings the Joystick up; no sideways scroll", async ({ page }) => {
     await page.setViewportSize({ width: 812, height: 375 });
     await startSession(page);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [await floorPoint(page)] });
     await expect(joystick(page)).toBeVisible();
     expect(await scrollsSideways(page)).toBe(false);
     expect(await axeViolations(page)).toEqual([]);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
   });
 
-  test("320 × 640: the Joystick shows; axe clean, no small controls, no sideways scroll", async ({ page }) => {
+  test("320 × 640: a held finger brings the Joystick up; axe clean, no small controls, no sideways scroll", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await startSession(page);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [await floorPoint(page)] });
     await expect(joystick(page)).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     expect(await scrollsSideways(page)).toBe(false);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
   });
 
-  test("a focused tag is never under the Joystick: the start margin clears it", async ({ page }) => {
+  test("a drag right to the far end arrives at the Garderobe: its box asks", async ({ page }) => {
     await startSession(page);
-    // Walk towards the end, so the bench tag is past the start edge.
-    await page.locator(".edge-chip-end").tap();
-    await waitForArrival(page);
-    await page.locator(".edge-chip-end").tap();
-    await waitForArrival(page);
-    await tag(page, TAGS_A[0]).focus();
-    await expect(tag(page, TAGS_A[0])).toBeInViewport({ ratio: 1 });
-    // 16 px + the Joystick's 96 px + 16 px.
-    await expect.poll(async () => (await tag(page, TAGS_A[0]).boundingBox())!.x).toBeGreaterThanOrEqual(128);
-  });
-
-  test("a drag right to the far end arrives at the Garderobe: it asks", async ({ page }) => {
-    await startSession(page);
-    const centre = await joystickCentre(page);
-    await touchDrag(page, centre, { x: centre.x + 40, y: centre.y }, 1500);
+    // Along the back row (a finger near the top of the floor), to the far end.
+    const view = (await room(page).boundingBox())!;
+    await joystickDrag(page, 60, 0, 3500, { x: Math.round(view.x + view.width / 2), y: Math.round(view.y + 400) });
     expect(await buddySlot(page)).toBeGreaterThan(6);
-    await expect(dialog(page)).toBeVisible();
     await expect(room(page)).toHaveAttribute("data-arrived", "garderobe");
+    await choiceBox(page, ui["rom.choose.finish"]).tap();
+    await expect(dialog(page)).toBeVisible();
   });
 
   test("a drag left mirrors Buddy", async ({ page }) => {
@@ -577,21 +628,20 @@ test.describe("the Joystick on a 375 × 812 touch screen", () => {
     await page.locator(".edge-chip-end").tap();
     await waitForArrival(page);
     await expect(buddy(page)).not.toHaveAttribute("data-facing");
-    const centre = await joystickCentre(page);
-    await touchDrag(page, centre, { x: centre.x - 40, y: centre.y }, 200);
+    await joystickDrag(page, -60, 0, 300);
     await expect(buddy(page)).toHaveAttribute("data-facing", "left");
-    expect(await buddySlot(page)).toBeLessThan(2.5);
+    expect(await buddySlot(page)).toBeLessThan(3.5);
   });
 
   test("reduced motion: a held drag moves Buddy in his idle pose, no walk cycle", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await startSession(page);
     const before = await buddySlot(page);
-    const centre = await joystickCentre(page);
+    const finger = await floorPoint(page);
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [centre] });
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: centre.x + 40, y: centre.y }] });
-    await page.waitForTimeout(250);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [finger] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: finger.x + 60, y: finger.y }] });
+    await page.waitForTimeout(400);
     // Held: moving, yet idle.
     await expect(buddy(page).locator(".buddy-idle")).toHaveCount(1);
     await expect(buddy(page).locator(".buddy-walk")).toHaveCount(0);
@@ -646,10 +696,10 @@ test.describe("reflow", () => {
     await waitForArrival(page);
     await page.locator(".edge-chip-end").click();
     await waitForArrival(page);
-    expect(await buddySlot(page)).toBeCloseTo(4.5);
+    expect(await buddySlot(page)).toBeCloseTo(5.5);
     await page.setViewportSize({ width: 812, height: 375 });
     await expect.poll(() => buddy(page).evaluate((el) => el.getBoundingClientRect().width)).toBe(48);
-    expect(await buddySlot(page, 2)).toBeCloseTo(4.5);
+    expect(await buddySlot(page, 2)).toBeCloseTo(5.5);
     await expect(buddy(page)).toBeInViewport({ ratio: 1 });
   });
 

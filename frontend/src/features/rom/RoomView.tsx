@@ -8,7 +8,7 @@ import { ArtPaths } from "@/features/hjem/art/ArtPaths";
 import { SCENE_EDGE_TILE, SCENE_EDGE_TILE_WIDTH, SCENE_HEIGHT } from "@/features/hjem/art/scene-hjem";
 import { Buddy } from "@/features/hjem/Buddy";
 import { BUDDY_HEIGHT, BUDDY_WIDTH } from "@/features/hjem/art/buddy-idle";
-import { BackIcon, MoreIcon, RightIcon } from "@/features/kit/icons";
+import { BackIcon, CheckIcon, CursorIcon, MoreIcon, RightIcon } from "@/features/kit/icons";
 import type { SessionSnapshot } from "@/rules/session";
 import type { LoggedSet } from "@/rules/logging";
 import {
@@ -22,17 +22,24 @@ import {
   type ProgressState,
   type StationExercise,
 } from "@/rules/stations";
+import { decorSeed, scatterDecor } from "./art/floor-decor";
 import { ENTRANCE_DOOR, GARDEROBE } from "./art/room-fixtures";
 import { stationSprite } from "./art/sprite";
-import { Joystick, JOYSTICK_SIZE } from "./Joystick";
+import { Joystick, useFloatingJoystick } from "./Joystick";
 import {
+  ARRIVE_RADIUS,
   BASE_ROW,
   cameraToShow,
+  cameraYFor,
+  decorKeepOut,
+  DECOR_FLOOR_BOTTOM,
+  DECOR_FLOOR_TOP,
   clampCamera,
   clampToFloor,
   EDGE_CHIP_ROW,
   exercisesPastEdges,
   FLOOR_Y,
+  JOYSTICK_SPEED,
   footsteps,
   maxCamera,
   roomContentHeight,
@@ -40,16 +47,20 @@ import {
   slotCount,
   slotLeft,
   slotStandingPoint,
-  spotAtX,
+  spotAtPoint,
   spotSlot,
   spriteLeft,
   stationCenter,
+  stationFeetRow,
   stationPastEdge,
+  stationRow,
+  ROW_DROP,
   SLOT_WIDTH,
+  STATION_PITCH,
   TILE_Y,
   tagTop,
+  TAG_HEIGHT_PX,
   walkDuration,
-  WALK_SPEED,
   type ArtPoint,
   type Spot,
 } from "./room-layout";
@@ -66,12 +77,12 @@ const GARDEROBE_TOP = BASE_ROW - 32;
 const SIGN_MARKER_GAP = 6;
 /** Floor rows drawn under the scene tile; the viewport clips what it does not need. */
 const FLOOR_ROWS = 400;
+/** The room view never gets shorter than this (CSS px): one machine and its tag. */
+const ROOM_MIN_HEIGHT_PX = 180;
 /** Space kept around a focused tag when the camera pans to it (its focus ring). */
 const FOCUS_MARGIN = 16;
-/** While the Joystick shows, the start-side margin also clears it (its width plus 16 px). */
-const JOYSTICK_MARGIN = JOYSTICK_SIZE + 16;
 /** Buddy starts every load at the entrance door. */
-const DOOR_SPOT = slotStandingPoint(0, BUDDY_WIDTH);
+const DOOR_SPOT = slotStandingPoint(0, 0, BUDDY_WIDTH);
 
 /**
  * A spot's key for `data-walk-target`, `data-arrived` and the `data-spot` of its tag (or
@@ -201,7 +212,8 @@ function WalkPath({ from, to, width, scale }: { from: ArtPoint; to: ArtPoint; wi
   const top = to.y - 1;
   const bottom = to.y + BUDDY_HEIGHT + 1;
   const corners = [bracket(left, top, 1, 1), bracket(right, top, -1, 1), bracket(left, bottom, 1, -1), bracket(right, bottom, -1, -1)];
-  const height = bottom + 2;
+  // Tall enough for footsteps from a lower start (front row → back row) too.
+  const height = Math.max(bottom, from.y + BUDDY_HEIGHT + 1) + 2;
   return (
     <svg
       className="walk-path room-sprite absolute top-0 left-0 block"
@@ -245,6 +257,15 @@ interface RoomViewProps {
    * with the camera on him, without an arrival. Default: the entrance door.
    */
   initialStation?: number;
+  /**
+   * A station Buddy has arrived at on a phone: a small box per Exercise there under its tag.
+   * `focus` grows per arrival (focus moves to the first box).
+   */
+  choosing?: { spot: Spot; focus: number };
+  /** A box picked: open the sheet for that Exercise. */
+  onChoose?: (exerciseId: string) => void;
+  /** The Garderobe's box ("Avslutt økta") picked. */
+  onChooseFinish?: () => void;
 }
 
 /** A tap-to-walk in progress: a straight line in art px, timed in ms. */
@@ -257,8 +278,9 @@ interface Walk {
 }
 
 /**
- * The Gym Room, generated from the Session snapshot: a one-row strip with the door and
- * Buddy at the start end, one station per Equipment type, and the Garderobe at the far end.
+ * The Gym Room, generated from the Session snapshot: the door and Buddy at the start end,
+ * one station per Equipment type in a zig-zag (every second one on a front row further down
+ * the floor), and the Garderobe at the far end.
  * DOM, not canvas. When the room is wider than the screen the camera clips it, with an
  * edge fade and an Edge chip; focusing a tag or the Garderobe pans the camera to it.
  *
@@ -267,13 +289,40 @@ interface Walk {
  * through refs and transforms. React state changes on start, stop and arrival, and mid-walk
  * only when the camera's move changes the Edge chips or fades.
  */
-export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialStation }: RoomViewProps) {
+export function RoomView({
+  snapshot,
+  sets,
+  active,
+  onArrive,
+  onLeave,
+  initialStation,
+  choosing,
+  onChoose,
+  onChooseFinish,
+}: RoomViewProps) {
   const scale = useRoomScale();
   const list = useMemo(() => stations(snapshot), [snapshot]);
   const { next, total } = sessionProgress(snapshot, sets);
   // Per station: its not-done Exercises (the Edge chips count them; 0 = done).
   const remaining = list.map((station) => notDoneCount(station, sets));
   const width = roomWidth(list.length, scale);
+  // Floor props at seeded-random spots: the same room every time for the same Workout.
+  const decor = useMemo(() => {
+    const count = list.length;
+    const stands = Array.from({ length: count + 2 }, (_, slot) => slotStandingPoint(slot, count, BUDDY_WIDTH));
+    return scatterDecor({
+      width: roomWidth(count, 1),
+      floorTop: DECOR_FLOOR_TOP,
+      floorBottom: DECOR_FLOOR_BOTTOM,
+      keepOut: decorKeepOut(
+        count,
+        list.map((s) => stationSprite(spriteIdOf(s.equipmentId)).height),
+      ),
+      lanes: stands.slice(1).map((to, k) => ({ from: stands[k], to })),
+      buddy: { width: BUDDY_WIDTH, height: BUDDY_HEIGHT },
+      seed: decorSeed(snapshot.workoutId),
+    });
+  }, [list, snapshot.workoutId]);
   const lastSlot = slotCount(list.length) - 1;
 
   const joystick = useCoarsePointer();
@@ -282,8 +331,21 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
   const worldRef = useRef<HTMLDivElement>(null);
   const buddyRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(0);
   const [cameraTarget, setCameraTarget] = useState(0);
   const camera = clampCamera(cameraTarget, width, viewport);
+  // The vertical camera: with the sheet open at a station in a short room view (a phone),
+  // the view moves down just enough to keep that machine and its tag in sight.
+  const activeSprite =
+    active && list[active.station] ? stationSprite(spriteIdOf(list[active.station].equipmentId)) : undefined;
+  const cameraY =
+    active && activeSprite && viewportHeight > 0
+      ? cameraYFor(active.station, activeSprite.height, scale, viewportHeight)
+      : 0;
+  const cameraYNow = useRef(cameraY);
+  useLayoutEffect(() => {
+    cameraYNow.current = cameraY;
+  }, [cameraY]);
 
   // Set on start, stop and arrival: the path, Buddy's pose and facing.
   const [path, setPath] = useState<{ from: ArtPoint; to: ArtPoint; key: string } | null>(null);
@@ -295,18 +357,18 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
   // Per frame, in refs: Buddy's top-left (art px), the walk or Joystick drive, the camera.
   const position = useRef<ArtPoint>(
     initialStation !== undefined && initialStation >= 0 && initialStation < list.length
-      ? slotStandingPoint(initialStation + 1, BUDDY_WIDTH)
+      ? slotStandingPoint(initialStation + 1, list.length, BUDDY_WIDTH)
       : DOOR_SPOT,
   );
   const walking = useRef<Walk | null>(null);
-  const steering = useRef<{ direction?: ArtPoint; moved: boolean } | null>(null);
+  const steering = useRef<{ direction?: ArtPoint; strength: number; moved: boolean } | null>(null);
   const frame = useRef(0);
   const lastFrame = useRef(0);
   const cameraNow = useRef(camera);
-  const live = useRef({ scale, width, viewport, count: list.length, remaining, onArrive, onLeave });
+  const live = useRef({ scale, width, viewport, viewportHeight, cameraY, count: list.length, remaining, onArrive, onLeave });
 
   useLayoutEffect(() => {
-    live.current = { scale, width, viewport, count: list.length, remaining, onArrive, onLeave };
+    live.current = { scale, width, viewport, viewportHeight, cameraY, count: list.length, remaining, onArrive, onLeave };
   });
   useLayoutEffect(() => {
     cameraNow.current = camera;
@@ -340,7 +402,7 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
     const previous = cameraNow.current;
     if (next === previous) return;
     cameraNow.current = next;
-    world.style.transform = `translateX(${-next}px)`;
+    world.style.transform = `translate(${-next}px, ${-cameraYNow.current}px)`;
     // React renders the same offset, so the Edge chips and fades keep up.
     if (chipsChange(previous, next)) setCameraTarget(next);
   };
@@ -360,24 +422,26 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
     if (!world) return;
     const { width, viewport } = live.current;
     const box = target.getBoundingClientRect();
-    const left = box.left - world.getBoundingClientRect().left;
-    const startMargin = joystick
-      ? Math.max(FOCUS_MARGIN, Math.min(FOCUS_MARGIN + JOYSTICK_MARGIN, viewport - box.width - FOCUS_MARGIN))
-      : FOCUS_MARGIN;
-    setCameraTarget(
-      cameraToShow(cameraNow.current, left - startMargin, left + box.width + FOCUS_MARGIN, width, viewport),
-    );
+    const worldBox = world.getBoundingClientRect();
+    // Screen boxes are zoomed (CSS zoom, browser zoom), the camera works in layout px.
+    const zoom = world.offsetWidth > 0 ? worldBox.width / world.offsetWidth : 1;
+    const left = (box.left - worldBox.left) / zoom;
+    const boxWidth = box.width / zoom;
+    setCameraTarget(cameraToShow(cameraNow.current, left - FOCUS_MARGIN, left + boxWidth + FOCUS_MARGIN, width, viewport));
   };
 
   /**
    * Buddy stops: idle pose, no path, the camera state in step with what is drawn. A tag
-   * focused while he moved (not panned to then) is brought into view now.
+   * focused while he walked (not panned to then) is brought into view now, but not after
+   * Joystick steering (`panToFocus` false): focus then moved to the tag he left, and panning
+   * to it would swing the camera away from him as he stops.
    */
-  const settle = () => {
+  const settle = (panToFocus = true) => {
     setPose("idle");
     setPath(null);
     setFollowing(false);
     setCameraTarget(cameraNow.current);
+    if (!panToFocus) return;
     const focused = document.activeElement;
     const target = focused instanceof HTMLElement ? focused.closest<HTMLElement>("[data-camera-target]") : null;
     if (target && viewportRef.current?.contains(target)) panTo(target);
@@ -414,11 +478,13 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
         return;
       }
     } else if (direction && steering.current) {
-      const step = WALK_SPEED * seconds;
+      const step = JOYSTICK_SPEED * steering.current.strength * seconds;
       const next = clampToFloor(
         { x: position.current.x + direction.x * step, y: position.current.y + direction.y * step },
         live.current.count,
         BUDDY_WIDTH,
+        // Anywhere on the floor the room view shows.
+        Math.floor((live.current.viewportHeight + live.current.cameraY) / live.current.scale) - BUDDY_HEIGHT - 2,
       );
       if (!steering.current.moved && (next.x !== position.current.x || next.y !== position.current.y)) {
         // He leaves the spot he arrived at.
@@ -450,7 +516,7 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
     if (steering.current) return;
     const { scale, count } = live.current;
     const from = { ...position.current };
-    const to = slotStandingPoint(spotSlot(spot, count), BUDDY_WIDTH);
+    const to = slotStandingPoint(spotSlot(spot, count), count, BUDDY_WIDTH);
     const distance = Math.hypot(to.x - from.x, to.y - from.y) * scale;
     if (to.x !== from.x) setFacing(to.x < from.x ? "left" : "right");
     if (distance === 0 || reducedMotion()) {
@@ -476,15 +542,16 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
   const handleJoystickPress = () => {
     // Touching the Joystick cancels a tap-to-walk and its path.
     walking.current = null;
-    steering.current = { moved: false };
+    steering.current = { moved: false, strength: 0 };
     setPath(null);
     setPose("idle");
     setFollowing(true);
   };
 
-  const handleJoystickDirection = (direction: ArtPoint | undefined) => {
+  const handleJoystickDirection = (direction: ArtPoint | undefined, strength: number) => {
     if (!steering.current) return;
     steering.current.direction = direction;
+    steering.current.strength = strength;
     setPose(direction && !reducedMotion() ? "walk" : "idle");
     if (!direction) return;
     if (direction.x !== 0) setFacing(direction.x < 0 ? "left" : "right");
@@ -494,19 +561,28 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
   const handleJoystickRelease = () => {
     const moved = steering.current?.moved;
     steering.current = null;
-    settle();
+    settle(false);
     if (!moved) return;
-    // A Joystick move arrives at the slot Buddy's centre is in (never the door).
-    const spot = spotAtX(position.current.x + BUDDY_WIDTH / 2, live.current.count);
+    // A Joystick move arrives at a spot only when he stops near it (never the door); out on
+    // the floor he just stands there.
+    const spot = spotAtPoint(position.current, live.current.count, BUDDY_WIDTH, ARRIVE_RADIUS);
     if (spot) announceArrival(spot);
   };
+
+  // The floating Joystick: a finger held on the room floor brings it up under the finger.
+  const floating = useFloatingJoystick(joystick, {
+    onPress: handleJoystickPress,
+    onDirection: handleJoystickDirection,
+    onRelease: handleJoystickRelease,
+  });
 
   // The Joystick went away under a finger (e.g. the viewport crossed 1024 px mid-drag): it
   // never releases, so stop steering here, without an arrival.
   useLayoutEffect(() => {
     if (joystick || !steering.current) return;
+    floating.cancel();
     steering.current = null;
-    settle();
+    settle(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the Joystick hides
   }, [joystick]);
 
@@ -549,7 +625,10 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
   useLayoutEffect(() => {
     const element = viewportRef.current;
     if (!element) return;
-    const measure = () => setViewport(element.clientWidth);
+    const measure = () => {
+      setViewport(element.clientWidth);
+      setViewportHeight(element.clientHeight);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -578,6 +657,14 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
     return () => observer.disconnect();
   }, []);
 
+  // Arriving at a station on a phone: focus moves to its first box.
+  const choicesRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (choosing) choicesRef.current?.querySelector<HTMLElement>("button")?.focus();
+  }, [choosing?.focus]); // eslint-disable-line react-hooks/exhaustive-deps -- once per arrival
+  const choiceIndex = choosing?.spot.kind === "station" ? choosing.spot.index : undefined;
+  const choiceStation = choiceIndex !== undefined ? list[choiceIndex] : undefined;
+
   const nextIndex = list.findIndex((s) => s.exercises.some((e) => e.number === next));
   const nextSprite = nextIndex >= 0 ? stationSprite(spriteIdOf(list[nextIndex].equipmentId)) : undefined;
   // NESTE over the next Exercise's station (its bottom edge 2 art px above the sprite). With
@@ -585,36 +672,50 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
   // wall above the Garderobe (`data-at="garderobe"` hangs it from `top`, see rom.css).
   const marker =
     nextSprite && nextIndex >= 0
-      ? { left: stationCenter(nextIndex, scale), top: (FLOOR_Y - nextSprite.height - 2) * scale }
+      ? { left: stationCenter(nextIndex, scale), top: (stationFeetRow(nextIndex) - nextSprite.height - 2) * scale }
       : next === undefined && list.length > 0
         ? {
-            left: slotLeft(lastSlot, scale) + (SLOT_WIDTH * scale) / 2,
+            left: slotLeft(lastSlot, list.length, scale) + (SLOT_WIDTH * scale) / 2,
             top: Math.max(GARDEROBE_TOP * scale, signBottom + SIGN_MARKER_GAP),
           }
         : undefined;
   const edges = exercisesPastEdges(remaining, scale, camera, viewport);
   const measured = viewport > 0;
-  const tagMaxWidth = 2 * SLOT_WIDTH * scale - 24;
+  // Same-row neighbours stand two pitches apart.
+  const tagMaxWidth = 2 * STATION_PITCH * scale - 24;
 
   return (
     <div
       ref={viewportRef}
       className="room-viewport relative flex-1 overflow-clip"
-      style={{ minHeight: roomContentHeight(scale) }}
+      // It may be shorter than its content (a phone with the sheet open): the vertical camera
+      // then keeps the machine in use in view.
+      style={{ minHeight: Math.min(roomContentHeight(scale), ROOM_MIN_HEIGHT_PX) }}
       data-walk-target={path?.key}
       data-arrived={arrived}
+      data-joystick={joystick ? "" : undefined}
       onFocus={handleFocus}
+      {...floating.handlers}
     >
       <div
         ref={worldRef}
-        className="room-world absolute top-0 left-0 h-full"
-        style={{ width, transform: `translateX(${-camera}px)` }}
+        className="room-world absolute top-0 left-0"
+        style={{ width, height: `calc(100% + ${cameraY}px)`, transform: `translate(${-camera}px, ${-cameraY}px)` }}
       >
         <RoomBackground width={Math.max(width, viewport)} scale={scale} />
+        {decor.map((item, k) => (
+          <StationSprite
+            key={k}
+            sprite={item.sprite}
+            scale={scale}
+            className="room-decor"
+            style={{ left: item.x * scale, top: (item.feet - item.sprite.height) * scale }}
+          />
+        ))}
         <StationSprite
           sprite={ENTRANCE_DOOR}
           scale={scale}
-          style={{ left: spriteLeft(0, ENTRANCE_DOOR.width, scale), top: DOOR_TOP * scale }}
+          style={{ left: spriteLeft(0, list.length, ENTRANCE_DOOR.width, scale), top: DOOR_TOP * scale }}
         />
         {list.map((station, i) => {
           const sprite = stationSprite(spriteIdOf(station.equipmentId));
@@ -623,27 +724,41 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
               key={station.equipmentId}
               sprite={sprite}
               scale={scale}
-              style={{ left: spriteLeft(i + 1, sprite.width, scale), top: (FLOOR_Y - sprite.height) * scale }}
+              style={{
+                left: spriteLeft(i + 1, list.length, sprite.width, scale),
+                top: (stationFeetRow(i) - sprite.height) * scale,
+              }}
             />
           );
         })}
         <StationSprite
           sprite={GARDEROBE}
           scale={scale}
-          style={{ left: spriteLeft(lastSlot, GARDEROBE.width, scale), top: GARDEROBE_TOP * scale }}
+          style={{ left: spriteLeft(lastSlot, list.length, GARDEROBE.width, scale), top: GARDEROBE_TOP * scale }}
         />
         {/* Tap or click a station's art, or the Garderobe's, to walk there; the door slot and
             the floor do nothing. Pointer only: the tags and the Garderobe button are the
             keyboard and screen reader path. */}
-        {[...list.map((_, i) => ({ kind: "station", index: i }) as const), { kind: "garderobe" } as const].map((spot) => (
+        {list.map((_, i) => (
           <div
-            key={spotKey(spot)}
-            className="room-slot-hit absolute top-0"
-            style={{ left: slotLeft(spotSlot(spot, list.length), scale), width: SLOT_WIDTH * scale, height: FLOOR_Y * scale }}
+            key={spotKey({ kind: "station", index: i })}
+            className="room-slot-hit absolute"
+            style={{
+              left: stationCenter(i, scale) - (STATION_PITCH * scale) / 2,
+              top: stationRow(i) * FLOOR_Y * scale,
+              width: STATION_PITCH * scale,
+              height: (stationRow(i) === 0 ? FLOOR_Y : ROW_DROP) * scale,
+            }}
             aria-hidden="true"
-            onClick={() => walkTo(spot)}
+            onClick={() => walkTo({ kind: "station", index: i })}
           />
         ))}
+        <div
+          className="room-slot-hit absolute top-0"
+          style={{ left: slotLeft(lastSlot, list.length, scale), width: SLOT_WIDTH * scale, height: FLOOR_Y * scale }}
+          aria-hidden="true"
+          onClick={() => walkTo({ kind: "garderobe" })}
+        />
         {path && <WalkPath from={path.from} to={path.to} width={Math.max(width, viewport)} scale={scale} />}
         {/* Under Buddy, so he walks in front of it at the Garderobe. */}
         {marker && (
@@ -676,6 +791,50 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
             />
           );
         })}
+        {choosing?.spot.kind === "garderobe" && (
+          <div
+            ref={choicesRef}
+            className="station-choices absolute flex flex-col items-center gap-2"
+            // One row lower than the back row's tags, so it never collides with the last station's.
+            style={{ left: slotLeft(lastSlot, list.length, scale) + (SLOT_WIDTH * scale) / 2, top: tagTop(0, scale) + TAG_HEIGHT_PX }}
+          >
+            <button
+              type="button"
+              className="station-choice px-box px-outline px-drop flex min-h-hit-min items-center gap-2 px-3 py-1"
+              data-camera-target=""
+              onClick={() => onChooseFinish?.()}
+            >
+              <CursorIcon scale={2} />
+              {ui["rom.choose.finish"]}
+            </button>
+          </div>
+        )}
+        {choiceIndex !== undefined && choiceStation && (
+          <div
+            ref={choicesRef}
+            className="station-choices absolute flex flex-col items-center gap-2"
+            style={{ left: stationCenter(choiceIndex, scale), top: tagTop(choiceIndex, scale) + TAG_HEIGHT_PX }}
+          >
+            {choiceStation.exercises.map((e) => {
+              const done = exerciseState(e, sets, next) === "done";
+              const name = exerciseName(e.exerciseId);
+              return (
+                <button
+                  key={e.exerciseId}
+                  type="button"
+                  className="station-choice px-box px-outline px-drop flex min-h-hit-min items-center gap-2 px-3 py-1"
+                  aria-label={format(ui[done ? "rom.choose.done" : "rom.choose"], { exercise: name })}
+                  data-camera-target=""
+                  data-done={done || undefined}
+                  onClick={() => onChoose?.(e.exerciseId)}
+                >
+                  {done ? <CheckIcon scale={2} /> : <CursorIcon scale={2} />}
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        )}
         {/* The sign is art; the button over it carries the name (as the mock: the sign
             says "Garderobe · ferdig", the control "Garderobe – avslutt økta"). */}
         <span ref={signRef} className="absolute top-2 right-2">
@@ -704,7 +863,7 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
       {measured && edges.start > 0 && (
         <span
           className="edge-chip edge-chip-start px-box px-outline absolute flex items-center gap-2 px-3"
-          style={{ top: EDGE_CHIP_ROW * scale }}
+          style={{ top: Math.max(8, EDGE_CHIP_ROW * scale - cameraY) }}
           aria-hidden="true"
           onClick={() => walkPastEdge("start")}
         >
@@ -715,7 +874,7 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
       {measured && edges.end > 0 && (
         <span
           className="edge-chip edge-chip-end px-box px-outline absolute flex items-center gap-2 px-3"
-          style={{ top: EDGE_CHIP_ROW * scale }}
+          style={{ top: Math.max(8, EDGE_CHIP_ROW * scale - cameraY) }}
           aria-hidden="true"
           onClick={() => walkPastEdge("end")}
         >
@@ -723,13 +882,7 @@ export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialSta
           <RightIcon scale={2} />
         </span>
       )}
-      {joystick && (
-        <Joystick
-          onPress={handleJoystickPress}
-          onDirection={handleJoystickDirection}
-          onRelease={handleJoystickRelease}
-        />
-      )}
+      {floating.joystick && <Joystick state={floating.joystick} />}
     </div>
   );
 }

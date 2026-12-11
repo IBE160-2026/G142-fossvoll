@@ -30,18 +30,50 @@
 
   /* ---------- Joystick (touch screens under 1024 px) ---------- */
   /* Bottom-left of the room view (not the screen), so it never covers the Logging sheet. */
+  /* The floating Joystick: drawn where the finger went down (inline left/top); the room view
+     takes the touches, so the art never catches them. */
   .joystick {
     position: absolute;
     z-index: 10;
-    left: calc(16px + env(safe-area-inset-left));
-    bottom: calc(8px + env(safe-area-inset-bottom));
     width: var(--joystick-size);
     height: var(--joystick-size);
-    touch-action: none;
+    pointer-events: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* See-through, so the room shows under it: a faint ring and a firmer knob. */
+  .joystick-base {
+    opacity: 0.45;
+  }
+  .joystick-knob {
+    opacity: 0.8;
+  }
+
+  /* On touch screens a one-finger drag on the floor steers Buddy; pinch-zoom still works. */
+  .room-viewport[data-joystick] {
+    touch-action: pinch-zoom;
+  }
+
+  /* ---------- Exercise boxes (a phone's arrival at a station) ---------- */
+  .station-choices {
+    z-index: 5;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  .station-choice {
+    background-color: var(--machine-station-tag-background);
+    color: var(--machine-station-tag-foreground);
+    --px-ol-color: var(--machine-station-tag-outline);
+    font: var(--machine-station-tag-text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    animation: station-choice-pop 0.15s ease-out;
+  }
+  .station-choice[data-done] {
+    background-color: var(--machine-station-tag-background-done);
   }
 
   /* ---------- Machine Station tag ---------- */
@@ -155,5 +187,12 @@
   }
   .edge-chip-end {
     right: calc(3 * var(--px));
+  }
+}
+
+@keyframes station-choice-pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
   }
 }
