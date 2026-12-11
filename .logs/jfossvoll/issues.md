@@ -58,4 +58,4 @@
 - [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — gå gjennom teksten «Bytt til …» og tag-navnet «…, ferdig»
 - [x] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — push story/1-8-shared-stations, åpne PR og merge (løst 2026-12-11: PR #15 merget og deployet)
 - [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — story 1.9: Mini-map må kunne åpne en ferdig øvelse på en delt stasjon («Bytt til» viser bare øvelser som ikke er ferdige)
-- [ ] 2026-12-11 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — test 1.8 på ekte iPhone («Bytt til», tag-tilstander, NESTE); sett 1.8 til done etter testen
+- [x] 2026-12-11 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — test 1.8 på ekte iPhone («Bytt til», tag-tilstander, NESTE); sett 1.8 til done etter testen (løst 2026-12-11)
