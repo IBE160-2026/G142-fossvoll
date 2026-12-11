@@ -17,11 +17,14 @@ interface WriteEditableOptions<T extends EditableRecord> {
   id: string;
   /** The record's next fields from the previous record; `undefined` means no write. */
   build: (prev: T | undefined) => RecordData<T> | undefined;
+  /** Writes a tombstone: `deletedAt` gets this write's `updatedAt` (the row is kept). */
+  tombstone?: boolean;
 }
 
 /**
  * Writes one editable record and its outbox entry in one `rw` transaction. Stamps
- * `updatedAt`, `deviceId` and `schemaVersion`, and keeps `deletedAt`. Resolves only
+ * `updatedAt`, `deviceId` and `schemaVersion`, and keeps `deletedAt` (or, with `tombstone`,
+ * sets it to this write's `updatedAt`). Throwing in `build` writes nothing. Resolves only
  * after the commit; if anything throws, neither is stored and the promise rejects.
  * Returns the stored record (the previous one when `build` made no change).
  */
@@ -30,18 +33,20 @@ export async function writeEditable<T extends EditableRecord>({
   type,
   id,
   build,
+  tombstone = false,
 }: WriteEditableOptions<T>): Promise<T | undefined> {
   const deviceId = await getDeviceId();
   return db.transaction("rw", table, db.outbox, async () => {
     const prev = await table.get(id);
     const data = build(prev);
     if (data === undefined) return prev;
+    const updatedAt = stampEditable(prev?.updatedAt);
     const record = {
       ...data,
       id,
-      updatedAt: stampEditable(prev?.updatedAt),
+      updatedAt,
       deviceId,
-      deletedAt: prev?.deletedAt ?? null,
+      deletedAt: tombstone ? updatedAt : (prev?.deletedAt ?? null),
       schemaVersion: SCHEMA_VERSION,
     } as T;
     await table.put(record);

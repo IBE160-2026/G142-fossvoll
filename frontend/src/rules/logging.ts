@@ -106,6 +106,34 @@ export function setNumber(sets: readonly LoggedSet[], exerciseId: string): numbe
   return sets.filter((s) => !s.deletedAt && s.exerciseId === exerciseId).length;
 }
 
+/** A Set pip: done ✓ (a logged Set), now ▶ (the next planned Set) or todo (empty). */
+export type PipState = "done" | "now" | "todo";
+
+export interface SetPip<T extends LoggedSet = LoggedSet> {
+  /** 1-based: pip n stands for the n-th live Set of the Exercise in the Session. */
+  n: number;
+  state: PipState;
+  /** The Set a done pip stands for. */
+  set?: T;
+}
+
+/**
+ * The Set pips of one Exercise among `sets` (a Session's Sets): one per planned Set plus
+ * one per logged Set past the plan, so max(planned, logged). Pip n is the n-th live Set,
+ * oldest first by id (done); the first pip after them is "now" while fewer than planned are
+ * logged; the rest are todo. Extra pips past the plan are done only.
+ */
+export function setPips<T extends LoggedSet>(planned: number, sets: readonly T[], exerciseId: string): SetPip<T>[] {
+  const logged = sets
+    .filter((s) => !s.deletedAt && s.exerciseId === exerciseId)
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return Array.from({ length: Math.max(planned, logged.length) }, (_, i) => {
+    const n = i + 1;
+    if (i < logged.length) return { n, state: "done", set: logged[i] };
+    return { n, state: i === logged.length ? "now" : "todo" };
+  });
+}
+
 /**
  * Where Buddy resumes an open Session: the 0-based index of the station of its newest
  * live Set; `undefined` with no Sets (he starts at the door).

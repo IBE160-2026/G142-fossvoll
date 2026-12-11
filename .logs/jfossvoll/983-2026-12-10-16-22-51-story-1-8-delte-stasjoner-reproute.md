@@ -53,3 +53,21 @@ Implementere specen for story 1.8 (som subagent i `bmad-build`). Rommet skal fø
 - En ferdig øvelse på en delt stasjon kan ikke åpnes igjen fra arket før Mini-map kommer i 1.9, fordi «Bytt til» bare viser øvelser som ikke er ferdige.
 - Tekstgjennomgang: «Alle øvelsene er ferdige», «Garderobe» og «Gå til garderoben når du er ferdig» er flagget for copy review i specen.
 - Ved 2× (liggende telefon) dekker Buddy deler av NESTE-markøren når han står i Garderoben. Det er bare pynt, men bør vurderes visuelt på ekte telefon.
+
+## 2026-12-11 kl. 01:38 — jfossvoll
+
+### Oppgave
+Sett story 1.8 til done. Den var merget og deployet, men sto på `review` i påvente av telefontest.
+
+### Plan
+- Brukeren ba om å sette 1.8 til done etter forrige seksjon, der telefontesten var neste steg.
+- Oppdaterte `sprint-status.yaml` og lukket telefontest-punktet i `issues.md`.
+
+### Resultat
+- `.docs/implementation-artifacts/sprint-status.yaml`: `1-8-fix-a-set-and-use-shared-stations: done`, `last_updated: 12-11-2026 01:38`.
+- Specen (`spec-1-8-shared-stations-and-room-progress.md`) hadde allerede `status: 'done'`.
+- Lukket i `issues.md`: «test 1.8 på ekte iPhone … sett 1.8 til done etter testen».
+- Neste story er 1.9 (XP bar and Mini-map) eller 1.8b (rette et sett), med `bmad-build` i et nytt kontekstvindu.
+
+### Åpne punkter
+Ingen nye. 1.8b, tekstgjennomgangen og Mini-map-punktet for 1.9 står fortsatt åpne i `issues.md`.

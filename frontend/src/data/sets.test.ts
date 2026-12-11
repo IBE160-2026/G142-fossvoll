@@ -7,7 +7,7 @@ import { getDeviceId } from "./device";
 import { listOutbox } from "./outbox";
 import { ensureSeedPlan, loadPlan } from "./plan";
 import { finishZeroSetSession, startOrResumeSession } from "./session";
-import { findLatestSet, listSessionSets, logSet } from "./sets";
+import { deleteSet, editSet, findLatestSet, listSessionSets, logSet } from "./sets";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings } from "./user-settings";
 
@@ -146,5 +146,157 @@ describe("reading Sets", () => {
     const c = (await logSet({ sessionId: second, exerciseId: BENCH, weightKg: 62.5, reps: 6 })).set;
     expect((await findLatestSet(BENCH))?.id).toBe(c.id);
     expect(await findLatestSet(SQUAT)).toBeUndefined();
+  });
+});
+
+describe("editSet", () => {
+  it("writes new values with a later updatedAt and one outbox entry; id, Session, Exercise and loggedAt stay", async () => {
+    const sessionId = await openSession();
+    setNow("2026-12-10T18:00:00.000Z");
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    setNow("2026-12-10T18:03:00.000Z");
+    const edited = await editSet(set.id, { weightKg: 62.5, reps: 8 });
+    const deviceId = await getDeviceId();
+
+    const expected = {
+      ...set,
+      weightKg: 62.5,
+      updatedAt: "2026-12-10T18:03:00.000Z",
+      deviceId,
+    };
+    expect(edited).toEqual(expected);
+    expect(await db.sets.get(set.id)).toEqual(expected);
+    expect(await db.sets.count()).toBe(1);
+    const outbox = await setOutbox();
+    expect(outbox).toHaveLength(2);
+    expect(outbox[1]).toEqual(
+      expect.objectContaining({
+        id: set.id,
+        type: "Set",
+        updatedAt: "2026-12-10T18:03:00.000Z",
+        deletedAt: null,
+        data: { sessionId, exerciseId: BENCH, weightKg: 62.5, reps: 8, loggedAt: "2026-12-10T18:00:00.000Z" },
+      }),
+    );
+  });
+
+  it("stamps updatedAt strictly later, even in the same millisecond", async () => {
+    const sessionId = await openSession();
+    setNow("2026-12-10T18:00:00.000Z");
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    const first = await editSet(set.id, { weightKg: 60, reps: 9 });
+    const second = await editSet(set.id, { weightKg: 60, reps: 10 });
+    expect(first.updatedAt).toBe("2026-12-10T18:00:00.001Z");
+    expect(second.updatedAt).toBe("2026-12-10T18:00:00.002Z");
+  });
+
+  it("an unchanged edit writes nothing", async () => {
+    const sessionId = await openSession();
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    expect(await editSet(set.id, { weightKg: 60, reps: 8 })).toEqual(set);
+    expect(await db.sets.get(set.id)).toEqual(set);
+    expect(await setOutbox()).toHaveLength(1);
+  });
+
+  it("rejects invalid values, writing nothing", async () => {
+    const sessionId = await openSession();
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    for (const [weightKg, reps] of [
+      [60, 0],
+      [60, 7.5],
+      [-1, 8],
+      [500.5, 8],
+      [Number.NaN, 8],
+    ]) {
+      await expect(editSet(set.id, { weightKg, reps })).rejects.toThrow("invalid");
+    }
+    expect(await db.sets.get(set.id)).toEqual(set);
+    expect(await setOutbox()).toHaveLength(1);
+  });
+
+  it("rejects a missing or deleted Set, writing nothing", async () => {
+    const sessionId = await openSession();
+    await expect(editSet("no-such-set", { weightKg: 60, reps: 8 })).rejects.toThrow("does not exist");
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    const tombstone = await deleteSet(set.id);
+    await expect(editSet(set.id, { weightKg: 62.5, reps: 8 })).rejects.toThrow("already deleted");
+    expect(await db.sets.get(set.id)).toEqual(tombstone);
+    expect(await setOutbox()).toHaveLength(2);
+  });
+
+  it("an outbox write that fails rolls the edit back", async () => {
+    const sessionId = await openSession();
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    vi.spyOn(db.outbox, "add").mockImplementationOnce(() => Dexie.Promise.reject(new Error("outbox add failed")));
+    await expect(editSet(set.id, { weightKg: 62.5, reps: 8 })).rejects.toThrow("outbox add failed");
+    expect(await db.sets.get(set.id)).toEqual(set);
+    expect(await setOutbox()).toHaveLength(1);
+  });
+});
+
+describe("deleteSet", () => {
+  it("writes a tombstone (row kept) and its outbox entry; the Set leaves the live lists", async () => {
+    const sessionId = await openSession();
+    setNow("2026-12-10T18:00:00.000Z");
+    const a = (await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 })).set;
+    setNow("2026-12-10T18:01:00.000Z");
+    const b = (await logSet({ sessionId, exerciseId: BENCH, weightKg: 62.5, reps: 8 })).set;
+    setNow("2026-12-10T18:05:00.000Z");
+    const tombstone = await deleteSet(b.id);
+    const deviceId = await getDeviceId();
+
+    const expected = {
+      ...b,
+      updatedAt: "2026-12-10T18:05:00.000Z",
+      deletedAt: "2026-12-10T18:05:00.000Z",
+      deviceId,
+    };
+    expect(tombstone).toEqual(expected);
+    expect(await db.sets.get(b.id)).toEqual(expected);
+    expect(await db.sets.count()).toBe(2);
+    const outbox = await setOutbox();
+    expect(outbox).toHaveLength(3);
+    expect(outbox[2]).toEqual(
+      expect.objectContaining({
+        id: b.id,
+        type: "Set",
+        updatedAt: "2026-12-10T18:05:00.000Z",
+        deletedAt: "2026-12-10T18:05:00.000Z",
+        data: { sessionId, exerciseId: BENCH, weightKg: 62.5, reps: 8, loggedAt: "2026-12-10T18:01:00.000Z" },
+      }),
+    );
+    expect((await listSessionSets(sessionId)).map((s) => s.id)).toEqual([a.id]);
+    expect((await findLatestSet(BENCH))?.id).toBe(a.id);
+    // The next Set is number 2 again.
+    expect((await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 })).number).toBe(2);
+  });
+
+  it("stamps updatedAt strictly later than the last write", async () => {
+    const sessionId = await openSession();
+    setNow("2026-12-10T18:00:00.000Z");
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    const tombstone = await deleteSet(set.id);
+    expect(tombstone.updatedAt).toBe("2026-12-10T18:00:00.001Z");
+    expect(tombstone.deletedAt).toBe("2026-12-10T18:00:00.001Z");
+  });
+
+  it("rejects a missing or already-deleted Set, writing nothing", async () => {
+    const sessionId = await openSession();
+    await expect(deleteSet("no-such-set")).rejects.toThrow("does not exist");
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    const tombstone = await deleteSet(set.id);
+    await expect(deleteSet(set.id)).rejects.toThrow("already deleted");
+    expect(await db.sets.get(set.id)).toEqual(tombstone);
+    expect(await setOutbox()).toHaveLength(2);
+    expect(await db.sets.count()).toBe(1);
+  });
+
+  it("an outbox write that fails rolls the delete back", async () => {
+    const sessionId = await openSession();
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    vi.spyOn(db.outbox, "add").mockImplementationOnce(() => Dexie.Promise.reject(new Error("outbox add failed")));
+    await expect(deleteSet(set.id)).rejects.toThrow("outbox add failed");
+    expect(await db.sets.get(set.id)).toEqual(set);
+    expect(await setOutbox()).toHaveLength(1);
   });
 });

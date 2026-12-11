@@ -1,31 +1,27 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format, kgStepOf } from "@/content";
+import { content, format } from "@/content";
 import type { SetRecord } from "@/data/db";
 import { logSet, type LoggedSetResult } from "@/data/sets";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { cx } from "@/features/kit/cx";
 import { CheckIcon, CursorIcon, RightIcon } from "@/features/kit/icons";
-import { Stepper } from "@/features/kit/Stepper";
 import { buddyLine } from "@/rules/buddy-line";
 import {
   formatDecimal,
   formatRest,
   latestSet,
-  MAX_KG,
-  parseDecimal,
   prefill,
-  REPS_STEP,
   setNumber,
-  validateSet,
-  validKg,
-  validReps,
-  type SetField,
+  setPips,
+  type SetPip,
   type SetValues,
 } from "@/rules/logging";
+import { SetActions, type SetActionsOutcome, type SetActionsTarget } from "./SetActions";
+import { SetSteppers, useSetFields } from "./SetFields";
 
 /** A failed write is retried silently after these delays (ms) before Buddy asks. */
 export const SAVE_RETRY_DELAYS_MS = [200, 1000] as const;
@@ -68,6 +64,10 @@ interface LoggingSheetProps {
   onLogged: (result: LoggedSetResult) => void;
   /** A Set could not be saved, even after the silent retries; `retry` tries it once more. */
   onSaveFailed: (retry: () => void) => void;
+  /** A logged Set was edited or deleted through its pip: the one status message for it. */
+  onSetChanged: (message: string) => void;
+  /** Editing or deleting a Set failed (nothing changed; not retried). */
+  onSetChangeFailed: () => void;
 }
 
 /**
@@ -75,7 +75,8 @@ interface LoggingSheetProps {
  * docked it is a 360 px right panel that stays up between stations. At a station: the
  * Exercise as the title, "Bytt til <Exercise>" for a shared station's other not-done
  * Exercises, "Sett n av N", Set pips, kg and reps Steppers prefilled from the newest Set of
- * that Exercise, a sticky LOGG SETT and a caption strip with the rest state. Docked between
+ * that Exercise, a sticky LOGG SETT and a caption strip with the rest state. A done pip opens
+ * its Set's Choice dialog (Endre sett · Slett sett). Docked between
  * stations it points at the NESTE Exercise, or at the Garderobe once all are done.
  */
 export function LoggingSheet({ docked, exercise, nextExerciseId, ...rest }: LoggingSheetProps) {
@@ -128,12 +129,47 @@ function OpenSheet({
   onSwitch,
   onLogged,
   onSaveFailed,
+  onSetChanged,
+  onSetChangeFailed,
 }: OpenSheetProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const pipsRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     if (focusRequest > 0) titleRef.current?.focus();
   }, [focusRequest]);
+
+  // The done pip whose Set the Choice dialog is open for.
+  const [actions, setActions] = useState<SetActionsTarget | undefined>(undefined);
+  const openings = useRef(0);
+  // Where focus goes once the dialog has closed: back to the pip, or the title after a
+  // delete. This effect runs after the dialog's own (it is a child), so it has the last word.
+  const [refocus, setRefocus] = useState<{ to: "pip" | "title"; n: number; seq: number } | null>(null);
+  useEffect(() => {
+    if (!refocus) return;
+    if (refocus.to === "title") titleRef.current?.focus();
+    else pipsRef.current?.querySelector<HTMLElement>(`[data-pip="${refocus.n}"]`)?.focus();
+  }, [refocus]);
+
+  const openActions = (pip: SetPip<SetRecord>) => {
+    if (!pip.set) return;
+    openings.current += 1;
+    setActions({ n: pip.n, set: pip.set, opening: openings.current });
+  };
+  const closeActions = (outcome: SetActionsOutcome) => {
+    if (!actions) return;
+    const { n } = actions;
+    setActions(undefined);
+    setRefocus((r) => ({ to: outcome.kind === "deleted" ? "title" : "pip", n, seq: (r?.seq ?? 0) + 1 }));
+    if (outcome.kind === "edited") {
+      const { weightKg, reps } = outcome.set;
+      onSetChanged(format(ui["logging.set.status-edited"], { n, kg: formatDecimal(weightKg), reps }));
+    } else if (outcome.kind === "deleted") {
+      onSetChanged(format(ui["logging.set.status-deleted"], { n }));
+    } else if (outcome.kind === "failed") {
+      onSetChangeFailed();
+    }
+  };
 
   const count = setNumber(sessionSets, exercise.exerciseId);
   const meta = format(ui["logging.meta"], { n: count + 1, total: exercise.plannedSets });
@@ -147,7 +183,11 @@ function OpenSheet({
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="logging-sheet-title mr-auto">
           {exerciseName(exercise.exerciseId)}
         </h2>
-        <SetPips planned={exercise.plannedSets} done={count} />
+        <SetPips
+          listRef={pipsRef}
+          pips={setPips(exercise.plannedSets, sessionSets, exercise.exerciseId)}
+          onOpen={openActions}
+        />
       </div>
       {switchTo.length > 0 && (
         <ul className="flex flex-wrap gap-x-4">
@@ -166,6 +206,7 @@ function OpenSheet({
         </ul>
       )}
       <p className="logging-sheet-meta">{latest ? format(ui["logging.meta.from-last"], { meta }) : meta}</p>
+      <SetActions target={actions} equipmentId={exercise.equipmentId} onClose={closeActions} />
     </>
   );
 
@@ -183,25 +224,51 @@ function OpenSheet({
   );
 }
 
-/** Planned Set pips: done ✓, now ▶, to-do empty; each states its state in text. */
-function SetPips({ planned, done }: { planned: number; done: number }) {
+/**
+ * Set pips, one per planned Set plus one per logged Set past the plan: done ✓, now ▶,
+ * to-do empty; each states its state in text. A done pip is a button named by its Set
+ * ("Sett 2, 60 kilo, 8 reps, logget") that opens that Set's Choice dialog.
+ */
+function SetPips({
+  pips,
+  listRef,
+  onOpen,
+}: {
+  pips: SetPip<SetRecord>[];
+  listRef: Ref<HTMLOListElement>;
+  onOpen: (pip: SetPip<SetRecord>) => void;
+}) {
   return (
-    <ol className="set-pips -mr-2.5 flex" aria-label={ui["logging.pips.label"]}>
-      {Array.from({ length: planned }, (_, i) => {
-        const state = i < done ? "done" : i === done ? "now" : "todo";
-        const n = i + 1;
-        const label = format(
-          ui[state === "done" ? "logging.pip.done" : state === "now" ? "logging.pip.now" : "logging.pip.todo"],
-          {
-            n,
-          },
+    <ol ref={listRef} className="set-pips -mr-2.5 flex flex-wrap" aria-label={ui["logging.pips.label"]}>
+      {pips.map((pip) => {
+        const { n, state, set } = pip;
+        const box = (
+          <span className="set-pip-box" aria-hidden="true">
+            {state === "done" && <CheckIcon scale={2} />}
+            {state === "now" && <CursorIcon scale={2} />}
+          </span>
         );
+        if (state === "done" && set) {
+          const label = format(ui["logging.pip.done"], { n, kg: formatDecimal(set.weightKg), reps: set.reps });
+          return (
+            <li key={n} className="set-pip" data-state={state}>
+              <button
+                type="button"
+                className="set-pip-button"
+                aria-haspopup="dialog"
+                data-pip={n}
+                onClick={() => onOpen(pip)}
+              >
+                {box}
+                <span className="sr-only">{label}</span>
+              </button>
+            </li>
+          );
+        }
+        const label = format(ui[state === "now" ? "logging.pip.now" : "logging.pip.todo"], { n });
         return (
           <li key={n} className="set-pip" data-state={state}>
-            <span className="set-pip-box" aria-hidden="true">
-              {state === "done" && <CheckIcon scale={2} />}
-              {state === "now" && <CursorIcon scale={2} />}
-            </span>
+            {box}
             <span className="sr-only">{label}</span>
           </li>
         );
@@ -229,32 +296,8 @@ interface SetFormProps {
  * none is dropped and none waits on anything else.
  */
 function SetForm({ children, sessionId, exercise, initial, lastLogged, onLogged, onSaveFailed }: SetFormProps) {
-  const typed = (values: SetValues) => ({ kg: formatDecimal(values.weightKg), reps: formatDecimal(values.reps) });
-  const [values, setValues] = useState(() => (initial ? typed(initial) : null));
-  // The prefill arrived after the first render: fill in once (later Sets never overwrite what is typed).
-  if (values === null && initial) setValues(typed(initial));
-  const kg = values?.kg ?? "";
-  const reps = values?.reps ?? "";
-  const kgRef = useRef<HTMLInputElement>(null);
-  const repsRef = useRef<HTMLInputElement>(null);
+  const fields = useSetFields(initial);
   const queue = useRef<Promise<void>>(Promise.resolve());
-
-  const kgValid = validKg(parseDecimal(kg));
-  const repsValid = validReps(parseDecimal(reps));
-  // "Sjekk tallet" shows only once a field was left invalid or LOGG SETT was tried, never
-  // while typing; a valid value clears it at once.
-  const [flagged, setFlagged] = useState<Record<SetField, boolean>>({ weightKg: false, reps: false });
-  const flag = (field: SetField, on: boolean) => setFlagged((f) => (f[field] === on ? f : { ...f, [field]: on }));
-  const setKg = (next: string) => {
-    setValues((v) => v && { ...v, kg: next });
-    if (validKg(parseDecimal(next))) flag("weightKg", false);
-  };
-  const setReps = (next: string) => {
-    setValues((v) => v && { ...v, reps: next });
-    if (validReps(parseDecimal(next))) flag("reps", false);
-  };
-  const kgInvalid = flagged.weightKg && !kgValid;
-  const repsInvalid = flagged.reps && !repsValid;
 
   /** Writes one Set: silent retries, then Buddy asks (and his "Prøv igjen" queues it again). */
   const write = async (set: SetValues): Promise<void> => {
@@ -285,56 +328,17 @@ function SetForm({ children, sessionId, exercise, initial, lastLogged, onLogged,
   };
 
   const log = () => {
-    const result = validateSet({ weightKg: kg, reps });
-    if (!result.ok) {
-      for (const field of result.invalid) flag(field, true);
-      (result.invalid[0] === "weightKg" ? kgRef : repsRef).current?.focus();
-      return;
-    }
-    enqueue(result.values);
+    const values = fields.check();
+    if (values) enqueue(values);
   };
 
   return (
     <>
       <div className="logging-sheet-body">
         {children}
-        {values && (
-          <div className="stepper-pair mt-3 mb-2">
-            <Stepper
-              label={ui["stepper.kg.label"]}
-              unit={ui["stepper.kg.unit"]}
-              value={kg}
-              onValueChange={setKg}
-              step={kgStepOf(exercise.equipmentId)}
-              min={0}
-              max={MAX_KG}
-              valueText={(value) => format(ui["stepper.kg.valuetext"], { value })}
-              decreaseLabel={ui["stepper.kg.decrease"]}
-              increaseLabel={ui["stepper.kg.increase"]}
-              invalid={kgInvalid}
-              invalidText={ui["stepper.invalid"]}
-              inputRef={kgRef}
-              onBlur={() => !kgValid && flag("weightKg", true)}
-            />
-            <Stepper
-              label={ui["stepper.reps.label"]}
-              unit={ui["stepper.reps.unit"]}
-              value={reps}
-              onValueChange={setReps}
-              step={REPS_STEP}
-              min={1}
-              valueText={(value) => format(ui["stepper.reps.valuetext"], { value })}
-              decreaseLabel={ui["stepper.reps.decrease"]}
-              increaseLabel={ui["stepper.reps.increase"]}
-              invalid={repsInvalid}
-              invalidText={ui["stepper.invalid"]}
-              inputRef={repsRef}
-              onBlur={() => !repsValid && flag("reps", true)}
-            />
-          </div>
-        )}
+        {fields.ready && <SetSteppers fields={fields} equipmentId={exercise.equipmentId} />}
       </div>
-      {values && (
+      {fields.ready && (
         <div className="logging-sheet-foot">
           <ButtonPrimary onClick={log}>{ui["logging.log"]}</ButtonPrimary>
           <div className={cx("logging-sheet-strip px-box px-outline mt-3 px-3 py-1 text-center")}>

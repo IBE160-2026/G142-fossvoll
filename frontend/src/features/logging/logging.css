@@ -75,6 +75,22 @@
     width: var(--set-pip-hit);
     height: var(--set-pip-hit);
   }
+  /* A done pip is a button filling the 44 px hit area; focus shows the kit focus ring. */
+  .set-pip-button {
+    display: grid;
+    place-items: center;
+    width: var(--set-pip-hit);
+    height: var(--set-pip-hit);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .set-pip-button:active .set-pip-box {
+    transform: translateY(var(--px));
+  }
   .set-pip-box {
     display: grid;
     place-items: center;

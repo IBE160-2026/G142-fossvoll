@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import type { MouseEvent, SyntheticEvent } from "react";
+import type { MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx } from "./cx";
 import { CursorIcon } from "./icons";
 
@@ -16,6 +16,8 @@ interface ChoiceDialogProps {
   question: string;
   /** The first option is always the safe one (cancel / keep). */
   options: ChoiceOption[];
+  /** An optional body between the question and the options (e.g. Steppers for an edit). */
+  children?: ReactNode;
   /** Esc, a tap outside or the native close: same as choosing the safe option. */
   onCancel: () => void;
   className?: string;
@@ -25,9 +27,10 @@ interface ChoiceDialogProps {
  * Modal choice: native `<dialog>` opened with showModal(). The safe first option has
  * the ▶ cursor and initial focus; focus returns to the invoker on close. To confirm,
  * the caller swaps `question` and `options` while it stays open (never a second dialog);
- * focus then moves to the new safe option.
+ * focus then moves to the new safe option. An optional body sits between the question and
+ * the options; the focus rules stay the same.
  */
-export function ChoiceDialog({ open, question, options, onCancel, className }: ChoiceDialogProps) {
+export function ChoiceDialog({ open, question, options, children, onCancel, className }: ChoiceDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const safeRef = useRef<HTMLButtonElement>(null);
   const invokerRef = useRef<HTMLElement | null>(null);
@@ -96,6 +99,7 @@ export function ChoiceDialog({ open, question, options, onCancel, className }: C
       <p id={questionId} className="type-body mb-4">
         {question}
       </p>
+      {children}
       <div className="choice-options flex flex-col gap-2">
         {options.map((option, i) => (
           <button
