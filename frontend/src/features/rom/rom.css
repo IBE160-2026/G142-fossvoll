@@ -150,6 +150,82 @@
     background: transparent;
   }
 
+  /* ---------- Mini-map (its own row under the room header) ---------- */
+  .mini-map {
+    padding: 0 var(--spacing-2);
+  }
+  /* A 44 × 44 target round each 18 px square; pointer only (the row is aria-hidden). */
+  .mini-map-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--mini-map-hit);
+    height: var(--mini-map-hit);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mini-map-square {
+    display: grid;
+    place-items: center;
+    width: var(--mini-map-square);
+    height: var(--mini-map-square);
+    background-color: var(--mini-map-later);
+    color: var(--mini-map-glyph);
+    /* The ink outline, its corners open (the notch). */
+    box-shadow:
+      0 var(--px-n) 0 0 var(--mini-map-outline),
+      0 var(--px) 0 0 var(--mini-map-outline),
+      var(--px-n) 0 0 0 var(--mini-map-outline),
+      var(--px) 0 0 0 var(--mini-map-outline);
+  }
+  .mini-map-cell[data-state="done"] .mini-map-square {
+    background-color: var(--mini-map-done);
+  }
+  .mini-map-cell[data-state="next"] .mini-map-square {
+    background-color: var(--mini-map-next);
+  }
+  /* The cream bracket round the squares whose stations are in view: a band over and under
+     each, closed at both ends of a run. */
+  .mini-map-cell[data-in-view]::before {
+    content: "";
+    position: absolute;
+    inset: 4px 0;
+    border-block: var(--px) solid var(--mini-map-bracket);
+    pointer-events: none;
+  }
+  .mini-map-cell[data-run-start]::before {
+    left: 4px;
+    border-left: var(--px) solid var(--mini-map-bracket);
+  }
+  .mini-map-cell[data-run-end]::before {
+    right: 4px;
+    border-right: var(--px) solid var(--mini-map-bracket);
+  }
+
+  /* ---------- XP pop (over Buddy) ---------- */
+  .xp-pop {
+    bottom: 100%;
+    left: 50%;
+    z-index: 6;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+    background-color: var(--xp-pop-background);
+    color: var(--xp-pop-foreground);
+    --px-ol-color: var(--color-outline);
+    --px-inner: inset 0 var(--px-n) 0 var(--xp-pop-inset);
+    /* Rises and fades in 8 hard steps; the reduced-motion rule leaves it static. */
+    animation: xp-pop-rise 0.8s steps(8, end) forwards;
+  }
+  .xp-pop-number {
+    font: var(--xp-pop-number);
+  }
+  .xp-pop-label {
+    font: var(--xp-pop-label);
+  }
+
   /* ---------- Edge fade and Edge chip ---------- */
   .room-edge-fade {
     position: absolute;
@@ -193,6 +269,13 @@
 @keyframes station-choice-pop {
   from {
     transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes xp-pop-rise {
+  to {
+    transform: translate(-50%, -24px);
     opacity: 0;
   }
 }

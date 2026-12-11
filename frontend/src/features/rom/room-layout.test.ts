@@ -26,6 +26,7 @@ import {
   stationCenter,
   stationFeetRow,
   stationPastEdge,
+  stationsInView,
   stationRow,
   STATION_PITCH,
   tagTop,
@@ -79,6 +80,33 @@ describe("camera", () => {
     expect(cameraToShow(0, 1100, 1170, 1176, 375)).toBe(801);
     // Back to the start.
     expect(cameraToShow(801, 0, 100, 1176, 375)).toBe(0);
+  });
+});
+
+describe("stationsInView", () => {
+  it("at 375 px from the door: the bench and the rack (centres 252 and 372 px)", () => {
+    expect(stationsInView(5, 3, 0, 375)).toEqual([true, true, false, false, false]);
+  });
+
+  it("at 1280 px every station is in view", () => {
+    expect(stationsInView(5, 3, 0, 1280)).toEqual([true, true, true, true, true]);
+  });
+
+  it("panned to the end: the lat and cable stations", () => {
+    const camera = maxCamera(roomWidth(5, 3), 375);
+    expect(stationsInView(5, 3, camera, 375)).toEqual([false, false, false, true, true]);
+  });
+
+  it("agrees with the Edge chips: a station is in view exactly when it is past neither edge", () => {
+    for (const camera of [0, 100, 250, 400, 609]) {
+      const inView = stationsInView(5, 3, camera, 375);
+      inView.forEach((shown, i) => {
+        const one = [0, 0, 0, 0, 0];
+        one[i] = 1;
+        const past = exercisesPastEdges(one, 3, camera, 375);
+        expect(shown).toBe(past.start + past.end === 0);
+      });
+    }
   });
 });
 

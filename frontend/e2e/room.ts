@@ -254,3 +254,52 @@ export async function seedSets(page: Page, entries: readonly (readonly [string, 
     { sessionId, entries },
   );
 }
+
+// ---------- Story 1.9: XP bar and Mini-map ----------
+
+/** The room header's Session XP bar. */
+export const xpBar = (page: Page) => page.getByRole("progressbar", { name: ui["xp.bar.label"], exact: true });
+/** "120 av 320 XP". */
+export const xpText = (xp: number, total = 320) =>
+  ui["xp.bar.valuetext.session"].replace("{xp}", String(xp)).replace("{total}", String(total));
+/** The Mini-map square (its 44 px target) of Exercise `n` (1-based Workout number). */
+export const miniMapSquare = (page: Page, n: number) => page.locator(`.mini-map-cell[data-number="${n}"]`);
+/** The "+15 XP" pops over Buddy. */
+export const xpPops = (page: Page) => page.locator(".xp-pop");
+
+/**
+ * Adds Exercises to the open Session's snapshot (its `SessionStarted` event) straight in
+ * IndexedDB; the room reads them after a reload.
+ */
+export async function appendSnapshotExercises(
+  page: Page,
+  extra: readonly { exerciseId: string; plannedSets: number; equipmentId: string }[],
+) {
+  const sessionId = await openSessionId(page);
+  await page.evaluate(
+    ({ sessionId, extra }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const tx = idb.transaction("events", "readwrite");
+          const store = tx.objectStore("events");
+          const request = store.getAll();
+          request.onsuccess = () => {
+            const started = (request.result as { id: string; type: string; data: { exercises: unknown[] } }[]).find(
+              (e) => e.type === "SessionStarted" && e.id === sessionId,
+            )!;
+            started.data.exercises.push(...extra);
+            store.put(started);
+          };
+          tx.oncomplete = () => {
+            idb.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    { sessionId, extra },
+  );
+}

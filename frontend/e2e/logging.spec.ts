@@ -36,7 +36,9 @@ const pips = (page: Page) =>
 /** Walks Buddy to a station by its tag (focused first, so the camera shows it) and waits for him. */
 async function walkTo(page: Page, tagName: string) {
   await tag(page, tagName).focus();
-  await tag(page, tagName).click();
+  // Enter, not a tap: with the Mini-map row in the header, a front-row tag can sit under the
+  // open sheet on a 375 × 812 phone.
+  await page.keyboard.press("Enter");
   await waitForArrival(page);
   // On a phone, the arrival's box opens the sheet.
   await openExercise(page, tagExercise(tagName));
@@ -344,7 +346,14 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
 
     await tag(page, TAGS_A[3]).focus();
     await expect(sheet(page, "Benkpress")).toBeVisible();
-    await tag(page, TAGS_A[3]).click();
+    // The focused front-row tag shows fully above the sheet (the vertical camera moves to it).
+    await expect
+      .poll(async () => {
+        const [t, v] = [(await tag(page, TAGS_A[3]).boundingBox())!, (await room(page).boundingBox())!];
+        return t.y >= v.y && t.y + t.height <= v.y + v.height && t.x >= v.x && t.x + t.width <= v.x + v.width;
+      })
+      .toBe(true);
+    await page.keyboard.press("Enter");
     await expect(room(page)).toHaveAttribute("data-walk-target", "station-3");
     await expect(sheet(page, "Benkpress")).toHaveCount(0);
     await expect(tag(page, TAGS_A[3])).toBeFocused();

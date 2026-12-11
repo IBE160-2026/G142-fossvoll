@@ -46,7 +46,9 @@ async function walkTo(page: Page, index: number) {
   // The Exercise the tag shows (its text, as written: CSS draws it in capitals).
   const exercise = (await stationTag(page, index).textContent())!.trim();
   await stationTag(page, index).focus();
-  await stationTag(page, index).click();
+  // Enter, not a tap: with the Mini-map row in the header, a front-row tag can sit under the
+  // open sheet on a 375 × 812 phone.
+  await page.keyboard.press("Enter");
   await waitForArrival(page);
   // On a phone, the arrival's box opens the sheet.
   await openExercise(page, exercise);

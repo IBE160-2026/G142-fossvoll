@@ -106,6 +106,14 @@ export async function listSessionSets(sessionId: string): Promise<SetRecord[]> {
   return sets.filter((s) => !s.deletedAt).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
+/**
+ * How many Sets were ever logged in a Session, tombstones included: the Sets that earned XP.
+ * XP is never taken away, so a deleted Set still counts.
+ */
+export async function countEarnedSets(sessionId: string): Promise<number> {
+  return db.sets.where("sessionId").equals(sessionId).count();
+}
+
 /** The newest live Set of an Exercise in any Session, or `undefined`. */
 export async function findLatestSet(exerciseId: string): Promise<SetRecord | undefined> {
   return latestSet(await db.sets.where("exerciseId").equals(exerciseId).toArray());
@@ -144,4 +152,21 @@ export function useLatestSet(exerciseId: string | undefined): SetRecord | null |
     }
   }, [exerciseId]);
   return result && result.exerciseId === exerciseId ? result.set : undefined;
+}
+
+/**
+ * The live count of a Session's earned Sets (every Set ever logged in it, tombstones
+ * included): `undefined` while loading (also right after the id changes), 0 when there is no
+ * Session id or the local store is unreadable.
+ */
+export function useEarnedSetCount(sessionId: string | undefined): number | undefined {
+  const result = useLiveQuery(async () => {
+    if (!sessionId) return { sessionId, count: 0 };
+    try {
+      return { sessionId, count: await countEarnedSets(sessionId) };
+    } catch {
+      return { sessionId, count: 0 };
+    }
+  }, [sessionId]);
+  return result && result.sessionId === sessionId ? result.count : undefined;
 }
