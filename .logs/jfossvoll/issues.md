@@ -52,3 +52,9 @@
 - [x] 2026-12-10 [story-1-7-logg-sett-reproute](984-2026-12-10-15-40-15-story-1-7-logg-sett-reproute.md) — test loggearket på ekte iPhone (sticky LOGG SETT, talltastatur, hold-repetisjon, dokket i liggende); sett 1.7 til done etter deploy og telefontest (løst 2026-12-10)
 - [ ] 2026-12-10 [story-1-7-logg-sett-reproute](984-2026-12-10-15-40-15-story-1-7-logg-sett-reproute.md) — story 1.10: erstatt midlertidig oppførsel (Tilbake med sett går til Hjem; Garderoben gjør ingenting når det finnes sett)
 - [ ] 2026-12-10 [story-1-7-logg-sett-reproute](984-2026-12-10-15-40-15-story-1-7-logg-sett-reproute.md) — vurder at dobbelttrykk bare annonserer siste statusmelding for skjermleser
+- [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — gå gjennom tekstene «Alle øvelsene er ferdige», «Garderobe» og «Gå til garderoben når du er ferdig»
+- [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — sjekk på ekte telefon (liggende, 2×) at Buddy i Garderoben ikke dekker NESTE-markøren for mye
+- [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — story 1.8b: rette et sett (pip-dialog med Endre og Slett, ekstra pips)
+- [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — gå gjennom teksten «Bytt til …» og tag-navnet «…, ferdig»
+- [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — push story/1-8-shared-stations, åpne PR og merge; sett 1.8 til done etter deploy og telefontest av «Bytt til» og tag-tilstandene
+- [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — story 1.9: Mini-map må kunne åpne en ferdig øvelse på en delt stasjon («Bytt til» viser bare øvelser som ikke er ferdige)

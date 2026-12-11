@@ -80,6 +80,12 @@ describe("exercisesPastEdges", () => {
     expect(exercisesPastEdges(SIZES_A, 2, 0, 812)).toEqual({ start: 0, end: 0 });
     expect(exercisesPastEdges(SIZES_A, 2, 0, 375)).toEqual({ start: 0, end: 3 });
   });
+
+  it("counts only not-done Exercises: done stations past an edge give 0 (no chip)", () => {
+    // From the door at 375 px every station but the bench is past the end; all done there.
+    expect(exercisesPastEdges([1, 0, 0, 0, 0], 3, 0, 375)).toEqual({ start: 0, end: 0 });
+    expect(exercisesPastEdges([1, 0, 1, 0, 0], 3, 0, 375)).toEqual({ start: 0, end: 1 });
+  });
 });
 
 describe("walking", () => {
@@ -178,5 +184,12 @@ describe("stationPastEdge", () => {
   it("agrees with the Edge chip count: none when the room fits", () => {
     expect(stationPastEdge("end", 5, 3, 0, 1280)).toBeUndefined();
     expect(stationPastEdge("start", 5, 3, 0, 1280)).toBeUndefined();
+  });
+  it("skips stations that are not eligible (done)", () => {
+    // From the door at 375 px, with the rack done: the dumbbell rack is the nearest.
+    expect(stationPastEdge("end", 5, 3, 0, 375, (i) => i !== 1)).toBe(2);
+    expect(stationPastEdge("end", 5, 3, 0, 375, () => false)).toBeUndefined();
+    const camera = maxCamera(roomWidth(5, 3), 375);
+    expect(stationPastEdge("start", 5, 3, camera, 375, (i) => i < 2)).toBe(1);
   });
 });

@@ -63,6 +63,11 @@
     --px-ol-color: var(--logging-sheet-edge);
   }
 
+  /* "Bytt til <Exercise>": a text-link button; its text lines up with the title. */
+  .logging-switch {
+    margin-inline-start: calc(-1 * var(--spacing-1));
+  }
+
   /* ---------- Set pip ---------- */
   .set-pip {
     display: grid;

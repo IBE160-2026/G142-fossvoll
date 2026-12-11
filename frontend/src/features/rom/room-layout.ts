@@ -86,21 +86,22 @@ export function cameraToShow(
 }
 
 /**
- * How many Exercises are on stations past each edge of the view (a station counts when its
- * centre is past the edge). The Edge chip shows only for a count above 0.
+ * How many not-done Exercises are on stations past each edge of the view (a station counts
+ * when its centre is past the edge); `remainingPerStation` holds each station's not-done
+ * count. The Edge chip shows only for a count above 0.
  */
 export function exercisesPastEdges(
-  stationSizes: readonly number[],
+  remainingPerStation: readonly number[],
   scale: number,
   camera: number,
   viewport: number,
 ): { start: number; end: number } {
   let start = 0;
   let end = 0;
-  stationSizes.forEach((size, i) => {
+  remainingPerStation.forEach((remaining, i) => {
     const center = stationCenter(i, scale);
-    if (center < camera) start += size;
-    else if (center > camera + viewport) end += size;
+    if (center < camera) start += remaining;
+    else if (center > camera + viewport) end += remaining;
   });
   return { start, end };
 }
@@ -204,7 +205,8 @@ export function clampToFloor(point: ArtPoint, stationCount: number, buddyWidth: 
 
 /**
  * The nearest station (0-based) past an edge of the view, as the Edge chip counts it (its
- * centre past the edge); `undefined` when none is.
+ * centre past the edge), among those `eligible` allows (e.g. not done); `undefined` when
+ * none is.
  */
 export function stationPastEdge(
   edge: "start" | "end",
@@ -212,11 +214,12 @@ export function stationPastEdge(
   scale: number,
   camera: number,
   viewport: number,
+  eligible: (index: number) => boolean = () => true,
 ): number | undefined {
   if (edge === "start") {
-    for (let i = stationCount - 1; i >= 0; i--) if (stationCenter(i, scale) < camera) return i;
+    for (let i = stationCount - 1; i >= 0; i--) if (stationCenter(i, scale) < camera && eligible(i)) return i;
   } else {
-    for (let i = 0; i < stationCount; i++) if (stationCenter(i, scale) > camera + viewport) return i;
+    for (let i = 0; i < stationCount; i++) if (stationCenter(i, scale) > camera + viewport && eligible(i)) return i;
   }
   return undefined;
 }

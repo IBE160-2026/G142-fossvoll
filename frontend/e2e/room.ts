@@ -1,4 +1,4 @@
-// Shared Gym Room helpers for the e2e specs (Stories 1.5–1.7).
+// Shared Gym Room helpers for the e2e specs (Stories 1.5–1.8).
 import { expect, type Page } from "@playwright/test";
 import { ui } from "./views";
 
@@ -125,3 +125,84 @@ export const scrollsSideways = (page: Page) =>
     window.scrollTo(0, window.scrollY);
     return x > 0;
   });
+
+/** The Exercise ids of Helkropp A, in Workout order (each planned for 3 Sets). */
+export const EXERCISES_A = [
+  "exercise.bench-press-barbell",
+  "exercise.squat-barbell",
+  "exercise.shoulder-press-barbell",
+  "exercise.biceps-curl-dumbbell",
+  "exercise.lat-pulldown-machine",
+  "exercise.triceps-pushdown-cable",
+] as const;
+
+/** The open Session's id (its `SessionStarted` event). */
+export const openSessionId = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const request = idb.transaction("events", "readonly").objectStore("events").getAll();
+          request.onsuccess = () => {
+            idb.close();
+            const started = (request.result as { id: string; type: string }[]).filter(
+              (e) => e.type === "SessionStarted",
+            );
+            resolve(started.at(-1)!.id);
+          };
+          request.onerror = () => reject(request.error);
+        };
+      }),
+  );
+
+/**
+ * Writes Sets of the open Session straight to IndexedDB (faster than logging 18 by hand), in
+ * the order given: each `[exerciseId, count]` adds that many Sets, the last one the newest
+ * (UUIDv7-like ids sort by it). The room reads them after a reload.
+ */
+export async function seedSets(page: Page, entries: readonly (readonly [string, number])[]) {
+  const sessionId = await openSessionId(page);
+  await page.evaluate(
+    ({ sessionId, entries }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const tx = idb.transaction("sets", "readwrite");
+          const store = tx.objectStore("sets");
+          const start = Date.now();
+          let k = 0;
+          for (const [exerciseId, count] of entries) {
+            for (let n = 0; n < count; n++, k++) {
+              const ms = start + k;
+              const hex = ms.toString(16).padStart(12, "0");
+              const tail = k.toString(16).padStart(12, "0");
+              const at = new Date(ms).toISOString();
+              store.add({
+                id: `${hex.slice(0, 8)}-${hex.slice(8)}-7000-8000-${tail}`,
+                sessionId,
+                exerciseId,
+                weightKg: 20,
+                reps: 10,
+                loggedAt: at,
+                updatedAt: at,
+                deviceId: "e2e",
+                deletedAt: null,
+                schemaVersion: 1,
+              });
+            }
+          }
+          tx.oncomplete = () => {
+            idb.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    { sessionId, entries },
+  );
+}

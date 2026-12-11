@@ -10,7 +10,18 @@ import { Buddy } from "@/features/hjem/Buddy";
 import { BUDDY_HEIGHT, BUDDY_WIDTH } from "@/features/hjem/art/buddy-idle";
 import { BackIcon, MoreIcon, RightIcon } from "@/features/kit/icons";
 import type { SessionSnapshot } from "@/rules/session";
-import { sessionProgress, stationCurrentExercise, stations, type MachineStation } from "@/rules/stations";
+import type { LoggedSet } from "@/rules/logging";
+import {
+  exerciseState,
+  notDoneCount,
+  sessionProgress,
+  stationCurrentExercise,
+  stations,
+  stationState,
+  type MachineStation,
+  type ProgressState,
+  type StationExercise,
+} from "@/rules/stations";
 import { ENTRANCE_DOOR, GARDEROBE } from "./art/room-fixtures";
 import { stationSprite } from "./art/sprite";
 import { Joystick, JOYSTICK_SIZE } from "./Joystick";
@@ -51,6 +62,8 @@ import { useRoomScale } from "./use-room-scale";
 const DOOR_TOP = BASE_ROW - (ENTRANCE_DOOR.height - 1);
 /** The Garderobe sprite's art row 32 is the dark base row (its rug lies on the floor). */
 const GARDEROBE_TOP = BASE_ROW - 32;
+/** Space between the Garderobe sign and the NESTE marker under it, in CSS px. */
+const SIGN_MARKER_GAP = 6;
 /** Floor rows drawn under the scene tile; the viewport clips what it does not need. */
 const FLOOR_ROWS = 400;
 /** Space kept around a focused tag when the camera pans to it (its focus ring). */
@@ -77,18 +90,31 @@ const equipmentName = (id: string) =>
   content.sprites.find((s) => s.id === GENERIC_SPRITE_ID)?.name ??
   id;
 
+/** A name with its state: "…, neste", "…, ferdig", or as it is (later). */
+const withState = (name: string, state: ProgressState) =>
+  state === "later" ? name : format(ui[state === "done" ? "rom.tag.done" : "rom.tag.next"], { name });
+
 /**
- * A tag's accessible name: "Benkpress, øvelse 1 av 6, neste" on the NESTE station,
- * "Nedtrekk, øvelse 5 av 6" elsewhere; a shared station adds its Equipment and its other
- * Exercises ("Knebøystativ, også Skulderpress").
+ * A tag's accessible name: the Exercise it shows with its state ("Benkpress, øvelse 1 av 6,
+ * neste" / "…, ferdig" / "Nedtrekk, øvelse 5 av 6"); a shared station adds its Equipment and
+ * its other Exercises with theirs ("Knebøystativ, også Knebøy, ferdig").
  */
-function tagLabel(station: MachineStation, next: number | undefined, total: number): string {
-  const shown = stationCurrentExercise(station);
-  let label = format(ui["rom.tag.name"], { exercise: exerciseName(shown.exerciseId), n: shown.number, total });
-  if (station.exercises.some((e) => e.number === next)) label = format(ui["rom.tag.next"], { name: label });
-  const others = station.exercises.filter((e) => e !== shown).map((e) => exerciseName(e.exerciseId));
+function tagLabel(
+  station: MachineStation,
+  shown: StationExercise,
+  sets: readonly LoggedSet[],
+  next: number | undefined,
+  total: number,
+): string {
+  const label = withState(
+    format(ui["rom.tag.name"], { exercise: exerciseName(shown.exerciseId), n: shown.number, total }),
+    exerciseState(shown, sets, next),
+  );
+  const others = station.exercises
+    .filter((e) => e !== shown)
+    .map((e) => withState(exerciseName(e.exerciseId), exerciseState(e, sets, next)));
   if (others.length > 0) {
-    label = format(ui["rom.tag.shared"], {
+    return format(ui["rom.tag.shared"], {
       name: label,
       equipment: equipmentName(station.equipmentId),
       others: LIST.format(others),
@@ -198,6 +224,10 @@ function WalkPath({ from, to, width, scale }: { from: ArtPoint; to: ArtPoint; wi
 
 interface RoomViewProps {
   snapshot: SessionSnapshot;
+  /** The Session's live Sets: they drive each tag's Exercise and state, NESTE and the Edge chips. */
+  sets: readonly LoggedSet[];
+  /** The open Logging sheet's station (0-based) and Exercise: that tag shows it. */
+  active?: { station: number; exerciseId: string };
   /**
    * Buddy arrived at a station or the Garderobe: once per arrival, at the end of a
    * tap-to-walk or on releasing the Joystick in that slot (never at the door). A station's
@@ -237,10 +267,12 @@ interface Walk {
  * through refs and transforms. React state changes on start, stop and arrival, and mid-walk
  * only when the camera's move changes the Edge chips or fades.
  */
-export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomViewProps) {
+export function RoomView({ snapshot, sets, active, onArrive, onLeave, initialStation }: RoomViewProps) {
   const scale = useRoomScale();
   const list = useMemo(() => stations(snapshot), [snapshot]);
-  const { next, total } = sessionProgress(snapshot);
+  const { next, total } = sessionProgress(snapshot, sets);
+  // Per station: its not-done Exercises (the Edge chips count them; 0 = done).
+  const remaining = list.map((station) => notDoneCount(station, sets));
   const width = roomWidth(list.length, scale);
   const lastSlot = slotCount(list.length) - 1;
 
@@ -271,10 +303,10 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
   const frame = useRef(0);
   const lastFrame = useRef(0);
   const cameraNow = useRef(camera);
-  const live = useRef({ scale, width, viewport, sizes: [] as number[], onArrive, onLeave });
+  const live = useRef({ scale, width, viewport, count: list.length, remaining, onArrive, onLeave });
 
   useLayoutEffect(() => {
-    live.current = { scale, width, viewport, sizes: list.map((s) => s.exercises.length), onArrive, onLeave };
+    live.current = { scale, width, viewport, count: list.length, remaining, onArrive, onLeave };
   });
   useLayoutEffect(() => {
     cameraNow.current = camera;
@@ -292,9 +324,9 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
 
   /** Whether the Edge chips and fades would change between two camera offsets. */
   const chipsChange = (from: number, to: number) => {
-    const { scale, width, viewport, sizes } = live.current;
-    const a = exercisesPastEdges(sizes, scale, from, viewport);
-    const b = exercisesPastEdges(sizes, scale, to, viewport);
+    const { scale, width, viewport, remaining } = live.current;
+    const a = exercisesPastEdges(remaining, scale, from, viewport);
+    const b = exercisesPastEdges(remaining, scale, to, viewport);
     const max = maxCamera(width, viewport);
     return a.start !== b.start || a.end !== b.end || (from > 0) !== (to > 0) || (from < max) !== (to < max);
   };
@@ -385,7 +417,7 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
       const step = WALK_SPEED * seconds;
       const next = clampToFloor(
         { x: position.current.x + direction.x * step, y: position.current.y + direction.y * step },
-        live.current.sizes.length,
+        live.current.count,
         BUDDY_WIDTH,
       );
       if (!steering.current.moved && (next.x !== position.current.x || next.y !== position.current.y)) {
@@ -416,9 +448,9 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
   const walkTo = (spot: Spot) => {
     // The Joystick has him while a finger is on it.
     if (steering.current) return;
-    const { scale, sizes } = live.current;
+    const { scale, count } = live.current;
     const from = { ...position.current };
-    const to = slotStandingPoint(spotSlot(spot, sizes.length), BUDDY_WIDTH);
+    const to = slotStandingPoint(spotSlot(spot, count), BUDDY_WIDTH);
     const distance = Math.hypot(to.x - from.x, to.y - from.y) * scale;
     if (to.x !== from.x) setFacing(to.x < from.x ? "left" : "right");
     if (distance === 0 || reducedMotion()) {
@@ -465,7 +497,7 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
     settle();
     if (!moved) return;
     // A Joystick move arrives at the slot Buddy's centre is in (never the door).
-    const spot = spotAtX(position.current.x + BUDDY_WIDTH / 2, live.current.sizes.length);
+    const spot = spotAtX(position.current.x + BUDDY_WIDTH / 2, live.current.count);
     if (spot) announceArrival(spot);
   };
 
@@ -489,19 +521,27 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on a scale change
   }, [scale]);
 
+  /** An Edge chip: Buddy walks to the nearest station that way with a not-done Exercise. */
   const walkPastEdge = (edge: "start" | "end") => {
-    const index = stationPastEdge(edge, list.length, scale, cameraNow.current, viewport);
+    const index = stationPastEdge(edge, list.length, scale, cameraNow.current, viewport, (i) => remaining[i] > 0);
     if (index !== undefined) walkTo({ kind: "station", index });
   };
 
   // Placed at a station on load: once the viewport is measured, the camera starts on him.
+  // A cut, not a pan: the world's style was already computed at offset 0 (measuring the
+  // viewport forces it), so the move goes in with the transition off and is flushed before
+  // the transition comes back.
   const placed = useRef(false);
   useLayoutEffect(() => {
     if (placed.current || viewport === 0) return;
     placed.current = true;
     if (initialStation === undefined) return;
+    const world = worldRef.current;
+    setFollowing(true);
     placeBuddy();
     followBuddy();
+    if (world) void getComputedStyle(world).transform;
+    setFollowing(false);
     setCameraTarget(cameraNow.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the first measure
   }, [viewport]);
@@ -525,14 +565,34 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
     panTo(target);
   };
 
+  // The Garderobe sign's bottom edge (CSS px in the room): with all done, NESTE sits under it.
+  const signRef = useRef<HTMLSpanElement>(null);
+  const [signBottom, setSignBottom] = useState(0);
+  useLayoutEffect(() => {
+    const element = signRef.current;
+    if (!element) return;
+    const measure = () => setSignBottom(element.offsetTop + element.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   const nextIndex = list.findIndex((s) => s.exercises.some((e) => e.number === next));
   const nextSprite = nextIndex >= 0 ? stationSprite(spriteIdOf(list[nextIndex].equipmentId)) : undefined;
-  const edges = exercisesPastEdges(
-    list.map((s) => s.exercises.length),
-    scale,
-    camera,
-    viewport,
-  );
+  // NESTE over the next Exercise's station (its bottom edge 2 art px above the sprite). With
+  // all done, over the Garderobe slot's centre: its top edge under the sign, which covers the
+  // wall above the Garderobe (`data-at="garderobe"` hangs it from `top`, see rom.css).
+  const marker =
+    nextSprite && nextIndex >= 0
+      ? { left: stationCenter(nextIndex, scale), top: (FLOOR_Y - nextSprite.height - 2) * scale }
+      : next === undefined && list.length > 0
+        ? {
+            left: slotLeft(lastSlot, scale) + (SLOT_WIDTH * scale) / 2,
+            top: Math.max(GARDEROBE_TOP * scale, signBottom + SIGN_MARKER_GAP),
+          }
+        : undefined;
+  const edges = exercisesPastEdges(remaining, scale, camera, viewport);
   const measured = viewport > 0;
   const tagMaxWidth = 2 * SLOT_WIDTH * scale - 24;
 
@@ -585,29 +645,31 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
           />
         ))}
         {path && <WalkPath from={path.from} to={path.to} width={Math.max(width, viewport)} scale={scale} />}
-        <div ref={buddyRef} className="room-buddy absolute top-0 left-0">
-          <Buddy label={ui["buddy.a11y.happy"]} scale={scale} pose={pose} facing={facing} />
-        </div>
-        {nextSprite && (
+        {/* Under Buddy, so he walks in front of it at the Garderobe. */}
+        {marker && (
           <div
             className="next-marker px-box px-outline absolute flex items-center gap-2 px-2 py-1"
-            style={{ left: stationCenter(nextIndex, scale), top: (FLOOR_Y - nextSprite.height - 2) * scale }}
+            style={marker}
+            data-at={nextIndex >= 0 ? spotKey({ kind: "station", index: nextIndex }) : "garderobe"}
             aria-hidden="true"
           >
             <span className="type-pixel-label uppercase">{ui["rom.next-marker"]}</span>
             <MoreIcon scale={3} />
           </div>
         )}
+        <div ref={buddyRef} className="room-buddy absolute top-0 left-0">
+          <Buddy label={ui["buddy.a11y.happy"]} scale={scale} pose={pose} facing={facing} />
+        </div>
         {list.map((station, i) => {
-          const shown = stationCurrentExercise(station);
+          const shown = stationCurrentExercise(station, sets, active?.station === i ? active.exerciseId : undefined);
           return (
             <StationTag
               key={station.equipmentId}
               number={shown.number}
               exercise={exerciseName(shown.exerciseId)}
-              label={tagLabel(station, next, total)}
+              label={tagLabel(station, shown, sets, next, total)}
               spot={spotKey({ kind: "station", index: i })}
-              next={i === nextIndex}
+              state={stationState(station, sets, next)}
               shared={station.exercises.length > 1}
               style={{ left: stationCenter(i, scale), top: tagTop(i, scale), maxWidth: tagMaxWidth }}
               onActivate={() => walkTo({ kind: "station", index: i })}
@@ -616,7 +678,7 @@ export function RoomView({ snapshot, onArrive, onLeave, initialStation }: RoomVi
         })}
         {/* The sign is art; the button over it carries the name (as the mock: the sign
             says "Garderobe · ferdig", the control "Garderobe – avslutt økta"). */}
-        <span className="absolute top-2 right-2">
+        <span ref={signRef} className="absolute top-2 right-2">
           <span
             className="garderobe-sign px-box px-outline type-pixel-label block min-h-hit-min px-3 py-2 uppercase"
             aria-hidden="true"

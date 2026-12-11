@@ -17,8 +17,8 @@ import { Toast } from "@/features/kit/Toast";
 import { LoggingSheet } from "@/features/logging/LoggingSheet";
 import { useDocked } from "@/features/logging/use-docked";
 import { buddyLine } from "@/rules/buddy-line";
-import { formatDecimal, resumeStationIndex } from "@/rules/logging";
-import { sessionProgress, stationCurrentExercise, stations } from "@/rules/stations";
+import { formatDecimal, latestSet, resumeStationIndex } from "@/rules/logging";
+import { exerciseDone, sessionProgress, stationCurrentExercise, stations } from "@/rules/stations";
 import { workoutName } from "@/rules/workout-name";
 import { XP_PER_SET } from "@/rules/xp";
 import { roomContentHeight, type Spot } from "./room-layout";
@@ -28,11 +28,13 @@ import { useRoomScale } from "./use-room-scale";
 const FIRST_TIME_LINE = buddyLine(content.buddyLines, "first-time") ?? "";
 const SAVE_FAILED_LINE = buddyLine(content.buddyLines, "save-failed") ?? "";
 
-/** The open Logging sheet: its station, a per-opening key and its focus requests. */
+/** The open Logging sheet: its station and Exercise, a per-opening key and its focus requests. */
 interface OpenSheet {
   station: number;
+  /** The Exercise it logs: the tag's on arrival, the newest Set's on resume, or a "Bytt til" pick. */
+  exerciseId: string;
   key: number;
-  /** Grows by one per arrival (focus to the title); 0 on resume (focus stays on the `<h1>`). */
+  /** Grows by one per arrival or switch (focus to the title); 0 on resume (focus stays on the `<h1>`). */
   focus: number;
 }
 
@@ -46,9 +48,11 @@ const focusSpot = (key: string) => document.querySelector<HTMLElement>(`[data-sp
  * right panel on desktop and short viewports.
  *
  * A station arrival opens the sheet for the Exercise its tag shows, with focus on its
- * title; Buddy walking away collapses it and focuses where he goes (or the tag he left).
+ * title; at a shared station "Bytt til <Exercise>" reopens it for another not-done Exercise
+ * there. Buddy walking away collapses it and focuses where he goes (or the tag he left).
  * Each logged Set gives a Toast and one status message. Reopening the Session puts Buddy at
- * the station of its newest Set with the sheet open. Back, and Buddy arriving at the
+ * the station of its newest Set with the sheet open on that Set's Exercise. The tags, NESTE,
+ * "Øvelse n av N" and the Edge chips follow the Session's live Sets. Back, and Buddy arriving at the
  * Garderobe, ask "Avslutte uten å logge noe?" while no Set is logged (a finish with Sets is
  * Story 1.10's; until then Back just returns to Hjem). With no open Session it replaces
  * itself with Hjem.
@@ -77,9 +81,14 @@ export function RomScreen() {
 
   const list = useMemo(() => (session ? stations(session.snapshot) : []), [session]);
   const name = session ? (workoutName(session.snapshot, content) ?? "") : "";
-  const progress = session ? sessionProgress(session.snapshot) : undefined;
+  const progress = session && sets ? sessionProgress(session.snapshot, sets) : undefined;
   const station = sheet ? list[sheet.station] : undefined;
-  const shown = station ? stationCurrentExercise(station) : undefined;
+  const shown = station?.exercises.find((e) => e.exerciseId === sheet?.exerciseId);
+  // "Bytt til": the station's other not-done Exercises (the sheet never switches on its own).
+  const switchTo =
+    station && shown && sets
+      ? station.exercises.filter((e) => e !== shown && !exerciseDone(e, sets)).map((e) => e.exerciseId)
+      : [];
   const latest = useLatestSet(shown?.exerciseId);
   const hasSets = (sets?.length ?? 0) > 0;
 
@@ -87,8 +96,11 @@ export function RomScreen() {
   // newest Set, with the sheet open there, or the door). Derived each time, never stored.
   if (session && sets && start?.sessionId !== session.id) {
     const resumeAt = resumeStationIndex(list, sets);
+    const newest = latestSet(sets);
     setStart({ sessionId: session.id, station: resumeAt });
-    setSheet(resumeAt === undefined ? null : { station: resumeAt, key: 0, focus: 0 });
+    setSheet(
+      resumeAt === undefined || !newest ? null : { station: resumeAt, exerciseId: newest.exerciseId, key: 0, focus: 0 },
+    );
   }
 
   useEffect(() => {
@@ -146,8 +158,23 @@ export function RomScreen() {
       setSheet({ ...sheet, focus: sheet.focus + 1 });
       return;
     }
+    const arrivedAt = list[spot.index];
+    if (!arrivedAt) return;
     openings.current += 1;
-    setSheet({ station: spot.index, key: openings.current, focus: 1 });
+    setSheet({
+      station: spot.index,
+      exerciseId: stationCurrentExercise(arrivedAt, sets ?? []).exerciseId,
+      key: openings.current,
+      focus: 1,
+    });
+  };
+
+  // "Bytt til <Exercise>": the sheet's form resets for it (fresh prefill and pips, keyed by
+  // the Exercise inside the sheet), with focus on its title; the tag then shows it. The
+  // sheet keeps its key, so it does not slide up again.
+  const handleSwitch = (exerciseId: string) => {
+    if (!sheet) return;
+    setSheet({ ...sheet, exerciseId, focus: sheet.focus + 1 });
   };
 
   const handleLeave = (destination?: Spot) => {
@@ -196,7 +223,13 @@ export function RomScreen() {
           className="pt-[calc(var(--spacing-2)+env(safe-area-inset-top))]"
           titleAs="h1"
           title={name || ui["screen.rom.title"]}
-          sub={progress?.next ? format(ui["rom.progress"], { n: progress.next, total: progress.total }) : undefined}
+          sub={
+            progress?.next
+              ? format(ui["rom.progress"], { n: progress.next, total: progress.total })
+              : progress && progress.total > 0
+                ? ui["rom.progress.done"]
+                : undefined
+          }
           onBack={handleBack}
         />
       </header>
@@ -213,6 +246,8 @@ export function RomScreen() {
           <div className="relative flex min-w-0 flex-1 flex-col">
             <RoomView
               snapshot={session.snapshot}
+              sets={sets}
+              active={sheet ? { station: sheet.station, exerciseId: sheet.exerciseId } : undefined}
               initialStation={start.station}
               onArrive={handleArrive}
               onLeave={handleLeave}
@@ -246,6 +281,8 @@ export function RomScreen() {
                   : undefined
               }
               nextExerciseId={nextExerciseId}
+              switchTo={switchTo}
+              onSwitch={handleSwitch}
               sessionSets={sets}
               latest={latest}
               focusRequest={sheet?.focus ?? 0}
