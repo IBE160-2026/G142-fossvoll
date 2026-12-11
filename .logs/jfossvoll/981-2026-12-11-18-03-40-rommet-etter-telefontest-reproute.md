@@ -23,6 +23,7 @@ Jens testet appen på telefon etter story 1.8b og ville rette ett punkt om gange
 - **Tester:** lint og `tsc` grønt, Vitest 292/292 og Playwright 153/153. De nye styrespak-testene ga 60/60 under parallell last.
 - **Dokumentasjon:** `EXPERIENCE.md` og `DESIGN.md` har fått de nye reglene og en datert merknad «Changes after the first phone test». Tokenet `spacing.joystick` er nå 128 px.
 - **Git:** commit `dff2b04` på `fix/room-zigzag`, pushet, PR #17: https://github.com/IBE160-2026/G142-fossvoll/pull/17
+- CI var grønn, og PR #17 er merget til `main` (`f786e19`). Deployen til Railway gikk gjennom, og produksjon (https://proxy-production-9860eeb8.up.railway.app) serverer den nye koden.
 
 ### Åpne punkter
 - Test PR #17 på ekte iPhone: styrespaken med begge tomlene, boksene ved knebøystativet og garderoben, arket ved en maskin på fremre rad på kort telefon, og knipe-zoom i rommet.
