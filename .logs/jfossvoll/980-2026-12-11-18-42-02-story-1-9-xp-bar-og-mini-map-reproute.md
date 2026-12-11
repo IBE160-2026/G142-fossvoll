@@ -42,7 +42,7 @@ Etter telefontesten likte Jens formatet, men ville ha numre på Mini-map-rutene,
 - `MiniMap.tsx`: et nytt `.mini-map-number` under ruta. `rom.css`: rute og nummer er stablet midt i trykkfeltet (Verdana 11 px, `on-bar`, tabulære tall).
 - `e2e/xp-minimap.spec.ts`: sjekker at rutene viser 1–6.
 - Skjermbildet ved 375 px viser numrene under rutene, med ✓ og ▼ på plass.
-- Verifisert: lint, `tsc`, Vitest (304) og full Playwright (170) er grønne. Committet som `c0a1b94` på `fix/mini-map-numbers`, ikke pushet.
+- Verifisert: lint, `tsc`, Vitest (304) og full Playwright (170) er grønne. Committet som `c0a1b94` på `fix/mini-map-numbers`. PR #19 (https://github.com/IBE160-2026/G142-fossvoll/pull/19) har grønn CI, er merget til main (`b4f3b9d`) og deployet til Railway.
 
 ### Åpne punkter
 - Test numrene på ekte iPhone etter deploy, og sett 1.9 til done i sprint status.
