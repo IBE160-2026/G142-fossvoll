@@ -69,3 +69,5 @@
 - [ ] 2026-12-11 [rommet-etter-telefontest-reproute](981-2026-12-11-18-03-40-rommet-etter-telefontest-reproute.md) — «Avslutt økta» under garderoben gjør ingenting med sett logget før story 1.10
 - [x] 2026-12-11 [story-1-9-xp-bar-og-mini-map-reproute](980-2026-12-11-18-42-02-story-1-9-xp-bar-og-mini-map-reproute.md) — fremre rads tagger ligger under åpent ark på 375 × 812 etter Mini-map-raden; vurder vertikalt kamera mot fokusert tag (løst 2026-12-11)
 - [ ] 2026-12-11 [story-1-9-xp-bar-og-mini-map-reproute](980-2026-12-11-18-42-02-story-1-9-xp-bar-og-mini-map-reproute.md) — test 1.9 på ekte iPhone (Mini-map-trykk, XP-pop, XP-bar i smal header)
+- [ ] 2026-12-11 [story-1-9-xp-bar-og-mini-map-reproute](980-2026-12-11-18-42-02-story-1-9-xp-bar-og-mini-map-reproute.md) — sett 1.9 til done i sprint status etter deploy og telefontest
+- [ ] 2026-12-11 [story-1-9-xp-bar-og-mini-map-reproute](980-2026-12-11-18-42-02-story-1-9-xp-bar-og-mini-map-reproute.md) — story 1.10: Finish-XP kan overstige 15 × levende sett etter sletting (tombstones teller); kortet må tåle det
