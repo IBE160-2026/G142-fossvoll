@@ -260,3 +260,11 @@ describe("Logging strings and steps (Story 1.7)", () => {
     expect(text("rest")).toBe("Pust ut litt. Klar når du er.");
   });
 });
+
+describe("Stale Session strings (Story 1.11)", () => {
+  it("have their copy", () => {
+    expect(ui["hjem.stale.question"]).toBe("Hei John! Økta di fra i går står fortsatt åpen. Fortsett eller avslutt og lagre?");
+    expect(ui["hjem.stale.continue"]).toBe("Fortsett økta");
+    expect(ui["hjem.stale.finish"]).toBe("Avslutt og lagre");
+  });
+});

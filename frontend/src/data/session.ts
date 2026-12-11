@@ -4,8 +4,12 @@ import type { Energy, Feeling } from "@/rules/finish";
 import { finishesOf, level } from "@/rules/level";
 import { localDate } from "@/rules/local-date";
 import {
+  currentOpenSession,
   openSession,
+  staleSessions,
+  type LastActivity,
   type OpenSession,
+  type StaleSession,
   type SessionEvent,
   type SessionFinish,
   type SessionSnapshot,
@@ -19,6 +23,18 @@ type SessionEventRecord = EventRecord<"SessionStarted"> | EventRecord<"SessionFi
 /** Every `SessionStarted` and `SessionFinished` event, in no particular order. */
 export async function listSessionEvents(): Promise<SessionEventRecord[]> {
   return (await db.events.where("type").anyOf("SessionStarted", "SessionFinished").toArray()) as SessionEventRecord[];
+}
+
+/** The latest Set time (logged, edited or deleted) per Session id. */
+export async function lastActivityBySession(): Promise<LastActivity> {
+  const latest = new Map<string, string>();
+  await db.sets.each((set) => {
+    for (const time of [set.loggedAt, set.updatedAt]) {
+      const prev = latest.get(set.sessionId);
+      if (!prev || time > prev) latest.set(set.sessionId, time);
+    }
+  });
+  return latest;
 }
 
 /** The snapshot of a Workout at the start: Exercises in Workout order, Equipment from `content/`. */
@@ -54,8 +70,11 @@ export async function startOrResumeSession(
 ): Promise<string> {
   const settings = await db.userSettings.get(USER_SETTINGS_ID);
   const timeZone = settings?.timeZone ?? deviceTimeZone();
+  // Read before the write transaction, which must not lock `sets` (a Set write is not a start).
+  const activity = await lastActivityBySession();
   return db.transaction("rw", [db.events, db.outbox, db.deviceSettings], async () => {
-    const open = openSession(await listSessionEvents());
+    // A stale Session is not open: START ØKT starts a new one (AD-18).
+    const open = currentOpenSession(await listSessionEvents(), activity, now);
     if (open) return open.id;
     const event = await appendEvent("SessionStarted", snapshotOf(workout, now, timeZone), now.toISOString());
     return event.id;
@@ -69,6 +88,7 @@ export async function startOrResumeSession(
  * a live Set (that finish is `finishSession`'s).
  */
 export async function finishZeroSetSession(sessionId: string, now: Date = new Date()): Promise<void> {
+  // `now` is the `finishedAt`: the silent close of a stale Session passes its last activity.
   await db.transaction("rw", [db.events, db.outbox, db.deviceSettings, db.sets], async () => {
     if (!(await db.events.get(["SessionStarted", sessionId]))) {
       throw new Error(`Session ${sessionId} does not exist`);
@@ -145,6 +165,41 @@ export async function recordSessionFeedback(
     if (energy) data.energy = energy;
     await appendEvent("SessionFeedback", data, now.toISOString());
   });
+}
+
+/**
+ * Closes a stale Session with no live Set silently: a zero-Set finish at its last activity.
+ * Rejects (writing nothing) like `finishZeroSetSession`, e.g. when it has live Sets.
+ */
+export async function closeStaleZeroSetSession(stale: StaleSession): Promise<void> {
+  await finishZeroSetSession(stale.id, new Date(stale.lastActivityAt));
+}
+
+/** A stale Session and its live Set count (what Hjem decides on). */
+export interface StaleWithSets extends StaleSession {
+  liveSetCount: number;
+}
+
+/**
+ * Live stale Sessions, newest first, with their live Set counts: `undefined` while loading,
+ * `[]` when there are none or the local store is unreadable. Re-evaluated when the data
+ * changes (not on the clock alone).
+ */
+export function useStaleSessions(): StaleWithSets[] | undefined {
+  return useLiveQuery(async () => {
+    try {
+      const [events, activity] = await Promise.all([listSessionEvents(), lastActivityBySession()]);
+      const stale = staleSessions(events, activity, new Date());
+      return await Promise.all(
+        stale.map(async (s) => ({
+          ...s,
+          liveSetCount: (await db.sets.where("sessionId").equals(s.id).toArray()).filter((x) => !x.deletedAt).length,
+        })),
+      );
+    } catch {
+      return [];
+    }
+  }, []);
 }
 
 /**

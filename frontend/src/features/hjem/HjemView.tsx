@@ -1,23 +1,27 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
 import { usePlan } from "@/data/plan";
-import { startOrResumeSession, useSessionEvents } from "@/data/session";
+import { closeStaleZeroSetSession, startOrResumeSession, useSessionEvents, useStaleSessions } from "@/data/session";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
+import { ChoiceDialog } from "@/features/kit/ChoiceDialog";
 import { CursorIcon } from "@/features/kit/icons";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { SpeechBox } from "@/features/kit/SpeechBox";
+import { useStatus } from "@/features/kit/StatusRegion";
 import { buddyLine } from "@/rules/buddy-line";
 import { nextWorkout } from "@/rules/rotation";
 import { toRotationHistory } from "@/rules/session";
 import { workoutName } from "@/rules/workout-name";
+import { clearZeroSetNotice, peekZeroSetNotice, requestFinishOnArrival } from "./notices";
 import { RoomScene } from "./RoomScene";
 
+const ZERO_SET_LINE = buddyLine(content.buddyLines, "zero-set") ?? "";
 const GREETING = buddyLine(content.buddyLines, "greeting-happy") ?? "";
 
 /**
@@ -32,6 +36,29 @@ export function HjemView() {
   const invite = useHomeScreenInvite();
   const captionId = useId();
   const starting = useRef(false);
+  const announce = useStatus();
+  // Buddy's kind line after a zero-Set finish: the Speech box text and the one status message.
+  const [zeroSet] = useState(peekZeroSetNotice);
+  const stale = useStaleSessions();
+  const closing = useRef(new Set<string>());
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  // The newest stale Session with Sets asks (one dialog at a time); one without closes silently.
+  const asking = stale?.find((s) => s.liveSetCount > 0 && s.id !== dismissed);
+
+  useEffect(() => {
+    if (!zeroSet) return;
+    announce(ZERO_SET_LINE);
+    clearZeroSetNotice();
+  }, [zeroSet, announce]);
+
+  useEffect(() => {
+    for (const s of stale ?? []) {
+      if (s.liveSetCount > 0 || closing.current.has(s.id)) continue;
+      closing.current.add(s.id);
+      // A failed close is retried on the next open.
+      closeStaleZeroSetSession(s).catch((error: unknown) => console.error("RepRoute: stale close failed", error));
+    }
+  }, [stale]);
 
   // The next Workout follows the finished Sessions (a zero-Set finish never advances it).
   const next = plan && sessionEvents ? nextWorkout(plan.workouts, toRotationHistory(sessionEvents)) : undefined;
@@ -43,7 +70,9 @@ export function HjemView() {
 
   let speech = "";
   let speechActions = null;
-  if (invite.state === "show") {
+  if (zeroSet) {
+    speech = ZERO_SET_LINE;
+  } else if (invite.state === "show") {
     speech = ui["install.invite"];
     speechActions = <ButtonSecondary onClick={() => void invite.dismiss()}>{ui["install.ok"]}</ButtonSecondary>;
   } else if (invite.state === "hidden" && plan) {
@@ -63,6 +92,18 @@ export function HjemView() {
     } finally {
       starting.current = false;
     }
+  };
+
+  const continueStale = () => {
+    if (!asking) return;
+    setDismissed(asking.id);
+    router.push("/rom");
+  };
+  const finishStale = () => {
+    if (!asking) return;
+    requestFinishOnArrival(asking.id);
+    setDismissed(asking.id);
+    router.push("/rom");
   };
 
   return (
@@ -89,6 +130,15 @@ export function HjemView() {
           </RpgBox>
         </div>
       </div>
+      <ChoiceDialog
+        open={asking !== undefined}
+        question={ui["hjem.stale.question"]}
+        options={[
+          { id: "continue", label: ui["hjem.stale.continue"], onSelect: continueStale },
+          { id: "finish", label: ui["hjem.stale.finish"], onSelect: finishStale },
+        ]}
+        onCancel={continueStale}
+      />
     </div>
   );
 }
