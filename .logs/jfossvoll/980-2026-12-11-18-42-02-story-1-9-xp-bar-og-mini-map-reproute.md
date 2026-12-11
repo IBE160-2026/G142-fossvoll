@@ -46,3 +46,18 @@ Etter telefontesten likte Jens formatet, men ville ha numre på Mini-map-rutene,
 
 ### Åpne punkter
 - Test numrene på ekte iPhone etter deploy, og sett 1.9 til done i sprint status.
+
+## 2026-12-11 kl. 20:17 — jfossvoll
+
+### Oppgave
+Jens testet Mini-map-numrene på telefon og ba om å sette story 1.9 til done.
+
+### Plan
+- Sett 1.9 til done i sprint-status.yaml.
+
+### Resultat
+- `.docs/implementation-artifacts/sprint-status.yaml`: `1-9-xp-bar-and-mini-map: done` (commit `72f3cff`, lokalt på main).
+- Telefontesten av 1.9 og numrene er godkjent av Jens.
+
+### Åpne punkter
+- Ingen nye. Neste story er 1.10 (Finish at the Garderobe), med notatet om at tombstones teller i XP.
