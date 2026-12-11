@@ -45,3 +45,18 @@ Committe at story 1.8 er satt til done i sprint-statusen, og deretter bygge stor
 - Gå gjennom teksten: «Sett n endret, … .» og «Sett n slettet.», og at Buddys «Jeg fikk ikke lagret settet. Prøv igjen?» brukes ved mislykket endring eller sletting, der det ikke finnes noen «Prøv igjen»-knapp.
 - Story 1.9: bestem hva XP-baren i økta gjør når et sett slettes (XP = loggede sett × 15, mot regelen «XP tas aldri tilbake»).
 - Joystick-testen i `logging.spec.ts` er ustabil under parallell last (ført i `deferred-work.md`).
+
+## 2026-12-11 kl. 18:20 — jfossvoll
+
+### Oppgave
+Sette story 1.8b til done i sprint-statusen etter at Jens hadde testet på telefon.
+
+### Plan
+- Endre `1-8b-fix-a-set` fra `review` til `done` i `sprint-status.yaml` og committe.
+
+### Resultat
+- 1.8b står som `done` (commit `0d86c04` på `main`). Funnene fra telefontesten ble rettet i PR #17, se [rommet-etter-telefontest-reproute](981-2026-12-11-18-03-40-rommet-etter-telefontest-reproute.md).
+- Lukket punktet «test 1.8b på ekte iPhone» i `issues.md`.
+
+### Åpne punkter
+Ingen nye.
