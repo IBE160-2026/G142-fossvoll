@@ -93,6 +93,12 @@ const DOOR_SPOT = slotStandingPoint(0, 0, BUDDY_WIDTH);
  */
 export const spotKey = (spot: Spot) => (spot.kind === "station" ? `station-${spot.index}` : "garderobe");
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** The finish: Buddy cheers on the rug this long, then walks out through the opening… */
+export const FINISH_CHEER_MS = 1200;
+/** …for this long. The whole animation stays within 2 s. */
+export const FINISH_EXIT_MS = 600;
+/** Under reduced motion: a static cheer frame for this short beat, with no walk. */
+export const FINISH_STILL_MS = 800;
 /** The clock `requestAnimationFrame` stamps its frames with (used in handlers only). */
 const clock = () => performance.now();
 
@@ -279,6 +285,12 @@ interface RoomViewProps {
   onViewChange?: (inView: boolean[]) => void;
   /** A logged Set's XP: each new `key` pops "+<xp> XP" over Buddy. */
   xpPop?: { key: number; xp: number };
+  /**
+   * The finish animation (a finish with Sets is saved): Buddy stands on the Garderobe rug and
+   * cheers with the golden glow for `FINISH_CHEER_MS`, then walks out through the opening
+   * (`FINISH_EXIT_MS`). Under reduced motion he only cheers, on a static frame.
+   */
+  finishing?: boolean;
 }
 
 /** A tap-to-walk in progress: a straight line in art px, timed in ms. */
@@ -316,6 +328,7 @@ export function RoomView({
   onWalkRequestIgnored,
   onViewChange,
   xpPop,
+  finishing = false,
 }: RoomViewProps) {
   const scale = useRoomScale();
   const list = useMemo(() => stations(snapshot), [snapshot]);
@@ -373,6 +386,8 @@ export function RoomView({
   // Set on start, stop and arrival: the path, Buddy's pose and facing.
   const [path, setPath] = useState<{ from: ArtPoint; to: ArtPoint; key: string } | null>(null);
   const [pose, setPose] = useState<"idle" | "walk">("idle");
+  // The finish's last beat: Buddy walks out through the Garderobe opening.
+  const [exiting, setExiting] = useState(false);
   const [facing, setFacing] = useState<"left" | "right">("right");
   // The last arrival (`data-arrived`), cleared when Buddy moves again: Story 1.7's hook.
   const [arrived, setArrived] = useState<string | undefined>(undefined);
@@ -591,6 +606,31 @@ export function RoomView({
     if (!walkTo({ kind: "station", index: walkRequest.station })) onWalkRequestIgnored?.(walkRequest.key);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per request
   }, [walkRequest?.key]);
+
+  /** The finish starts: any walk or Joystick drive stops; Buddy stands on the rug (no arrival). */
+  const standOnRug = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    walking.current = null;
+    if (steering.current) floating.cancel();
+    steering.current = null;
+    setFollowing(false);
+    const count = live.current.count;
+    position.current = slotStandingPoint(spotSlot({ kind: "garderobe" }, count), count, BUDDY_WIDTH);
+    placeBuddy();
+    followBuddy();
+    setCameraTarget(cameraNow.current);
+  };
+
+  // The finish: Buddy cheers on the Garderobe rug, then walks out (not under reduced motion).
+  useLayoutEffect(() => {
+    if (!finishing) return;
+    standOnRug();
+    if (reducedMotion()) return;
+    const timer = setTimeout(() => setExiting(true), FINISH_CHEER_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the finish starts
+  }, [finishing]);
 
   // ---------- Joystick ----------
   const handleJoystickPress = () => {
@@ -823,7 +863,7 @@ export function RoomView({
           aria-hidden="true"
           onClick={() => walkTo({ kind: "garderobe" })}
         />
-        {path && <WalkPath from={path.from} to={path.to} width={Math.max(width, viewport)} scale={scale} />}
+        {path && !finishing && <WalkPath from={path.from} to={path.to} width={Math.max(width, viewport)} scale={scale} />}
         {/* Under Buddy, so he walks in front of it at the Garderobe. */}
         {marker && (
           <div
@@ -837,7 +877,14 @@ export function RoomView({
           </div>
         )}
         <div ref={buddyRef} className="room-buddy absolute top-0 left-0">
-          <Buddy label={ui["buddy.a11y.happy"]} scale={scale} pose={pose} facing={facing} />
+          <Buddy
+            label={ui["buddy.a11y.happy"]}
+            scale={scale}
+            pose={finishing ? (exiting ? "walk" : "cheer") : pose}
+            glow={finishing}
+            facing={finishing ? "right" : facing}
+            className={exiting ? "buddy-exit" : undefined}
+          />
           {xpPop && <XpPop key={xpPop.key} xp={xpPop.xp} />}
         </div>
         {list.map((station, i) => {

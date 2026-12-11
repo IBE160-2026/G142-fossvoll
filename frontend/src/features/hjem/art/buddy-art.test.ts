@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ArtPath } from "./ArtPaths";
+import { BUDDY_CHEER_0, BUDDY_CHEER_1 } from "./buddy-cheer";
 import { BUDDY_BLINK, BUDDY_HEIGHT, BUDDY_IDLE_0, BUDDY_IDLE_1, BUDDY_WIDTH } from "./buddy-idle";
 import { BUDDY_WALK_0, BUDDY_WALK_1 } from "./buddy-walk";
 
@@ -10,7 +11,7 @@ function rects(paths: readonly ArtPath[]): [number, number, number, number][] {
   );
 }
 
-const FRAMES = { BUDDY_IDLE_0, BUDDY_IDLE_1, BUDDY_BLINK, BUDDY_WALK_0, BUDDY_WALK_1 };
+const FRAMES = { BUDDY_IDLE_0, BUDDY_IDLE_1, BUDDY_BLINK, BUDDY_WALK_0, BUDDY_WALK_1, BUDDY_CHEER_0, BUDDY_CHEER_1 };
 
 describe("Buddy art", () => {
   it.each(Object.entries(FRAMES))("%s stays inside 24 × 32 art px and spans most of it", (_, frame) => {
@@ -44,5 +45,13 @@ describe("Buddy art", () => {
 
   it("the two walk frames differ (a real step)", () => {
     expect(BUDDY_WALK_0).not.toEqual(BUDDY_WALK_1);
+  });
+
+  it("the cheer frames use the idle palette plus the open mouth, each colour once", () => {
+    const palette = [...BUDDY_IDLE_0.map((p) => p.fill), "#D9566A"];
+    for (const frame of [BUDDY_CHEER_0, BUDDY_CHEER_1]) {
+      expect(frame.map((p) => p.fill)).toEqual(palette);
+    }
+    expect(BUDDY_CHEER_0).not.toEqual(BUDDY_CHEER_1);
   });
 });

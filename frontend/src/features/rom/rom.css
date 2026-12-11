@@ -28,6 +28,20 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* ---------- Finish ---------- */
+  /* Buddy walks out through the Garderobe opening: up into it in 6 hard steps, fading. */
+  .buddy-exit {
+    animation: buddy-exit 0.6s steps(6, end) forwards;
+  }
+  /* While the finish animation plays, a tap anywhere only skips it. */
+  .finish-skip {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   /* ---------- Joystick (touch screens under 1024 px) ---------- */
   /* Bottom-left of the room view (not the screen), so it never covers the Logging sheet. */
   /* The floating Joystick: drawn where the finger went down (inline left/top); the room view
@@ -273,6 +287,13 @@
   }
   .edge-chip-end {
     right: calc(3 * var(--px));
+  }
+}
+
+@keyframes buddy-exit {
+  to {
+    transform: translateY(calc(-12 * var(--buddy-art-px)));
+    opacity: 0;
   }
 }
 

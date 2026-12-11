@@ -2,14 +2,21 @@ import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
 import { validate, version } from "uuid";
 import { describe, expect, it, vi } from "vitest";
+import { finishesOf, level } from "@/rules/level";
 import { nextWorkout } from "@/rules/rotation";
 import { openSession, toRotationHistory } from "@/rules/session";
 import { db, SCHEMA_VERSION, type Workout } from "./db";
 import { getDeviceId } from "./device";
 import { listOutbox } from "./outbox";
 import { ensureSeedPlan, loadPlan } from "./plan";
-import { finishZeroSetSession, listSessionEvents, startOrResumeSession } from "./session";
-import { logSet } from "./sets";
+import {
+  finishSession,
+  finishZeroSetSession,
+  listSessionEvents,
+  recordSessionFeedback,
+  startOrResumeSession,
+} from "./session";
+import { deleteSet, logSet } from "./sets";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings, updateUserSettings } from "./user-settings";
 
@@ -224,5 +231,166 @@ describe("finishZeroSetSession", () => {
     await seeded();
     await expect(finishZeroSetSession("no-such-session")).rejects.toThrow("does not exist");
     expect(await sessionCounts()).toEqual({ started: 0, finished: 0, outbox: 0 });
+  });
+});
+
+/** Logs `count` Sets of Benkpress in the Session; resolves to their ids. */
+async function logBench(sessionId: string, count: number): Promise<string[]> {
+  const ids: string[] = [];
+  for (let n = 0; n < count; n++) {
+    ids.push((await logSet({ sessionId, exerciseId: "exercise.bench-press-barbell", weightKg: 60, reps: 8 })).set.id);
+  }
+  return ids;
+}
+
+describe("finishSession", () => {
+  it("freezes the live Sets in SessionFinished (id = Session id) with its outbox entry; Nivå 2", async () => {
+    const [a] = await seeded();
+    setNow("2026-12-09T18:00:00.000Z");
+    const id = await startOrResumeSession(a);
+    await logBench(id, 18);
+    setNow("2026-12-09T18:47:00.000Z");
+    const result = await finishSession(id);
+    expect(result).toEqual({
+      loggedSetCount: 18,
+      finishedAt: "2026-12-09T18:47:00.000Z",
+      earnedSetCount: 18,
+      level: 2,
+    });
+    expect(await db.events.get(["SessionFinished", id])).toMatchObject({
+      id,
+      type: "SessionFinished",
+      occurredAt: "2026-12-09T18:47:00.000Z",
+      deviceId: await getDeviceId(),
+      schemaVersion: SCHEMA_VERSION,
+      data: { loggedSetCount: 18, finishedAt: "2026-12-09T18:47:00.000Z" },
+    });
+    expect((await listOutbox()).at(-1)).toMatchObject({
+      id,
+      type: "SessionFinished",
+      data: { loggedSetCount: 18, finishedAt: "2026-12-09T18:47:00.000Z" },
+    });
+    expect(openSession(await listSessionEvents())).toBeUndefined();
+  });
+
+  it("advances the rotation to Helkropp B", async () => {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    await logBench(id, 1);
+    await finishSession(id);
+    const plan = (await loadPlan())!;
+    expect(nextWorkout(plan.workouts, toRotationHistory(await listSessionEvents()))?.templateId).toBe(
+      "workout.full-body-b",
+    );
+  });
+
+  it("8 logged, 1 deleted: 7 frozen, 8 earned (XP is never taken away)", async () => {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    const ids = await logBench(id, 8);
+    await deleteSet(ids[3]);
+    const result = await finishSession(id);
+    expect(result.loggedSetCount).toBe(7);
+    expect(result.earnedSetCount).toBe(8);
+  });
+
+  it("a later Set edit never changes the finish", async () => {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    const ids = await logBench(id, 2);
+    await finishSession(id);
+    await deleteSet(ids[0]);
+    expect((await db.events.get(["SessionFinished", id]))?.data).toMatchObject({ loggedSetCount: 2 });
+  });
+
+  it("each finish with Sets adds one Level; a zero-Set finish none", async () => {
+    const [a, b] = await seeded();
+    const first = await startOrResumeSession(a);
+    await logBench(first, 3);
+    expect((await finishSession(first)).level).toBe(2);
+    await finishZeroSetSession(await startOrResumeSession(b));
+    const third = await startOrResumeSession(b);
+    await logBench(third, 1);
+    expect((await finishSession(third)).level).toBe(3);
+  });
+
+  it("rejects a second finish, writing nothing", async () => {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    await logBench(id, 1);
+    await finishSession(id);
+    await expect(finishSession(id)).rejects.toThrow("already finished");
+    expect(await sessionCounts()).toEqual({ started: 1, finished: 1, outbox: 2 });
+  });
+
+  it("two finishes racing write exactly one", async () => {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    await logBench(id, 1);
+    const results = await Promise.allSettled([finishSession(id), finishSession(id)]);
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(await sessionCounts()).toEqual({ started: 1, finished: 1, outbox: 2 });
+  });
+
+  it("rejects a Session with no live Set (only tombstones), writing nothing", async () => {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    await expect(finishSession(id)).rejects.toThrow("no logged Sets");
+    const [only] = await logBench(id, 1);
+    await deleteSet(only);
+    await expect(finishSession(id)).rejects.toThrow("no logged Sets");
+    expect(await sessionCounts()).toEqual({ started: 1, finished: 0, outbox: 1 });
+  });
+
+  it("rejects an unknown Session", async () => {
+    await seeded();
+    await expect(finishSession("no-such-session")).rejects.toThrow("does not exist");
+  });
+});
+
+describe("recordSessionFeedback", () => {
+  const feedback = () => db.events.where("type").equals("SessionFeedback").toArray();
+
+  async function finished(): Promise<string> {
+    const [a] = await seeded();
+    const id = await startOrResumeSession(a);
+    await logBench(id, 1);
+    await finishSession(id);
+    return id;
+  }
+
+  it("appends one SessionFeedback (UUIDv7) with the answers and its outbox entry", async () => {
+    const id = await finished();
+    await recordSessionFeedback(id, { feeling: "passe", energy: "hoy" });
+    const [event, ...rest] = await feedback();
+    expect(rest).toEqual([]);
+    expect(isUuidV7(event.id)).toBe(true);
+    expect(event.data).toEqual({ sessionId: id, feeling: "passe", energy: "hoy" });
+    expect((await listOutbox()).at(-1)).toMatchObject({
+      id: event.id,
+      type: "SessionFeedback",
+      data: { sessionId: id, feeling: "passe", energy: "hoy" },
+    });
+  });
+
+  it("one answer alone: the other is left out", async () => {
+    const id = await finished();
+    await recordSessionFeedback(id, { energy: "lav" });
+    expect((await feedback())[0].data).toEqual({ sessionId: id, energy: "lav" });
+  });
+
+  it("rejects no answer and an unfinished Session, writing nothing", async () => {
+    const id = await finished();
+    await expect(recordSessionFeedback(id, {})).rejects.toThrow("No Finish answer");
+    const [, b] = (await loadPlan())!.workouts;
+    const open = await startOrResumeSession(b);
+    await expect(recordSessionFeedback(open, { feeling: "lett" })).rejects.toThrow("not finished");
+    expect(await feedback()).toEqual([]);
+  });
+
+  it("the Level ignores feedback events", async () => {
+    const id = await finished();
+    await recordSessionFeedback(id, { feeling: "tung" });
+    expect(level(finishesOf(await db.events.toArray()))).toBe(2);
   });
 });

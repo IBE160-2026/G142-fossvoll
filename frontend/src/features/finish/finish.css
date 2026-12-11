@@ -1,0 +1,45 @@
+/* The Finish view: the Level-up card and its twinkle. Colours and type come from the
+   generated component tokens. */
+
+@layer components {
+  /* xp-light box with a bevel (white top-left, xp-dark bottom-right) and a hard drop. */
+  .level-up-card {
+    background-color: var(--level-up-card-background);
+    color: var(--level-up-card-foreground);
+    --px-bevel-light: var(--color-surface-card-bevel);
+    --px-bevel-dark: var(--level-up-card-bevel-dark);
+  }
+  .level-up-headline {
+    overflow-wrap: anywhere;
+  }
+  /* Every numeral in Verdana, also inside a pixel headline. */
+  .level-up-numeral {
+    font-family: Verdana, Geneva, "DejaVu Sans", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .level-up-summary {
+    font: var(--level-up-card-summary);
+  }
+  .level-up-xp {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One twinkle burst: two blinks at under 2 Hz (1.2 s), then it stays. The global
+     reduced-motion rule keeps it static. */
+  .level-up-twinkle {
+    animation: level-up-twinkle 0.6s steps(1, end) 2;
+  }
+  .level-up-twinkle-outline {
+    fill: var(--color-outline);
+  }
+  .level-up-twinkle-fill {
+    fill: var(--color-xp);
+  }
+}
+
+@keyframes level-up-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}

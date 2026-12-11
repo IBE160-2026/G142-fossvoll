@@ -1,8 +1,16 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { content } from "@/content";
+import type { Energy, Feeling } from "@/rules/finish";
+import { finishesOf, level } from "@/rules/level";
 import { localDate } from "@/rules/local-date";
-import { openSession, type OpenSession, type SessionEvent, type SessionSnapshot } from "@/rules/session";
-import { db, type EventRecord, type Workout } from "./db";
+import {
+  openSession,
+  type OpenSession,
+  type SessionEvent,
+  type SessionFinish,
+  type SessionSnapshot,
+} from "@/rules/session";
+import { db, type EventRecord, type SessionFeedbackData, type Workout } from "./db";
 import { appendEvent } from "./events";
 import { deviceTimeZone, USER_SETTINGS_ID } from "./user-settings";
 
@@ -58,7 +66,7 @@ export async function startOrResumeSession(
  * Finishes a Session with no Sets logged: appends `SessionFinished` with the Session's id,
  * `loggedSetCount: 0` and `finishedAt`, and its outbox entry, in one `rw` transaction.
  * Rejects (writing nothing) when the Session does not exist, is already finished, or has
- * a live Set (a finish with Sets is Story 1.10's).
+ * a live Set (that finish is `finishSession`'s).
  */
 export async function finishZeroSetSession(sessionId: string, now: Date = new Date()): Promise<void> {
   await db.transaction("rw", [db.events, db.outbox, db.deviceSettings, db.sets], async () => {
@@ -74,6 +82,68 @@ export async function finishZeroSetSession(sessionId: string, now: Date = new Da
     }
     const finishedAt = now.toISOString();
     await appendEvent("SessionFinished", { loggedSetCount: 0, finishedAt }, finishedAt, sessionId);
+  });
+}
+
+/** What a finish with Sets froze, and what the celebration shows (derived, never stored). */
+export interface FinishResult extends SessionFinish {
+  /** Every Set ever logged in the Session, tombstones included: the Sets that earned XP. */
+  earnedSetCount: number;
+  /** The Level after this finish. */
+  level: number;
+}
+
+/**
+ * Finishes a Session with Sets logged: appends `SessionFinished` with the Session's id,
+ * `loggedSetCount` (its live Sets, frozen here) and `finishedAt`, and its outbox entry, in
+ * one `rw` transaction. Rejects (writing nothing) when the Session does not exist, is
+ * already finished, or has no live Set (that finish is `finishZeroSetSession`'s). Resolves
+ * after the commit with the frozen finish, the earned Set count and the new Level.
+ */
+export async function finishSession(sessionId: string, now: Date = new Date()): Promise<FinishResult> {
+  return db.transaction("rw", [db.events, db.outbox, db.deviceSettings, db.sets], async () => {
+    if (!(await db.events.get(["SessionStarted", sessionId]))) {
+      throw new Error(`Session ${sessionId} does not exist`);
+    }
+    if (await db.events.get(["SessionFinished", sessionId])) {
+      throw new Error(`Session ${sessionId} is already finished`);
+    }
+    const sets = await db.sets.where("sessionId").equals(sessionId).toArray();
+    const loggedSetCount = sets.filter((s) => !s.deletedAt).length;
+    if (loggedSetCount === 0) {
+      throw new Error(`Session ${sessionId} has no logged Sets`);
+    }
+    const finishedAt = now.toISOString();
+    await appendEvent("SessionFinished", { loggedSetCount, finishedAt }, finishedAt, sessionId);
+    return {
+      loggedSetCount,
+      finishedAt,
+      earnedSetCount: sets.length,
+      level: level(finishesOf(await listSessionEvents())),
+    };
+  });
+}
+
+/**
+ * FERDIG on the Finish view: appends one `SessionFeedback` (UUIDv7 id) with the answers
+ * given and its outbox entry, in one `rw` transaction. Rejects (writing nothing) when no
+ * answer was given or the Session is not finished.
+ */
+export async function recordSessionFeedback(
+  sessionId: string,
+  answers: { feeling?: Feeling; energy?: Energy },
+  now: Date = new Date(),
+): Promise<void> {
+  const { feeling, energy } = answers;
+  if (!feeling && !energy) throw new Error("No Finish answer to record");
+  await db.transaction("rw", [db.events, db.outbox, db.deviceSettings], async () => {
+    if (!(await db.events.get(["SessionFinished", sessionId]))) {
+      throw new Error(`Session ${sessionId} is not finished`);
+    }
+    const data: SessionFeedbackData = { sessionId };
+    if (feeling) data.feeling = feeling;
+    if (energy) data.energy = energy;
+    await appendEvent("SessionFeedback", data, now.toISOString());
   });
 }
 

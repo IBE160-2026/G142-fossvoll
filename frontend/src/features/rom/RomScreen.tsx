@@ -5,8 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { documentTitle } from "@/app/document-title";
 import { content, format } from "@/content";
-import { finishZeroSetSession, useOpenSession } from "@/data/session";
+import { finishSession, finishZeroSetSession, useOpenSession, type FinishResult } from "@/data/session";
 import { useEarnedSetCount, useLatestSet, useSessionSets, type LoggedSetResult } from "@/data/sets";
+import { FinishView } from "@/features/finish/FinishView";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { ChoiceDialog } from "@/features/kit/ChoiceDialog";
 import { HeaderBar } from "@/features/kit/HeaderBar";
@@ -17,13 +18,15 @@ import { XpBar } from "@/features/kit/XpBar";
 import { LoggingSheet } from "@/features/logging/LoggingSheet";
 import { useDocked } from "@/features/logging/use-docked";
 import { buddyLine } from "@/rules/buddy-line";
+import { sessionMinutes } from "@/rules/finish";
 import { formatDecimal, latestSet, resumeStationIndex } from "@/rules/logging";
 import { exerciseDone, exerciseState, sessionProgress, stationCurrentExercise, stations } from "@/rules/stations";
+import type { OpenSession } from "@/rules/session";
 import { workoutName } from "@/rules/workout-name";
-import { XP_PER_SET, xpFill, xpTotal } from "@/rules/xp";
+import { sessionXp, XP_PER_SET, xpFill, xpTotal } from "@/rules/xp";
 import { MiniMap, type MiniMapSquare } from "./MiniMap";
 import type { Spot } from "./room-layout";
-import { RoomView, spotKey } from "./RoomView";
+import { FINISH_CHEER_MS, FINISH_EXIT_MS, FINISH_STILL_MS, RoomView, spotKey } from "./RoomView";
 
 const FIRST_TIME_LINE = buddyLine(content.buddyLines, "first-time") ?? "";
 const SAVE_FAILED_LINE = buddyLine(content.buddyLines, "save-failed") ?? "";
@@ -45,6 +48,22 @@ interface WalkRequest {
   key: number;
 }
 
+/**
+ * A finish with Sets, once saved: the Session as it was (the live query no longer has it)
+ * and what the finish froze. `animating` plays the Garderobe animation in the room; `done`
+ * shows the Finish view in its place.
+ */
+interface Finished {
+  session: OpenSession;
+  result: FinishResult;
+  phase: "animating" | "done";
+}
+
+/** Which finish question the Choice dialog asks: with no Set logged, or with stations left. */
+type Asking = "empty" | "early";
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** The focusable control for a spot: a station tag or the Garderobe button. */
 const focusSpot = (key: string) => document.querySelector<HTMLElement>(`[data-spot="${key}"]`)?.focus();
 
@@ -60,10 +79,15 @@ const focusSpot = (key: string) => document.querySelector<HTMLElement>(`[data-sp
  * Each logged Set gives a Toast and one status message; editing or deleting one through its
  * pip gives one status message (Buddy's save-failed line when the write fails). Reopening the Session puts Buddy at
  * the station of its newest Set with the sheet open on that Set's Exercise. The tags, NESTE,
- * "Øvelse n av N" and the Edge chips follow the Session's live Sets. Back, and Buddy arriving at the
- * Garderobe, ask "Avslutte uten å logge noe?" while no Set is logged (a finish with Sets is
- * Story 1.10's; until then Back just returns to Hjem). With no open Session it replaces
- * itself with Hjem.
+ * "Øvelse n av N" and the Edge chips follow the Session's live Sets. With no open Session it
+ * replaces itself with Hjem.
+ *
+ * Finishing: Back, the Garderobe's "Avslutt økta" box on a phone, or arriving at the
+ * Garderobe when docked. With no Set logged it asks "Avslutte uten å logge noe?"; with
+ * Exercises left, "Avslutte økta nå? …" (Fortsett first); with every Exercise done it
+ * finishes at once. A finish with Sets is saved first, then plays the ≤ 2 s Garderobe
+ * animation (any tap or key skips it, and does nothing else), then shows the Finish view in
+ * place; a reload lands on Hjem and the celebration never replays.
  *
  * The header carries the Session's XP bar (15 per Set ever logged here, capped short of the
  * finish bonus) and, on its own row, the Mini-map: a tap on a square walks Buddy to that
@@ -74,10 +98,13 @@ export function RomScreen() {
   const router = useRouter();
   const announce = useStatus();
   const docked = useDocked();
-  const session = useOpenSession();
+  const openSession = useOpenSession();
+  // A saved finish keeps the room (and then the Finish view) on the Session it captured.
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const session = finished ? finished.session : openSession;
   const sets = useSessionSets(session?.id);
   const earned = useEarnedSetCount(session?.id);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<Asking | null>(null);
   // The ref guards a double tap on Avslutt; the state re-runs the redirect when a failed
   // finish clears it (e.g. the Session was finished in another tab meanwhile).
   const finishing = useRef(false);
@@ -116,7 +143,8 @@ export function RomScreen() {
   const latest = useLatestSet(shown?.exerciseId);
   const hasSets = (sets?.length ?? 0) > 0;
   const total = session ? xpTotal(session.snapshot) : 0;
-  const xp = xpFill(earned ?? 0, total);
+  // The finish bonus fills the bar: full while the Garderobe animation plays.
+  const xp = finished ? total : xpFill(earned ?? 0, total);
   // Each Exercise's station (0-based), in Workout order.
   const stationOf = useMemo(() => {
     const map = new Map<number, number>();
@@ -147,13 +175,64 @@ export function RomScreen() {
   }
 
   useEffect(() => {
-    if (session === null && !leaving) router.replace("/");
-  }, [session, leaving, router]);
+    if (openSession === null && !leaving) router.replace("/");
+  }, [openSession, leaving, router]);
 
-  // The static metadata title cannot hold the Workout name.
+  // The static metadata title cannot hold the Workout name (the Finish view sets its own).
+  const phase = finished?.phase;
   useEffect(() => {
-    if (name) document.title = documentTitle(format(ui["rom.document-title"], { workout: name }));
-  }, [name]);
+    if (name && phase !== "done") document.title = documentTitle(format(ui["rom.document-title"], { workout: name }));
+  }, [name, phase]);
+
+  // The Garderobe animation: the Finish view follows after it, or at once on any tap or key.
+  const skipAnimation = () => setFinished((f) => (f?.phase === "animating" ? { ...f, phase: "done" } : f));
+  useEffect(() => {
+    if (phase !== "animating") return;
+    const timer = setTimeout(skipAnimation, reducedMotion() ? FINISH_STILL_MS : FINISH_CHEER_MS + FINISH_EXIT_MS);
+    // A key skips it and does nothing else (Enter on a focused tag would walk Buddy).
+    const handleKey = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      skipAnimation();
+    };
+    window.addEventListener("keydown", handleKey, true);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", handleKey, true);
+    };
+  }, [phase]);
+
+  /**
+   * A finish with Sets: saved first (so a skip or an app close never loses it), then the
+   * animation. A failed write (e.g. finished meanwhile in another tab) is logged; the live
+   * query then leaves the room.
+   */
+  const finishWithSets = async () => {
+    if (!session || finishing.current || finished) return;
+    finishing.current = true;
+    setLeaving(true);
+    setAsking(null);
+    try {
+      const result = await finishSession(session.id);
+      setSheet(null);
+      setChoosing(null);
+      setWalkRequest(null);
+      setToast(null);
+      setFinished({ session, result, phase: "animating" });
+    } catch (error: unknown) {
+      console.error("RepRoute: finish failed", error);
+      finishing.current = false;
+      setLeaving(false);
+    }
+  };
+
+  /** Back, the Garderobe box or a docked arrival there: ask, or finish at once when all is done. */
+  const requestFinish = () => {
+    if (!session || !sets || finished || finishing.current) return;
+    if (!hasSets) setAsking("empty");
+    else if (progress?.next === undefined) void finishWithSets();
+    else setAsking("early");
+  };
 
   const finish = async () => {
     if (!session || finishing.current) return;
@@ -168,16 +247,12 @@ export function RomScreen() {
       console.error("RepRoute: zero-Set finish failed", error);
       finishing.current = false;
       setLeaving(false);
-      setAsking(false);
+      setAsking(null);
     }
   };
 
-  const handleBack = () => {
-    if (!session) return;
-    // The Session stays open with its Sets; START ØKT resumes it.
-    if (hasSets) router.push("/");
-    else setAsking(true);
-  };
+  // Back never leaves a Session with Sets silently open.
+  const handleBack = () => requestFinish();
 
   const handleArrive = (spot: Spot) => {
     // A Mini-map square's walk: the sheet opens for its Exercise (done or not), no boxes.
@@ -195,7 +270,7 @@ export function RomScreen() {
     }
     if (spot.kind === "garderobe") {
       if (docked) {
-        if (!hasSets) setAsking(true);
+        requestFinish();
         return;
       }
       // On a phone the Garderobe gets a box too ("Avslutt økta").
@@ -253,11 +328,8 @@ export function RomScreen() {
     setChoosing(null);
   };
 
-  // "Avslutt økta" under the Garderobe: with no Set logged, it asks first (a finish with Sets
-  // comes in Story 1.10).
-  const handleChooseFinish = () => {
-    if (!hasSets) setAsking(true);
-  };
+  // "Avslutt økta" under the Garderobe.
+  const handleChooseFinish = () => requestFinish();
 
   // A Mini-map square: Buddy walks to its Exercise's station (a held Joystick ignores it).
   const handleSquare = (number: number) => {
@@ -298,6 +370,22 @@ export function RomScreen() {
   const hint = latest === null ? FIRST_TIME_LINE : undefined;
 
   const ready = session && sets && start?.sessionId === session.id;
+
+  if (finished?.phase === "done") {
+    const { session: done, result } = finished;
+    return (
+      <FinishView
+        sessionId={done.id}
+        workout={name}
+        exerciseCount={done.snapshot.exercises.length}
+        loggedSetCount={result.loggedSetCount}
+        minutes={sessionMinutes(done.startedAt, result.finishedAt)}
+        xpTotal={total}
+        xp={sessionXp(result.earnedSetCount)}
+        level={result.level}
+      />
+    );
+  }
   const nextExerciseId =
     session && progress?.next !== undefined ? session.snapshot.exercises[progress.next - 1]?.exerciseId : undefined;
 
@@ -358,6 +446,7 @@ export function RomScreen() {
               onWalkRequestIgnored={handleWalkRequestIgnored}
               onViewChange={setInView}
               xpPop={xpPop ?? undefined}
+              finishing={finished !== null}
             />
             {toast && (
               <Toast
@@ -404,14 +493,23 @@ export function RomScreen() {
         </div>
       )}
       <ChoiceDialog
-        open={asking}
-        question={ui["rom.finish-empty.question"]}
-        options={[
-          { id: "continue", label: ui["rom.finish-empty.continue"], onSelect: () => setAsking(false) },
-          { id: "finish", label: ui["rom.finish-empty.finish"], onSelect: () => void finish() },
-        ]}
-        onCancel={() => setAsking(false)}
+        open={asking !== null}
+        question={asking === "early" ? ui["rom.finish-early.question"] : ui["rom.finish-empty.question"]}
+        options={
+          asking === "early"
+            ? [
+                { id: "continue", label: ui["rom.finish-early.continue"], onSelect: () => setAsking(null) },
+                { id: "finish-early", label: ui["rom.finish-early.finish"], onSelect: () => void finishWithSets() },
+              ]
+            : [
+                { id: "continue", label: ui["rom.finish-empty.continue"], onSelect: () => setAsking(null) },
+                { id: "finish", label: ui["rom.finish-empty.finish"], onSelect: () => void finish() },
+              ]
+        }
+        onCancel={() => setAsking(null)}
       />
+      {/* While the Garderobe animation plays, a tap anywhere only skips it. */}
+      {phase === "animating" && <div className="finish-skip" aria-hidden="true" onClick={skipAnimation} />}
     </main>
   );
 }

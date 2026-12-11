@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import content from "../../content/buddy.nb.json" with { type: "json" };
 import {
-  backButton,
   buddy,
   buddySlot,
   choiceBox,
@@ -374,9 +373,10 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await expect(sheet(page, "Nedtrekk")).toHaveCount(0);
     await expect(page.getByRole("button", { name: ui["rom.garderobe.name"], exact: true })).toBeFocused();
     await waitForArrival(page);
-    // With a Set logged the zero-Set question never asks (a finish with Sets is Story 1.10).
+    // On a phone the arrival only offers "Avslutt økta" under the Garderobe: no question yet.
     await page.waitForTimeout(200);
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(choiceBox(page, ui["rom.choose.finish"])).toBeFocused();
   });
 
   test("resume: Buddy is back at the station of the newest Set with the sheet open", async ({ page }) => {
@@ -386,9 +386,9 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await logValues(page, "80", "5");
     await expect(toast(page)).toHaveText("Sett 1 logget · 80 kg × 5");
 
-    // Back keeps the open Session; START ØKT reopens it with focus on the <h1>.
-    await backButton(page).click();
-    await expect(page).toHaveURL(/\/$/);
+    // Leaving the room (here by URL; Back asks to end early) keeps the open Session; START
+    // ØKT reopens it with focus on the <h1>.
+    await page.goto("/");
     await waitForAppStart(page);
     await startButton(page).click();
     await expect(page).toHaveURL(/\/rom$/);
@@ -421,7 +421,7 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await logValues(page, "60", "8");
     await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");
 
-    // Finish it (Story 1.10 does this in the app): Helkropp B is next.
+    // Finish it straight in IndexedDB (finish.spec.ts covers the app's finish): Helkropp B is next.
     await page.evaluate(
       (id) =>
         new Promise<void>((resolve, reject) => {

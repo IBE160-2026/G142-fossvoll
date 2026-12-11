@@ -31,6 +31,31 @@
       "id": "buddy.save-failed",
       "category": "save-failed",
       "text": "Jeg fikk ikke lagret settet. Prøv igjen?"
+    },
+    {
+      "id": "buddy.finish-lett",
+      "category": "finish-lett",
+      "text": "Lett i dag? Fint – da har du krefter til neste gang."
+    },
+    {
+      "id": "buddy.finish-passe",
+      "category": "finish-passe",
+      "text": "Passe tungt er helt perfekt. Godt jobba – vi ses neste økt!"
+    },
+    {
+      "id": "buddy.finish-tung",
+      "category": "finish-tung",
+      "text": "Tungt i dag, og du fullførte likevel. Det er sterkt."
+    },
+    {
+      "id": "buddy.finish-lav",
+      "category": "finish-lav",
+      "text": "Lite energi, og du kom deg likevel hit. Hvil godt i kveld."
+    },
+    {
+      "id": "buddy.finish-skip",
+      "category": "finish-skip",
+      "text": "Godt jobba i dag! Vi ses neste økt."
     }
   ]
 }
