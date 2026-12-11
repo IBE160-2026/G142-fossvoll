@@ -18,8 +18,8 @@ Implementere story 1.9 etter spec-en: XP-regler, XP-bar i romheaderen, «+15 XP�
 - `frontend/src/features/rom/MiniMap.tsx`, `XpPop.tsx`, `rom.css`, `RoomView.tsx`, `RomScreen.tsx`; `content/ui.nb.json` (`xp.bar.valuetext.session`, `xp.label`, `xp.pop.amount`).
 - Ny `frontend/e2e/xp-minimap.spec.ts` (16 tester) og hjelpere i `e2e/room.ts`.
 - `logging.spec.ts`/`stations.spec.ts`: walk-hjelperne bruker nå Enter på fokusert tag i stedet for klikk, fordi Mini-map-raden gjør rommet 50 px lavere, og fremre rads tagger havner under arket på 375 × 812.
+- Etter review: fokusert tag/Garderobe-knapp flytter det vertikale kameraet så kontrollen vises helt over arket (nullstilles ved gange eller nytt ark); Joystick-trykk som avbryter en gange varsler `onLeave`, så Mini-map-forespørselen slettes; `xp.label` fjernet til fordel for `hud.xp`; nye e2e-sjekker for begge.
 - Verifisert: lint, `tsc`, Vitest (304) og full Playwright (169) grønne mot nybygd Docker-stack. Ikke committet.
 
 ### Åpne punkter
-- Med arket åpent ved en stasjon på bakre rad (375 × 812) ligger fremre rads tagger nå helt under arket (før var de delvis synlige). Peker kan bruke stasjonskunst, Edge chip eller Mini-map; vurder vertikalt kamera mot fokusert tag (fokus ikke skjult, WCAG 2.4.11).
 - Test 1.9 på ekte iPhone (Mini-map-trykk, pop over Buddy, XP-bar i smal header, rad som brytes).
