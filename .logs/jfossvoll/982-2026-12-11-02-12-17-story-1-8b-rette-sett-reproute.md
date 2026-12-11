@@ -37,6 +37,7 @@ Committe at story 1.8 er satt til done i sprint-statusen, og deretter bygge stor
   - Playwright: 151/151 i siste fulle kjøring, med `fix-set.spec.ts` på 12 tester.
   - Joystick-testen i `logging.spec.ts` («its first move collapses the sheet …») feilet én gang. Et stresstest-kjøring mot baseline-commiten feilet like ofte (7/40 og 5/40, mot 7/40 og 6/40 med 1.8b). Den er altså ustabil fra før, og er ført i `deferred-work.md`.
 - Lukket punktet «story 1.8b: rette et sett» i `issues.md`.
+- Grenen `story/1-8b-fix-a-set` er pushet, og PR #16 er åpnet mot `main`: https://github.com/IBE160-2026/G142-fossvoll/pull/16. PR-en har også med `c2b3046` (1.8 satt til done).
 
 ### Åpne punkter
 - Test 1.8b på ekte iPhone: trykk på en ferdig pip, steppere i dialogen, Slett-bekreftelsen, og fokus tilbake til pipen eller tittelen.
