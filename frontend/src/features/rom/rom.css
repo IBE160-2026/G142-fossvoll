@@ -158,7 +158,9 @@
   .mini-map-cell {
     position: relative;
     display: grid;
-    place-items: center;
+    place-content: center;
+    justify-items: center;
+    row-gap: 2px;
     width: var(--mini-map-hit);
     height: var(--mini-map-hit);
     cursor: pointer;
@@ -179,6 +181,14 @@
       0 var(--px) 0 0 var(--mini-map-outline),
       var(--px-n) 0 0 0 var(--mini-map-outline),
       var(--px) 0 0 0 var(--mini-map-outline);
+  }
+  /* The Workout number under the square: the one on its station's tag. */
+  .mini-map-number {
+    font-family: Verdana, Geneva, "DejaVu Sans", sans-serif;
+    font-size: 11px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-on-bar);
   }
   .mini-map-cell[data-state="done"] .mini-map-square {
     background-color: var(--mini-map-done);

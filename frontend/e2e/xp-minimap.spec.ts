@@ -52,6 +52,8 @@ test.describe("XP bar and Mini-map on a 375 × 812 phone", () => {
     await expect(bar).toHaveAttribute("aria-valuenow", "0");
     await expect(bar).toHaveAttribute("aria-valuemax", "320");
     expect(await squareStates(page)).toEqual(["next", "later", "later", "later", "later", "later"]);
+    // Each square carries its Workout number, the one on its station's tag.
+    await expect(page.locator(".mini-map-number")).toHaveText(["1", "2", "3", "4", "5", "6"]);
     // ▼ on the next square, nothing on the later ones.
     await expect(miniMapSquare(page, 1).locator("svg")).toHaveCount(1);
     await expect(miniMapSquare(page, 2).locator("svg")).toHaveCount(0);

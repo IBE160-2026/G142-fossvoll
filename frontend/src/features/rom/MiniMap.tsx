@@ -21,8 +21,8 @@ interface MiniMapProps {
 
 /**
  * The Mini-map row under the room header: one 18 px square per Exercise in Workout order,
- * each centred in a 44 × 44 target. Done is mint with ✓, next `notice-light` with ▼, later
- * plain; a cream bracket surrounds each run of squares whose station is in view. It wraps
+ * each in a 44 × 44 target with its Workout number under it (the number on its station's
+ * tag). Done is mint with ✓, next `notice-light` with ▼, later plain; a cream bracket surrounds each run of squares whose station is in view. It wraps
  * to a second line when it runs out of width.
  *
  * A pointer shortcut only: `aria-hidden` with nothing focusable, since the station tags are
@@ -46,6 +46,7 @@ export function MiniMap({ squares, onSelect, className }: MiniMapProps) {
             {square.state === "done" && <CheckIcon scale={2} />}
             {square.state === "next" && <MoreIcon scale={2} />}
           </span>
+          <span className="mini-map-number">{square.number}</span>
         </span>
       ))}
     </div>
