@@ -44,12 +44,12 @@ Implementere specen for story 1.8 (som subagent i `bmad-build`). Rommet skal fø
 - **Status:**
   - Specen har status `done`.
   - `sprint-status.yaml`: `1-8-fix-a-set-and-use-shared-stations: review` og den nye `1-8b-fix-a-set: backlog`.
-- **Commit:** `bec0013` *feat: shared stations and room progress (story 1.8)* på branchen `story/1-8-shared-stations`. Pushet, og PR er åpnet: [#15](https://github.com/IBE160-2026/G142-fossvoll/pull/15). Ikke merget.
+- **Commit:** `bec0013` *feat: shared stations and room progress (story 1.8)* på branchen `story/1-8-shared-stations`. Pushet, og PR er åpnet: [#15](https://github.com/IBE160-2026/G142-fossvoll/pull/15). Merget til `main` (`cc57222`) etter grønn CI. CI og deploy til Railway gikk også grønt på `main`.
 
 ### Åpne punkter
 - Story 1.8b: rette et sett (pip-dialog med Endre og Slett, ekstra pips). Den ligger i `deferred-work.md` og i sprint-status.
 - Gå gjennom teksten «Bytt til …» og tag-navnet «…, ferdig».
-- Push branchen, åpne PR og merge etter grønn CI. Sett 1.8 til done etter deploy og telefontest av «Bytt til» og tag-tilstandene.
+- Test på ekte iPhone: «Bytt til» ved Knebøystativet, tag-tilstandene og NESTE, og Buddy over NESTE-markøren i Garderoben i liggende modus. Sett 1.8 til done etter testen.
 - En ferdig øvelse på en delt stasjon kan ikke åpnes igjen fra arket før Mini-map kommer i 1.9, fordi «Bytt til» bare viser øvelser som ikke er ferdige.
 - Tekstgjennomgang: «Alle øvelsene er ferdige», «Garderobe» og «Gå til garderoben når du er ferdig» er flagget for copy review i specen.
 - Ved 2× (liggende telefon) dekker Buddy deler av NESTE-markøren når han står i Garderoben. Det er bare pynt, men bør vurderes visuelt på ekte telefon.
