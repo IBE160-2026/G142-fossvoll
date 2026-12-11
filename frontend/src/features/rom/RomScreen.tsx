@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { documentTitle } from "@/app/document-title";
 import { content, format } from "@/content";
@@ -21,9 +20,8 @@ import { formatDecimal, latestSet, resumeStationIndex } from "@/rules/logging";
 import { exerciseDone, sessionProgress, stationCurrentExercise, stations } from "@/rules/stations";
 import { workoutName } from "@/rules/workout-name";
 import { XP_PER_SET } from "@/rules/xp";
-import { roomContentHeight, type Spot } from "./room-layout";
+import type { Spot } from "./room-layout";
 import { RoomView, spotKey } from "./RoomView";
-import { useRoomScale } from "./use-room-scale";
 
 const FIRST_TIME_LINE = buddyLine(content.buddyLines, "first-time") ?? "";
 const SAVE_FAILED_LINE = buddyLine(content.buddyLines, "save-failed") ?? "";
@@ -62,7 +60,6 @@ export function RomScreen() {
   const router = useRouter();
   const announce = useStatus();
   const docked = useDocked();
-  const scale = useRoomScale();
   const session = useOpenSession();
   const sets = useSessionSets(session?.id);
   const [asking, setAsking] = useState(false);
@@ -73,6 +70,10 @@ export function RomScreen() {
 
   const [start, setStart] = useState<{ sessionId: string; station?: number } | null>(null);
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
+  // On a phone, arriving at a station shows a small box per Exercise there; a tap on one opens
+  // the sheet, so walking between stations is never interrupted. `focus` grows per arrival.
+  const [choosing, setChoosing] = useState<{ spot: Spot; focus: number } | null>(null);
+  const choosings = useRef(0);
   const openings = useRef(0);
   const [toast, setToast] = useState<{ key: number; message: string } | null>(null);
   const toasts = useRef(0);
@@ -113,19 +114,6 @@ export function RomScreen() {
     if (name) document.title = documentTitle(format(ui["rom.document-title"], { workout: name }));
   }, [name]);
 
-  // The phone sheet's body scrolls once the sheet would push the room under its least height.
-  const headerRef = useRef<HTMLElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  useLayoutEffect(() => {
-    const element = headerRef.current;
-    if (!element) return;
-    const measure = () => setHeaderHeight(element.offsetHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
   const finish = async () => {
     if (!session || finishing.current) return;
     finishing.current = true;
@@ -152,7 +140,14 @@ export function RomScreen() {
 
   const handleArrive = (spot: Spot) => {
     if (spot.kind === "garderobe") {
-      if (!hasSets) setAsking(true);
+      if (docked) {
+        if (!hasSets) setAsking(true);
+        return;
+      }
+      // On a phone the Garderobe gets a box too ("Avslutt økta").
+      setSheet(null);
+      choosings.current += 1;
+      setChoosing({ spot, focus: choosings.current });
       return;
     }
     if (sheet?.station === spot.index) {
@@ -161,6 +156,12 @@ export function RomScreen() {
     }
     const arrivedAt = list[spot.index];
     if (!arrivedAt) return;
+    if (!docked) {
+      setSheet(null);
+      choosings.current += 1;
+      setChoosing({ spot, focus: choosings.current });
+      return;
+    }
     openings.current += 1;
     setSheet({
       station: spot.index,
@@ -179,9 +180,25 @@ export function RomScreen() {
   };
 
   const handleLeave = (destination?: Spot) => {
-    if (!sheet) return;
+    const from: Spot | undefined = sheet ? { kind: "station", index: sheet.station } : choosing?.spot;
+    if (!from) return;
     setSheet(null);
-    focusSpot(destination ? spotKey(destination) : spotKey({ kind: "station", index: sheet.station }));
+    setChoosing(null);
+    focusSpot(spotKey(destination ?? from));
+  };
+
+  // A box picked: the sheet opens for that Exercise, with focus on its title.
+  const handleChoose = (exerciseId: string) => {
+    if (choosing?.spot.kind !== "station") return;
+    openings.current += 1;
+    setSheet({ station: choosing.spot.index, exerciseId, key: openings.current, focus: 1 });
+    setChoosing(null);
+  };
+
+  // "Avslutt økta" under the Garderobe: with no Set logged, it asks first (a finish with Sets
+  // comes in Story 1.10).
+  const handleChooseFinish = () => {
+    if (!hasSets) setAsking(true);
   };
 
   const handleLogged = ({ set, number }: LoggedSetResult) => {
@@ -204,8 +221,8 @@ export function RomScreen() {
     for (const retry of pending) retry();
   };
 
-  // Buddy's hint in the sheet for the first Set ever of the Exercise.
-  const speech = latest === null ? <SpeechBox className="mb-2" pages={[FIRST_TIME_LINE]} /> : null;
+  // Buddy's hint in the sheet's caption strip for the first Set ever of the Exercise.
+  const hint = latest === null ? FIRST_TIME_LINE : undefined;
 
   const ready = session && sets && start?.sessionId === session.id;
   const nextExerciseId =
@@ -213,13 +230,10 @@ export function RomScreen() {
 
   return (
     <main
-      className={
-        docked
-          ? "flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
-          : "flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
-      }
+      // One screen tall on every size: the room above (or beside) a sheet of fixed height.
+      className="flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
     >
-      <header ref={headerRef} className="relative z-10">
+      <header className="relative z-10">
         <HeaderBar
           className="pt-[calc(var(--spacing-2)+env(safe-area-inset-top))]"
           titleAs="h1"
@@ -236,13 +250,7 @@ export function RomScreen() {
       </header>
       {ready && (
         <div
-          className={docked ? "flex min-h-0 flex-1 flex-row" : "flex flex-1 flex-col"}
-          style={
-            {
-              // Room left for the phone sheet: the screen minus the header and the room's least height.
-              "--logging-sheet-max-height": `max(15rem, calc(100dvh - ${headerHeight + roomContentHeight(scale)}px))`,
-            } as CSSProperties
-          }
+          className={docked ? "flex min-h-0 flex-1 flex-row" : "flex min-h-0 flex-1 flex-col"}
         >
           <div className="relative flex min-w-0 flex-1 flex-col">
             <RoomView
@@ -252,6 +260,9 @@ export function RomScreen() {
               initialStation={start.station}
               onArrive={handleArrive}
               onLeave={handleLeave}
+              choosing={choosing ?? undefined}
+              onChoose={handleChoose}
+              onChooseFinish={handleChooseFinish}
             />
             {toast && (
               <Toast
@@ -261,9 +272,10 @@ export function RomScreen() {
                 className="absolute top-3 left-1/2 z-20 w-max max-w-[calc(100%-32px)] -translate-x-1/2"
               />
             )}
-            {/* A failed save: Buddy asks in the room, whichever sheet is open (or none). */}
+            {/* A failed save: Buddy asks at the top of the room, whichever sheet is open (or
+                none), clear of the front row's machines and boxes at the bottom of a phone's view. */}
             {failed.length > 0 && (
-              <div className="absolute inset-x-4 bottom-4 z-20">
+              <div className="absolute inset-x-4 top-3 z-20">
                 <SpeechBox
                   pages={[SAVE_FAILED_LINE]}
                   actions={<ButtonSecondary onClick={retryFailed}>{ui["logging.retry"]}</ButtonSecondary>}
@@ -287,7 +299,7 @@ export function RomScreen() {
               sessionSets={sets}
               latest={latest}
               focusRequest={sheet?.focus ?? 0}
-              speech={speech}
+              hint={hint}
               onLogged={handleLogged}
               onSaveFailed={handleSaveFailed}
               onSetChanged={announce}

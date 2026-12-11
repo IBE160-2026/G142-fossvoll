@@ -4,11 +4,14 @@ import {
   backButton,
   buddy,
   buddySlot,
+  choiceBox,
+  openExercise,
   room,
   scrollsSideways,
   startButton,
   startSession,
   tag,
+  tagExercise,
   TAGS_A,
   waitForAppStart,
   waitForArrival,
@@ -35,6 +38,8 @@ async function walkTo(page: Page, tagName: string) {
   await tag(page, tagName).focus();
   await tag(page, tagName).click();
   await waitForArrival(page);
+  // On a phone, the arrival's box opens the sheet.
+  await openExercise(page, tagExercise(tagName));
 }
 
 /** Records, in the page, every message the status region announces. */
@@ -81,11 +86,18 @@ async function logValues(page: Page, weight: string, count: string) {
 test.describe("the Logging sheet on a 375 × 812 phone", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("first time: it opens on arrival with focus on its title, at 10 reps and 0 kg", async ({ page }) => {
+  test("first time: the arrival's box opens it with focus on its title, at 10 reps and 0 kg", async ({ page }) => {
     await startSession(page);
     // At the door there is no sheet.
     await expect(logButton(page)).toHaveCount(0);
-    await walkTo(page, TAGS_A[0]);
+    await tag(page, TAGS_A[0]).focus();
+    await tag(page, TAGS_A[0]).click();
+    await waitForArrival(page);
+    // Arriving shows a box (focused), never the sheet itself.
+    await expect(logButton(page)).toHaveCount(0);
+    await expect(choiceBox(page, "Benkpress")).toBeFocused();
+    await expect(choiceBox(page, "Benkpress")).toHaveAccessibleName(ui["rom.choose"].replace("{exercise}", "Benkpress"));
+    await choiceBox(page, "Benkpress").click();
 
     await expect(title(page, "Benkpress")).toBeFocused();
     const bench = sheet(page, "Benkpress");
@@ -96,8 +108,9 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await expect(reps(page)).toHaveValue("10");
     await expect(reps(page)).toHaveAttribute("aria-valuetext", "10 reps");
     await expect(kg(page)).toHaveAttribute("inputmode", "decimal");
+    // Buddy's first-time hint takes the caption strip's first line.
     await expect(bench.getByText(FIRST_TIME, { exact: true })).toBeVisible();
-    await expect(bench.getByText(ui["logging.caption.ready"], { exact: true })).toBeVisible();
+    await expect(bench.getByText(ui["logging.caption.ready"], { exact: true })).toHaveCount(0);
     await expect(logButton(page)).toBeInViewport({ ratio: 1 });
     // It slides up under the room.
     expect(await bench.evaluate((el) => getComputedStyle(el).animationName)).toBe("logging-sheet-up");
@@ -107,17 +120,23 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     expect(await scrollsSideways(page)).toBe(false);
   });
 
-  test("reduced motion: no slide; a walk to another station collapses and reopens it at once", async ({ page }) => {
+  test("reduced motion: no slide; a walk to another station collapses it at once, its box reopens it", async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await startSession(page);
     await tag(page, TAGS_A[0]).focus();
+    await page.keyboard.press("Enter");
+    await expect(choiceBox(page, "Benkpress")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(title(page, "Benkpress")).toBeFocused();
     expect(await sheet(page, "Benkpress").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     await tag(page, TAGS_A[1]).focus();
     await page.keyboard.press("Enter");
-    await expect(title(page, "Knebøy")).toBeFocused();
     await expect(sheet(page, "Benkpress")).toHaveCount(0);
+    await expect(choiceBox(page, "Knebøy")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(title(page, "Knebøy")).toBeFocused();
     await expect(page.getByText("Sett 1 av 3", { exact: true })).toBeVisible();
   });
 
@@ -316,7 +335,7 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await expect(page.locator('.set-pip[data-state="now"]')).toHaveCount(0);
   });
 
-  test("walking away collapses the sheet and focuses the destination; it opens there on arrival", async ({ page }) => {
+  test("walking away collapses the sheet and focuses the destination; its box opens it there", async ({ page }) => {
     await startSession(page);
     await walkTo(page, TAGS_A[0]);
     await expect(title(page, "Benkpress")).toBeFocused();
@@ -330,10 +349,14 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await expect(sheet(page, "Benkpress")).toHaveCount(0);
     await expect(tag(page, TAGS_A[3])).toBeFocused();
     await waitForArrival(page);
+    await expect(choiceBox(page, "Nedtrekk")).toBeFocused();
+    await choiceBox(page, "Nedtrekk").click();
     await expect(title(page, "Nedtrekk")).toBeFocused();
     await expect(sheet(page, "Nedtrekk").getByText("Sett 1 av 3", { exact: true })).toBeVisible();
-    // The rest count-up runs since the last Set of the Session.
-    await expect(sheet(page, "Nedtrekk").getByText(REST, { exact: true })).toBeVisible();
+    // A first Set ever of Nedtrekk: Buddy's hint takes the strip's first line; the rest
+    // count-up still runs since the last Set of the Session.
+    await expect(sheet(page, "Nedtrekk").getByText(FIRST_TIME, { exact: true })).toBeVisible();
+    await expect(sheet(page, "Nedtrekk").getByText(/^Pause \d+:\d\d$/)).toBeVisible();
 
     // To the Garderobe: the sheet collapses and its button takes focus.
     await page.getByRole("button", { name: ui["rom.garderobe.name"], exact: true }).focus();
@@ -529,23 +552,26 @@ test.describe("the Joystick on a 375 × 812 touch screen", () => {
     await startSession(page);
     await tag(page, TAGS_A[0]).tap();
     await waitForArrival(page);
+    await choiceBox(page, "Benkpress").tap();
     await expect(title(page, "Benkpress")).toBeFocused();
-    // The Joystick sits in the room, never over the sheet.
-    const stick = (await page.locator(".joystick").boundingBox())!;
-    const sheetBox = (await sheet(page, "Benkpress").boundingBox())!;
-    expect(stick.y + stick.height).toBeLessThanOrEqual(sheetBox.y);
+    // No Joystick until a finger holds the floor.
+    await expect(page.locator(".joystick")).toHaveCount(0);
 
-    const centre = { x: stick.x + stick.width / 2, y: stick.y + stick.height / 2 };
+    // A finger held on the floor, between the bench and the sheet: the Joystick comes up under it.
+    const view = (await room(page).boundingBox())!;
+    const finger = { x: view.x + 60, y: view.y + view.height - 30 };
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [centre] });
-    // Straight up: he stays in the bench's slot.
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: centre.x, y: centre.y - 40 }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [finger] });
+    await expect(page.locator(".joystick")).toBeVisible();
+    // Straight up: he stays by the bench.
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: finger.x, y: finger.y - 40 }] });
     await expect(sheet(page, "Benkpress")).toHaveCount(0);
     await expect(tag(page, TAGS_A[0])).toBeFocused();
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await cdp.detach();
-    // Released in the bench's slot: he arrives there again and the sheet reopens.
-    await expect(title(page, "Benkpress")).toBeFocused();
+    // Released by the bench: he arrives there again and its box takes focus; the Joystick goes.
+    await expect(choiceBox(page, "Benkpress")).toBeFocused();
+    await expect(page.locator(".joystick")).toHaveCount(0);
   });
 });
 
@@ -614,6 +640,7 @@ test.describe("reflow", () => {
     });
     await tag(page, TAGS_A[0]).click();
     await waitForArrival(page);
+    await openExercise(page, "Benkpress");
     await expect(logButton(page)).toBeInViewport({ ratio: 1 });
     expect(await scrollsSideways(page)).toBe(false);
   });

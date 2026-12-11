@@ -1,7 +1,18 @@
 // Story 1.8b: fix a Set. A done pip opens its Set's Choice dialog: Endre sett · Slett sett.
 import { expect, test, type Page } from "@playwright/test";
 import content from "../../content/buddy.nb.json" with { type: "json" };
-import { EXERCISES_A, PROGRESS_1, scrollsSideways, seedSets, startSession, tag, TAGS_A, waitForArrival } from "./room";
+import {
+  EXERCISES_A,
+  openExercise,
+  PROGRESS_1,
+  scrollsSideways,
+  seedSets,
+  startSession,
+  tag,
+  tagExercise,
+  TAGS_A,
+  waitForArrival,
+} from "./room";
 import { axeViolations, smallControls, ui } from "./views";
 
 const SAVE_FAILED = content.lines.find((l) => l.category === "save-failed")!.text;
@@ -24,6 +35,8 @@ async function walkTo(page: Page, tagName: string) {
   await tag(page, tagName).focus();
   await tag(page, tagName).click();
   await waitForArrival(page);
+  // On a phone, the arrival's box opens the sheet.
+  await openExercise(page, tagExercise(tagName));
 }
 
 /** Types a Set's values in the sheet and taps LOGG SETT; waits for its Toast and status message. */

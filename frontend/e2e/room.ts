@@ -24,17 +24,56 @@ export const buddy = (page: Page) => page.getByRole("img", { name: ui["buddy.a11
 export const room = (page: Page) => page.locator(".room-viewport");
 export const joystick = (page: Page) => page.locator(".joystick");
 
-/** Room slots are 56 art px wide: the door is slot 0, the stations 1–5, the Garderobe 6. */
+/** Room slots are 56 art px wide (the door's, the Garderobe's); stations stand 40 art px apart. */
 export const SLOT_ART_WIDTH = 56;
+/**
+ * Helkropp A's spot centres in art px: the door (slot 0), the 5 zig-zag stations (slots 1–5)
+ * and the Garderobe (slot 6). A "slot" k + 0.5 is the centre of spot k.
+ */
+const SPOT_CENTRES_A = [28, 84, 124, 164, 204, 244, 300];
+
+/** A room x (CSS px) as a fractional slot: k + 0.5 at spot k's centre, linear in between. */
+export function slotFromPx(px: number, scale = 3): number {
+  const x = px / scale;
+  const c = SPOT_CENTRES_A;
+  if (x <= c[0]) return 0.5 + (x - c[0]) / SLOT_ART_WIDTH;
+  for (let k = 0; k < c.length - 1; k++) {
+    if (x <= c[k + 1]) return k + 0.5 + (x - c[k]) / (c[k + 1] - c[k]);
+  }
+  return c.length - 0.5 + (x - c[c.length - 1]) / SLOT_ART_WIDTH;
+}
+
+/** A fractional slot's room x in CSS px (the inverse of `slotFromPx`). */
+export function slotPx(slot: number, scale = 3): number {
+  const c = SPOT_CENTRES_A;
+  const k = Math.min(c.length - 2, Math.max(0, Math.floor(slot - 0.5)));
+  return (c[k] + (slot - 0.5 - k) * (c[k + 1] - c[k])) * scale;
+}
 
 /**
- * Where Buddy's centre is, in slots from the room's start (5.5 = centred in the cable
- * station's slot). Mirroring him does not change his box.
+ * Where Buddy's centre is, as a fractional slot from the room's start (5.5 = centred on the
+ * cable station). Mirroring him does not change his box.
  */
 export async function buddySlot(page: Page, scale = 3): Promise<number> {
   const [body, world] = await Promise.all([buddy(page).boundingBox(), page.locator(".room-world").boundingBox()]);
-  return (body!.x + body!.width / 2 - world!.x) / (SLOT_ART_WIDTH * scale);
+  return slotFromPx(body!.x + body!.width / 2 - world!.x, scale);
 }
+
+/** A box offered on a phone's arrival at a station ("Logg Benkpress"), done or not. */
+export const choiceBox = (page: Page, exercise: string) =>
+  page.locator(".station-choice").filter({ hasText: new RegExp(`^${exercise}$`, "i") });
+
+/**
+ * On a phone, Buddy's arrival shows a box per Exercise: tap the one for `exercise` to open
+ * its sheet. Does nothing where no boxes show (the docked panel opens on arrival).
+ */
+export async function openExercise(page: Page, exercise: string) {
+  if ((await page.locator(".station-choice").count()) === 0) return;
+  await choiceBox(page, exercise).click();
+}
+
+/** The Exercise a tag's accessible name shows ("Knebøy, øvelse 2 av 6. …" → "Knebøy"). */
+export const tagExercise = (tagName: string) => tagName.split(",")[0];
 
 /** The camera offset (CSS px) the room is drawn at. */
 export const cameraOffset = (page: Page) =>
@@ -64,25 +103,34 @@ export async function recordWalks(page: Page) {
 export const walkLog = (page: Page) =>
   page.evaluate(() => (window as unknown as { walkLog: [number, string][] }).walkLog);
 
-/** A real touch drag (pointer type "touch") from one point to another, held for `holdMs`. */
-export async function touchDrag(
-  page: Page,
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-  holdMs: number,
-) {
+/**
+ * A spot on the room's floor, in the viewport: the lowest one near the middle where nothing
+ * a finger could press (a tag, a box, an Edge chip) or Buddy is under it.
+ */
+export async function floorPoint(page: Page) {
+  return page.evaluate(() => {
+    const view = document.querySelector(".room-viewport")!.getBoundingClientRect();
+    for (let y = view.bottom - 24; y > view.top + 24; y -= 8) {
+      for (const fx of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+        const x = view.left + view.width * fx;
+        const hit = document.elementFromPoint(x, y);
+        if (hit && !hit.closest("button, .edge-chip, .room-buddy")) return { x: Math.round(x), y: Math.round(y) };
+      }
+    }
+    throw new Error("No free floor in the room view");
+  });
+}
+
+/** A finger held on the floor (the floating Joystick comes up), dragged by (dx, dy) for `holdMs`. */
+export async function joystickDrag(page: Page, dx: number, dy: number, holdMs: number, from?: { x: number; y: number }) {
+  const start = from ?? (await floorPoint(page));
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [to] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+  await page.waitForTimeout(250);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start.x + dx, y: start.y + dy }] });
   await page.waitForTimeout(holdMs);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await cdp.detach();
-}
-
-/** The Joystick's centre in the viewport. */
-export async function joystickCentre(page: Page) {
-  const box = (await joystick(page).boundingBox())!;
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 /** The width of one frame of Buddy's idle strip, set for his scale. */

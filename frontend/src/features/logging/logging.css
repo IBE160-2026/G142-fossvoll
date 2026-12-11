@@ -10,14 +10,14 @@
     color: var(--logging-sheet-foreground);
   }
 
-  /* Phone: a flex sibling under the room, stuck to the bottom edge, its drop thrown upward.
-     Its body scrolls; LOGG SETT (the foot) is never hidden. It slides up on opening (the
-     global reduced-motion rule makes that instant). */
+  /* Phone: a flex sibling under the room at the bottom of a one-screen layout, its drop
+     thrown upward. It keeps its own height (the room above shrinks instead), so nothing in
+     it needs scrolling. It slides up on opening (the global reduced-motion rule makes that
+     instant). */
   .logging-sheet:not([data-docked]) {
-    position: sticky;
-    bottom: 0;
+    position: relative;
+    flex: none;
     z-index: 20;
-    max-height: var(--logging-sheet-max-height, 100dvh);
     box-shadow:
       inset 0 var(--px) 0 var(--logging-sheet-inset),
       0 var(--px-n) 0 0 var(--logging-sheet-edge),
@@ -55,6 +55,10 @@
   }
   .logging-sheet-caption {
     font: var(--logging-sheet-caption);
+  }
+  /* The caption strip under LOGG SETT always holds two lines, so the sheet never changes height. */
+  .logging-sheet-strip-fixed {
+    min-height: calc(2lh + 2 * var(--spacing-1));
   }
   /* The caption strip: a cream box with an ink outline. */
   .logging-sheet-strip {

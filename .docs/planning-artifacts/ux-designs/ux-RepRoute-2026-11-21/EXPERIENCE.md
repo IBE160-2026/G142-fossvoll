@@ -59,7 +59,7 @@ Bottom **Tab bar**: **Hjem · Plan · Fremgang · Buddy**.
 | Økt-detalj | History row in Fremgang | Sets of one Session; edit or delete a Set | FR-15, FR-20 |
 | Buddy | Tab | Buddy look, Rommet, Innstillinger, Premium | FR-3, FR-22 |
 | Rommet | Buddy tab | Room customization: plain wall/floor colors (free); patterned walls/floors and furniture (Premium mock-up) | FR-22 |
-| Innstillinger | Buddy tab | Innsats scale (RPE · Lett/middels/tung · 1–10), Lyd, Vibrasjon, Animasjoner (defaults to the system's reduced-motion setting), Styrespak (venstre / høyre), Varsler, konto, personvern | FR-16, NFR-5 |
+| Innstillinger | Buddy tab | Innsats scale (RPE · Lett/middels/tung · 1–10), Lyd, Vibrasjon, Animasjoner (defaults to the system's reduced-motion setting), Varsler, konto, personvern | FR-16, NFR-5 |
 | Premium (mock-up) | Buddy tab; Premium swatches in Rommet | Non-functional preview | FR-22 |
 
 → Composition reference: the key screens above; [`app-pikselstua-1.html`](mockups/app-pikselstua-1.html) screens 03 (Fremgang), 04 (onboarding goals) and the UI kit (its screens 01–02 and 05 are replaced by `key-hjem` and `key-finish`); [`color-themes-1.html`](mockups/color-themes-1.html) column 01 (palette and room crop in Kanelhøst). Superseded mock content (do not build from it): see `DESIGN.md` → Brand & Style → Superseded content in the mocks.
@@ -133,13 +133,14 @@ Behavioral. Visual specs live in `DESIGN.md` → Components; names match exactly
 | Stepper | kg, reps, Innsats (RPE and 1–10 scales), Ukemål | Spinbutton with value + unit; − / + change by one step. Details: see **Stepper** below this table. |
 | Text field | Name, search, account | 16 px; visible label; validates on blur. Error: ink `caption` line under the field with a pixel "!" icon, `aria-invalid="true"` and `aria-describedby` pointing at the line. Identity fields carry `autocomplete` (`email`, `current-password`, `new-password`, `given-name`); paste and password managers are never blocked. |
 | Toggle | Innstillinger | `role="switch"` with "På" / "Av" printed beside it. Applies immediately; no save button. |
-| Logging sheet | At the active Machine Station | Slides up on arrival (never at the door) and collapses when Buddy walks away. Details: see **Logging sheet** below this table. |
+| Logging sheet | At the active Machine Station | On a phone it slides up when an **Exercise box** is picked (never on arrival itself, so walking between stations is never interrupted); docked (desktop, short viewports) it opens on arrival. It collapses when Buddy walks away. Details: see **Logging sheet** below this table. |
+| Exercise box | Under a station's tag (phone), under the Garderobe | On a phone, Buddy's arrival at a station shows one small box per Exercise there, in Workout order ("▶ Knebøy", "▶ Skulderpress"); a done one is mint with ✓. Tap = open the Logging sheet for that Exercise. Focus moves to the first box; each is named "Logg Knebøy" ("…, ferdig"). The Garderobe gets one box, "▶ Avslutt økta". Walking on removes them. |
 | Set pip | Logging sheet | Tap a done pip → Choice dialog "Avbryt · Endre sett · Slett sett" (FR-15). Slett replaces the content in place with "Slette settet?" [Behold] [Slett]. Each pip is named "Sett 2, 60 kilo, 8 reps, logget" / "Sett 3, nå" / "Sett 4". |
 | Toast | After a Set; offline notice | Visual only: the matching status message carries the announcement. Stays ≥ 5 s, pauses while focused or hovered; never blocks taps; one at a time. |
 | Machine Station | Treningsrommet | Tap (or tap its tag) = walk there; any order (FR-13). Details: see **Machine Station** below this table. |
 | Next marker | Above the next station | Moves to the station of the next unlogged Exercise in Workout order — which can be a station already visited; after the last, points at the Garderobe. Decorative (`aria-hidden`); the station's name carries "neste". |
 | Mini-map | Room header | One square per Exercise (not per station), in Workout order; shows progress and the visible span; tapping a square (≥ 44 px target) walks Buddy to that Exercise's station and opens the sheet for that Exercise. States carry icons (✓ done, ▼ next), not color alone. Pointer shortcut only: `aria-hidden` and out of the tab order, because the station tags are the keyboard / screen-reader path. |
-| Joystick | Treningsrommet, touch devices | Press and drag; 8 directions; release stops. Hidden on mouse-only devices and from assistive tech. Touching it cancels a tap-to-walk. Side set by Innstillinger → Styrespak (default venstre). |
+| Joystick | Treningsrommet, touch devices | **Floating**: hidden until a finger holds the room floor (≈ 0.2 s) or drags past the 12 px deadzone; it then appears centred under that finger (128 px, see-through) and steers from there, so either thumb works and it never covers the sheet. 8 directions; the further the drag, the faster (30 %–100 % of 400 px/s at 3×, slower than a tap-to-walk); release stops and hides it. A quick tap stays a tap; a press on a tag, a box or an Edge chip is never a Joystick. Hidden from assistive tech. Taking it cancels a tap-to-walk. Buddy may roam the whole visible floor; a release counts as arriving only near a station or the Garderobe. |
 | Walk path | Tap-to-walk | Drawn from Buddy to the target; disappears on arrival or when the Joystick takes over. Decorative. |
 | Emote bubble | Above Buddy | "!" = progression tip ready, heart = after a Set or the happy greeting on Hjem, ":(" = sad Mood (a whole Week without a Session with ≥ 1 logged Set). A button named by its message; hit area at a fixed offset above Buddy. Tapping it opens the message in the Speech box; the sad message is always a warm welcome back, never blame. |
 | Buddy | Everywhere | See **Buddy** below. |
@@ -177,13 +178,14 @@ Multi-step rules for the rows above that point here:
 
 **Logging sheet**
 
-- On arrival focus moves to its title. It opens for the Exercise Buddy walked to: via the Mini-map, that square's Exercise; via a station tag or the station, the Exercise its tag shows.
+- On a phone it opens from the arrival's **Exercise box** (focus moves to its title); docked it opens on arrival for the Exercise Buddy walked to: via the Mini-map, that square's Exercise; via a station tag or the station, the Exercise its tag shows.
 - At a shared station with another unlogged Exercise, the sheet offers it as a one-tap switch under the title (e.g. "Bytt til Skulderpress").
 - Innsats uses the scale chosen in Innstillinger and is **optional**: it starts at "Ikke valgt", and LOGG SETT logs with or without it, so a prefilled Set stays one tap.
 - Prefilled from the last Set, else the last Session of that Exercise (FR-15).
 - After logging: one status message, Toast, next Set prefilled, rest state.
 - When it collapses because Buddy walks away, focus moves to the destination station.
-- Body scrolls internally; LOGG SETT is sticky and never hidden; docks beside the room on desktop and short viewports (`DESIGN.md` → Components → Logging sheet).
+- **Fixed height, never scrolls** on a phone: title + pips, a Bytt til row (kept even when empty), "Sett n av N", the Steppers, LOGG SETT and a two-line caption strip. The room above shrinks instead, and moves down so the machine in use and its tag stay in view above the sheet. Docks beside the room on desktop and short viewports (`DESIGN.md` → Components → Logging sheet).
+- Buddy's hints ("Første gang! …") take the caption strip's first line, never a Speech box inside the sheet (which would change its height).
 
 **Machine Station**
 
@@ -216,7 +218,7 @@ Multi-step rules for the rows above that point here:
 | Treningsrommet | Walking | Walk path visible; sheet collapsed. |
 | Treningsrommet | Resume after app closed | Reopening within 4 h returns to the same station with logged Sets intact (FR-21). |
 | Treningsrommet | Stale Session (no activity for 4 h) | The Session auto-closes: logged Sets are saved, its duration ends at the last logged Set, and START ØKT is free again. It counts toward the Week it **started** in. On the next app open, Buddy asks in a Choice dialog: "Økta di fra i går står fortsatt åpen. Fortsett eller avslutt og lagre?" [Fortsett økta] [Avslutt og lagre]. Fortsett → back in the room at the same station; Avslutt og lagre → the normal Finish (combined celebration if ≥ 1 Set). Zero Sets logged → closed silently, as a zero-Set finish. |
-| Logging sheet | First time for this Exercise | Reps 10, kg 0 (bodyweight allowed); Buddy: "Første gang! Velg en vekt som føles grei." |
+| Logging sheet | First time for this Exercise | Reps 10, kg 0 (bodyweight allowed); Buddy's hint "Første gang! Velg en vekt som føles grei." in the caption strip's first line. |
 | Logging sheet | Progression nudge | See **Buddy** → Progression nudge. |
 | Logging sheet | Just logged | One status message (Accessibility Floor → Status messages → Set logged); Toast "Sett 1 logget · 60 kg × 8" (visual), XP pop, XP bar steps up, next Set prefilled. |
 | Logging sheet | Invalid value | See Component Patterns → Stepper (below the table). |
@@ -259,7 +261,7 @@ Multi-step rules for the rows above that point here:
 ## Interaction Primitives
 
 - **Tap / click to act.** Every tap is acted on within 100 ms, even during animations (NFR-1).
-- **Joystick** (touch): press-drag-release, 8 directions.
+- **Joystick** (touch): hold the floor, drag, release; it floats under the finger; 8 directions, speed by drag distance.
 - **Tap-to-walk**: tap a Machine Station, its tag, a Mini-map square or the Garderobe → Buddy auto-walks. Any walk takes at most 1.2 s regardless of distance. Touching the Joystick takes over.
 - **Mouse**: click-to-walk only; no keyboard joystick (user decision).
 - **Keyboard**: Tab follows reading order; Esc closes the top dialog or sheet. In the room, the full order is in **Accessibility Floor → Gym Room focus model**; Enter on a station walks there.
@@ -347,7 +349,9 @@ Composition: **Hjørnestua**, a 3/4 Animal Crossing-style room in Pikselstua pix
 | Camera | The room is wider than the screen when the Workout has more stations than fit. The camera follows Buddy and keyboard focus (it scrolls to the focused station or the Garderobe; instant under reduced motion); edge fade + Edge chip ("N til") + Mini-map signal more room. |
 | Start | Buddy stands at the **door** (the room's entrance, in the back wall at the start end) with the Logging sheet down; the NESTE marker points at the station of Exercise 1. The Garderobe sits at the far end of the room, opposite the door. (PRD FR-12 update: start at door, not station 1.) |
 | Movement | Joystick (primary on touch) + tap-to-walk shortcut (all devices). Together these are how the user "drags the Avatar" (FR-13). Any order; skip freely (FR-13). |
-| Arrival | Buddy steps into the station; Logging sheet slides up on its own. |
+| Arrival | Buddy steps into the station. On a phone its Exercise boxes pop up under the tag (pick one to open the Logging sheet); docked, the sheet opens on its own. |
+| Layout | **Zig-zag**: every second station stands on a front row 72 art px further down the floor; stations are 40 art px apart along the room (closer than whole slots), the door and the Garderobe stay on the back wall. Each tag sits under its own machine. |
+| Floor props | Mats, plants, kettlebells, dumbbells and medicine balls at seeded-random spots on the floor (the same for a Workout every time), never on a machine, a tag, the door, the Garderobe or Buddy's walking lines. Decorative. |
 | Logging loop | LOGG SETT → Buddy lifts/cheers + heart → XP pop → XP bar steps up → next Set prefilled → rest (sip). |
 | Machine taken | Walk to any other station; come back later. |
 | How-To | "?" on the sheet → How-To view; values kept. See How-To content below. |
@@ -576,6 +580,16 @@ All accepted by the user (2026-11-24; items 13–19 and the additions to 2, 3, 7
 19. **Starting a Session**: only from Hjem (START ØKT, or another Workout via "Bytt ▶"); Plan has no start action. Endre mål (FR-2) reuses the onboarding goal steps, prefilled.
 
 Also not in the PRD (carry back as notes): sound and vibration with mutes, the single weekly push, the rest state (S1), Effort placement on the Logging sheet, the ":(" sad emote, the Animasjoner toggle (Innstillinger, defaults to system reduced motion), the new journeys UJ-3, UJ-4 and UJ-5, and the "Bytt" link (partly answers PRD Open Q3).
+
+### Changes after the first phone test (2026-12-11)
+
+Made in the build after Jens tested Story 1.8b on a real phone; the rows above carry the rules.
+
+- **Zig-zag room** with floor props, so the room no longer feels empty when the sheet is down.
+- **Fixed-height phone sheet** that never scrolls and never covers the machine in use; Buddy's first-time hint moved into the caption strip.
+- **Exercise boxes** on arrival (and "Avslutt økta" under the Garderobe): the sheet no longer pops up on its own on a phone, so walking is never interrupted.
+- **Floating Joystick**: appears under a held finger, see-through, 128 px, speed by drag distance (max 400 px/s); Buddy roams the whole visible floor. The Innstillinger → Styrespak side setting is no longer needed (removed here; Story 7.4 in `epics.md` and the architecture's device-local list still name it).
+- After a Joystick stop the camera stays on Buddy (it no longer pans to the tag he left).
 
 ### Open Questions
 

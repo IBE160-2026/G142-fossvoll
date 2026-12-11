@@ -58,8 +58,8 @@ interface LoggingSheetProps {
   latest?: SetRecord | null;
   /** Grows by one for each request to move focus to the title (an arrival); 0 never moves it. */
   focusRequest: number;
-  /** Buddy's Speech box over the form ("Første gang! …"). */
-  speech?: ReactNode;
+  /** Buddy's hint in the caption strip, in place of its usual first line ("Første gang! …"). */
+  hint?: string;
   /** A Set committed: called once per Set, in tap order. */
   onLogged: (result: LoggedSetResult) => void;
   /** A Set could not be saved, even after the silent retries; `retry` tries it once more. */
@@ -124,7 +124,7 @@ function OpenSheet({
   sessionSets,
   latest,
   focusRequest,
-  speech,
+  hint,
   switchTo = [],
   onSwitch,
   onLogged,
@@ -178,7 +178,6 @@ function OpenSheet({
 
   const top = (
     <>
-      {speech}
       <div className="flex min-h-hit-min flex-wrap items-center gap-x-2">
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="logging-sheet-title mr-auto">
           {exerciseName(exercise.exerciseId)}
@@ -189,6 +188,8 @@ function OpenSheet({
           onOpen={openActions}
         />
       </div>
+      {/* The row is always there, so the sheet keeps one height at every station. */}
+      <div className="min-h-(--text-link-min-height)">
       {switchTo.length > 0 && (
         <ul className="flex flex-wrap gap-x-4">
           {switchTo.map((id) => (
@@ -205,6 +206,7 @@ function OpenSheet({
           ))}
         </ul>
       )}
+      </div>
       <p className="logging-sheet-meta">{latest ? format(ui["logging.meta.from-last"], { meta }) : meta}</p>
       <SetActions target={actions} equipmentId={exercise.equipmentId} onClose={closeActions} />
     </>
@@ -216,6 +218,7 @@ function OpenSheet({
       exercise={exercise}
       initial={latest === undefined ? undefined : prefill(latest).values}
       lastLogged={lastLogged}
+      hint={hint}
       onLogged={onLogged}
       onSaveFailed={onSaveFailed}
     >
@@ -278,7 +281,7 @@ function SetPips({
 }
 
 interface SetFormProps {
-  /** The top of the sheet body: Speech box, title, pips and meta line. */
+  /** The top of the sheet body: title, pips, the Bytt til row and the meta line. */
   children: ReactNode;
   sessionId: string;
   exercise: SheetExercise;
@@ -286,6 +289,8 @@ interface SetFormProps {
   initial: SetValues | undefined;
   /** When the last Set of this Session was logged (UTC ISO), for the rest count-up. */
   lastLogged: string | undefined;
+  /** Buddy's hint, in place of the caption strip's first line. */
+  hint?: string;
   onLogged: LoggingSheetProps["onLogged"];
   onSaveFailed: LoggingSheetProps["onSaveFailed"];
 }
@@ -295,7 +300,16 @@ interface SetFormProps {
  * caption strip). Each tap captures its values and is chained after the taps before it, so
  * none is dropped and none waits on anything else.
  */
-function SetForm({ children, sessionId, exercise, initial, lastLogged, onLogged, onSaveFailed }: SetFormProps) {
+function SetForm({
+  children,
+  sessionId,
+  exercise,
+  initial,
+  lastLogged,
+  hint,
+  onLogged,
+  onSaveFailed,
+}: SetFormProps) {
   const fields = useSetFields(initial);
   const queue = useRef<Promise<void>>(Promise.resolve());
 
@@ -341,15 +355,12 @@ function SetForm({ children, sessionId, exercise, initial, lastLogged, onLogged,
       {fields.ready && (
         <div className="logging-sheet-foot">
           <ButtonPrimary onClick={log}>{ui["logging.log"]}</ButtonPrimary>
-          <div className={cx("logging-sheet-strip px-box px-outline mt-3 px-3 py-1 text-center")}>
-            {lastLogged ? (
-              <>
-                <p className="logging-sheet-caption">{REST_LINE}</p>
-                <RestCountUp key={lastLogged} since={lastLogged} />
-              </>
-            ) : (
-              <p className="logging-sheet-caption">{ui["logging.caption.ready"]}</p>
-            )}
+          {/* Two lines at all times (the line, then the rest count-up), so the sheet never changes height. */}
+          <div className={cx("logging-sheet-strip logging-sheet-strip-fixed px-box px-outline mt-3 px-3 py-1 text-center")}>
+            <p className="logging-sheet-caption">
+              {hint ?? (lastLogged ? REST_LINE : ui["logging.caption.ready"])}
+            </p>
+            {lastLogged && <RestCountUp key={lastLogged} since={lastLogged} />}
           </div>
         </div>
       )}
