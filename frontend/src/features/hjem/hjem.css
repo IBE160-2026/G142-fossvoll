@@ -25,6 +25,22 @@
   .buddy-walk {
     animation: buddy-walk 0.5s steps(1, end) infinite;
   }
+  /* Strip of two cheer frames, 0.5 s each (≤ 2 Hz), stepped. The global reduced-motion rule
+     stops it on the first frame. */
+  .buddy-cheer {
+    animation: buddy-walk 1s steps(1, end) infinite;
+  }
+
+  /* The strength glow: a 1 art px golden outline round his shape (a filter, so it follows
+     the art and is not clipped by his frame). */
+  .buddy-glow {
+    --buddy-glow: var(--buddy-strength-glow);
+    filter: drop-shadow(var(--buddy-art-px) 0 0 var(--buddy-glow))
+      drop-shadow(calc(-1 * var(--buddy-art-px)) 0 0 var(--buddy-glow))
+      drop-shadow(0 var(--buddy-art-px) 0 var(--buddy-glow))
+      drop-shadow(0 calc(-1 * var(--buddy-art-px)) 0 var(--buddy-glow));
+  }
+
   .buddy[data-facing="left"] {
     transform: scaleX(-1);
   }

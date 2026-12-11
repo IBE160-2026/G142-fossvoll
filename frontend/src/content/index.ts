@@ -50,6 +50,11 @@ export const BUDDY_LINE_CATEGORIES = [
   "zero-set",
   "first-time",
   "save-failed",
+  "finish-lett",
+  "finish-passe",
+  "finish-tung",
+  "finish-lav",
+  "finish-skip",
 ] as const;
 
 export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];

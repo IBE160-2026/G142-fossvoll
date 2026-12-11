@@ -1,4 +1,5 @@
 import { Dexie, type Table } from "dexie";
+import type { Energy, Feeling } from "@/rules/finish";
 import type { SessionFinish, SessionSnapshot } from "@/rules/session";
 
 /** Schema version stamped on every record and outbox entry. */
@@ -24,7 +25,7 @@ export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>
 export type EditableType = "UserSettings" | "Split" | "Workout" | "Set";
 
 /** Immutable event types. */
-export type EventType = "SplitChosen" | "SessionStarted" | "SessionFinished";
+export type EventType = "SplitChosen" | "SessionStarted" | "SessionFinished" | "SessionFeedback";
 
 /** What an outbox entry carries: an editable record or an event. */
 export type OutboxType = EditableType | EventType;
@@ -80,6 +81,15 @@ export interface EventDataMap {
   SessionStarted: SessionSnapshot;
   /** The frozen finish. Its event id equals the Session id; a second one is rejected. */
   SessionFinished: SessionFinish;
+  /** The Finish questions' answers (UUIDv7 id); written only when at least one was given. */
+  SessionFeedback: SessionFeedbackData;
+}
+
+/** The answers to the two Finish questions; an unanswered one is left out. */
+export interface SessionFeedbackData {
+  sessionId: string;
+  feeling?: Feeling;
+  energy?: Energy;
 }
 
 /** An immutable event: written once, never changed or deleted. */

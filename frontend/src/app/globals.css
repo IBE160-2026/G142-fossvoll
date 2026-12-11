@@ -4,6 +4,7 @@
 @import "../features/hjem/hjem.css";
 @import "../features/rom/rom.css";
 @import "../features/logging/logging.css";
+@import "../features/finish/finish.css";
 
 /* ---------------------------------------------------------------------------
    Pikselstua depth: outline, bevel, inset line, drop, pressed, focus halo.

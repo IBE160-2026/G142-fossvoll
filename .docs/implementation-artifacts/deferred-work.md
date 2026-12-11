@@ -48,3 +48,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-8b-fix-a-set.md`
   summary: The Story 1.7 e2e test "its first move collapses the sheet and focuses the tag of the station Buddy left" (`e2e/logging.spec.ts`, Joystick on a 375 × 812 touch screen) is flaky under parallel load. The sheet is still open after the first `touchMove` (`toHaveCount(0)` receives 1).
   evidence: Pre-existing. At the 1.8b baseline (`c2b3046`) it failed 7 of 40 and 5 of 40 runs (`--repeat-each=40 --workers=4`); with 1.8b, 7 of 40 and 6 of 40. It passes 10 of 10 alone and failed once in a full-suite run. Settle it by checking whether the Joystick's first move can arrive before Buddy's arrival settles (wait for the walk to end, or for the sheet's open state, before the touch).
+- source_spec: `.docs/implementation-artifacts/spec-1-10-finish-at-the-garderobe-with-one-celebration.md`
+  summary: Nothing tests the room's recovery when `finishSession` rejects, for example when the Session was finished in another tab just before the tap. If `setLeaving(false)` were removed from the catch in `RomScreen.finishWithSets`, the room would hang on a finished Session.
+  evidence: Verification gap, low. Settle it with an e2e test that writes `SessionFinished` straight into IndexedDB while the room is open, then taps Back or "Avslutt og lagre", and asserts Hjem and exactly one `SessionFinished`.

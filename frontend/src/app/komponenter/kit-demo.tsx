@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
 import { format } from "@/content";
+import { FEELINGS, type Feeling } from "@/rules/finish";
 import { parseDecimal, validKg, validReps } from "@/rules/logging";
 import {
   ButtonPrimary,
@@ -14,6 +15,7 @@ import {
   HeaderBar,
   IconButton,
   RpgBox,
+  Segmented,
   SpeechBox,
   Stepper,
   TabBar,
@@ -43,6 +45,7 @@ export function KitDemo() {
   const [toastKey, setToastKey] = useState(0);
   const [kg, setKg] = useState("62,5");
   const [reps, setReps] = useState("0");
+  const [feeling, setFeeling] = useState<Feeling | undefined>("passe");
   const pressed = () => announce(ui["kit.button.pressed-status"]);
 
   const cancelDialog = () => {
@@ -180,6 +183,15 @@ export function KitDemo() {
             />
           </div>
         </div>
+      </Section>
+
+      <Section title={ui["kit.section.segmented"]}>
+        <Segmented
+          label={ui["finish.feeling.question"]}
+          options={FEELINGS.map((id) => ({ id, label: ui[`finish.feeling.${id}`] }))}
+          value={feeling}
+          onChange={setFeeling}
+        />
       </Section>
 
       <Section title={ui["kit.section.status"]}>

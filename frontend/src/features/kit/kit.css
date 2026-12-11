@@ -150,6 +150,31 @@
     visibility: visible;
   }
 
+  /* ---------- Segmented ---------- */
+  .segmented-group {
+    background-color: var(--segmented-background);
+  }
+  .segmented-option {
+    color: var(--segmented-foreground);
+    font: var(--segmented-text);
+  }
+  .segmented-option + .segmented-option {
+    box-shadow: inset var(--px) 0 0 var(--color-divider);
+  }
+  .segmented-option[aria-checked="true"] {
+    background-color: var(--segmented-background-selected);
+    color: var(--segmented-foreground-selected);
+    box-shadow: inset 0 0 0 var(--px) var(--color-control-selected-inset);
+  }
+  .segmented-option[aria-checked="true"] + .segmented-option {
+    box-shadow: none;
+  }
+  /* Focus inside the group's outline: the ring sits on the option itself. */
+  .segmented-option:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
   /* ---------- Toast ---------- */
   .toast {
     background-color: var(--toast-background);

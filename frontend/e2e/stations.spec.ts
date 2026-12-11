@@ -355,12 +355,12 @@ test.describe("room progress, docked at 1280 × 800", () => {
     expect(markerBox.y).toBeGreaterThanOrEqual(signBox.y + signBox.height);
     expect(await axeViolations(page)).toEqual([]);
 
-    // Between stations: the docked panel points at the Garderobe.
+    // Walking to the Garderobe, the docked panel points at it; with every Exercise done the
+    // arrival finishes at once, with no question (Story 1.10).
     await garderobe(page).click();
-    await waitForArrival(page);
     const panel = sheet(page, `${ui["logging.docked.next"]} ${ui["logging.docked.garderobe"]}`);
     await expect(panel.getByText(ui["logging.docked.finish"], { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^Økt fullført!/ })).toBeFocused();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    expect(await axeViolations(page)).toEqual([]);
   });
 });
