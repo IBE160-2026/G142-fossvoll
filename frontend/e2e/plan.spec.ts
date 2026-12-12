@@ -1,4 +1,4 @@
-// Story 3.1: See my plan (read-only Plan view, empty state, START ØKT with no Workout).
+// Stories 3.1 and 3.2: See my plan, edit the Workouts in it (move, Fjern, planned Sets).
 import { expect, type Page } from "@playwright/test";
 import { test } from "./fixtures";
 import buddy from "../../content/buddy.nb.json" with { type: "json" };
@@ -104,5 +104,131 @@ test.describe("Plan on a 375 × 812 phone", () => {
     await expect(page.getByText(PLAN_EMPTY, { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: ui["plan.change-goals"], exact: true })).toBeDisabled();
     expect(await axeViolations(page)).toEqual([]);
+  });
+});
+
+const fmt = (key: keyof typeof ui, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((t, [k, v]) => t.replace(`{${k}}`, v), ui[key] as string);
+const btn = (page: Page, key: keyof typeof ui, exercise: string) =>
+  workoutCard(page, "Helkropp A").getByRole("button", { name: fmt(key, { exercise }), exact: true });
+const rowsOf = (card: ReturnType<typeof workoutCard>) => card.getByRole("list").getByRole("listitem");
+
+test.describe("Edit the Workouts in my Split", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("moves an Exercise down and up, keeping focus on the moved row's button; edges are aria-disabled", async ({ page }) => {
+    await page.goto("/plan");
+    const a = workoutCard(page, "Helkropp A");
+    await expect(rowsOf(a).first()).toContainText("Benkpress");
+    await expect(btn(page, "plan.move-up", "Benkpress")).toHaveAttribute("aria-disabled", "true");
+
+    await btn(page, "plan.move-down", "Benkpress").click();
+    await expect(rowsOf(a).nth(1)).toContainText("Benkpress");
+    await expect(btn(page, "plan.move-down", "Benkpress")).toBeFocused();
+    await expect(page.getByRole("status")).toHaveText(fmt("plan.moved-down", { exercise: "Benkpress" }));
+
+    await btn(page, "plan.move-up", "Benkpress").click();
+    await expect(rowsOf(a).first()).toContainText("Benkpress");
+    await expect(btn(page, "plan.move-up", "Benkpress")).toBeFocused();
+
+    // Edge move: no change, focus kept (aria-disabled, so Playwright needs force).
+    await btn(page, "plan.move-up", "Benkpress").click({ force: true });
+    await expect(rowsOf(a).first()).toContainText("Benkpress");
+    await expect(btn(page, "plan.move-up", "Benkpress")).toBeFocused();
+    await page.reload();
+    await expect(rowsOf(workoutCard(page, "Helkropp A")).first()).toContainText("Benkpress");
+  });
+
+  test("Fjern asks in place: Behold and Esc restore, Fjern removes and focuses the next row's Fjern", async ({ page }) => {
+    await page.goto("/plan");
+    const a = workoutCard(page, "Helkropp A");
+    const question = fmt("plan.remove.question", { exercise: "Benkpress" }).replace("{workout}", "Helkropp A");
+    const keep = page.getByRole("button", { name: ui["plan.remove.keep"], exact: true });
+
+    const fjern = btn(page, "plan.remove.label", "Benkpress");
+    expect((await fjern.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await fjern.click();
+    await expect(a.getByText(question)).toBeVisible();
+    await expect(keep).toBeFocused();
+    await keep.click();
+    await expect(fjern).toBeFocused();
+
+    await fjern.click();
+    await page.keyboard.press("Escape");
+    await expect(a.getByText(question)).toHaveCount(0);
+    await expect(fjern).toBeFocused();
+
+    await fjern.click();
+    await a.getByRole("button", { name: ui["plan.remove"], exact: true }).click();
+    await expect(a.getByText("Benkpress")).toHaveCount(0);
+    await expect(btn(page, "plan.remove.label", "Knebøy")).toBeFocused();
+    await page.reload();
+    await expect(workoutCard(page, "Helkropp A").getByText("Benkpress")).toHaveCount(0);
+  });
+
+  test("the last Exercise answers with the rule and OK, and nothing is removed", async ({ page }) => {
+    await page.goto("/plan");
+    const a = workoutCard(page, "Helkropp A");
+    for (const name of ["Benkpress", "Knebøy", "Skulderpress", "Bicepscurl", "Nedtrekk"]) {
+      await btn(page, "plan.remove.label", name).click();
+      await a.getByRole("button", { name: ui["plan.remove"], exact: true }).click();
+      await expect(a.getByText(name, { exact: true })).toHaveCount(0);
+    }
+    const last = "Triceps pushdown";
+    await btn(page, "plan.remove.label", last).click();
+    await expect(a.getByText(fmt("plan.last.rule", { exercise: last }))).toBeVisible();
+    const ok = a.getByRole("button", { name: ui["plan.last.ok"], exact: true });
+    await expect(ok).toBeFocused();
+    // A tall viewport keeps every control clear of the fixed tab bar (axe's target-size check).
+    await page.setViewportSize({ width: 375, height: 1800 });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(btn(page, "plan.remove.label", last)).toBeFocused();
+    await expect(a.getByText(last)).toBeVisible();
+  });
+
+  test("the Stepper writes a valid count, an invalid one writes nothing, and the next Session has the new count", async ({ page }) => {
+    await page.goto("/plan");
+    const a = workoutCard(page, "Helkropp A");
+    const row = rowsOf(a).first();
+    await row.getByRole("button", { name: fmt("plan.sets.increase", { exercise: "Benkpress" }) }).click();
+    await expect(row).toContainText(fmt("plan.sets", { n: "4" }).replace("{n}", "4"));
+    // Two quick taps both land (the second waits for the first write).
+    await row.getByRole("button", { name: fmt("plan.sets.increase", { exercise: "Benkpress" }) }).click({ clickCount: 2 });
+    await expect(row).toContainText("6 sett");
+    await row.getByRole("button", { name: fmt("plan.sets.decrease", { exercise: "Benkpress" }) }).click({ clickCount: 2 });
+    await expect(row).toContainText("4 sett");
+
+    const input = a.getByRole("spinbutton", { name: fmt("plan.sets.label", { exercise: "Benkpress" }) });
+    await input.fill("12");
+    await expect(page.getByText(ui["plan.sets.invalid"])).toBeVisible();
+    await expect(row).toContainText("4 sett");
+    await page.reload();
+    await expect(rowsOf(workoutCard(page, "Helkropp A")).first()).toContainText("4 sett");
+  });
+
+  test("an open Session keeps its snapshot while the plan is edited", async ({ page }) => {
+    await page.goto("/");
+    await startSession(page);
+    await expect(page).toHaveURL(/\/rom/);
+    await page.goto("/plan");
+    await btn(page, "plan.remove.label", "Benkpress").click();
+    await workoutCard(page, "Helkropp A").getByRole("button", { name: ui["plan.remove"], exact: true }).click();
+    await expect(workoutCard(page, "Helkropp A").getByText("Benkpress")).toHaveCount(0);
+    await page.goto("/");
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/rom/);
+    await expect(page.getByText(ui["rom.progress"].replace("{n}", "1").replace("{total}", "6"))).toBeVisible();
+  });
+
+  test("fits 320 px with the controls, has no small controls and no axe violations", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/plan");
+    await expect(workoutCard(page, "Helkropp A")).toBeVisible();
+    expect(await smallControls(page)).toEqual([]);
+    expect(await axeViolations(page)).toEqual([]);
+    await btn(page, "plan.remove.label", "Benkpress").click();
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await page.evaluate(() => { window.scrollTo(10_000, window.scrollY); return window.scrollX > 0; })).toBe(false);
   });
 });
