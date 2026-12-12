@@ -92,7 +92,10 @@ export const test = base.extend({
       // A fresh install: onboard through Hjem, then load the requested page as a first load.
       await goto("/");
       await finishOnboarding(page);
-      return goto(url, options);
+      const loaded = await goto(url, options);
+      // As on the first load: wait for the app to start, or an early key press has nothing to focus.
+      await expect(page.locator("html")).toHaveAttribute("data-app-started", "true");
+      return loaded;
     };
     await run(page);
   },
