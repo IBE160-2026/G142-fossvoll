@@ -75,9 +75,10 @@
 - [ ] 2026-12-11 [story-1-10-avslutt-i-garderoben-reproute](979-2026-12-11-22-22-32-story-1-10-avslutt-i-garderoben-reproute.md) — mangler test for at rommet kommer seg når finishSession avvises (avsluttet i en annen fane; deferred-work.md)
 - [ ] 2026-12-11 [story-1-10-avslutt-i-garderoben-reproute](979-2026-12-11-22-22-32-story-1-10-avslutt-i-garderoben-reproute.md) — Buddy går ut med gå-rammene fra siden (ingen kunst bakfra); vurder en ramme der han går bort fra skjermen
 - [x] 2026-12-11 [story-1-11](978-2026-12-11-23-06-00-story-1-11-null-sett-og-gamle-okter-reproute.md) — PR for 1.11 må lages og merges; sprint-status `review` → `done` etter merge (løst 2026-12-11: PR #21 merget, 1.11 satt til done)
-- [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — avgjør story 1.7b (Buddys reaksjon på logget sett): ny story eller Epic 7, og rett AC i epics.md
+- [x] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — avgjør story 1.7b (Buddys reaksjon på logget sett): ny story eller Epic 7, og rett AC i epics.md (løst 2026-12-12: flyttet til Story 7.6)
 - [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — stabiliser de to ustabile e2e-testene (rom.spec.ts Edge chip, logging.spec.ts Joystick) før Epic 2
 - [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — splitt RoomView.tsx (1000 linjer) før neste story som endrer rommet
 - [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — WebKit-prosjekt, tekst-200 %-sjekk og to-fane-oppgraderingstest i Playwright
 - [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — rett specene til som-bygget (1.8/1.8b, Styrespak i UX-DR38, rom-redesign dff2b04 i 1.5/1.6)
 - [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — før Epic 6: løs SessionFinished.id = Session-id i arkitekturen
+- [ ] 2026-12-12 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — sjekk at Supabase-prosjektet er aktivt før eksaminator tester på iPhone

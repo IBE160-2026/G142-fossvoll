@@ -31,3 +31,23 @@ Kjøre `bmad-retrospective` for Epic 1 (alle 12 stories `done`) og få kildebela
 - Legg til WebKit-prosjekt, tekst-200 %-sjekk og to-fane-oppgraderingstest i Playwright.
 - Rett spesifikasjonene til som-bygget (1.8/1.8b, Styrespak-innstillingen, rom-redesignen).
 - Før Epic 6: løs `SessionFinished.id` = Session-id i arkitekturen.
+
+## 2026-12-12 kl. 11:43 — jfossvoll
+
+### Oppgave
+Svare på retroens åpne spørsmål og følge opp valgene: flytte story 1.7b til Epic 7, committe dokumentene og pushe.
+
+### Plan
+- Notere svarene i retro-dokumentet.
+- Flytte Buddys per-sett-reaksjon til Epic 7 i `epics.md` og `sprint-status.yaml`.
+- Committe og pushe.
+
+### Resultat
+- Jens bestemte at 1.7b kan vente til Epic 7, og at eksaminator bruker iPhone. Dermed er plattformsjekkene (A-4) et must før eksaminatortest.
+- `epics.md`: Story 1.7s AC er strøket for løft, jubel og slurk, og ny **Story 7.6** er lagt inn. `sprint-status.yaml` fikk `7-6-buddy-s-reaction-to-a-logged-set: backlog`.
+- Retro-dokumentet viser A-1 som utført.
+- Commit `241c26c`: retro-dokument, sprint-status og epics.md. Pushet sammen med denne loggen.
+
+### Åpne punkter
+- `epic-1-context.md` lister fortsatt 11 stories (A-5).
+- Er Supabase-prosjektet aktivt før eksaminator tester (det pauser etter en uke uten aktivitet)?
