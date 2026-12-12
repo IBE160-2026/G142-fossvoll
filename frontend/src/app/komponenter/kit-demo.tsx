@@ -19,6 +19,7 @@ import {
   Segmented,
   SpeechBox,
   Stepper,
+  Swatch,
   TabBar,
   TextField,
   TextLink,
@@ -49,6 +50,7 @@ export function KitDemo() {
   const [reps, setReps] = useState("0");
   const [feeling, setFeeling] = useState<Feeling | undefined>("passe");
   const [email, setEmail] = useState("john@");
+  const [swatch, setSwatch] = useState<"fersken" | "lavendel">("fersken");
   const pressed = () => announce(ui["kit.button.pressed-status"]);
 
   const cancelDialog = () => {
@@ -206,6 +208,33 @@ export function KitDemo() {
           value={feeling}
           onChange={setFeeling}
         />
+      </Section>
+
+      <Section title={ui["kit.section.swatch"]}>
+        <fieldset className="flex flex-wrap gap-2 border-0 p-0">
+          <legend className="type-body mb-2 font-bold">{ui["kit.swatch.group"]}</legend>
+          <Swatch
+            group={ui["kit.swatch.group"]}
+            name={ui["onboarding.buddy.option.fersken"]}
+            colors={["#FFD9BC", "#F6B48C", "#DE8F6E"]}
+            selected={swatch === "fersken"}
+            onSelect={() => setSwatch("fersken")}
+          />
+          <Swatch
+            group={ui["kit.swatch.group"]}
+            name={ui["onboarding.buddy.option.lavendel"]}
+            colors={["#F1EBFC", "#DCD0F5", "#B9A3E6"]}
+            selected={swatch === "lavendel"}
+            onSelect={() => setSwatch("lavendel")}
+          />
+          <Swatch
+            group={ui["kit.swatch.group"]}
+            name={ui["onboarding.buddy.option.kort"]}
+            text={ui["onboarding.buddy.option.kort"]}
+            selected={false}
+            onSelect={() => undefined}
+          />
+        </fieldset>
       </Section>
 
       <Section title={ui["kit.section.status"]}>

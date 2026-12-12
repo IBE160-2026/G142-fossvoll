@@ -1,4 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import type { BuddyLookData } from "@/rules/buddy-look";
 import { db } from "./db";
 
 /**
@@ -20,6 +21,10 @@ export interface DeviceSettings {
   onboardingCompleted: boolean;
   /** The email from Step 1: a pending account, never synced in Epic 2 (no password is ever stored). */
   pendingEmail: string;
+  /** Onboarding Step 2: the look being picked, until NESTE saves it as `BuddyLook`. Never synced. */
+  buddyLookDraft: BuddyLookData;
+  /** Onboarding Step 2: the name field's text, until NESTE saves it. Never synced. */
+  nameDraft: string;
 }
 
 export type DeviceSettingKey = keyof DeviceSettings;

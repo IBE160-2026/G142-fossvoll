@@ -1,10 +1,11 @@
 // Story 2.1: the onboarding frame and Step 1 Konto. Uses the plain Playwright `test` (not
 // ./fixtures), because these specs are about a fresh install meeting onboarding.
 import { expect, test, type Page } from "@playwright/test";
-import buddy from "../../content/buddy.nb.json" with { type: "json" };
+import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
+import { buddy, startButton } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
 
-const PENDING_LINE = buddy.lines.find((l) => l.category === "account-pending")!.text;
+const PENDING_LINE = buddyContent.lines.find((l) => l.category === "account-pending")!.text;
 const stepOf = (n: number) => ui["onboarding.step-of"].replace("{n}", String(n)).replace("{total}", "6");
 const title = (name: string) => `${name} – ${ui["app.name"]}`;
 const heading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name, exact: true });
@@ -208,3 +209,199 @@ test.describe("onboarding accessibility", () => {
     expect(sideways).toBe(false);
   });
 });
+
+const optionName = (id: string) => ui[`onboarding.buddy.option.${id}` as "onboarding.buddy.option.fersken"];
+const legendOf = (id: string) => ui[`onboarding.buddy.legend.${id}` as "onboarding.buddy.legend.skin"];
+const swatch = (page: Page, legend: string, option: string, selected = false) =>
+  page.getByRole("button", { name: `${legend}: ${option}${selected ? ", valgt" : ""}`, exact: true });
+const nameField = (page: Page) => page.getByLabel(ui["onboarding.buddy.name.label"]);
+const LAVENDEL_BASE = "rgb(220, 208, 245)";
+const FERSKEN_BASE = "rgb(246, 180, 140)";
+
+/** The computed fill of every path of the Buddy image (his look, frame by frame). */
+const buddyFills = (page: Page) =>
+  buddy(page)
+    .first()
+    .locator("path")
+    .evaluateAll((paths) => paths.map((p) => `${getComputedStyle(p).fill}|${p.getAttribute("d")}`));
+
+/** The saved BuddyLook row, UserSettings name and the outbox types, straight from IndexedDB. */
+const stored = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ look: Record<string, unknown> | null; name: string | null; outbox: string[]; draft: unknown }>(
+        (resolve, reject) => {
+          const open = indexedDB.open("reproute");
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const idb = open.result;
+            const tx = idb.transaction(["buddyLook", "userSettings", "outbox", "deviceSettings"], "readonly");
+            const look = tx.objectStore("buddyLook").get("buddy-look");
+            const settings = tx.objectStore("userSettings").get("user-settings");
+            const outbox = tx.objectStore("outbox").getAll();
+            const draft = tx.objectStore("deviceSettings").get("buddyLookDraft");
+            tx.oncomplete = () => {
+              idb.close();
+              resolve({
+                look: look.result ?? null,
+                name: settings.result?.name ?? null,
+                outbox: outbox.result.map((e: { type: string }) => e.type),
+                draft: draft.result?.value ?? null,
+              });
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        },
+      ),
+  );
+
+test.describe("Step 2 Møt Buddy", () => {
+  test("shows the preview, the groups with legends and a name field", async ({ page }) => {
+    await toStep(page, 2);
+    await expect(buddy(page)).toBeVisible();
+    for (const id of ["skin", "hair-color", "hair-shape", "headband", "eyes", "cheeks", "moustache", "glasses", "legs", "shoes"]) {
+      await expect(page.getByRole("group", { name: legendOf(id) })).toBeVisible();
+    }
+    await expect(page.getByRole("group", { name: ui["onboarding.buddy.name.legend"] })).toBeVisible();
+    await expect(nameField(page)).toHaveAttribute("autocomplete", "given-name");
+    // The account line from Step 1 stays.
+    await expect(page.getByText(PENDING_LINE, { exact: true }).first()).toBeVisible();
+    // Default look: Fersken is selected.
+    await expect(swatch(page, legendOf("skin"), optionName("fersken"), true)).toBeVisible();
+  });
+
+  test("tapping an option recolors the preview at once and announces the state", async ({ page }) => {
+    await toStep(page, 2);
+    expect((await buddyFills(page)).some((f) => f.startsWith(FERSKEN_BASE))).toBe(true);
+    await swatch(page, legendOf("skin"), optionName("lavendel")).click();
+    await expect(swatch(page, legendOf("skin"), optionName("lavendel"), true)).toBeVisible();
+    await expect(swatch(page, legendOf("skin"), optionName("fersken"))).toBeVisible();
+    const fills = await buddyFills(page);
+    expect(fills.some((f) => f.startsWith(LAVENDEL_BASE))).toBe(true);
+    expect(fills.some((f) => f.startsWith(FERSKEN_BASE))).toBe(false);
+    // Glasses add art without changing the rest.
+    const before = fills.length;
+    await swatch(page, legendOf("glasses"), optionName("on")).click();
+    expect((await buddyFills(page)).length).toBeGreaterThan(before);
+  });
+
+  test("the preview is drawn at 6× (whole-number scale)", async ({ page }) => {
+    await toStep(page, 2);
+    const box = await buddy(page).boundingBox();
+    expect(box?.width).toBe(144);
+    expect(box?.height).toBe(192);
+  });
+
+  test("gender only changes which hair shapes come first", async ({ page }) => {
+    await toStep(page, 2);
+    const names = async () =>
+      page
+        .getByRole("group", { name: legendOf("hair-shape") })
+        .getByRole("button")
+        .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
+    const gutt = await names();
+    expect(gutt[0]).toContain(optionName("kort"));
+    const before = await buddyFills(page);
+    await page.getByRole("radio", { name: optionName("jente"), exact: true }).click();
+    const jente = await names();
+    expect(jente[0]).toContain(optionName("bob"));
+    expect(jente).toHaveLength(6);
+    expect(new Set(jente.map((n) => n?.replace(", valgt", ""))).size).toBe(6);
+    expect(await buddyFills(page)).toEqual(before);
+  });
+
+  test("untouched NESTE saves the default look; no name means no name written", async ({ page }) => {
+    await toStep(page, 2);
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.3"])).toBeVisible();
+    const saved = await stored(page);
+    expect(saved.look).toMatchObject({ skin: "fersken", hairColor: "brun", hairShape: "kort", headband: true, shoes: "korall" });
+    expect(saved.name).toBeNull();
+    expect(saved.outbox).toContain("BuddyLook");
+  });
+
+  test("a reload restores the draft and the name text; NESTE saves the name", async ({ page }) => {
+    await toStep(page, 2);
+    await swatch(page, legendOf("skin"), optionName("lavendel")).click();
+    await swatch(page, legendOf("hair-color"), optionName("plomme")).click();
+    await nameField(page).fill("John");
+    // Nothing is in the outbox yet: the draft is device-local.
+    expect((await stored(page)).outbox).not.toContain("BuddyLook");
+    await page.reload();
+    await expect(heading(page, ui["onboarding.step.2"])).toBeVisible();
+    await expect(swatch(page, legendOf("skin"), optionName("lavendel"), true)).toBeVisible();
+    await expect(swatch(page, legendOf("hair-color"), optionName("plomme"), true)).toBeVisible();
+    await expect(nameField(page)).toHaveValue("John");
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.3"])).toBeVisible();
+    const saved = await stored(page);
+    expect(saved.look).toMatchObject({ skin: "lavendel", hairColor: "plomme" });
+    expect(saved.name).toBe("John");
+    // Back shows what was saved.
+    await back(page).click();
+    await expect(swatch(page, legendOf("skin"), optionName("lavendel"), true)).toBeVisible();
+    await expect(nameField(page)).toHaveValue("John");
+  });
+
+  test("the same look and name show on Hjem and in the Gym Room", async ({ page }) => {
+    await toStep(page, 2);
+    await swatch(page, legendOf("skin"), optionName("lavendel")).click();
+    await swatch(page, legendOf("hair-shape"), optionName("pigg")).click();
+    await swatch(page, legendOf("glasses"), optionName("on")).click();
+    await swatch(page, legendOf("legs"), optionName("sokker")).click();
+    const previewFills = await buddyFills(page);
+    await nameField(page).fill("John");
+    for (let n = 2; n <= 6; n++) await next(page).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText(buddyGreeting("John"), { exact: true })).toBeVisible();
+    // Hjem draws idle (3 frames); the preview waves (cheer): compare the shared look, not frames.
+    const hjemFills = await buddyFills(page);
+    expect(hjemFills.some((f) => f.startsWith(LAVENDEL_BASE))).toBe(true);
+    expect(previewFills.some((f) => f.startsWith(LAVENDEL_BASE))).toBe(true);
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/rom$/);
+    await expect(buddy(page).first()).toBeVisible();
+    const roomFills = await buddyFills(page);
+    expect(roomFills.some((f) => f.startsWith(LAVENDEL_BASE))).toBe(true);
+    expect(roomFills.length).toBeGreaterThan(10);
+  });
+
+  test("an existing install with no BuddyLook row shows the default look", async ({ page }) => {
+    await toStep(page, 6);
+    await next(page).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open("reproute");
+          open.onsuccess = () => {
+            const tx = open.result.transaction("buddyLook", "readwrite");
+            tx.objectStore("buddyLook").clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+    );
+    await page.reload();
+    await expect(buddy(page)).toBeVisible();
+    expect((await buddyFills(page)).some((f) => f.startsWith(FERSKEN_BASE))).toBe(true);
+  });
+
+  test("passes axe with 44 px controls at 320 px, and at 200 % text without sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await toStep(page, 2);
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const sideways = await page.evaluate(() => {
+      window.scrollTo(10_000, window.scrollY);
+      return window.scrollX > 0;
+    });
+    expect(sideways).toBe(false);
+  });
+});
+
+const GREETING = buddyContent.lines.find((l) => l.category === "greeting-happy")!.text;
+const buddyGreeting = (name: string) => GREETING.replace("{name}", name);

@@ -116,3 +116,13 @@ describe("a write that fails mid-transaction", () => {
     expect(await db.outbox.count()).toBe(1);
   });
 });
+
+describe("the name", () => {
+  it("is kept by updateUserSettings with the rest of the record", async () => {
+    await ensureUserSettings();
+    await updateUserSettings({ activeSplitId: "split-1" });
+    const record = await updateUserSettings({ name: "John" });
+    expect(record).toMatchObject({ name: "John", activeSplitId: "split-1" });
+    expect(await updateUserSettings({ name: "John" })).toEqual(record);
+  });
+});

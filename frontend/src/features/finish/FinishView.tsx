@@ -6,6 +6,7 @@ import ui from "@content/ui.nb.json";
 import { documentTitle } from "@/app/document-title";
 import { content, format } from "@/content";
 import { recordSessionFeedback } from "@/data/session";
+import { useUserName } from "@/data/user-settings";
 import { Buddy } from "@/features/hjem/Buddy";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { RightIcon } from "@/features/kit/icons";
@@ -76,7 +77,8 @@ export function FinishView({
     announce(format(ui["finish.status"], { level, xp }));
   }, [announce, level, xp]);
 
-  const line = buddyLine(content.buddyLines, finishFeedbackCategory(feeling, energy)) ?? "";
+  const name = useUserName();
+  const line = buddyLine(content.buddyLines, finishFeedbackCategory(feeling, energy), name) ?? "";
   const [levelBefore, levelAfter] = ui["finish.level"].split("{level}");
 
   const skip = () => {
