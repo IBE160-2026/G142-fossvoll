@@ -48,6 +48,18 @@
       "text": "Det høres realistisk ut. Da tar vi det derfra."
     },
     {
+      "id": "buddy.plan-pick",
+      "category": "plan-pick",
+      "text": "Da er jeg klar, {name}. Her er noen planer som passer deg. Velg den du liker best.",
+      "textNoName": "Da er jeg klar. Her er noen planer som passer deg. Velg den du liker best."
+    },
+    {
+      "id": "buddy.plan-chosen",
+      "category": "plan-chosen",
+      "text": "Fin plan, {name}. Legg til eller fjern øvelser hvis du vil, så starter vi.",
+      "textNoName": "Fin plan. Legg til eller fjern øvelser hvis du vil, så starter vi."
+    },
+    {
       "id": "buddy.first-time",
       "category": "first-time",
       "text": "Første gang! Velg en vekt som føles grei."

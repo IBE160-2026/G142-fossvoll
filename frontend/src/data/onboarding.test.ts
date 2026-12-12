@@ -4,7 +4,8 @@ import { DEFAULT_LOOK } from "@/rules/buddy-look";
 import { EMPTY_ANSWERS } from "@/rules/goals";
 import { db } from "./db";
 import {
-  completeOnboardingInterim,
+  chooseSplit,
+  completeOnboarding,
   goToStep,
   loadOnboarding,
   saveBuddyStep,
@@ -36,6 +37,7 @@ describe("onboarding state", () => {
       equipment: [],
       reality: {},
       weeklyGoal: null,
+      plan: null,
       completed: false,
     });
     expect(await db.splits.count()).toBe(0);
@@ -54,6 +56,7 @@ describe("onboarding state", () => {
       equipment: [],
       reality: {},
       weeklyGoal: null,
+      plan: null,
       completed: false,
     });
     expect(await listOutbox()).toHaveLength(before);
@@ -68,19 +71,32 @@ describe("onboarding state", () => {
     expect((await loadOnboarding()).step).toBe(1);
   });
 
-  it("counts an install with an active Split as completed", async () => {
+  it("counts an install with an active Split and no stored step as completed", async () => {
     await ensureUserSettings();
     await updateUserSettings({ activeSplitId: "split-1" });
     expect((await loadOnboarding()).completed).toBe(true);
   });
 
-  it("the interim finish seeds the plan once and marks onboarding completed", async () => {
+  it("a chosen Split with a stored step is not completed (Step 6 resumes), and carries the plan", async () => {
     await ensureUserSettings();
-    await completeOnboardingInterim();
-    await completeOnboardingInterim();
-    expect((await loadOnboarding()).completed).toBe(true);
+    await goToStep(6);
+    await chooseSplit({
+      templateId: "split.push-pull-legs",
+      workouts: [{ templateId: "workout.push", exercises: [{ exerciseId: "exercise.bench-press-barbell", plannedSets: 3 }] }],
+    });
+    const state = await loadOnboarding();
+    expect(state).toMatchObject({ step: 6, completed: false });
+    expect(state.plan?.workouts).toHaveLength(1);
     expect(await db.splits.count()).toBe(1);
     expect(await db.events.where("type").equals("SplitChosen").count()).toBe(1);
+  });
+
+  it("completing marks onboarding completed and writes no plan by itself", async () => {
+    await ensureUserSettings();
+    await goToStep(6);
+    await completeOnboarding();
+    expect((await loadOnboarding()).completed).toBe(true);
+    expect(await db.splits.count()).toBe(0);
   });
 });
 

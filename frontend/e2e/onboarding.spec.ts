@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
 import equipmentContent from "../../content/equipment.nb.json" with { type: "json" };
-import { answerGoals, answerReality } from "./fixtures";
+import { answerGoals, answerReality, pickHelkroppAndGoHome } from "./fixtures";
 import { buddy, startButton } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
 
@@ -159,9 +159,9 @@ test.describe("onboarding frame", () => {
     await context.setOffline(false);
   });
 
-  test("the last step finishes onboarding: plan seeded, Hjem, never shown again", async ({ page }) => {
+  test("the last step finishes onboarding: the chosen plan, Hjem, never shown again", async ({ page }) => {
     await toStep(page, 6);
-    await next(page).click();
+    await pickHelkroppAndGoHome(page);
     await expect(page).toHaveURL(/\/$/);
     await expect(
       page.getByText(ui["hjem.next"].replace("{workout}", "Helkropp A"), {
@@ -178,9 +178,9 @@ test.describe("onboarding frame", () => {
 
   test("an install that already has a plan keeps Hjem", async ({ page }) => {
     await toStep(page, 6);
-    await next(page).click();
+    await pickHelkroppAndGoHome(page);
     await expect(page).toHaveURL(/\/$/);
-    // A device with a plan but no onboarding flag (an install from before Story 2.1).
+    // A device with a plan but no onboarding flag or step (an install from before Story 2.1).
     await page.evaluate(
       () =>
         new Promise<void>((resolve, reject) => {
@@ -188,6 +188,7 @@ test.describe("onboarding frame", () => {
           open.onsuccess = () => {
             const tx = open.result.transaction("deviceSettings", "readwrite");
             tx.objectStore("deviceSettings").delete("onboardingCompleted");
+            tx.objectStore("deviceSettings").delete("onboardingStep");
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           };
@@ -361,7 +362,7 @@ test.describe("Step 2 Møt Buddy", () => {
     await swatch(page, legendOf("legs"), optionName("sokker")).click();
     const previewFills = await buddyFills(page);
     await nameField(page).fill("John");
-    for (let n = 2; n <= 6; n++) {
+    for (let n = 2; n <= 5; n++) {
       if (n === 3) await answerGoals(page);
       if (n === 5) {
         await answerReality(page);
@@ -369,6 +370,7 @@ test.describe("Step 2 Møt Buddy", () => {
       }
       await next(page).click();
     }
+    await pickHelkroppAndGoHome(page);
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByText(buddyGreeting("John"), { exact: true })).toBeVisible();
     // Hjem draws idle (3 frames); the preview waves (cheer): compare the shared look, not frames.
@@ -385,7 +387,7 @@ test.describe("Step 2 Møt Buddy", () => {
 
   test("an existing install with no BuddyLook row shows the default look", async ({ page }) => {
     await toStep(page, 6);
-    await next(page).click();
+    await pickHelkroppAndGoHome(page);
     await expect(page).toHaveURL(/\/$/);
     await page.evaluate(
       () =>
@@ -832,6 +834,236 @@ test.describe("Step 5 Hverdagen din", () => {
     await answerReality(page, ["barn", "travle-helger"]);
     await next(page).click();
     await expect(accept(page, 4)).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const sideways = await page.evaluate(() => {
+      window.scrollTo(10_000, window.scrollY);
+      return window.scrollX > 0;
+    });
+    expect(sideways).toBe(false);
+  });
+});
+
+// Story 2.6: Step 6 Velg plan.
+const plan = {
+  thinking: (page: Page) => page.getByTestId("thinking"),
+  velg: (page: Page, split: string) => page.getByRole("button", { name: `Velg ${split}`, exact: true }),
+  home: (page: Page) => page.getByRole("button", { name: ui["onboarding.plan.home"], exact: true }),
+  start: (page: Page) => page.getByRole("button", { name: ui["hjem.start"], exact: true }),
+  remove: (page: Page, exercise: string, workout: string) =>
+    page.getByRole("button", { name: `Fjern ${exercise} fra ${workout}`, exact: true }),
+  add: (page: Page, workout: string) => page.getByRole("button", { name: `Legg til øvelse i ${workout}`, exact: true }),
+};
+
+/** Every row of an IndexedDB store, straight from the database. */
+type Row = { [key: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+const rows = (page: Page, store: string) =>
+  page.evaluate(
+    (name) =>
+      new Promise<Row[]>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const tx = idb.transaction([name], "readonly");
+          const all = tx.objectStore(name).getAll();
+          tx.oncomplete = () => {
+            idb.close();
+            resolve(all.result);
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    store,
+  );
+
+const workoutRows = async (page: Page) =>
+  (await rows(page, "workouts")).sort((a, b) => a.position - b.position);
+
+test.describe("Step 6 Velg plan", () => {
+  test("Buddy thinks first (announced once, cards hidden), then 2–3 cards; focus on the first Velg", async ({ page }) => {
+    await toStep(page, 6);
+    // Step 6 has just opened (its heading is up): the cards must wait out the 1.2 s minimum.
+    const started = Date.now();
+    await expect(plan.thinking(page)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText(ui["onboarding.plan.thinking"]);
+    await expect(page.getByRole("button", { name: ui["onboarding.plan.choose"] })).toHaveCount(0);
+    await expect(plan.velg(page, "Push/Pull/Bein")).toBeVisible();
+    expect(Date.now() - started).toBeGreaterThan(1100);
+    await expect(plan.thinking(page)).toHaveCount(0);
+    await expect(plan.velg(page, "Push/Pull/Bein")).toBeFocused();
+    const cards = page.getByRole("region");
+    expect(await cards.count()).toBeGreaterThanOrEqual(2);
+    expect(await cards.count()).toBeLessThanOrEqual(3);
+    // Goal 3: the 3-a-week Split first, with its Workout list.
+    const first = page.getByRole("region", { name: "Push/Pull/Bein" });
+    await expect(first.getByText("3 økter i uka", { exact: true })).toBeVisible();
+    await expect(first.getByRole("listitem").filter({ hasText: /^(Push|Pull|Bein)$/ })).toHaveCount(3);
+    // Nothing is written before Velg.
+    expect(await counts(page)).toMatchObject({ splits: 0, workouts: 0 });
+  });
+
+  test("the stored goal shapes the options: Weekly Goal 2 puts a 2-Workout Split first, not Push/Pull/Bein", async ({ page }) => {
+    await toStep(page, 3);
+    await page.getByRole("radio", { name: ui["onboarding.goals.experience.helt-ny"], exact: true }).click();
+    await page.getByRole("radio", { name: ui["onboarding.goals.objective.bygge-muskler"], exact: true }).click();
+    await page.getByRole("button", { name: ui["onboarding.goals.focus.bein"], exact: true }).click();
+    const more = page.getByRole("button", { name: ui["onboarding.goals.weekly.increase"], exact: true });
+    for (let n = 0; n < 2; n++) await more.click();
+    await next(page).click();
+    await next(page).click();
+    await answerReality(page);
+    await next(page).click();
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.6"])).toBeVisible();
+    const cards = page.getByRole("region");
+    await expect(cards.first()).toBeVisible();
+    const first = await cards.first().getByRole("heading", { level: 2 }).textContent();
+    expect(["Helkropp A/B", "Overkropp/Underkropp"]).toContain(first);
+    await expect(cards.first().getByText("2 økter i uka", { exact: true })).toBeVisible();
+  });
+
+  test("works offline", async ({ page, context }) => {
+    await toStep(page, 6);
+    await context.setOffline(true);
+    await expect(plan.velg(page, "Helkropp A/B")).toBeVisible();
+    await plan.velg(page, "Helkropp A/B").click();
+    await expect(plan.start(page)).toBeVisible();
+    await context.setOffline(false);
+  });
+
+  test("Velg writes the Split, its Workouts, SplitChosen and activeSplitId, and shows the edit view", async ({ page }) => {
+    await toStep(page, 6);
+    await plan.velg(page, "Push/Pull/Bein").click();
+    await expect(page.getByRole("heading", { level: 2, name: "Din plan: Push/Pull/Bein" })).toBeFocused();
+    await expect(plan.start(page)).toBeVisible();
+    await expect(plan.home(page)).toBeVisible();
+    expect(await counts(page)).toMatchObject({ splits: 1, workouts: 3 });
+    const chosen = (await rows(page, "events")).filter((e) => e.type === "SplitChosen");
+    expect(chosen).toHaveLength(1);
+    expect(chosen[0].data.templateId).toBe("split.push-pull-legs");
+    const settings = (await rows(page, "userSettings"))[0];
+    expect(settings.activeSplitId).toBe(chosen[0].data.splitId);
+    expect((await workoutRows(page)).map((w) => w.templateId)).toEqual(["workout.push", "workout.pull", "workout.legs"]);
+    // Still onboarding: no tab bar.
+    await expect(tabs(page)).toHaveCount(0);
+  });
+
+  test("a reload after Velg resumes the edit view, with no new thinking", async ({ page }) => {
+    await toStep(page, 6);
+    await plan.velg(page, "Helkropp A/B").click();
+    await expect(plan.start(page)).toBeVisible();
+    // Velg is final here: no Back out of the edit view.
+    await expect(page.getByRole("button", { name: ui["a11y.back"], exact: true })).toHaveCount(0);
+    await page.reload();
+    await expect(heading(page, ui["onboarding.step.6"])).toBeVisible();
+    await expect(plan.start(page)).toBeVisible();
+    await expect(plan.thinking(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/onboarding$/);
+  });
+
+  test("remove asks first; Behold keeps; Ta bort writes the Workout; the last Exercise has no Fjern", async ({ page }) => {
+    await toStep(page, 6);
+    await plan.velg(page, "Push/Pull/Bein").click();
+    await expect(plan.start(page)).toBeVisible();
+    const before = (await workoutRows(page))[0];
+    expect(before.exercises).toHaveLength(5);
+
+    await plan.remove(page, "Benkpress", "Push").click();
+    const dialog = page.getByRole("dialog", { name: "Ta bort Benkpress?" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: ui["onboarding.plan.remove.keep"], exact: true }).click();
+    await expect(dialog).toBeHidden();
+    expect((await workoutRows(page))[0].exercises).toHaveLength(5);
+
+    await plan.remove(page, "Benkpress", "Push").click();
+    await page.getByRole("dialog", { name: "Ta bort Benkpress?" }).getByRole("button", { name: ui["onboarding.plan.remove.confirm"], exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Benkpress er tatt bort fra Push.");
+    await expect.poll(async () => (await workoutRows(page))[0].exercises.length).toBe(4);
+    expect((await workoutRows(page))[0].exercises.map((e: { exerciseId: string }) => e.exerciseId)).not.toContain("exercise.bench-press-barbell");
+
+    // Down to one Exercise: no Fjern on it.
+    for (const exercise of ["Skulderpress", "Skråpress med manualer", "Sideløft"]) {
+      await plan.remove(page, exercise, "Push").click();
+      await page.getByRole("dialog").getByRole("button", { name: ui["onboarding.plan.remove.confirm"], exact: true }).click();
+      await expect(plan.remove(page, exercise, "Push")).toHaveCount(0);
+    }
+    await expect.poll(async () => (await workoutRows(page))[0].exercises.length).toBe(1);
+    await expect(page.getByRole("button", { name: /^Fjern .* fra Push$/ })).toHaveCount(0);
+  });
+
+  test("Legg til lists eligible Exercises not already in the Workout; adding writes 3 planned Sets", async ({ page }) => {
+    await toStep(page, 6);
+    await plan.velg(page, "Push/Pull/Bein").click();
+    await expect(plan.start(page)).toBeVisible();
+    await plan.add(page, "Push").click();
+    const group = page.getByRole("group", { name: "Legg til i Push" });
+    await expect(group.getByRole("button", { name: "Legg til Benkpress", exact: true })).toHaveCount(0);
+    await group.getByRole("button", { name: "Legg til Kabelflyes", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Kabelflyes er lagt til i Push.");
+    await expect(group).toHaveCount(0);
+    await expect(plan.add(page, "Push")).toBeFocused();
+    await expect.poll(async () => (await workoutRows(page))[0].exercises.length).toBe(6);
+    expect((await workoutRows(page))[0].exercises.at(-1)).toEqual({ exerciseId: "exercise.fly-cable", plannedSets: 3 });
+    const outbox = await rows(page, "outbox");
+    expect(outbox.filter((e) => e.type === "Workout").length).toBeGreaterThanOrEqual(4);
+  });
+
+  test("only dumbbells ticked: every Exercise on the cards' Workouts is on the Manualstativ", async ({ page }) => {
+    await toStep(page, 4);
+    await page.getByRole("button", { name: "Manualstativ", exact: true }).click();
+    await next(page).click();
+    await answerReality(page);
+    await next(page).click();
+    await next(page).click();
+    await expect(plan.velg(page, "Push/Pull/Bein")).toBeVisible();
+    await plan.velg(page, "Push/Pull/Bein").click();
+    await expect(plan.start(page)).toBeVisible();
+    for (const w of await workoutRows(page)) {
+      expect(w.exercises.length).toBeGreaterThan(0);
+      for (const e of w.exercises) expect(e.exerciseId).toMatch(/dumbbell$/);
+    }
+  });
+
+  test("START ØKT starts a Session on Workout 1, opens the Gym Room and onboarding never shows again", async ({ page }) => {
+    await toStep(page, 6);
+    await plan.velg(page, "Helkropp A/B").click();
+    await plan.start(page).click();
+    await expect(page).toHaveURL(/\/rom$/);
+    const started = (await rows(page, "events")).filter((e) => e.type === "SessionStarted");
+    expect(started).toHaveLength(1);
+    const first = (await workoutRows(page))[0];
+    expect(started[0].data.workoutId).toBe(first.id);
+    await page.goto("/onboarding");
+    await expect(page).not.toHaveURL(/\/onboarding$/);
+    await page.reload();
+    await expect(page).not.toHaveURL(/\/onboarding$/);
+  });
+
+  test("Til Hjem completes onboarding and shows Hjem with the next Workout", async ({ page }) => {
+    await toStep(page, 6);
+    await plan.velg(page, "Helkropp A/B").click();
+    await plan.home(page).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText(ui["hjem.next"].replace("{workout}", "Helkropp A"), { exact: true })).toBeVisible();
+    expect((await rows(page, "events")).filter((e) => e.type === "SessionStarted")).toHaveLength(0);
+  });
+
+  test("passes axe with 44 px controls at 320 px on thinking, cards and the edit view; no sideways scroll at 200 % text", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await toStep(page, 6);
+    await expect(plan.thinking(page)).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await expect(plan.velg(page, "Push/Pull/Bein")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await plan.velg(page, "Push/Pull/Bein").click();
+    await expect(plan.start(page)).toBeVisible();
+    await plan.add(page, "Push").click();
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     await page.evaluate(() => {

@@ -1,6 +1,5 @@
 // The `test` every spec but `onboarding.spec.ts` uses. A fresh install now starts in
-// onboarding (Story 2.1), so `page.goto` of an app route clicks through it (the interim
-// placeholder steps seed the temporary plan "Helkropp A/B" at the end), then the spec starts
+// onboarding (Story 2.1), so `page.goto` of an app route clicks through it (Step 6 picks the plan "Helkropp A/B"), then the spec starts
 // from Hjem as before. A device that is already onboarded is left alone.
 import { expect, test as base, type Page } from "@playwright/test";
 import ui from "../../content/ui.nb.json" with { type: "json" };
@@ -51,6 +50,12 @@ export async function answerReality(page: Page, yes: readonly string[] = []) {
   }
 }
 
+/** Step 6 the way the specs need it: Velg "Helkropp A/B" (the plan the other specs know), then "Til Hjem". */
+export async function pickHelkroppAndGoHome(page: Page) {
+  await page.getByRole("button", { name: "Velg Helkropp A/B", exact: true }).click();
+  await page.getByRole("button", { name: ui["onboarding.plan.home"], exact: true }).click();
+}
+
 /** Leaves onboarding the way a User does: an email, then NESTE through every step. */
 export async function finishOnboarding(page: Page) {
   await expect(page).toHaveURL(/\/onboarding$/);
@@ -67,6 +72,10 @@ export async function finishOnboarding(page: Page) {
       // Answer all "Nei" (no conflict), NESTE shows the result, and the loop's NESTE moves on.
       await answerReality(page);
       await page.getByRole("button", { name: ui["onboarding.next"], exact: true }).click();
+    }
+    if (step === 6) {
+      await pickHelkroppAndGoHome(page);
+      break;
     }
     await page.getByRole("button", { name: ui["onboarding.next"], exact: true }).click();
   }

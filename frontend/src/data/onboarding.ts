@@ -7,7 +7,7 @@ import { BUDDY_LOOK_ID, saveBuddyLook } from "./buddy-look";
 import { db } from "./db";
 import { getDeviceSetting, setDeviceSetting } from "./device-settings";
 import { loadLatestGoal, saveEquipmentChange, saveGoalChange, saveWeeklyGoalChange } from "./goals";
-import { ensureSeedPlan } from "./plan";
+import { createSplit, loadPlan, type NewSplit, type Plan } from "./plan";
 import { updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
 /** The number of onboarding steps. */
@@ -31,6 +31,8 @@ export interface OnboardingState {
   reality: RealityAnswers;
   /** The latest `GoalChange`'s Weekly Goal (what Step 5 checks), or `null` when there is none. */
   weeklyGoal: number | null;
+  /** Step 6's chosen plan (the active Split with its Workouts), or `null` before Velg. */
+  plan: Plan | null;
   /** Done on this device: never shown again. */
   completed: boolean;
 }
@@ -38,11 +40,12 @@ export interface OnboardingState {
 const clampStep = (step: number) => Math.min(ONBOARDING_STEPS, Math.max(1, Math.trunc(step)));
 
 /**
- * Reads the onboarding state. A device whose `user-settings` already has an active Split
- * (an install from before onboarding existed) counts as completed.
+ * Reads the onboarding state. Completed means the `onboardingCompleted` flag, or an active
+ * Split on a device with no `onboardingStep` (an install from before onboarding existed). A
+ * chosen Split with a stored step is not completed: Step 6 resumes on its edit view.
  */
 export async function loadOnboarding(): Promise<OnboardingState> {
-  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook, goalsDraft, equipmentDraft, realityDraft, latestGoal] = await Promise.all([
+  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook, goalsDraft, equipmentDraft, realityDraft, latestGoal, plan] = await Promise.all([
     getDeviceSetting("onboardingStep"),
     getDeviceSetting("pendingEmail"),
     getDeviceSetting("onboardingCompleted"),
@@ -54,6 +57,7 @@ export async function loadOnboarding(): Promise<OnboardingState> {
     getDeviceSetting("equipmentDraft"),
     getDeviceSetting("realityDraft"),
     loadLatestGoal(),
+    loadPlan(),
   ]);
   return {
     step: clampStep(step ?? 1),
@@ -64,7 +68,8 @@ export async function loadOnboarding(): Promise<OnboardingState> {
     equipment: normalizeEquipment(equipmentDraft ?? latestGoal?.equipment, content.equipment.map((e) => e.id)),
     reality: normalizeReality(realityDraft),
     weeklyGoal: latestGoal?.weeklyGoal ?? null,
-    completed: completedFlag === true || Boolean(settings?.activeSplitId),
+    plan,
+    completed: completedFlag === true || (Boolean(settings?.activeSplitId) && step === null),
   };
 }
 
@@ -149,12 +154,18 @@ export async function saveGoalsStep(answers: GoalAnswers): Promise<void> {
 }
 
 /**
- * Interim end of onboarding (until Story 2.6 writes the chosen Split): seeds the temporary
- * plan, then marks onboarding completed. A failed seed stores nothing and the flag stays unset.
+ * Step 6's Velg: writes the chosen Split, its Workouts, `SplitChosen` and `activeSplitId` in
+ * one transaction (see `createSplit`). A failure writes nothing and the next tap retries.
  */
-export async function completeOnboardingInterim(): Promise<void> {
-  await ensureSeedPlan();
+export async function chooseSplit(split: NewSplit): Promise<void> {
+  await createSplit(split);
+}
+
+/** Marks onboarding completed on this device: never shown again. */
+export async function completeOnboarding(): Promise<void> {
   await setDeviceSetting("onboardingCompleted", true);
+  // The next view mounts from the last known state: it must already say "completed".
+  if (lastKnown) lastKnown = { ...lastKnown, completed: true };
 }
 
 /** Keeps Step 4's ticks as a draft on this device (resume after a reload). Not in the outbox. */

@@ -55,3 +55,13 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-2-meet-buddy-and-make-him-mine.md`
   summary: Visual pass of the new Buddy overlay art (hair, eyes, moustache, glasses, socks) at 6× and 3× in a browser.
   evidence: Art was checked only by bounds/alignment tests and ASCII dumps; rendering quality is unverified (low–medium, unverified).
+
+- source_spec: `.docs/implementation-artifacts/spec-2-6-pick-a-split-and-start-my-first-workout.md`
+  summary: Muscle groups are coarse (armer covers biceps and triceps, bein covers squat and hinge), so Equipment swaps can pick a different movement.
+  evidence: Under a dumbbell-only filter Triceps pushdown swaps to Bicepscurl; fine for placeholders, revisit with the full library in Story 3.5.
+- source_spec: `.docs/implementation-artifacts/spec-2-6-pick-a-split-and-start-my-first-workout.md`
+  summary: "Legg til" in the onboarding plan editor is a flat unsorted list with a duplicated group label.
+  evidence: About 30 buttons in content order; group both aria-labelled and visibly labelled. Group and sort with the full library in Story 3.5.
+- source_spec: `.docs/implementation-artifacts/spec-2-6-pick-a-split-and-start-my-first-workout.md`
+  summary: No template has more than 3 Workouts a week, so Weekly Goals of 4–7 are under-served.
+  evidence: Selector ranks by distance but content only has 2- and 3-Workout templates; add a 4+ template later.

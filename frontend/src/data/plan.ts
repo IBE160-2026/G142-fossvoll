@@ -1,22 +1,27 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { v7 as uuidv7 } from "uuid";
 import { content, SEED_SPLIT_ID } from "@/content";
-import { db, type Split, type UserSettings, type Workout } from "./db";
+import { db, type Split, type UserSettings, type Workout, type WorkoutExercise } from "./db";
 import { appendEvent } from "./events";
-import { writeEditable } from "./records";
+import { recordData, writeEditable } from "./records";
 import { updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
-/**
- * Seeds the temporary plan "Helkropp A/B" on first start, in one `rw` transaction: the
- * Split, its Workouts, the `SplitChosen` event and `user-settings.activeSplitId`, each with
- * its outbox entry. All or nothing. Runs only while `activeSplitId` is unset (checked
- * inside the transaction, so two tabs starting together seed once). Resolves to the
- * active Split's id.
- */
-export async function ensureSeedPlan(): Promise<string> {
-  const template = content.splits.find((s) => s.id === SEED_SPLIT_ID);
-  if (!template) throw new Error(`Seed split ${SEED_SPLIT_ID} is missing from content`);
+/** What `createSplit` writes: the content template id and its Workouts (adapted or not). */
+export interface NewSplit {
+  templateId: string;
+  workouts: { templateId: string; exercises: WorkoutExercise[] }[];
+}
 
+/**
+ * Writes a chosen Split in one `rw` transaction: the Split, its Workouts (in order), the
+ * `SplitChosen` event and `user-settings.activeSplitId`, each with its outbox entry. All or
+ * nothing. Runs only while `activeSplitId` is unset (checked inside the transaction, so a
+ * double tap or two tabs write once). Resolves to the active Split's id.
+ */
+export async function createSplit(split: NewSplit): Promise<string> {
+  if (split.workouts.length === 0 || split.workouts.some((w) => w.exercises.length === 0)) {
+    throw new Error("A Split needs Workouts with at least one Exercise each");
+  }
   return db.transaction(
     "rw",
     [db.userSettings, db.splits, db.workouts, db.events, db.outbox, db.deviceSettings],
@@ -29,27 +34,64 @@ export async function ensureSeedPlan(): Promise<string> {
         table: db.splits,
         type: "Split",
         id: splitId,
-        build: () => ({ templateId: template.id }),
+        build: () => ({ templateId: split.templateId }),
       });
-      for (const [position, workout] of template.workouts.entries()) {
+      for (const [position, workout] of split.workouts.entries()) {
         await writeEditable<Workout>({
           table: db.workouts,
           type: "Workout",
           id: uuidv7(),
           build: () => ({
             splitId,
-            templateId: workout.id,
+            templateId: workout.templateId,
             position,
             exercises: workout.exercises.map(({ exerciseId, plannedSets }) => ({ exerciseId, plannedSets })),
           }),
         });
       }
       // The event after the records it references, so the outbox never points ahead.
-      await appendEvent("SplitChosen", { splitId, templateId: template.id });
+      await appendEvent("SplitChosen", { splitId, templateId: split.templateId });
       await updateUserSettings({ activeSplitId: splitId });
       return splitId;
     },
   );
+}
+
+/** Seeds the Story 1.4 plan "Helkropp A/B" unchanged (used by data tests; onboarding no longer seeds). */
+export async function ensureSeedPlan(): Promise<string> {
+  const template = content.splits.find((s) => s.id === SEED_SPLIT_ID);
+  if (!template) throw new Error(`Seed split ${SEED_SPLIT_ID} is missing from content`);
+  return createSplit({
+    templateId: template.id,
+    workouts: template.workouts.map((w) => ({ templateId: w.id, exercises: w.exercises })),
+  });
+}
+
+/**
+ * Edits a Workout's Exercises: `update` gets the current list (read inside the write
+ * transaction, so edits never overwrite each other) and returns the next one. A Workout
+ * record write (last-write-wins, with its outbox entry). Throws, writing nothing, when the
+ * Workout is missing or gone, or the result would be empty. An unchanged list writes nothing.
+ */
+export async function updateWorkoutExercises(
+  workoutId: string,
+  update: (current: readonly WorkoutExercise[]) => WorkoutExercise[],
+): Promise<void> {
+  await writeEditable<Workout>({
+    table: db.workouts,
+    type: "Workout",
+    id: workoutId,
+    build: (prev) => {
+      if (!prev || prev.deletedAt !== null) throw new Error(`Workout ${workoutId} does not exist`);
+      const next = update(prev.exercises).map(({ exerciseId, plannedSets }) => ({ exerciseId, plannedSets }));
+      if (next.length === 0) throw new Error("A Workout needs at least one Exercise");
+      const same =
+        next.length === prev.exercises.length &&
+        next.every((e, i) => e.exerciseId === prev.exercises[i].exerciseId && e.plannedSets === prev.exercises[i].plannedSets);
+      if (same) return undefined;
+      return { ...recordData(prev), exercises: next };
+    },
+  });
 }
 
 /** The active plan: settings, the active Split and its live Workouts in position order. */
