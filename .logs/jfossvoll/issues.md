@@ -88,3 +88,5 @@
 - [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — 6×-forhåndsvisning i steg 2 er ikke sticky på korte telefoner
 - [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — `rom.spec.ts` click-to-walk feilet én gang; bekreft om den er flaky på baseline
 - [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — ingen e2e for avslutningsskjermen med eget Buddy-utseende
+- [ ] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — visuell sjekk av 7-dagers-stripen i nettleser gjenstår
+- [ ] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — story 2.4 må lese/skrive `equipment` på `GoalChange`
