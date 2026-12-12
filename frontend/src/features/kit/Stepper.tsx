@@ -32,6 +32,8 @@ interface StepperProps {
   invalid?: boolean;
   invalidText: string;
   inputRef?: Ref<HTMLInputElement>;
+  /** An empty (unanswered) value moves to `min` on the first − or +, instead of one step from it. */
+  startAtMin?: boolean;
   /** The value field lost focus (e.g. to show an invalid state only then). */
   onBlur?: () => void;
   className?: string;
@@ -57,6 +59,7 @@ export function Stepper({
   invalid = false,
   invalidText,
   inputRef,
+  startAtMin = false,
   onBlur,
   className,
 }: StepperProps) {
@@ -83,7 +86,10 @@ export function Stepper({
   useEffect(() => () => stopTimers(), []);
 
   const stepBy = (delta: number) => {
-    const next = formatDecimal(stepValue(parseDecimal(current.current), delta, min, max));
+    const from = parseDecimal(current.current);
+    const next = formatDecimal(
+      startAtMin && !Number.isFinite(from) ? min : stepValue(from, delta, min, max),
+    );
     current.current = next;
     change.current(next);
   };

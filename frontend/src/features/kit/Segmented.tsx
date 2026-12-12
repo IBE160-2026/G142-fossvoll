@@ -17,6 +17,8 @@ interface SegmentedProps<T extends string> {
   /** The selected option; none until the User picks one. */
   value: T | undefined;
   onChange: (value: T) => void;
+  /** The question is already shown by a `legend` around the group: keep it as the accessible name only. */
+  labelHidden?: boolean;
   className?: string;
 }
 
@@ -26,7 +28,7 @@ interface SegmentedProps<T extends string> {
  * stop (the selected option, or the first); the arrow keys move and select, wrapping round;
  * Home and End go to the ends. Each option is at least 44 px tall.
  */
-export function Segmented<T extends string>({ label, options, value, onChange, className }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, options, value, onChange, labelHidden = false, className }: SegmentedProps<T>) {
   const labelId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = options.findIndex((o) => o.id === value);
@@ -53,7 +55,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
 
   return (
     <div className={cx("segmented", className)}>
-      <p id={labelId} className="type-body mb-2">
+      <p id={labelId} className={labelHidden ? "sr-only" : "type-body mb-2"}>
         {label}
       </p>
       <div role="radiogroup" aria-labelledby={labelId} className="segmented-group px-box px-outline m-1 grid grid-flow-col auto-cols-fr">
