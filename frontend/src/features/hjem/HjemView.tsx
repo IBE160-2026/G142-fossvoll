@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
 import { usePlan } from "@/data/plan";
+import { useUserName } from "@/data/user-settings";
 import { closeStaleZeroSetSession, startOrResumeSession, useSessionEvents, useStaleSessions } from "@/data/session";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
@@ -21,8 +22,6 @@ import { workoutName } from "@/rules/workout-name";
 import { clearZeroSetNotice, peekZeroSetNotice, requestFinishOnArrival } from "./notices";
 import { RoomScene } from "./RoomScene";
 
-const ZERO_SET_LINE = buddyLine(content.buddyLines, "zero-set") ?? "";
-const GREETING = buddyLine(content.buddyLines, "greeting-happy") ?? "";
 
 /**
  * Hjem in Epic 1: the room scene with idle Buddy, one Speech box (the Home Screen invite
@@ -32,6 +31,10 @@ const GREETING = buddyLine(content.buddyLines, "greeting-happy") ?? "";
 export function HjemView() {
   const router = useRouter();
   const plan = usePlan();
+  // Buddy's lines carry the User's name when there is one, else their no-name variant.
+  const name = useUserName();
+  const zeroSetLine = buddyLine(content.buddyLines, "zero-set", name) ?? "";
+  const greeting = buddyLine(content.buddyLines, "greeting-happy", name) ?? "";
   const sessionEvents = useSessionEvents();
   const invite = useHomeScreenInvite();
   const captionId = useId();
@@ -45,11 +48,13 @@ export function HjemView() {
   // The newest stale Session with Sets asks (one dialog at a time); one without closes silently.
   const asking = stale?.find((s) => s.liveSetCount > 0 && s.id !== dismissed);
 
+  const zeroSetAnnounced = useRef(false);
   useEffect(() => {
-    if (!zeroSet) return;
-    announce(ZERO_SET_LINE);
+    if (!zeroSet || zeroSetAnnounced.current) return;
+    zeroSetAnnounced.current = true;
+    announce(zeroSetLine);
     clearZeroSetNotice();
-  }, [zeroSet, announce]);
+  }, [zeroSet, announce, zeroSetLine]);
 
   useEffect(() => {
     for (const s of stale ?? []) {
@@ -71,12 +76,12 @@ export function HjemView() {
   let speech = "";
   let speechActions = null;
   if (zeroSet) {
-    speech = ZERO_SET_LINE;
+    speech = zeroSetLine;
   } else if (invite.state === "show") {
     speech = ui["install.invite"];
     speechActions = <ButtonSecondary onClick={() => void invite.dismiss()}>{ui["install.ok"]}</ButtonSecondary>;
   } else if (invite.state === "hidden" && plan) {
-    speech = GREETING;
+    speech = greeting;
   }
 
   // START ØKT: start a Session on the next Workout (or reopen the open one), then the room.

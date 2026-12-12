@@ -123,18 +123,19 @@ test.describe("seeded plan", () => {
     const outbox = stores.outbox.map((e) => [e.type, e.id]);
     expect(outbox).toEqual([
       ["UserSettings", "user-settings"],
+      ["BuddyLook", "buddy-look"],
       ["Split", split.id],
       ["Workout", workouts[0].id],
       ["Workout", workouts[1].id],
       ["SplitChosen", event.id],
       ["UserSettings", "user-settings"],
     ]);
-    expect(stores.outbox[4]).toMatchObject({ updatedAt: event.occurredAt, deletedAt: null });
+    expect(stores.outbox[5]).toMatchObject({ updatedAt: event.occurredAt, deletedAt: null });
 
     // A later start writes nothing.
     await page.reload();
     await waitForAppStart(page);
-    expect((await readStores(page)).outbox).toHaveLength(6);
+    expect((await readStores(page)).outbox).toHaveLength(7);
   });
 });
 

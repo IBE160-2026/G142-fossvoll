@@ -1,8 +1,10 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import { DEFAULT_LOOK, normalizeLook, type BuddyLookData } from "@/rules/buddy-look";
+import { BUDDY_LOOK_ID, saveBuddyLook } from "./buddy-look";
 import { db } from "./db";
 import { getDeviceSetting, setDeviceSetting } from "./device-settings";
 import { ensureSeedPlan } from "./plan";
-import { USER_SETTINGS_ID } from "./user-settings";
+import { updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
 /** The number of onboarding steps. */
 export const ONBOARDING_STEPS = 6;
@@ -13,6 +15,10 @@ export interface OnboardingState {
   step: number;
   /** The pending account's email from Step 1; empty until given. */
   email: string;
+  /** Step 2's look: the draft, else the saved look, else the default. */
+  look: BuddyLookData;
+  /** Step 2's name text: the draft, else the saved name, else empty. */
+  name: string;
   /** Done on this device: never shown again. */
   completed: boolean;
 }
@@ -24,15 +30,20 @@ const clampStep = (step: number) => Math.min(ONBOARDING_STEPS, Math.max(1, Math.
  * (an install from before onboarding existed) counts as completed.
  */
 export async function loadOnboarding(): Promise<OnboardingState> {
-  const [step, email, completedFlag, settings] = await Promise.all([
+  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook] = await Promise.all([
     getDeviceSetting("onboardingStep"),
     getDeviceSetting("pendingEmail"),
     getDeviceSetting("onboardingCompleted"),
     db.userSettings.get(USER_SETTINGS_ID),
+    getDeviceSetting("buddyLookDraft"),
+    getDeviceSetting("nameDraft"),
+    db.buddyLook.get(BUDDY_LOOK_ID),
   ]);
   return {
     step: clampStep(step ?? 1),
     email: email ?? "",
+    look: lookDraft ? normalizeLook(lookDraft) : savedLook ? normalizeLook(savedLook) : DEFAULT_LOOK,
+    name: nameDraft ?? settings?.name ?? "",
     completed: completedFlag === true || Boolean(settings?.activeSplitId),
   };
 }
@@ -72,6 +83,30 @@ export async function saveEmail(email: string): Promise<void> {
     await setDeviceSetting("pendingEmail", email);
     await setDeviceSetting("onboardingStep", 2);
   });
+}
+
+/** Keeps Step 2's look pick as a draft on this device (resume after a reload). Not in the outbox. */
+export async function saveLookDraft(look: BuddyLookData): Promise<void> {
+  await setDeviceSetting("buddyLookDraft", look);
+}
+
+/** Keeps Step 2's name text as a draft on this device. Not in the outbox. */
+export async function saveNameDraft(name: string): Promise<void> {
+  await setDeviceSetting("nameDraft", name);
+}
+
+/**
+ * Step 2's NESTE: writes the look as `BuddyLook` and the name to `UserSettings` (each with its
+ * outbox entry, in its own transaction; one that is already stored writes nothing), then moves
+ * to Step 3. The drafts are kept, so Back shows what was saved. If a write fails nothing moves
+ * on and the next tap retries.
+ */
+export async function saveBuddyStep(look: BuddyLookData, name: string): Promise<void> {
+  await saveBuddyLook(look);
+  const trimmed = name.trim();
+  const saved = (await db.userSettings.get(USER_SETTINGS_ID))?.name?.trim() ?? "";
+  if (trimmed !== saved) await updateUserSettings({ name: trimmed });
+  await goToStep(3);
 }
 
 /**

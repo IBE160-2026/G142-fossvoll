@@ -8,6 +8,7 @@ import { completeOnboardingInterim, goToStep, ONBOARDING_STEPS, useOnboarding } 
 import { documentTitle } from "@/app/document-title";
 import { HeaderBar } from "@/features/kit/HeaderBar";
 import { StepAccount } from "./StepAccount";
+import { StepBuddy } from "./StepBuddy";
 import { StepPlaceholder } from "./StepPlaceholder";
 import { useDocumentTitle } from "./use-document-title";
 
@@ -76,8 +77,10 @@ export function OnboardingView() {
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-(--spacing-card-gap) px-gutter-mobile py-6 tablet:px-gutter-wide">
         {state.step === 1 ? (
           <StepAccount key={1} initialEmail={state.email} />
+        ) : state.step === 2 ? (
+          <StepBuddy key={2} initialLook={state.look} initialName={state.name} />
         ) : (
-          <StepPlaceholder key={state.step} step={state.step} onNext={next} />
+          <StepPlaceholder key={state.step} onNext={next} />
         )}
       </main>
     </div>

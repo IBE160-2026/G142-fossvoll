@@ -175,6 +175,42 @@
     z-index: 1;
   }
 
+  /* ---------- Swatch ---------- */
+  .swatch {
+    position: relative;
+    min-width: var(--swatch-size);
+    min-height: var(--swatch-size);
+    background-color: var(--color-surface-card);
+    color: var(--color-ink);
+    --px-ol-color: var(--swatch-outline);
+  }
+  /* Selected: a second, thicker frame inside the outline (plus the ▶ cursor). */
+  .swatch[data-selected="true"] {
+    --px-inner: inset 0 0 0 calc(2 * var(--px)) var(--swatch-selected-frame);
+  }
+  .swatch-colors {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .swatch-band {
+    flex: 1 1 0;
+  }
+  .swatch-text {
+    position: relative;
+    min-width: calc(var(--swatch-size) - 2 * var(--px));
+  }
+  .swatch-cursor {
+    position: absolute;
+    top: var(--px);
+    left: var(--px);
+    display: flex;
+    background-color: var(--color-surface-card);
+    color: var(--swatch-selected-frame);
+    z-index: 1;
+  }
+
   /* ---------- Toast ---------- */
   .toast {
     background-color: var(--toast-background);

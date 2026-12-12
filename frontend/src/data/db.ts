@@ -1,4 +1,5 @@
 import { Dexie, type Table } from "dexie";
+import type { BuddyLookData } from "@/rules/buddy-look";
 import type { Energy, Feeling } from "@/rules/finish";
 import type { SessionFinish, SessionSnapshot } from "@/rules/session";
 
@@ -22,7 +23,7 @@ export interface EditableRecord {
 export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>;
 
 /** Editable record types that go into the outbox. */
-export type EditableType = "UserSettings" | "Split" | "Workout" | "Set";
+export type EditableType = "UserSettings" | "BuddyLook" | "Split" | "Workout" | "Set";
 
 /** Immutable event types. */
 export type EventType = "SplitChosen" | "SessionStarted" | "SessionFinished" | "SessionFeedback";
@@ -35,7 +36,12 @@ export interface UserSettings extends EditableRecord {
   timeZone: string;
   /** The Split the rotation runs on; unset until the plan is seeded (or chosen in Epic 2). */
   activeSplitId?: string;
+  /** What Buddy calls the User (onboarding Step 2); unset or empty means no name. */
+  name?: string;
 }
+
+/** Buddy's look: a singleton (`buddy-look`), last-write-wins. A device without a row shows the default look. */
+export interface BuddyLook extends EditableRecord, BuddyLookData {}
 
 /** A training plan: an ordered set of Workouts (`Workout.splitId`). */
 export interface Split extends EditableRecord {
@@ -137,6 +143,7 @@ export class RepRouteDb extends Dexie {
   /** Keyed by `[type+id]`: a Session's start and finish share its id. */
   events!: Table<EventRecord, [EventType, string]>;
   sets!: Table<SetRecord, string>;
+  buddyLook!: Table<BuddyLook, string>;
 
   constructor() {
     super("reproute");
@@ -167,6 +174,8 @@ export class RepRouteDb extends Dexie {
       });
     // v5 (Story 1.7): logged Sets. Additive; earlier tables carry over unchanged.
     this.version(5).stores({ sets: "id, sessionId, exerciseId" });
+    // v6 (Story 2.2): Buddy's look (singleton). Additive; earlier tables carry over unchanged.
+    this.version(6).stores({ buddyLook: "id" });
   }
 }
 

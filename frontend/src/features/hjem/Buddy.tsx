@@ -1,15 +1,21 @@
+"use client";
+
+import { useMemo } from "react";
 import type { CSSProperties } from "react";
+import { useBuddyLook } from "@/data/buddy-look";
 import { cx } from "@/features/kit/cx";
+import type { BuddyLookData } from "@/rules/buddy-look";
 import { ArtPaths } from "./art/ArtPaths";
-import { BUDDY_CHEER_0, BUDDY_CHEER_1 } from "./art/buddy-cheer";
-import { BUDDY_BLINK, BUDDY_HEIGHT, BUDDY_IDLE_0, BUDDY_IDLE_1, BUDDY_WIDTH } from "./art/buddy-idle";
-import { BUDDY_WALK_0, BUDDY_WALK_1 } from "./art/buddy-walk";
+import { composeBuddyFrames } from "./art/buddy-look-art";
+import { BUDDY_HEIGHT, BUDDY_WIDTH } from "./art/buddy-idle";
 
 /** Hjem draws art at 6× (`spacing.art-dashboard`). */
 export const HJEM_SCALE = 6;
 
 interface BuddyProps {
   label: string;
+  /** A look to draw instead of the saved one (the onboarding preview). */
+  look?: BuddyLookData;
   /** Art pixels per CSS pixel step: 6 on Hjem, 3 (or 2 on short screens) in the Gym Room. */
   scale?: number;
   /**
@@ -30,10 +36,12 @@ interface BuddyProps {
  * over a strip of three frames (open, breathe, blink). Walk: a 2-frame stepped cycle every
  * 0.5 s over a strip of two frames. Cheer: two frames, 0.5 s each (≤ 2 Hz). Under reduced
  * motion he stays still on the first frame. The glow draws a 1 art px golden outline round
- * him. One image, named by his Mood ("Buddy, glad").
+ * him. One image, named by his Mood ("Buddy, glad"). Drawn in the saved look (`BuddyLook`),
+ * the same everywhere, unless a `look` is passed.
  */
 export function Buddy({
   label,
+  look,
   scale = HJEM_SCALE,
   pose = "idle",
   glow = false,
@@ -41,12 +49,14 @@ export function Buddy({
   className,
   style,
 }: BuddyProps) {
+  const saved = useBuddyLook();
+  const art = useMemo(() => composeBuddyFrames(look ?? saved), [look, saved]);
   const frames =
     pose === "walk"
-      ? [BUDDY_WALK_0, BUDDY_WALK_1]
+      ? [art.walk0, art.walk1]
       : pose === "cheer"
-        ? [BUDDY_CHEER_0, BUDDY_CHEER_1]
-        : [BUDDY_IDLE_0, BUDDY_IDLE_1, BUDDY_BLINK];
+        ? [art.cheer0, art.cheer1]
+        : [art.idle0, art.idle1, art.blink];
   return (
     <div
       role="img"

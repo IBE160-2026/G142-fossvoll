@@ -51,3 +51,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-10-finish-at-the-garderobe-with-one-celebration.md`
   summary: Nothing tests the room's recovery when `finishSession` rejects, for example when the Session was finished in another tab just before the tap. If `setLeaving(false)` were removed from the catch in `RomScreen.finishWithSets`, the room would hang on a finished Session.
   evidence: Verification gap, low. Settle it with an e2e test that writes `SessionFinished` straight into IndexedDB while the room is open, then taps Back or "Avslutt og lagre", and asserts Hjem and exactly one `SessionFinished`.
+
+- source_spec: `.docs/implementation-artifacts/spec-2-2-meet-buddy-and-make-him-mine.md`
+  summary: Visual pass of the new Buddy overlay art (hair, eyes, moustache, glasses, socks) at 6× and 3× in a browser.
+  evidence: Art was checked only by bounds/alignment tests and ASCII dumps; rendering quality is unverified (low–medium, unverified).

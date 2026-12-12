@@ -53,3 +53,11 @@ export async function updateUserSettings(patch: Partial<RecordData<UserSettings>
 export function useUserSettings(): UserSettings | undefined {
   return useLiveQuery(() => db.userSettings.get(USER_SETTINGS_ID), []);
 }
+
+/**
+ * The name Buddy uses for the User, trimmed; `undefined` when there is none (or while it
+ * loads), so every Buddy line falls back to its no-name variant.
+ */
+export function useUserName(): string | undefined {
+  return useUserSettings()?.name?.trim() || undefined;
+}
