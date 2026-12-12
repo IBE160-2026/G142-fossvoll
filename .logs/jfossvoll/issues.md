@@ -100,3 +100,4 @@
 - [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — gjennomgang av placeholder-øvelser og Buddy-copy for steg 6
 - [ ] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — «Endre mål» i Plan er deaktivert og må kobles i Story 3.6 (tomtilstanden har ingen fungerende handling til da)
 - [ ] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — mangler e2e for START ØKT-trykk mens Hjem laster
+- [ ] 2026-12-12 [story-3-2-rediger-planen](969-2026-12-12-22-54-53-story-3-2-rediger-planen.md) — kjør full `npm run e2e` mot docker/produksjonsbygg (offline-spec feilet mot dev-server)
