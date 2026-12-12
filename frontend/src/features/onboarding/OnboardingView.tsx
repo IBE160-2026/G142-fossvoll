@@ -78,7 +78,9 @@ export function OnboardingView() {
             n: state.step,
             total: ONBOARDING_STEPS,
           })}
-          onBack={state.step > 1 ? () => void goToStep(state.step - 1) : undefined}
+          // Once a Split is chosen, Velg is final here: Back would only return to an editor that
+          // ignores any changed answers (Epic 3 edits the plan).
+          onBack={state.step > 1 && !(state.step === 6 && state.plan) ? () => void goToStep(state.step - 1) : undefined}
         />
       </header>
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-(--spacing-card-gap) px-gutter-mobile py-6 tablet:px-gutter-wide">

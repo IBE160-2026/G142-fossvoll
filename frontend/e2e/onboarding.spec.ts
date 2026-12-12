@@ -957,6 +957,8 @@ test.describe("Step 6 Velg plan", () => {
     await toStep(page, 6);
     await plan.velg(page, "Helkropp A/B").click();
     await expect(plan.start(page)).toBeVisible();
+    // Velg is final here: no Back out of the edit view.
+    await expect(page.getByRole("button", { name: ui["a11y.back"], exact: true })).toHaveCount(0);
     await page.reload();
     await expect(heading(page, ui["onboarding.step.6"])).toBeVisible();
     await expect(plan.start(page)).toBeVisible();
