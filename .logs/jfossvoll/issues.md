@@ -84,3 +84,7 @@
 - [ ] 2026-12-12 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — sjekk at Supabase-prosjektet er aktivt før eksaminator tester på iPhone
 - [x] 2026-12-12 [story-2-1](976-2026-12-12-12-20-24-story-2-1-onboarding-ramme-og-kontosteg.md) — PR for 2.1 må pushes/lages/merges; sprint-status `review` → `done` etter merge (løst 2026-12-12: PR #22 merget, 2.1 satt til done)
 - [ ] 2026-12-12 [story-2-1](976-2026-12-12-12-20-24-story-2-1-onboarding-ramme-og-kontosteg.md) — steg 2–6 er plassholdere; 2.2–2.6 erstatter dem og 2.6 fjerner midlertidig seed (`completeOnboardingInterim`)
+- [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — visuell sjekk av ny Buddy-kunst ved 6× og 3× i nettleser
+- [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — 6×-forhåndsvisning i steg 2 er ikke sticky på korte telefoner
+- [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — `rom.spec.ts` click-to-walk feilet én gang; bekreft om den er flaky på baseline
+- [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — ingen e2e for avslutningsskjermen med eget Buddy-utseende
