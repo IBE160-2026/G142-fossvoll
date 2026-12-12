@@ -82,5 +82,5 @@
 - [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — rett specene til som-bygget (1.8/1.8b, Styrespak i UX-DR38, rom-redesign dff2b04 i 1.5/1.6)
 - [ ] 2026-12-11 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — før Epic 6: løs SessionFinished.id = Session-id i arkitekturen
 - [ ] 2026-12-12 [epic-1-retrospektiv-reproute](977-2026-12-11-23-18-00-epic-1-retrospektiv-reproute.md) — sjekk at Supabase-prosjektet er aktivt før eksaminator tester på iPhone
-- [ ] 2026-12-12 [story-2-1](976-2026-12-12-12-20-24-story-2-1-onboarding-ramme-og-kontosteg.md) — PR for 2.1 må pushes/lages/merges; sprint-status `review` → `done` etter merge
+- [x] 2026-12-12 [story-2-1](976-2026-12-12-12-20-24-story-2-1-onboarding-ramme-og-kontosteg.md) — PR for 2.1 må pushes/lages/merges; sprint-status `review` → `done` etter merge (løst 2026-12-12: PR #22 merget, 2.1 satt til done)
 - [ ] 2026-12-12 [story-2-1](976-2026-12-12-12-20-24-story-2-1-onboarding-ramme-og-kontosteg.md) — steg 2–6 er plassholdere; 2.2–2.6 erstatter dem og 2.6 fjerner midlertidig seed (`completeOnboardingInterim`)
