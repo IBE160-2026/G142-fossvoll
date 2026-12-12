@@ -11,6 +11,8 @@ import {
   saveEmail,
   saveEquipmentDraft,
   saveEquipmentStep,
+  saveRealityDraft,
+  finishRealityStep,
   saveGoalsDraft,
   saveGoalsStep,
   saveLookDraft,
@@ -32,6 +34,8 @@ describe("onboarding state", () => {
       name: "",
       goals: EMPTY_ANSWERS,
       equipment: [],
+      reality: {},
+      weeklyGoal: null,
       completed: false,
     });
     expect(await db.splits.count()).toBe(0);
@@ -48,6 +52,8 @@ describe("onboarding state", () => {
       name: "",
       goals: EMPTY_ANSWERS,
       equipment: [],
+      reality: {},
+      weeklyGoal: null,
       completed: false,
     });
     expect(await listOutbox()).toHaveLength(before);
@@ -231,5 +237,48 @@ describe("Step 4 equipment", () => {
     expect(await db.events.count()).toBe(1);
     expect((await loadOnboarding()).step).toBe(4);
     expect(await db.deviceSettings.get("equipmentDraft")).toBeDefined();
+  });
+});
+
+describe("Step 5 reality check", () => {
+  const goals = { experience: "helt-ny", objective: "bygge-muskler", focus: ["bein"], weeklyGoal: 5 } as const;
+  const start = async () => {
+    await saveGoalsStep({ ...goals, focus: [...goals.focus] });
+    await goToStep(5);
+  };
+
+  it("keeps the answers as a normalized draft and reports the latest Weekly Goal", async () => {
+    await start();
+    await saveRealityDraft({ "travle-helger": true, barn: true, jobb: false });
+    const state = await loadOnboarding();
+    expect(state.reality).toEqual({ "travle-helger": true, barn: true, jobb: false });
+    expect(state.weeklyGoal).toBe(5);
+    expect(await db.outbox.count()).toBe(1);
+  });
+
+  it("accepting writes a lower GoalChange with an outbox entry and moves to Step 6, keeping the draft", async () => {
+    await start();
+    await saveRealityDraft({ "travle-helger": true, barn: true });
+    await finishRealityStep(4);
+    const state = await loadOnboarding();
+    expect(state.step).toBe(6);
+    expect(state.weeklyGoal).toBe(4);
+    expect(state.reality).toEqual({ "travle-helger": true, barn: true });
+    expect(await db.events.where("type").equals("GoalChange").count()).toBe(2);
+    expect(await listOutbox()).toHaveLength(2);
+  });
+
+  it("keeping writes nothing and moves to Step 6", async () => {
+    await start();
+    await finishRealityStep();
+    expect((await loadOnboarding()).step).toBe(6);
+    expect(await db.events.count()).toBe(1);
+  });
+
+  it("a failed write stays on the step and writes nothing", async () => {
+    await start();
+    await expect(finishRealityStep(0)).rejects.toThrow();
+    expect((await loadOnboarding()).step).toBe(5);
+    expect(await db.events.count()).toBe(1);
   });
 });

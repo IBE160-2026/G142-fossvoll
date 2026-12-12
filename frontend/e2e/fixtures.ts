@@ -43,6 +43,14 @@ export async function answerGoals(page: Page) {
   for (let n = 0; n < 3; n++) await more.click();
 }
 
+/** Answers Step 5 the way a User does: "Nei" to every question (the radios appear one by one). */
+export async function answerReality(page: Page, yes: readonly string[] = []) {
+  for (const id of ["jobb", "travle-helger", "barn", "skole"]) {
+    const answer = yes.includes(id) ? ui["onboarding.reality.yes"] : ui["onboarding.reality.no"];
+    await page.getByRole("group", { name: ui[`onboarding.reality.legend.${id}` as "onboarding.reality.legend.jobb"] }).getByRole("radio", { name: answer, exact: true }).click();
+  }
+}
+
 /** Leaves onboarding the way a User does: an email, then NESTE through every step. */
 export async function finishOnboarding(page: Page) {
   await expect(page).toHaveURL(/\/onboarding$/);
@@ -55,6 +63,11 @@ export async function finishOnboarding(page: Page) {
       }),
     ).toBeVisible();
     if (step === 3) await answerGoals(page);
+    if (step === 5) {
+      // Answer all "Nei" (no conflict), NESTE shows the result, and the loop's NESTE moves on.
+      await answerReality(page);
+      await page.getByRole("button", { name: ui["onboarding.next"], exact: true }).click();
+    }
     await page.getByRole("button", { name: ui["onboarding.next"], exact: true }).click();
   }
   await expect(page).not.toHaveURL(/\/onboarding$/);

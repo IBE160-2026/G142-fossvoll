@@ -2,10 +2,11 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { DEFAULT_LOOK, normalizeLook, type BuddyLookData } from "@/rules/buddy-look";
 import { content } from "@/content";
 import { answersOf, EMPTY_ANSWERS, firstMissing, normalizeAnswers, normalizeEquipment, type GoalAnswers } from "@/rules/goals";
+import { normalizeReality, type RealityAnswers } from "@/rules/reality-check";
 import { BUDDY_LOOK_ID, saveBuddyLook } from "./buddy-look";
 import { db } from "./db";
 import { getDeviceSetting, setDeviceSetting } from "./device-settings";
-import { loadLatestGoal, saveEquipmentChange, saveGoalChange } from "./goals";
+import { loadLatestGoal, saveEquipmentChange, saveGoalChange, saveWeeklyGoalChange } from "./goals";
 import { ensureSeedPlan } from "./plan";
 import { updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
@@ -26,6 +27,10 @@ export interface OnboardingState {
   goals: GoalAnswers;
   /** Step 4's ticked Equipment ids: the draft, else the latest `GoalChange`'s, else none (unknown ids dropped). */
   equipment: string[];
+  /** Step 5's answers: the draft, else none. */
+  reality: RealityAnswers;
+  /** The latest `GoalChange`'s Weekly Goal (what Step 5 checks), or `null` when there is none. */
+  weeklyGoal: number | null;
   /** Done on this device: never shown again. */
   completed: boolean;
 }
@@ -37,7 +42,7 @@ const clampStep = (step: number) => Math.min(ONBOARDING_STEPS, Math.max(1, Math.
  * (an install from before onboarding existed) counts as completed.
  */
 export async function loadOnboarding(): Promise<OnboardingState> {
-  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook, goalsDraft, equipmentDraft, latestGoal] = await Promise.all([
+  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook, goalsDraft, equipmentDraft, realityDraft, latestGoal] = await Promise.all([
     getDeviceSetting("onboardingStep"),
     getDeviceSetting("pendingEmail"),
     getDeviceSetting("onboardingCompleted"),
@@ -47,6 +52,7 @@ export async function loadOnboarding(): Promise<OnboardingState> {
     db.buddyLook.get(BUDDY_LOOK_ID),
     getDeviceSetting("goalsDraft"),
     getDeviceSetting("equipmentDraft"),
+    getDeviceSetting("realityDraft"),
     loadLatestGoal(),
   ]);
   return {
@@ -56,6 +62,8 @@ export async function loadOnboarding(): Promise<OnboardingState> {
     name: nameDraft ?? settings?.name ?? "",
     goals: goalsDraft ? normalizeAnswers(goalsDraft) : latestGoal ? answersOf(latestGoal) : EMPTY_ANSWERS,
     equipment: normalizeEquipment(equipmentDraft ?? latestGoal?.equipment, content.equipment.map((e) => e.id)),
+    reality: normalizeReality(realityDraft),
+    weeklyGoal: latestGoal?.weeklyGoal ?? null,
     completed: completedFlag === true || Boolean(settings?.activeSplitId),
   };
 }
@@ -164,5 +172,22 @@ export async function saveEquipmentStep(ids: readonly string[]): Promise<void> {
     await saveEquipmentChange(ids);
     await db.deviceSettings.delete("equipmentDraft");
     await goToStep(5);
+  });
+}
+
+/** Keeps Step 5's answers as a draft on this device (resume after a reload or Back). Not in the outbox. */
+export async function saveRealityDraft(answers: RealityAnswers): Promise<void> {
+  await setDeviceSetting("realityDraft", normalizeReality(answers));
+}
+
+/**
+ * Step 5's way out: with `acceptedMax` appends a `GoalChange` with that lower Weekly Goal (see
+ * `saveWeeklyGoalChange`); without it writes nothing. Then moves to Step 6, in one transaction,
+ * so a failure writes nothing and the next tap retries. The draft is kept for Back.
+ */
+export async function finishRealityStep(acceptedMax?: number): Promise<void> {
+  await db.transaction("rw", db.events, db.outbox, db.deviceSettings, async () => {
+    if (acceptedMax !== undefined) await saveWeeklyGoalChange(acceptedMax);
+    await goToStep(6);
   });
 }

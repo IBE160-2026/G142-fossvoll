@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { db } from "./db";
-import { loadLatestGoal, saveEquipmentChange, saveGoalChange } from "./goals";
+import { loadLatestGoal, saveEquipmentChange, saveGoalChange, saveWeeklyGoalChange } from "./goals";
 import { appendEvent } from "./events";
 import { listOutbox } from "./outbox";
 import { withEmptyDb } from "./test-db";
@@ -111,5 +111,39 @@ describe("saveEquipmentChange", () => {
     expect(await saveEquipmentChange([], at, "Europe/Oslo")).toBe(true);
     expect(await loadLatestGoal()).not.toHaveProperty("equipment");
     expect(await db.events.count()).toBe(2);
+  });
+});
+
+describe("saveWeeklyGoalChange", () => {
+  const at = new Date("2026-12-12T10:00:00Z");
+
+  it("copies the latest goal incl. equipment with the lower Weekly Goal, plus an outbox entry", async () => {
+    await saveGoalChange({ ...answers, focus: ["bein"], weeklyGoal: 5 }, at, "Europe/Oslo");
+    await saveEquipmentChange(["equipment.squat-rack"], at, "Europe/Oslo");
+    const before = await db.events.count();
+    expect(await saveWeeklyGoalChange(4, new Date("2026-12-14T10:00:00Z"), "Europe/Oslo")).toBe(true);
+    expect(await db.events.count()).toBe(before + 1);
+    expect(await loadLatestGoal()).toEqual({
+      experience: "helt-ny",
+      objective: "bygge-muskler",
+      focus: ["bein"],
+      weeklyGoal: 4,
+      equipment: ["equipment.squat-rack"],
+      effectiveFromWeek: "2026-W51",
+    });
+    expect((await listOutbox()).filter((o) => o.type === "GoalChange")).toHaveLength(before + 1);
+  });
+
+  it("writes nothing when the Weekly Goal is the same", async () => {
+    await saveGoalChange({ ...answers, focus: ["bein"] }, at, "Europe/Oslo");
+    expect(await saveWeeklyGoalChange(3, at, "Europe/Oslo")).toBe(false);
+    expect(await db.events.count()).toBe(1);
+  });
+
+  it("throws with no goal or an invalid number, writing nothing", async () => {
+    await expect(saveWeeklyGoalChange(4, at, "Europe/Oslo")).rejects.toThrow();
+    await saveGoalChange({ ...answers, focus: ["bein"] }, at, "Europe/Oslo");
+    await expect(saveWeeklyGoalChange(0, at, "Europe/Oslo")).rejects.toThrow();
+    expect(await db.events.count()).toBe(1);
   });
 });

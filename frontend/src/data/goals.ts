@@ -1,7 +1,7 @@
 import { localDate } from "@/rules/local-date";
 import { isoWeek } from "@/rules/iso-week";
 import { content } from "@/content";
-import { firstMissing, normalizeEquipment, type GoalAnswers, type GoalData } from "@/rules/goals";
+import { firstMissing, normalizeEquipment, validWeeklyGoal, type GoalAnswers, type GoalData } from "@/rules/goals";
 import { appendEvent, listEvents } from "./events";
 import { deviceTimeZone } from "./user-settings";
 
@@ -67,6 +67,32 @@ export async function saveEquipmentChange(
     ...rest,
     focus: [...previous.focus],
     ...(wanted.length > 0 ? { equipment: wanted } : {}),
+    effectiveFromWeek: isoWeek(localDate(now, timeZone)),
+  };
+  await appendEvent("GoalChange", data, now.toISOString());
+  return true;
+}
+
+/**
+ * Reality Check: appends a `GoalChange` copying the latest goal (Equipment included) with a
+ * lower Weekly Goal, effective from the current ISO Week (event + outbox entry in one
+ * transaction; joins a caller's transaction). Writes nothing when the Weekly Goal is already
+ * that. With no goal yet, or an invalid number, it throws. Returns whether an event was appended.
+ */
+export async function saveWeeklyGoalChange(
+  weeklyGoal: number,
+  now: Date = new Date(),
+  timeZone: string = deviceTimeZone(),
+): Promise<boolean> {
+  if (!validWeeklyGoal(weeklyGoal)) throw new Error("The Weekly Goal is not valid");
+  const previous = await loadLatestGoal();
+  if (!previous) throw new Error("There is no goal to change");
+  if (previous.weeklyGoal === weeklyGoal) return false;
+  const data: GoalData = {
+    ...previous,
+    focus: [...previous.focus],
+    ...(previous.equipment ? { equipment: [...previous.equipment] } : {}),
+    weeklyGoal,
     effectiveFromWeek: isoWeek(localDate(now, timeZone)),
   };
   await appendEvent("GoalChange", data, now.toISOString());
