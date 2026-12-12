@@ -95,3 +95,6 @@
 - [x] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — full Playwright-suite mot ombygd Docker-stack gjenstår (løst 2026-12-12, CI grønn på main)
 - [x] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — visuell sjekk av steg 5 i nettleser/på telefon gjenstår (løst 2026-12-12)
 - [ ] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — copy-gjennomgang av konfliktlinjens innledning
+- [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — Step 3/4-reload-e2e er av og til flaky under full parallell kjøring
+- [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — visuell sjekk av steg 6 på telefon gjenstår
+- [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — gjennomgang av placeholder-øvelser og Buddy-copy for steg 6
