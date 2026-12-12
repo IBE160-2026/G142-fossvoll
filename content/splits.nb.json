@@ -8,24 +8,214 @@
           "id": "workout.full-body-a",
           "name": "Helkropp A",
           "exercises": [
-            { "exerciseId": "exercise.bench-press-barbell", "plannedSets": 3 },
-            { "exerciseId": "exercise.squat-barbell", "plannedSets": 3 },
-            { "exerciseId": "exercise.shoulder-press-barbell", "plannedSets": 3 },
-            { "exerciseId": "exercise.biceps-curl-dumbbell", "plannedSets": 3 },
-            { "exerciseId": "exercise.lat-pulldown-machine", "plannedSets": 3 },
-            { "exerciseId": "exercise.triceps-pushdown-cable", "plannedSets": 3 }
+            {
+              "exerciseId": "exercise.bench-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.squat-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.shoulder-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.biceps-curl-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.lat-pulldown-machine",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.triceps-pushdown-cable",
+              "plannedSets": 3
+            }
           ]
         },
         {
           "id": "workout.full-body-b",
           "name": "Helkropp B",
           "exercises": [
-            { "exerciseId": "exercise.squat-barbell", "plannedSets": 3 },
-            { "exerciseId": "exercise.lat-pulldown-machine", "plannedSets": 3 },
-            { "exerciseId": "exercise.bench-press-barbell", "plannedSets": 3 },
-            { "exerciseId": "exercise.triceps-pushdown-cable", "plannedSets": 3 },
-            { "exerciseId": "exercise.shoulder-press-barbell", "plannedSets": 3 },
-            { "exerciseId": "exercise.biceps-curl-dumbbell", "plannedSets": 3 }
+            {
+              "exerciseId": "exercise.squat-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.lat-pulldown-machine",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.bench-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.triceps-pushdown-cable",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.shoulder-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.biceps-curl-dumbbell",
+              "plannedSets": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split.upper-lower",
+      "name": "Overkropp/Underkropp",
+      "workouts": [
+        {
+          "id": "workout.upper-body",
+          "name": "Overkropp",
+          "exercises": [
+            {
+              "exerciseId": "exercise.bench-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.lat-pulldown-machine",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.shoulder-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.row-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.biceps-curl-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.triceps-pushdown-cable",
+              "plannedSets": 3
+            }
+          ]
+        },
+        {
+          "id": "workout.lower-body",
+          "name": "Underkropp",
+          "exercises": [
+            {
+              "exerciseId": "exercise.squat-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.deadlift-romanian-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.lunge-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.hip-thrust-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.crunch-cable",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.leg-raise-bench",
+              "plannedSets": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split.push-pull-legs",
+      "name": "Push/Pull/Bein",
+      "workouts": [
+        {
+          "id": "workout.push",
+          "name": "Push",
+          "exercises": [
+            {
+              "exerciseId": "exercise.bench-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.shoulder-press-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.incline-press-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.lateral-raise-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.triceps-pushdown-cable",
+              "plannedSets": 3
+            }
+          ]
+        },
+        {
+          "id": "workout.pull",
+          "name": "Pull",
+          "exercises": [
+            {
+              "exerciseId": "exercise.lat-pulldown-machine",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.row-cable",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.row-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.face-pull-cable",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.biceps-curl-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.hammer-curl-dumbbell",
+              "plannedSets": 3
+            }
+          ]
+        },
+        {
+          "id": "workout.legs",
+          "name": "Bein",
+          "exercises": [
+            {
+              "exerciseId": "exercise.squat-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.deadlift-romanian-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.lunge-dumbbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.hip-thrust-barbell",
+              "plannedSets": 3
+            },
+            {
+              "exerciseId": "exercise.crunch-cable",
+              "plannedSets": 3
+            }
           ]
         }
       ]

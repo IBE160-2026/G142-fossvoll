@@ -5,10 +5,16 @@ import equipmentJson from "@content/equipment.nb.json";
 import exercisesJson from "@content/exercises.nb.json";
 import splitsJson from "@content/splits.nb.json";
 
+/** The muscle group an Exercise trains (the same ids as the focus chips, bar "hele-kroppen"). */
+export const EXERCISE_GROUPS = ["bein", "rygg", "bryst", "skuldre", "armer", "mage"] as const;
+
+export type ExerciseGroup = (typeof EXERCISE_GROUPS)[number];
+
 export interface Exercise {
   id: string;
   name: string;
   equipmentId: string;
+  group: ExerciseGroup;
 }
 
 export interface Equipment {
@@ -40,6 +46,8 @@ export interface SplitTemplate {
   name: string;
   /** In rotation order. */
   workouts: WorkoutTemplate[];
+  /** Workouts per week: the Workout count. */
+  perWeek: number;
 }
 
 /** Every Buddy line category (content.test.ts checks the JSON against it). */
@@ -53,6 +61,8 @@ export const BUDDY_LINE_CATEGORIES = [
   "equipment-intro",
   "reality-conflict",
   "reality-ok",
+  "plan-pick",
+  "plan-chosen",
   "first-time",
   "save-failed",
   "finish-lett",
@@ -82,17 +92,17 @@ export interface Content {
 }
 
 export const content: Content = {
-  exercises: exercisesJson.exercises,
+  exercises: exercisesJson.exercises as Exercise[],
   equipment: equipmentJson.equipment,
   sprites: equipmentJson.sprites,
-  splits: splitsJson.splits,
+  splits: splitsJson.splits.map((s) => ({ ...s, perWeek: s.workouts.length })),
   buddyLines: buddyJson.lines as BuddyLine[],
 };
 
 /** Fallback sprite for Equipment without its own. */
 export const GENERIC_SPRITE_ID = "sprite.generic-machine";
 
-/** The temporary plan seeded on first start (Epic 2 replaces it with onboarding). */
+/** The Split the Story 1.4 seed writer (and its tests) use; onboarding offers it as one option. */
 export const SEED_SPLIT_ID = "split.full-body-ab";
 
 /** The kg step for Equipment the content does not know. */

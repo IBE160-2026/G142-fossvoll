@@ -7,7 +7,7 @@ import { db, SCHEMA_VERSION } from "./db";
 import { getDeviceId } from "./device";
 import { appendEvent, listEvents } from "./events";
 import { listOutbox } from "./outbox";
-import { ensureSeedPlan, loadPlan } from "./plan";
+import { createSplit, ensureSeedPlan, loadPlan, updateWorkoutExercises } from "./plan";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings, updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
@@ -205,5 +205,76 @@ describe("updateUserSettings keeps other fields", () => {
     const record = await updateUserSettings({ timeZone: "Asia/Tokyo" });
     expect(record).toMatchObject({ timeZone: "Asia/Tokyo", activeSplitId: splitId });
     expect((await listOutbox()).at(-1)?.data).toEqual({ timeZone: "Asia/Tokyo", activeSplitId: splitId });
+  });
+});
+
+describe("createSplit", () => {
+  const ppl = content.splits.find((s) => s.id === "split.push-pull-legs")!;
+  const asNew = () => ({
+    templateId: ppl.id,
+    workouts: ppl.workouts.map((w) => ({ templateId: w.id, exercises: w.exercises })),
+  });
+
+  it("writes the chosen Split, its 3 Workouts, SplitChosen and activeSplitId (no seed plan)", async () => {
+    await ensureUserSettings();
+    const splitId = await createSplit(asNew());
+    expect(await counts()).toEqual({ splits: 1, workouts: 3, events: 1, outbox: 7 });
+    const plan = (await loadPlan())!;
+    expect(plan.split).toMatchObject({ id: splitId, templateId: "split.push-pull-legs" });
+    expect(plan.workouts.map((w) => w.templateId)).toEqual(["workout.push", "workout.pull", "workout.legs"]);
+    expect((await listEvents("SplitChosen")).map((e) => e.data)).toEqual([{ splitId, templateId: "split.push-pull-legs" }]);
+  });
+
+  it("writes nothing when a Split is already active, and rejects an empty Workout", async () => {
+    await ensureUserSettings();
+    const first = await createSplit(asNew());
+    const before = await counts();
+    expect(await createSplit(asNew())).toBe(first);
+    expect(await counts()).toEqual(before);
+    await expect(createSplit({ templateId: "x", workouts: [{ templateId: "y", exercises: [] }] })).rejects.toThrow();
+  });
+
+  it("a failed write stores nothing and the next call retries", async () => {
+    await ensureUserSettings();
+    const before = await counts();
+    vi.spyOn(db.workouts, "put").mockRejectedValueOnce(new Error("workout put failed"));
+    await expect(createSplit(asNew())).rejects.toThrow("workout put failed");
+    expect(await counts()).toEqual(before);
+    await createSplit(asNew());
+    expect((await counts()).workouts).toBe(3);
+  });
+});
+
+describe("updateWorkoutExercises", () => {
+  it("removes and adds an Exercise: a Workout record write with an outbox entry", async () => {
+    await ensureUserSettings();
+    await ensureSeedPlan();
+    const [a] = (await loadPlan())!.workouts;
+    const outboxBefore = await db.outbox.count();
+
+    await updateWorkoutExercises(a.id, (cur) => cur.filter((e) => e.exerciseId !== "exercise.squat-barbell"));
+    let stored = (await db.workouts.get(a.id))!;
+    expect(stored.exercises.map((e) => e.exerciseId)).not.toContain("exercise.squat-barbell");
+    expect(stored.exercises).toHaveLength(5);
+    expect(stored.updatedAt > a.updatedAt).toBe(true);
+
+    await updateWorkoutExercises(a.id, (cur) => [...cur, { exerciseId: "exercise.squat-barbell", plannedSets: 3 }]);
+    stored = (await db.workouts.get(a.id))!;
+    expect(stored.exercises.at(-1)).toEqual({ exerciseId: "exercise.squat-barbell", plannedSets: 3 });
+    expect(stored).toMatchObject({ splitId: a.splitId, templateId: a.templateId, position: a.position });
+    expect(await db.outbox.count()).toBe(outboxBefore + 2);
+    expect((await listOutbox()).at(-1)).toMatchObject({ id: a.id, type: "Workout" });
+  });
+
+  it("keeps at least one Exercise and writes nothing for an unchanged list or a missing Workout", async () => {
+    await ensureUserSettings();
+    await ensureSeedPlan();
+    const [a] = (await loadPlan())!.workouts;
+    const before = await db.outbox.count();
+    await expect(updateWorkoutExercises(a.id, () => [])).rejects.toThrow();
+    await updateWorkoutExercises(a.id, (cur) => [...cur]);
+    await expect(updateWorkoutExercises("nope", (cur) => [...cur])).rejects.toThrow();
+    expect(await db.outbox.count()).toBe(before);
+    expect((await db.workouts.get(a.id))!.exercises).toHaveLength(6);
   });
 });
