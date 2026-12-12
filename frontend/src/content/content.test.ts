@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
-import { BUDDY_LINE_CATEGORIES, content, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
+import { BUDDY_LINE_CATEGORIES, content, EXERCISE_GROUPS, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
 // Pictographic characters, flags and variation selectors (no emoji anywhere in content).
@@ -68,13 +68,48 @@ describe("content references", () => {
   });
 });
 
+describe("Split templates and Exercises (Story 2.6)", () => {
+  it("every Exercise has a muscle group and one of the five Equipment types", () => {
+    for (const e of content.exercises) expect(EXERCISE_GROUPS, e.id).toContain(e.group);
+    for (const g of EXERCISE_GROUPS) expect(content.exercises.some((e) => e.group === g), g).toBe(true);
+  });
+
+  it("offers Helkropp A/B, Overkropp/Underkropp and Push/Pull/Bein with perWeek = Workout count", () => {
+    expect(content.splits.map((s) => [s.id, s.name, s.perWeek])).toEqual([
+      ["split.full-body-ab", "Helkropp A/B", 2],
+      ["split.upper-lower", "Overkropp/Underkropp", 2],
+      ["split.push-pull-legs", "Push/Pull/Bein", 3],
+    ]);
+  });
+
+  it("each group has an Exercise on every Equipment type it can be swapped to (dumbbells cover all groups)", () => {
+    for (const g of EXERCISE_GROUPS) {
+      expect(content.exercises.some((e) => e.group === g && e.equipmentId === "equipment.dumbbell-rack"), g).toBe(true);
+    }
+  });
+
+  it("Step 6 strings have their placeholders", () => {
+    expect(ui["onboarding.plan.thinking"]).toBe("Buddy tenker …");
+    expect(format(ui["onboarding.plan.per-week"], { n: 3 })).toBe("3 økter i uka");
+    expect(format(ui["onboarding.plan.remove.question"], { exercise: "Knebøy" })).toBe("Ta bort Knebøy?");
+    expect([ui["onboarding.plan.remove.keep"], ui["onboarding.plan.remove.confirm"]]).toEqual(["Behold", "Ta bort"]);
+    expect([ui["onboarding.plan.remove"], ui["onboarding.plan.add"], ui["onboarding.plan.home"]]).toEqual([
+      "Fjern",
+      "Legg til",
+      "Til Hjem",
+    ]);
+  });
+});
+
 describe("seed content", () => {
   const nameOf = (id: string) => content.exercises.find((e) => e.id === id)?.name;
 
-  it("has six Exercises on five Equipment types", () => {
-    expect(content.exercises).toHaveLength(6);
+  it("keeps the six seed Exercises on five Equipment types", () => {
+    const seed = content.splits.find((s) => s.id === SEED_SPLIT_ID)!;
+    const ids = new Set(seed.workouts.flatMap((w) => w.exercises.map((e) => e.exerciseId)));
+    expect(ids.size).toBe(6);
     expect(content.equipment).toHaveLength(5);
-    expect(new Set(content.exercises.map((e) => e.equipmentId)).size).toBe(5);
+    expect(new Set([...ids].map((id) => content.exercises.find((e) => e.id === id)?.equipmentId)).size).toBe(5);
   });
 
   it("Knebøy and Skulderpress (stang) share the Knebøystativ, so Helkropp A has 5 stations (Story 1.5)", () => {

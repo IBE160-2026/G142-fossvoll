@@ -4,14 +4,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import ui from "@content/ui.nb.json";
 import { format } from "@/content";
-import { completeOnboardingInterim, goToStep, ONBOARDING_STEPS, useOnboarding } from "@/data/onboarding";
+import { completeOnboarding, goToStep, ONBOARDING_STEPS, useOnboarding } from "@/data/onboarding";
+import { startOrResumeSession } from "@/data/session";
 import { documentTitle } from "@/app/document-title";
 import { HeaderBar } from "@/features/kit/HeaderBar";
 import { StepAccount } from "./StepAccount";
 import { StepBuddy } from "./StepBuddy";
 import { StepEquipment } from "./StepEquipment";
 import { StepGoals } from "./StepGoals";
-import { StepPlaceholder } from "./StepPlaceholder";
+import { StepPlan } from "./StepPlan";
 import { StepReality } from "./StepReality";
 import { useDocumentTitle } from "./use-document-title";
 
@@ -36,9 +37,11 @@ export function OnboardingView() {
   const step = state?.step;
   const leaving = state === null || state?.completed === true;
   const shownStep = useRef<number | null>(null);
+  // Where to go once completed: Hjem, or the Gym Room after START ØKT.
+  const exitTo = useRef("/");
 
   useEffect(() => {
-    if (leaving) router.replace("/");
+    if (leaving) router.replace(exitTo.current);
   }, [leaving, router]);
 
   useDocumentTitle(step === undefined ? undefined : documentTitle(STEP_NAMES[step - 1]));
@@ -54,13 +57,14 @@ export function OnboardingView() {
 
   if (state == null || state.completed) return null;
 
-  const next = async () => {
-    if (state.step < ONBOARDING_STEPS) {
-      await goToStep(state.step + 1);
-      return;
-    }
-    await completeOnboardingInterim();
-    router.replace("/");
+  // START ØKT: a Session on the first Workout, then completed; "Til Hjem": just completed. A
+  // failure stores nothing more and the next tap retries (starting reopens the open Session).
+  const finish = async (start: boolean) => {
+    const first = state.plan?.workouts[0];
+    if (start && !first) throw new Error("There is no Workout to start");
+    if (start && first) await startOrResumeSession(first);
+    exitTo.current = start ? "/rom" : "/";
+    await completeOnboarding();
   };
 
   return (
@@ -89,7 +93,7 @@ export function OnboardingView() {
         ) : state.step === 5 ? (
           <StepReality key={5} initialAnswers={state.reality} weeklyGoal={state.weeklyGoal} />
         ) : (
-          <StepPlaceholder key={state.step} onNext={next} />
+          <StepPlan key={6} state={state} onFinish={finish} />
         )}
       </main>
     </div>
