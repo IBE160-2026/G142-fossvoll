@@ -1,5 +1,6 @@
 // Story 1.10: finish at the Garderobe with one celebration.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 import buddy from "../../content/buddy.nb.json" with { type: "json" };
 import {
   backButton,

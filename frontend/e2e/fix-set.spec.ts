@@ -1,5 +1,6 @@
 // Story 1.8b: fix a Set. A done pip opens its Set's Choice dialog: Endre sett · Slett sett.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 import content from "../../content/buddy.nb.json" with { type: "json" };
 import {
   EXERCISES_A,

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 import content from "../../content/buddy.nb.json" with { type: "json" };
 import {
   buddy,

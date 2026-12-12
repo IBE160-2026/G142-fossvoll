@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
 import { format } from "@/content";
 import { FEELINGS, type Feeling } from "@/rules/finish";
+import { validateEmail } from "@/rules/email";
 import { parseDecimal, validKg, validReps } from "@/rules/logging";
 import {
   ButtonPrimary,
@@ -19,6 +20,7 @@ import {
   SpeechBox,
   Stepper,
   TabBar,
+  TextField,
   TextLink,
   Toast,
   useStatus,
@@ -46,6 +48,7 @@ export function KitDemo() {
   const [kg, setKg] = useState("62,5");
   const [reps, setReps] = useState("0");
   const [feeling, setFeeling] = useState<Feeling | undefined>("passe");
+  const [email, setEmail] = useState("john@");
   const pressed = () => announce(ui["kit.button.pressed-status"]);
 
   const cancelDialog = () => {
@@ -183,6 +186,17 @@ export function KitDemo() {
             />
           </div>
         </div>
+      </Section>
+
+      <Section title={ui["kit.section.text-field"]}>
+        <TextField
+          label={ui["kit.text-field.label"]}
+          type="email"
+          autoComplete="email"
+          value={email}
+          onValueChange={setEmail}
+          error={validateEmail(email) ? ui["kit.text-field.error"] : undefined}
+        />
       </Section>
 
       <Section title={ui["kit.section.segmented"]}>

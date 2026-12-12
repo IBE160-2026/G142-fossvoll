@@ -1,5 +1,6 @@
 import buddyJson from "../../content/buddy.nb.json" with { type: "json" };
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 import {
   backButton,
   buddy,

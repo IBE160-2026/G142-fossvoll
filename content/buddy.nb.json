@@ -23,6 +23,11 @@
       "textNoName": "Helt greit. Noen dager blir det sånn – vi tar det neste gang!"
     },
     {
+      "id": "buddy.account-pending",
+      "category": "account-pending",
+      "text": "Jeg lager kontoen din så fort vi har nett."
+    },
+    {
       "id": "buddy.first-time",
       "category": "first-time",
       "text": "Første gang! Velg en vekt som føles grei."

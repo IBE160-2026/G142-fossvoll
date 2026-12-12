@@ -14,6 +14,12 @@ export interface DeviceSettings {
   joystickSide: "left" | "right";
   /** The iPhone Home Screen invitation was dismissed. */
   homeScreenInviteDismissed: boolean;
+  /** Onboarding (Epic 2): the step the User is on, 1–6. Unset until Step 1 is left. */
+  onboardingStep: number;
+  /** Onboarding is done on this device and never shown again. */
+  onboardingCompleted: boolean;
+  /** The email from Step 1: a pending account, never synced in Epic 2 (no password is ever stored). */
+  pendingEmail: string;
 }
 
 export type DeviceSettingKey = keyof DeviceSettings;

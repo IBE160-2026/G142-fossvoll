@@ -12,6 +12,7 @@ export { StatusProvider, useStatus } from "./StatusRegion";
 export { Stepper, STEPPER_HOLD_DELAY_MS, STEPPER_HOLD_REPEAT_MS } from "./Stepper";
 export { RouteFocus } from "./RouteFocus";
 export { TabBar, TABS } from "./TabBar";
+export { TextField } from "./TextField";
 export { TextLink } from "./TextLink";
 export { Toast, TOAST_MIN_MS } from "./Toast";
 export { XpBar } from "./XpBar";
