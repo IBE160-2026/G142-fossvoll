@@ -93,3 +93,7 @@ export const CheckIcon = pixelIcon(
 );
 /** "!" beside an inline error line ("Sjekk tallet"). */
 export const AlertIcon = pixelIcon(2, 7, "M0 0h2v4h-2zM0 5h2v2h-2z");
+/** ▲ up (mirror of MoreIcon). */
+export const UpIcon = pixelIcon(7, 4, "M3 0h1v1h-1zM2 1h3v1h-3zM1 2h5v1h-5zM0 3h7v1h-7z");
+/** ▼ down. */
+export const DownIcon = MoreIcon;

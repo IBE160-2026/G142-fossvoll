@@ -1,17 +1,22 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
-import { usePlan } from "@/data/plan";
+import type { WorkoutExercise } from "@/data/db";
+import { updateWorkoutExercises, usePlan } from "@/data/plan";
 import { useSessionEvents } from "@/data/session";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
+import { useStatus } from "@/features/kit/StatusRegion";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { SpeechBox } from "@/features/kit/SpeechBox";
 import { buddyLine } from "@/rules/buddy-line";
 import { nextWorkout } from "@/rules/rotation";
 import { toRotationHistory } from "@/rules/session";
+import { moveExercise, removeExercise, setPlannedSets } from "@/rules/workout-edit";
 import { workoutName } from "@/rules/workout-name";
+import { moveButtonId, PlanExerciseRow, removeButtonId } from "./PlanExerciseRow";
 
 const exerciseName = (id: string) => content.exercises.find((e) => e.id === id)?.name ?? id;
 
@@ -32,11 +37,55 @@ function ChangeGoalsButton() {
 
 /**
  * Plan: the active Split, its Workouts with their Exercises, the rotation's "Neste" tag and
- * "Dine økter". Read-only, and never a way to start a Session.
+ * "Dine økter". Exercises can be moved, removed and given another planned Set count; never a
+ * way to start a Session.
  */
 export function PlanView() {
   const plan = usePlan();
   const sessionEvents = useSessionEvents();
+  const announce = useStatus();
+  const inFlight = useRef<Promise<unknown> | null>(null);
+  // Where focus goes once the write shows in the live plan.
+  const pendingFocus = useRef<{ workoutId: string; done: (exercises: readonly WorkoutExercise[]) => boolean; target: string } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending || !plan) return;
+    const workout = plan.workouts.find((w) => w.id === pending.workoutId);
+    if (!workout || !pending.done(workout.exercises)) return;
+    pendingFocus.current = null;
+    document.getElementById(pending.target)?.focus();
+  }, [plan]);
+
+  /** One edit at a time (`queue`: a Set count waits for the one in flight instead of being dropped). Resolves true when written. */
+  const edit = async (
+    workoutId: string,
+    update: (current: readonly WorkoutExercise[]) => WorkoutExercise[],
+    after?: { done: (exercises: readonly WorkoutExercise[]) => boolean; target: string; message: string },
+    queue = false,
+  ): Promise<boolean> => {
+    if (inFlight.current) {
+      if (!queue) return false;
+      await inFlight.current.catch(() => undefined);
+    }
+    if (after) pendingFocus.current = { workoutId, done: after.done, target: after.target };
+    const run = updateWorkoutExercises(workoutId, update);
+    inFlight.current = run;
+    try {
+      await run;
+      if (after) announce(after.message);
+      return true;
+    } catch (cause: unknown) {
+      // Nothing was written; the next tap retries.
+      pendingFocus.current = null;
+      console.error("RepRoute: could not edit the workout", cause);
+      return false;
+    } finally {
+      if (inFlight.current === run) inFlight.current = null;
+    }
+  };
 
   const heading = (
     <h1 tabIndex={-1} className="type-sheet-title">
@@ -88,17 +137,50 @@ export function PlanView() {
                   </span>
                 )}
               </div>
-              <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {workout.exercises.map((e) => {
-                  const equipment = equipmentName(e.exerciseId);
+              <ul aria-label={format(ui["plan.exercises"], { workout: workoutName(workout, content) ?? "" })} className="m-0 flex list-none flex-col gap-3 p-0">
+                {workout.exercises.map((e, index) => {
+                  const list = workout.exercises;
+                  const name = exerciseName(e.exerciseId);
+                  const wName = workoutName(workout, content) ?? "";
+                  const move = (direction: "up" | "down") => {
+                    const to = direction === "up" ? index - 1 : index + 1;
+                    void edit(
+                      workout.id,
+                      (current) => moveExercise(current, e.exerciseId, direction),
+                      {
+                        done: (xs) => xs[to]?.exerciseId === e.exerciseId,
+                        target: moveButtonId(workout.id, e.exerciseId, direction),
+                        message: format(ui[direction === "up" ? "plan.moved-up" : "plan.moved-down"], { exercise: name }),
+                      },
+                    );
+                  };
+                  const neighbour = list[index + 1] ?? list[index - 1];
                   return (
-                    <li key={e.exerciseId} className="type-body min-w-0 break-words">
-                      {exerciseName(e.exerciseId)}
-                      <span className="type-caption block">
-                        {equipment ? `${equipment} · ` : ""}
-                        {format(ui["plan.sets"], { n: e.plannedSets })}
-                      </span>
-                    </li>
+                    <PlanExerciseRow
+                      key={e.exerciseId}
+                      workoutId={workout.id}
+                      workoutName={wName}
+                      exerciseId={e.exerciseId}
+                      name={name}
+                      equipment={equipmentName(e.exerciseId)}
+                      plannedSets={e.plannedSets}
+                      first={index === 0}
+                      last={index === list.length - 1}
+                      only={list.length <= 1}
+                      onMove={move}
+                      onRemove={() =>
+                        edit(
+                          workout.id,
+                          (current) => removeExercise(current, e.exerciseId),
+                          {
+                            done: (xs) => !xs.some((x) => x.exerciseId === e.exerciseId),
+                            target: neighbour ? removeButtonId(workout.id, neighbour.exerciseId) : "",
+                            message: format(ui["plan.removed"], { exercise: name, workout: wName }),
+                          },
+                        )
+                      }
+                      onSets={(n) => void edit(workout.id, (current) => setPlannedSets(current, e.exerciseId, n), undefined, true)}
+                    />
                   );
                 })}
               </ul>

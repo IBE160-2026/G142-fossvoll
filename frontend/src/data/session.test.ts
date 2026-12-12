@@ -2,13 +2,14 @@ import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
 import { validate, version } from "uuid";
 import { describe, expect, it, vi } from "vitest";
+import { XP_PER_SET, xpTotal } from "@/rules/xp";
 import { finishesOf, level } from "@/rules/level";
 import { nextWorkout } from "@/rules/rotation";
 import { openSession, toRotationHistory } from "@/rules/session";
 import { db, SCHEMA_VERSION, type Workout } from "./db";
 import { getDeviceId } from "./device";
 import { listOutbox } from "./outbox";
-import { ensureSeedPlan, loadPlan } from "./plan";
+import { ensureSeedPlan, loadPlan, updateWorkoutExercises } from "./plan";
 import {
   finishSession,
   finishZeroSetSession,
@@ -407,5 +408,28 @@ describe("startOrResumeSession: stale Sessions (AD-18)", () => {
     expect(second).not.toBe(first);
     // Stale writes nothing: the first Session is still unfinished.
     expect(await sessionCounts()).toEqual({ started: 2, finished: 0, outbox: 2 });
+  });
+});
+
+describe("editing a Workout (Story 3.2)", () => {
+  it("leaves an open Session's snapshot unchanged, and the next Session uses the new count", async () => {
+    const [a] = await seeded();
+    setNow("2026-12-09T18:00:00.000Z");
+    const id = await startOrResumeSession(a);
+    const before = (await listSessionEvents()).find((e) => e.id === id)!;
+    const xpBefore = xpTotal(before.data as never);
+
+    await updateWorkoutExercises(a.id, (current) => current.map((e, i) => (i === 0 ? { ...e, plannedSets: 6 } : e)).reverse());
+
+    const after = (await listSessionEvents()).find((e) => e.id === id)!;
+    expect(after.data).toEqual(before.data);
+
+    const edited = (await loadPlan())!.workouts[0];
+    expect(edited.exercises.some((e) => e.plannedSets === 6)).toBe(true);
+    await finishZeroSetSession(id);
+    setNow("2026-12-10T18:00:00.000Z");
+    const next = await startOrResumeSession(edited);
+    const started = (await listSessionEvents()).find((e) => e.id === next)!;
+    expect(xpTotal(started.data as never)).toBe(xpBefore + (6 - a.exercises[0].plannedSets) * XP_PER_SET);
   });
 });
