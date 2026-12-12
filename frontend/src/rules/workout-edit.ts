@@ -35,3 +35,17 @@ export function setPlannedSets(
 export function validPlannedSets(value: number): boolean {
   return Number.isInteger(value) && value >= MIN_PLANNED_SETS && value <= MAX_PLANNED_SETS;
 }
+
+/** The planned Sets a newly added Exercise starts with. */
+export const DEFAULT_PLANNED_SETS = 3;
+
+/** `list` with `exerciseId` appended; an Exercise already in the list returns an equal list. */
+export function addExercise(
+  list: readonly WorkoutExercise[],
+  exerciseId: string,
+  plannedSets: number = DEFAULT_PLANNED_SETS,
+): WorkoutExercise[] {
+  const next = list.map((e) => ({ ...e }));
+  if (next.some((e) => e.exerciseId === exerciseId)) return next;
+  return [...next, { exerciseId, plannedSets }];
+}

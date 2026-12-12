@@ -235,8 +235,10 @@ test.describe("Pikselstua look", () => {
 
   test("focus ring: two-tone on cards, single mustard inside bars", async ({ page }) => {
     await page.goto("/plan");
+    // Plan's own controls may or may not be rendered yet, so the first Tab stop is not stable:
+    // a key press makes focus keyboard-visible, then focus the first Tab bar link directly.
     await page.keyboard.press("Tab");
-    // First tab stop on Plan is in the Tab bar.
+    await page.locator(".bar a, .bar button").first().focus();
     const inBar = await page.evaluate(() => {
       const s = getComputedStyle(document.activeElement!);
       return { outline: s.outlineColor, style: s.outlineStyle, shadow: s.boxShadow, bar: !!document.activeElement!.closest(".bar") };

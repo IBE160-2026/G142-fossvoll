@@ -15,6 +15,14 @@ export interface Exercise {
   name: string;
   equipmentId: string;
   group: ExerciseGroup;
+  /** Variants of one lift (barbell, dumbbell, cable) share a family slug; the library shows them as one row. */
+  family?: string;
+}
+
+/** A group of variants of one lift. */
+export interface ExerciseFamily {
+  id: string;
+  name: string;
 }
 
 export interface Equipment {
@@ -86,6 +94,7 @@ export interface BuddyLine {
 
 export interface Content {
   exercises: Exercise[];
+  families: ExerciseFamily[];
   equipment: Equipment[];
   sprites: Sprite[];
   splits: SplitTemplate[];
@@ -94,6 +103,7 @@ export interface Content {
 
 export const content: Content = {
   exercises: exercisesJson.exercises as Exercise[],
+  families: exercisesJson.families,
   equipment: equipmentJson.equipment,
   sprites: equipmentJson.sprites,
   splits: splitsJson.splits.map((s) => ({ ...s, perWeek: s.workouts.length })),

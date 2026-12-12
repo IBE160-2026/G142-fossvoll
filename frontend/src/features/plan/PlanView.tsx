@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
 import type { WorkoutExercise } from "@/data/db";
+import { useLatestEquipment } from "@/data/goals";
 import { updateWorkoutExercises, usePlan } from "@/data/plan";
 import { useSessionEvents } from "@/data/session";
+import { ExerciseLibrarySheet } from "./ExerciseLibrarySheet";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { RpgBox } from "@/features/kit/RpgBox";
@@ -14,9 +16,11 @@ import { SpeechBox } from "@/features/kit/SpeechBox";
 import { buddyLine } from "@/rules/buddy-line";
 import { nextWorkout } from "@/rules/rotation";
 import { toRotationHistory } from "@/rules/session";
-import { moveExercise, removeExercise, setPlannedSets } from "@/rules/workout-edit";
+import { addExercise, moveExercise, removeExercise, setPlannedSets } from "@/rules/workout-edit";
 import { workoutName } from "@/rules/workout-name";
 import { moveButtonId, PlanExerciseRow, removeButtonId } from "./PlanExerciseRow";
+
+const addButtonId = (workoutId: string) => `plan-add-${workoutId}`;
 
 const exerciseName = (id: string) => content.exercises.find((e) => e.id === id)?.name ?? id;
 
@@ -44,6 +48,10 @@ export function PlanView() {
   const plan = usePlan();
   const sessionEvents = useSessionEvents();
   const announce = useStatus();
+  const [sheetWorkoutId, setSheetWorkoutId] = useState<string | null>(null);
+  const equipmentIds = useLatestEquipment();
+  // The Workout whose "Legg til øvelse" focus returns to once the sheet has closed.
+  const [lastSheetId, setLastSheetId] = useState("");
   const inFlight = useRef<Promise<unknown> | null>(null);
   // Where focus goes once the write shows in the live plan.
   const pendingFocus = useRef<{ workoutId: string; done: (exercises: readonly WorkoutExercise[]) => boolean; target: string } | null>(
@@ -114,6 +122,7 @@ export function PlanView() {
   }
 
   const next = sessionEvents ? nextWorkout(plan.workouts, toRotationHistory(sessionEvents)) : undefined;
+  const sheetWorkout = plan.workouts.find((w) => w.id === sheetWorkoutId);
   const splitName = content.splits.find((s) => s.id === plan.split.templateId)?.name ?? "";
 
   return frame(
@@ -184,10 +193,40 @@ export function PlanView() {
                   );
                 })}
               </ul>
+              <ButtonSecondary
+                id={addButtonId(workout.id)}
+                aria-label={format(ui["plan.add.label"], { workout: workoutName(workout, content) ?? "" })}
+                className="self-start"
+                onClick={() => {
+                  setLastSheetId(workout.id);
+                  setSheetWorkoutId(workout.id);
+                }}
+              >
+                {ui["plan.add"]}
+              </ButtonSecondary>
             </RpgBox>
           </li>
         ))}
       </ul>
+      <ExerciseLibrarySheet
+        open={sheetWorkout !== undefined}
+        workoutName={sheetWorkout ? (workoutName(sheetWorkout, content) ?? "") : ""}
+        inWorkout={sheetWorkout?.exercises.map((e) => e.exerciseId) ?? []}
+        equipmentIds={equipmentIds}
+        returnFocusId={addButtonId(lastSheetId)}
+        onClose={() => setSheetWorkoutId(null)}
+        onAdd={async (exerciseId) => {
+          if (!sheetWorkout) return false;
+          const wName = workoutName(sheetWorkout, content) ?? "";
+          const ok = await edit(sheetWorkout.id, (current) => addExercise(current, exerciseId), {
+            done: (xs) => xs.some((x) => x.exerciseId === exerciseId),
+            target: addButtonId(sheetWorkout.id),
+            message: format(ui["library.added"], { exercise: exerciseName(exerciseId), workout: wName }),
+          });
+          if (ok) setSheetWorkoutId(null);
+          return ok;
+        }}
+      />
       <section aria-labelledby="plan-own-heading" className="flex flex-col gap-2">
         <h2 id="plan-own-heading" className="type-body font-bold">
           {ui["plan.own.heading"]}

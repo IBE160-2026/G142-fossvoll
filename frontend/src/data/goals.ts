@@ -1,3 +1,4 @@
+import { useLiveQuery } from "dexie-react-hooks";
 import { localDate } from "@/rules/local-date";
 import { isoWeek } from "@/rules/iso-week";
 import { content } from "@/content";
@@ -9,6 +10,20 @@ import { deviceTimeZone } from "./user-settings";
 export async function loadLatestGoal(): Promise<GoalData | null> {
   const events = await listEvents("GoalChange");
   return events.at(-1)?.data ?? null;
+}
+
+/** The User's Equipment ids from the latest goal; `null` while loading, with no goal or no list, or when the read fails. */
+export function useLatestEquipment(): readonly string[] | null {
+  return (
+    useLiveQuery(
+      () =>
+        loadLatestGoal()
+          .then((goal) => goal?.equipment ?? null)
+          .catch(() => null),
+      [],
+      null,
+    ) ?? null
+  );
 }
 
 /**

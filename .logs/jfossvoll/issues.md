@@ -101,3 +101,6 @@
 - [ ] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — «Endre mål» i Plan er deaktivert og må kobles i Story 3.6 (tomtilstanden har ingen fungerende handling til da)
 - [ ] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — mangler e2e for START ØKT-trykk mens Hjem laster
 - [x] 2026-12-12 [story-3-2-rediger-planen](969-2026-12-12-22-54-53-story-3-2-rediger-planen.md) — kjør full `npm run e2e` mot docker/produksjonsbygg (offline-spec feilet mot dev-server) (løst 2026-12-12: CI Compose + Playwright smoke grønn på PR #29)
+- [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — full `npm run e2e` ikke kjørt for 3.3 (bare plan- og a11y-spec)
+- [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — e2e for «Ikke i utstyret ditt» (seedet utstyrsliste) mangler
+- [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — variantetiketter bør ha egne navn i Story 3.5
