@@ -7,7 +7,7 @@ import { db, SCHEMA_VERSION } from "./db";
 import { getDeviceId } from "./device";
 import { appendEvent, listEvents } from "./events";
 import { listOutbox } from "./outbox";
-import { createSplit, ensureSeedPlan, loadPlan, updateWorkoutExercises } from "./plan";
+import { createOwnWorkout, createSplit, ensureSeedPlan, loadPlan, updateWorkoutExercises } from "./plan";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings, updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
@@ -276,5 +276,41 @@ describe("updateWorkoutExercises", () => {
     await expect(updateWorkoutExercises("nope", (cur) => [...cur])).rejects.toThrow();
     expect(await db.outbox.count()).toBe(before);
     expect((await db.workouts.get(a.id))!.exercises).toHaveLength(6);
+  });
+});
+
+describe("createOwnWorkout", () => {
+  const one = [{ exerciseId: "exercise.squat-barbell", plannedSets: 3 }];
+
+  it("saves an own Workout outside the Split with an outbox entry", async () => {
+    await ensureUserSettings();
+    await ensureSeedPlan();
+    const before = await loadPlan();
+    const outboxBefore = await db.outbox.count();
+    const id = await createOwnWorkout({ name: "  Bein og skuldre ", exercises: one });
+    expect(isUuidV7(id)).toBe(true);
+    const plan = (await loadPlan())!;
+    expect(plan.workouts.map((w) => w.id)).toEqual(before!.workouts.map((w) => w.id));
+    expect(plan.ownWorkouts).toHaveLength(1);
+    expect(plan.ownWorkouts[0]).toMatchObject({ id, splitId: "", name: "Bein og skuldre", exercises: one });
+    expect(await db.outbox.count()).toBe(outboxBefore + 1);
+    expect((await listOutbox()).at(-1)).toMatchObject({ id, type: "Workout" });
+  });
+
+  it("rejects an invalid name or no Exercise and writes nothing", async () => {
+    await ensureUserSettings();
+    const before = await counts();
+    await expect(createOwnWorkout({ name: "   ", exercises: one })).rejects.toThrow();
+    await expect(createOwnWorkout({ name: "x".repeat(41), exercises: one })).rejects.toThrow();
+    await expect(createOwnWorkout({ name: "Ok", exercises: [] })).rejects.toThrow();
+    expect(await counts()).toEqual(before);
+  });
+
+  it("edits through updateWorkoutExercises", async () => {
+    await ensureUserSettings();
+    await ensureSeedPlan();
+    const id = await createOwnWorkout({ name: "Min", exercises: one });
+    await updateWorkoutExercises(id, (cur) => [...cur, { exerciseId: "exercise.bench-press-barbell", plannedSets: 3 }]);
+    expect((await loadPlan())!.ownWorkouts[0].exercises).toHaveLength(2);
   });
 });

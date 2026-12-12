@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
-import type { WorkoutExercise } from "@/data/db";
+import type { Workout, WorkoutExercise } from "@/data/db";
 import { useLatestEquipment } from "@/data/goals";
 import { updateWorkoutExercises, usePlan } from "@/data/plan";
 import { useSessionEvents } from "@/data/session";
 import { ExerciseLibrarySheet } from "./ExerciseLibrarySheet";
+import { OwnWorkoutDraft } from "./OwnWorkoutDraft";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { RpgBox } from "@/features/kit/RpgBox";
@@ -48,6 +49,7 @@ export function PlanView() {
   const plan = usePlan();
   const sessionEvents = useSessionEvents();
   const announce = useStatus();
+  const [drafting, setDrafting] = useState(false);
   const [sheetWorkoutId, setSheetWorkoutId] = useState<string | null>(null);
   const equipmentIds = useLatestEquipment();
   // The Workout whose "Legg til øvelse" focus returns to once the sheet has closed.
@@ -122,17 +124,10 @@ export function PlanView() {
   }
 
   const next = sessionEvents ? nextWorkout(plan.workouts, toRotationHistory(sessionEvents)) : undefined;
-  const sheetWorkout = plan.workouts.find((w) => w.id === sheetWorkoutId);
+  const sheetWorkout = [...plan.workouts, ...plan.ownWorkouts].find((w) => w.id === sheetWorkoutId);
   const splitName = content.splits.find((s) => s.id === plan.split.templateId)?.name ?? "";
 
-  return frame(
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="type-body min-w-0 font-bold break-words">{splitName}</p>
-        <ChangeGoalsButton />
-      </div>
-      <ul aria-label={ui["plan.workouts"]} className="m-0 flex list-none flex-col gap-(--spacing-card-gap) p-0">
-        {plan.workouts.map((workout) => (
+  const workoutCard = (workout: Workout) => (
           <li key={workout.id}>
             <RpgBox as="section" aria-labelledby={`plan-workout-${workout.id}`} className="flex flex-col gap-2 px-4 py-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -206,7 +201,16 @@ export function PlanView() {
               </ButtonSecondary>
             </RpgBox>
           </li>
-        ))}
+  );
+
+  return frame(
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="type-body min-w-0 font-bold break-words">{splitName}</p>
+        <ChangeGoalsButton />
+      </div>
+      <ul aria-label={ui["plan.workouts"]} className="m-0 flex list-none flex-col gap-(--spacing-card-gap) p-0">
+        {plan.workouts.map((workout) => workoutCard(workout))}
       </ul>
       <ExerciseLibrarySheet
         open={sheetWorkout !== undefined}
@@ -231,7 +235,29 @@ export function PlanView() {
         <h2 id="plan-own-heading" className="type-body font-bold">
           {ui["plan.own.heading"]}
         </h2>
-        <p className="type-body">{ui["plan.own.empty"]}</p>
+        {plan.ownWorkouts.length === 0 && !drafting && <p className="type-body">{ui["plan.own.empty"]}</p>}
+        {plan.ownWorkouts.length > 0 && (
+          <ul aria-label={ui["plan.own.heading"]} className="m-0 flex list-none flex-col gap-(--spacing-card-gap) p-0">
+            {plan.ownWorkouts.map((workout) => workoutCard(workout))}
+          </ul>
+        )}
+        {drafting ? (
+          <OwnWorkoutDraft
+            equipmentIds={equipmentIds}
+            onCancel={() => {
+              setDrafting(false);
+              setTimeout(() => document.getElementById("plan-own-create")?.focus(), 0);
+            }}
+            onSaved={(id) => {
+              setDrafting(false);
+              setTimeout(() => document.getElementById(addButtonId(id))?.focus(), 150);
+            }}
+          />
+        ) : (
+          <ButtonSecondary id="plan-own-create" className="self-start" onClick={() => setDrafting(true)}>
+            {ui["plan.own.create"]}
+          </ButtonSecondary>
+        )}
       </section>
     </>,
   );

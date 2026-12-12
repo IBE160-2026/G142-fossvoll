@@ -7,6 +7,9 @@ import type { SessionFinish, SessionSnapshot } from "@/rules/session";
 /** Schema version stamped on every record and outbox entry. */
 export const SCHEMA_VERSION = 1;
 
+/** `Workout.splitId` of an own Workout. */
+export const OWN_WORKOUT_SPLIT_ID = "";
+
 /** Fields every editable (last-write-wins) record carries. */
 export interface EditableRecord {
   /** UUIDv7, or a fixed id for singletons (`user-settings`). */
@@ -57,9 +60,12 @@ export interface WorkoutExercise {
 }
 
 export interface Workout extends EditableRecord {
+  /** The Split it belongs to; `""` (`OWN_WORKOUT_SPLIT_ID`) for the User's own Workouts, which are outside any rotation. */
   splitId: string;
   /** The content template it was made from, e.g. `workout.full-body-a` (gives its name). */
   templateId: string;
+  /** The User's own name for an own Workout (trimmed, 1-40 characters); unset for Split Workouts. */
+  name?: string;
   /** Rotation order within the Split, from 0. */
   position: number;
   exercises: WorkoutExercise[];

@@ -8,6 +8,10 @@ describe("workoutName", () => {
     expect(workoutName({ templateId: "workout.full-body-b" }, content)).toBe("Helkropp B");
   });
 
+  it("prefers an own name", () => {
+    expect(workoutName({ templateId: "", name: "Mine armer" }, content)).toBe("Mine armer");
+  });
+
   it("is undefined for an unknown template", () => {
     expect(workoutName({ templateId: "workout.unknown" }, content)).toBeUndefined();
   });

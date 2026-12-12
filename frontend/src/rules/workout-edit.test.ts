@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addExercise, moveExercise, removeExercise, setPlannedSets, validPlannedSets } from "./workout-edit";
+import { addExercise, moveExercise, removeExercise, setPlannedSets, validOwnWorkoutName, validPlannedSets } from "./workout-edit";
 
 const list = [
   { exerciseId: "a", plannedSets: 3 },
@@ -55,5 +55,16 @@ describe("addExercise", () => {
   });
   it("adds to an empty list", () => {
     expect(addExercise([], "a")).toEqual([{ exerciseId: "a", plannedSets: 3 }]);
+  });
+});
+
+describe("validOwnWorkoutName", () => {
+  it("trims and accepts 1-40 characters", () => {
+    expect(validOwnWorkoutName("  Armer ")).toBe("Armer");
+    expect(validOwnWorkoutName("x".repeat(40))).toBe("x".repeat(40));
+  });
+  it("rejects blank and too long", () => {
+    expect(validOwnWorkoutName("   ")).toBeNull();
+    expect(validOwnWorkoutName("x".repeat(41))).toBeNull();
   });
 });

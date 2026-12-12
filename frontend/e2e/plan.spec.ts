@@ -343,3 +343,78 @@ test.describe("Add Exercises from the library", () => {
     expect(await axeViolations(page)).toEqual([]);
   });
 });
+
+// Story 3.4: Build my own Workout.
+const createButton = (page: Page) => page.getByRole("button", { name: ui["plan.own.create"], exact: true });
+const draft = (page: Page) => page.getByRole("region", { name: ui["plan.own.draft.legend"], exact: true });
+const draftAdd = (page: Page) => draft(page).getByRole("button", { name: ui["plan.add"], exact: true });
+const ownSheet = (page: Page, workout = ui["plan.own.draft.legend"]) =>
+  page.getByRole("dialog", { name: fmt("library.title", { workout }) });
+const saveButton = (page: Page) => draft(page).getByRole("button", { name: ui["plan.own.save"], exact: true });
+
+test.describe("Build my own Workout", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("names it, adds Exercises, saves, lists it outside the rotation and survives reload", async ({ page }) => {
+    await page.goto("/plan");
+    await createButton(page).click();
+    await expect(draft(page).getByRole("textbox", { name: ui["plan.own.name"] })).toBeFocused();
+    await draft(page).getByRole("textbox", { name: ui["plan.own.name"] }).fill("Mine armer");
+    await draftAdd(page).click();
+    await ownSheet(page, "Mine armer").getByRole("button", { name: fmt("library.add.item", { exercise: "Utfall med manualer" }), exact: true }).click();
+    await expect(draftAdd(page)).toBeFocused();
+    await expect(draft(page)).toContainText("3 sett");
+    await saveButton(page).click();
+    await expect(draft(page)).toHaveCount(0);
+    const own = workoutCard(page, "Mine armer");
+    await expect(own).toContainText("Utfall med manualer");
+    await expect(own.getByText(ui["plan.next.sr"])).toHaveCount(0);
+    await expect(page.getByText(ui["plan.own.empty"])).toHaveCount(0);
+    await expect(workoutCard(page, "Helkropp A").getByText(ui["plan.next.sr"])).toHaveCount(1);
+    await page.reload();
+    await expect(workoutCard(page, "Mine armer")).toContainText("Utfall med manualer");
+    // Edit with the same controls as a Split Workout.
+    await workoutCard(page, "Mine armer").getByRole("button", { name: fmt("plan.add.label", { workout: "Mine armer" }), exact: true }).click();
+    await page.getByRole("dialog", { name: fmt("library.title", { workout: "Mine armer" }) }).getByRole("button", { name: fmt("library.add.item", { exercise: "Hammercurl" }), exact: true }).click();
+    await expect(workoutCard(page, "Mine armer")).toContainText("Hammercurl");
+  });
+
+  test("saving with no Exercise or no name writes nothing and moves focus", async ({ page }) => {
+    await page.goto("/plan");
+    await createButton(page).click();
+    await saveButton(page).click();
+    await expect(draft(page).getByText(ui["plan.own.name.error"])).toBeVisible();
+    await expect(draft(page).getByRole("textbox", { name: ui["plan.own.name"] })).toBeFocused();
+    await draft(page).getByRole("textbox", { name: ui["plan.own.name"] }).fill("Tom");
+    await saveButton(page).click();
+    await expect(draft(page).getByText(ui["plan.own.no-exercises"])).toBeVisible();
+    await expect(draftAdd(page)).toBeFocused();
+    await page.reload();
+    await expect(page.getByText(ui["plan.own.empty"])).toBeVisible();
+  });
+
+  test("Avbryt discards the draft and returns focus to Lag egen økt", async ({ page }) => {
+    await page.goto("/plan");
+    await createButton(page).click();
+    await draft(page).getByRole("textbox", { name: ui["plan.own.name"] }).fill("Bort");
+    await draft(page).getByRole("button", { name: ui["plan.own.cancel"], exact: true }).click();
+    await expect(draft(page)).toHaveCount(0);
+    await expect(createButton(page)).toBeFocused();
+    await expect(page.getByText(ui["plan.own.empty"])).toBeVisible();
+  });
+
+  test("fits 320 px with no small controls and no axe violations", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/plan");
+    await createButton(page).click();
+    await draft(page).getByRole("textbox", { name: ui["plan.own.name"] }).fill("Smal");
+    await draftAdd(page).click();
+    await ownSheet(page, "Smal").getByRole("button", { name: fmt("library.add.item", { exercise: "Hammercurl" }), exact: true }).click();
+    // Scroll the draft's top into view so the fixed tab bar does not cover the controls under test.
+    await page.evaluate(() => document.querySelectorAll("*").forEach((el) => (el.scrollTop = 0)));
+    await page.getByRole("heading", { level: 1 }).scrollIntoViewIfNeeded();
+    expect(await smallControls(page)).toEqual([]);
+    await draft(page).getByRole("textbox", { name: ui["plan.own.name"] }).scrollIntoViewIfNeeded();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+});
