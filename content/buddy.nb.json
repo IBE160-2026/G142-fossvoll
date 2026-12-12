@@ -38,6 +38,16 @@
       "text": "Fortell meg om målene dine, så finner vi noe som passer."
     },
     {
+      "id": "buddy.reality-conflict",
+      "category": "reality-conflict",
+      "text": "Hva med {max} økter i uka til å begynne med? Du kan alltid øke senere."
+    },
+    {
+      "id": "buddy.reality-ok",
+      "category": "reality-ok",
+      "text": "Det høres realistisk ut. Da tar vi det derfra."
+    },
+    {
       "id": "buddy.first-time",
       "category": "first-time",
       "text": "Første gang! Velg en vekt som føles grei."

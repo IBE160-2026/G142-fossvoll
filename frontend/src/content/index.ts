@@ -51,6 +51,8 @@ export const BUDDY_LINE_CATEGORIES = [
   "account-pending",
   "goals-intro",
   "equipment-intro",
+  "reality-conflict",
+  "reality-ok",
   "first-time",
   "save-failed",
   "finish-lett",
@@ -65,7 +67,7 @@ export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];
 export interface BuddyLine {
   id: string;
   category: BuddyLineCategory;
-  /** May contain `{name}`; then `textNoName` is set. */
+  /** May contain `{name}` (then `textNoName` is set) or, on `reality-conflict`, `{max}` (filled with `format`). */
   text: string;
   /** The same line without the User's name. */
   textNoName?: string;

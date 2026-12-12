@@ -136,7 +136,14 @@ describe("Buddy lines", () => {
       expect(line.textNoName).not.toMatch(/[{}]/);
     }
     // No other placeholders.
-    expect(line.text.replaceAll("{name}", "")).not.toMatch(/[{}]/);
+    // (`{max}` on the reality-conflict line is filled with `format`.)
+    const allowed = line.category === "reality-conflict" ? ["{name}", "{max}"] : ["{name}"];
+    expect(allowed.reduce((t, p) => t.replaceAll(p, ""), line.text)).not.toMatch(/[{}]/);
+  });
+
+  it("the reality-conflict line carries the {max} placeholder", () => {
+    const line = content.buddyLines.find((l) => l.category === "reality-conflict");
+    expect(line?.text).toContain("{max}");
   });
 
   it("every category is a known BuddyLineCategory, used once", () => {

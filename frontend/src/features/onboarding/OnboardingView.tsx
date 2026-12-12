@@ -12,6 +12,7 @@ import { StepBuddy } from "./StepBuddy";
 import { StepEquipment } from "./StepEquipment";
 import { StepGoals } from "./StepGoals";
 import { StepPlaceholder } from "./StepPlaceholder";
+import { StepReality } from "./StepReality";
 import { useDocumentTitle } from "./use-document-title";
 
 const STEP_NAMES = [
@@ -85,6 +86,8 @@ export function OnboardingView() {
           <StepGoals key={3} initialAnswers={state.goals} />
         ) : state.step === 4 ? (
           <StepEquipment key={4} initialIds={state.equipment} />
+        ) : state.step === 5 ? (
+          <StepReality key={5} initialAnswers={state.reality} weeklyGoal={state.weeklyGoal} />
         ) : (
           <StepPlaceholder key={state.step} onNext={next} />
         )}

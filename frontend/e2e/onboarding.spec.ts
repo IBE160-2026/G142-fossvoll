@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
 import equipmentContent from "../../content/equipment.nb.json" with { type: "json" };
-import { answerGoals } from "./fixtures";
+import { answerGoals, answerReality } from "./fixtures";
 import { buddy, startButton } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
 
@@ -53,6 +53,11 @@ async function toStep(page: Page, step: number) {
   await email(page).fill("john@example.no");
   for (let n = 1; n < step; n++) {
     if (n === 3) await answerGoals(page);
+    if (n === 5) {
+      // All "Nei": NESTE shows the warm result, the next NESTE moves on.
+      await answerReality(page);
+      await next(page).click();
+    }
     await next(page).click();
   }
   await expect(heading(page, ui[`onboarding.step.${step as 3}`])).toBeVisible();
@@ -358,6 +363,10 @@ test.describe("Step 2 Møt Buddy", () => {
     await nameField(page).fill("John");
     for (let n = 2; n <= 6; n++) {
       if (n === 3) await answerGoals(page);
+      if (n === 5) {
+        await answerReality(page);
+        await next(page).click();
+      }
       await next(page).click();
     }
     await expect(page).toHaveURL(/\/$/);
@@ -675,6 +684,154 @@ test.describe("Step 4 Utstyr", () => {
   test("passes axe with 44 px controls at 320 px, and at 200 % text without sideways scroll", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await toStep(page, 4);
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const sideways = await page.evaluate(() => {
+      window.scrollTo(10_000, window.scrollY);
+      return window.scrollX > 0;
+    });
+    expect(sideways).toBe(false);
+  });
+});
+
+const REALITY_Q = (id: string) => ui[`onboarding.reality.question.${id}` as "onboarding.reality.question.jobb"];
+const REALITY_LEGEND = (id: string) => ui[`onboarding.reality.legend.${id}` as "onboarding.reality.legend.jobb"];
+const realityGroup = (page: Page, id: string) => page.getByRole("group", { name: REALITY_LEGEND(id), exact: true });
+const realityRadio = (page: Page, id: string, yes: boolean) =>
+  realityGroup(page, id).getByRole("radio", { name: yes ? ui["onboarding.reality.yes"] : ui["onboarding.reality.no"], exact: true });
+const speech = (page: Page, text: string) => page.locator(".type-speech").filter({ hasText: text });
+/** Waits until the Step 5 draft is stored, so a reload cannot race the write. */
+const draftStored = (page: Page, key: string, question: string) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        ([k, q]) =>
+          new Promise<boolean>((resolve) => {
+            const open = indexedDB.open("reproute");
+            open.onsuccess = () => {
+              const req = open.result.transaction("deviceSettings", "readonly").objectStore("deviceSettings").get(k);
+              req.onsuccess = () => {
+                open.result.close();
+                resolve(req.result?.value?.[q] === true);
+              };
+            };
+          }),
+        [key, question],
+      ),
+    )
+    .toBe(true);
+const CONFLICT = buddyContent.lines.find((l) => l.category === "reality-conflict")!.text;
+const OK_LINE = buddyContent.lines.find((l) => l.category === "reality-ok")!.text;
+const accept = (page: Page, max: number) =>
+  page.getByRole("button", { name: ui["onboarding.reality.accept"].replace("{max}", String(max)), exact: true });
+const keep = (page: Page, goal: number) =>
+  page.getByRole("button", { name: ui["onboarding.reality.keep"].replace("{goal}", String(goal)), exact: true });
+
+/** Goal 5 on the goals step, then Step 5 (the helper walks goal 3 by default). */
+async function toReality(page: Page, goal = 3) {
+  await open(page);
+  await email(page).fill("john@example.no");
+  await next(page).click();
+  await next(page).click();
+  await answerGoals(page);
+  const more = page.getByRole("button", { name: ui["onboarding.goals.weekly.increase"], exact: true });
+  for (let n = 3; n < goal; n++) await more.click();
+  await next(page).click();
+  await next(page).click();
+  await expect(heading(page, ui["onboarding.step.5"])).toBeVisible();
+}
+
+test.describe("Step 5 Hverdagen din", () => {
+  test("shows Buddy's first question with an unselected Ja/Nei, one question at a time", async ({ page }) => {
+    await toReality(page);
+    await expect(speech(page, REALITY_Q("jobb"))).toBeVisible();
+    await expect(realityRadio(page, "jobb", true)).toHaveAttribute("aria-checked", "false");
+    await expect(realityRadio(page, "jobb", false)).toHaveAttribute("aria-checked", "false");
+    await expect(realityGroup(page, "travle-helger")).toHaveCount(0);
+    await expect(next(page)).toBeEnabled();
+    await realityRadio(page, "jobb", false).click();
+    await expect(realityRadio(page, "travle-helger", true)).toBeFocused();
+    await expect(speech(page, REALITY_Q("travle-helger"))).toBeVisible();
+  });
+
+  test("NESTE with answers missing focuses the first unanswered question with a ! line", async ({ page }) => {
+    await toReality(page);
+    await realityRadio(page, "jobb", false).click();
+    await realityRadio(page, "travle-helger", true).click();
+    await realityRadio(page, "barn", true).focus();
+    await next(page).click();
+    await expect(realityRadio(page, "barn", true)).toBeFocused();
+    await expect(page.getByText(ui["onboarding.reality.missing"], { exact: true })).toBeVisible();
+  });
+
+  test("conflict, accept: a GoalChange with weeklyGoal 4 and an outbox entry, then Step 6", async ({ page }) => {
+    await toReality(page, 5);
+    await realityRadio(page, "jobb", false).click();
+    await realityRadio(page, "travle-helger", true).click();
+    await realityRadio(page, "barn", true).click();
+    await realityRadio(page, "skole", false).click();
+    await next(page).click();
+    await expect(page.getByText(`${REALITY_LEGEND("travle-helger")}? ${CONFLICT.replace("{max}", "4")}`, { exact: true })).toBeVisible();
+    await accept(page, 4).click();
+    await expect(heading(page, ui["onboarding.step.6"])).toBeFocused();
+    const { events, outbox } = await goalEvents(page);
+    expect(events).toHaveLength(2);
+    expect(events[1].data).toMatchObject({ weeklyGoal: 4 });
+    expect(outbox.filter((t) => t === "GoalChange")).toHaveLength(2);
+  });
+
+  test("conflict, keep: nothing written, Step 6; Back restores the answers", async ({ page }) => {
+    await toReality(page, 5);
+    await realityRadio(page, "jobb", false).click();
+    await realityRadio(page, "travle-helger", true).click();
+    await realityRadio(page, "barn", true).click();
+    await realityRadio(page, "skole", false).click();
+    await next(page).click();
+    await keep(page, 5).click();
+    await expect(heading(page, ui["onboarding.step.6"])).toBeVisible();
+    expect((await goalEvents(page)).events).toHaveLength(1);
+    await back(page).click();
+    await expect(realityRadio(page, "travle-helger", true)).toHaveAttribute("aria-checked", "true");
+    await expect(realityRadio(page, "skole", false)).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("no conflict: a warm line, NESTE to Step 6, nothing written; a reload restores the answers", async ({ page }) => {
+    await toReality(page, 3);
+    await realityRadio(page, "jobb", false).click();
+    await realityRadio(page, "travle-helger", true).click();
+    await draftStored(page, "realityDraft", "travle-helger");
+    await page.reload();
+    await expect(realityRadio(page, "travle-helger", true)).toHaveAttribute("aria-checked", "true");
+    await realityRadio(page, "barn", true).click();
+    await realityRadio(page, "skole", false).click();
+    await next(page).click();
+    await expect(page.getByText(OK_LINE, { exact: true })).toBeVisible();
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.6"])).toBeVisible();
+    expect((await goalEvents(page)).events).toHaveLength(1);
+  });
+
+  test("works offline", async ({ page, context }) => {
+    await toReality(page, 5);
+    await context.setOffline(true);
+    await answerReality(page, ["barn", "travle-helger"]);
+    await next(page).click();
+    await accept(page, 4).click();
+    await expect(heading(page, ui["onboarding.step.6"])).toBeVisible();
+    await context.setOffline(false);
+  });
+
+  test("passes axe with 44 px controls at 320 px, and at 200 % text without sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await toReality(page, 5);
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await answerReality(page, ["barn", "travle-helger"]);
+    await next(page).click();
+    await expect(accept(page, 4)).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     await page.evaluate(() => {

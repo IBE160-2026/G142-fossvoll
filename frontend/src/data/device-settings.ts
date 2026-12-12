@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import type { BuddyLookData } from "@/rules/buddy-look";
 import type { GoalAnswers } from "@/rules/goals";
+import type { RealityAnswers } from "@/rules/reality-check";
 import { db } from "./db";
 
 /**
@@ -30,6 +31,8 @@ export interface DeviceSettings {
   goalsDraft: GoalAnswers;
   /** Onboarding Step 4: the ticked Equipment ids, until NESTE or "Hopp over" settles them. Never synced. */
   equipmentDraft: string[];
+  /** Onboarding Step 5: the Reality Check answers; kept after the step (Back restores them). Never synced. */
+  realityDraft: RealityAnswers;
 }
 
 export type DeviceSettingKey = keyof DeviceSettings;
