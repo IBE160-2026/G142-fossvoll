@@ -48,6 +48,27 @@ const counts = (page: Page) =>
       }),
   );
 
+/** A device setting's stored value (null when the row is missing). */
+async function deviceSetting(page: Page, key: string): Promise<unknown> {
+  return page.evaluate(
+    (k) =>
+      new Promise<unknown>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const req = idb.transaction("deviceSettings", "readonly").objectStore("deviceSettings").get(k);
+          req.onsuccess = () => {
+            idb.close();
+            resolve(req.result?.value ?? null);
+          };
+          req.onerror = () => reject(req.error);
+        };
+      }),
+    key,
+  );
+}
+
 async function toStep(page: Page, step: number) {
   await open(page);
   await email(page).fill("john@example.no");
@@ -549,6 +570,8 @@ test.describe("Step 3 Dine mål", () => {
     await radio(page, goalsUi("objective.ga-ned-i-vekt")).click();
     await chip(page, "mage").click();
     await more(page).click();
+    // The draft write is async: let it land before the reload can cancel it.
+    await expect.poll(async () => ((await deviceSetting(page, "goalsDraft")) as { weeklyGoal?: number } | null)?.weeklyGoal).toBe(1);
     await page.reload();
     await expect(heading(page, ui["onboarding.step.3"])).toBeVisible();
     await expect(radio(page, goalsUi("objective.ga-ned-i-vekt"))).toHaveAttribute("aria-checked", "true");
@@ -644,6 +667,8 @@ test.describe("Step 4 Utstyr", () => {
   test("a reload keeps the ticks; Back restores them; the same set writes nothing more", async ({ page }) => {
     await toStep(page, 4);
     await equipmentChip(page, RACK.name).click();
+    // The draft write is async: let it land before the reload can cancel it.
+    await expect.poll(async () => (await deviceSetting(page, "equipmentDraft")) as string[] | null).toHaveLength(1);
     await page.reload();
     await expect(heading(page, ui["onboarding.step.4"])).toBeVisible();
     await expect(equipmentChip(page, RACK.name)).toHaveAttribute("aria-pressed", "true");
