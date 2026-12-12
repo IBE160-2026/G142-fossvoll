@@ -89,6 +89,9 @@
 - [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — `rom.spec.ts` click-to-walk feilet én gang; bekreft om den er flaky på baseline
 - [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — ingen e2e for avslutningsskjermen med eget Buddy-utseende
 - [ ] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — visuell sjekk av 7-dagers-stripen i nettleser gjenstår
-- [ ] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — story 2.4 må lese/skrive `equipment` på `GoalChange`
-- [ ] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — Playwright er ikke kjørt på nytt etter review-patchen
+- [x] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — story 2.4 må lese/skrive `equipment` på `GoalChange` (løst 2026-12-12)
+- [x] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — Playwright er ikke kjørt på nytt etter review-patchen (løst 2026-12-12, onboarding-spec kjørt 3x i story 2.5)
 - [ ] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — visuell sjekk av steg 4 i nettleser/på telefon gjenstår
+- [ ] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — full Playwright-suite mot ombygd Docker-stack gjenstår
+- [ ] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — visuell sjekk av steg 5 i nettleser/på telefon gjenstår
+- [ ] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — copy-gjennomgang av konfliktlinjens innledning
