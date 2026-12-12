@@ -1,10 +1,11 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { DEFAULT_LOOK, normalizeLook, type BuddyLookData } from "@/rules/buddy-look";
-import { answersOf, EMPTY_ANSWERS, firstMissing, normalizeAnswers, type GoalAnswers } from "@/rules/goals";
+import { content } from "@/content";
+import { answersOf, EMPTY_ANSWERS, firstMissing, normalizeAnswers, normalizeEquipment, type GoalAnswers } from "@/rules/goals";
 import { BUDDY_LOOK_ID, saveBuddyLook } from "./buddy-look";
 import { db } from "./db";
 import { getDeviceSetting, setDeviceSetting } from "./device-settings";
-import { loadLatestGoal, saveGoalChange } from "./goals";
+import { loadLatestGoal, saveEquipmentChange, saveGoalChange } from "./goals";
 import { ensureSeedPlan } from "./plan";
 import { updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
@@ -23,6 +24,8 @@ export interface OnboardingState {
   name: string;
   /** Step 3's answers: the draft, else the latest `GoalChange`, else none. */
   goals: GoalAnswers;
+  /** Step 4's ticked Equipment ids: the draft, else the latest `GoalChange`'s, else none (unknown ids dropped). */
+  equipment: string[];
   /** Done on this device: never shown again. */
   completed: boolean;
 }
@@ -34,7 +37,7 @@ const clampStep = (step: number) => Math.min(ONBOARDING_STEPS, Math.max(1, Math.
  * (an install from before onboarding existed) counts as completed.
  */
 export async function loadOnboarding(): Promise<OnboardingState> {
-  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook, goalsDraft, latestGoal] = await Promise.all([
+  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook, goalsDraft, equipmentDraft, latestGoal] = await Promise.all([
     getDeviceSetting("onboardingStep"),
     getDeviceSetting("pendingEmail"),
     getDeviceSetting("onboardingCompleted"),
@@ -43,6 +46,7 @@ export async function loadOnboarding(): Promise<OnboardingState> {
     getDeviceSetting("nameDraft"),
     db.buddyLook.get(BUDDY_LOOK_ID),
     getDeviceSetting("goalsDraft"),
+    getDeviceSetting("equipmentDraft"),
     loadLatestGoal(),
   ]);
   return {
@@ -51,6 +55,7 @@ export async function loadOnboarding(): Promise<OnboardingState> {
     look: lookDraft ? normalizeLook(lookDraft) : savedLook ? normalizeLook(savedLook) : DEFAULT_LOOK,
     name: nameDraft ?? settings?.name ?? "",
     goals: goalsDraft ? normalizeAnswers(goalsDraft) : latestGoal ? answersOf(latestGoal) : EMPTY_ANSWERS,
+    equipment: normalizeEquipment(equipmentDraft ?? latestGoal?.equipment, content.equipment.map((e) => e.id)),
     completed: completedFlag === true || Boolean(settings?.activeSplitId),
   };
 }
@@ -142,4 +147,22 @@ export async function saveGoalsStep(answers: GoalAnswers): Promise<void> {
 export async function completeOnboardingInterim(): Promise<void> {
   await ensureSeedPlan();
   await setDeviceSetting("onboardingCompleted", true);
+}
+
+/** Keeps Step 4's ticks as a draft on this device (resume after a reload). Not in the outbox. */
+export async function saveEquipmentDraft(ids: readonly string[]): Promise<void> {
+  await setDeviceSetting("equipmentDraft", normalizeEquipment(ids, content.equipment.map((e) => e.id)));
+}
+
+/**
+ * Step 4's NESTE and "Hopp over": writes the Equipment on a new `GoalChange` when it changed
+ * (see `saveEquipmentChange`), drops the draft and moves to Step 5, in one transaction, so a
+ * failure writes nothing and the next tap retries. Skipping is `saveEquipmentStep([])`.
+ */
+export async function saveEquipmentStep(ids: readonly string[]): Promise<void> {
+  await db.transaction("rw", db.events, db.outbox, db.deviceSettings, async () => {
+    await saveEquipmentChange(ids);
+    await db.deviceSettings.delete("equipmentDraft");
+    await goToStep(5);
+  });
 }

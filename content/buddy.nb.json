@@ -28,6 +28,11 @@
       "text": "Jeg lager kontoen din så fort vi har nett."
     },
     {
+      "id": "buddy.equipment-intro",
+      "category": "equipment-intro",
+      "text": "Huk av utstyret som finnes på treningssenteret ditt. Er du usikker, kan du hoppe over."
+    },
+    {
       "id": "buddy.goals-intro",
       "category": "goals-intro",
       "text": "Fortell meg om målene dine, så finner vi noe som passer."

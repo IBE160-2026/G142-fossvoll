@@ -2,6 +2,7 @@
 // ./fixtures), because these specs are about a fresh install meeting onboarding.
 import { expect, test, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
+import equipmentContent from "../../content/equipment.nb.json" with { type: "json" };
 import { answerGoals } from "./fixtures";
 import { buddy, startButton } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
@@ -574,6 +575,106 @@ test.describe("Step 3 Dine mål", () => {
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     await answerGoals(page);
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const sideways = await page.evaluate(() => {
+      window.scrollTo(10_000, window.scrollY);
+      return window.scrollX > 0;
+    });
+    expect(sideways).toBe(false);
+  });
+});
+
+const EQUIPMENT_LINE = buddyContent.lines.find((l) => l.category === "equipment-intro")!.text;
+const equipmentChip = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const skip = (page: Page) => page.getByRole("button", { name: ui["onboarding.equipment.skip"], exact: true });
+const BENCH = equipmentContent.equipment[0];
+const RACK = equipmentContent.equipment[1];
+
+test.describe("Step 4 Utstyr", () => {
+  test("shows the five chips off, NESTE, Hopp over and the reassurance", async ({ page }) => {
+    await toStep(page, 4);
+    await expect(page.getByText(EQUIPMENT_LINE)).toBeVisible();
+    await expect(page.getByRole("group", { name: ui["onboarding.equipment.legend"] })).toBeVisible();
+    for (const e of equipmentContent.equipment) {
+      await expect(equipmentChip(page, e.name)).toHaveAttribute("aria-pressed", "false");
+    }
+    await expect(next(page)).toBeEnabled();
+    await expect(skip(page)).toBeEnabled();
+    await expect(page.getByText(ui["onboarding.equipment.later"], { exact: true })).toBeVisible();
+  });
+
+  test("two ticks and NESTE: one GoalChange with the ids, the goal answers and an outbox entry", async ({ page }) => {
+    await toStep(page, 4);
+    await equipmentChip(page, BENCH.name).click();
+    await equipmentChip(page, RACK.name).click();
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.5"])).toBeFocused();
+    const { events, outbox } = await goalEvents(page);
+    expect(events).toHaveLength(2);
+    expect(events[1].data).toMatchObject({ weeklyGoal: 3, equipment: [BENCH.id, RACK.id] });
+    expect(outbox.filter((t) => t === "GoalChange")).toHaveLength(2);
+  });
+
+  test("Hopp over with no prior equipment writes nothing; so does NESTE with none ticked", async ({ page }) => {
+    await toStep(page, 4);
+    await skip(page).click();
+    await expect(heading(page, ui["onboarding.step.5"])).toBeVisible();
+    expect((await goalEvents(page)).events).toHaveLength(1);
+    await back(page).click();
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.5"])).toBeVisible();
+    expect((await goalEvents(page)).events).toHaveLength(1);
+  });
+
+  test("a reload keeps the ticks; Back restores them; the same set writes nothing more", async ({ page }) => {
+    await toStep(page, 4);
+    await equipmentChip(page, RACK.name).click();
+    await page.reload();
+    await expect(heading(page, ui["onboarding.step.4"])).toBeVisible();
+    await expect(equipmentChip(page, RACK.name)).toHaveAttribute("aria-pressed", "true");
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.5"])).toBeVisible();
+    await back(page).click();
+    await expect(equipmentChip(page, RACK.name)).toHaveAttribute("aria-pressed", "true");
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.5"])).toBeVisible();
+    expect((await goalEvents(page)).events).toHaveLength(2);
+  });
+
+  test("clearing after ticking appends a GoalChange without equipment", async ({ page }) => {
+    await toStep(page, 4);
+    await equipmentChip(page, BENCH.name).click();
+    await next(page).click();
+    await back(page).click();
+    await skip(page).click();
+    await expect(heading(page, ui["onboarding.step.5"])).toBeVisible();
+    const { events } = await goalEvents(page);
+    expect(events).toHaveLength(3);
+    expect(events[2].data).not.toHaveProperty("equipment");
+    expect(events[2].data.weeklyGoal).toBe(3);
+  });
+
+  test("Step 3 again keeps the equipment on the new GoalChange", async ({ page }) => {
+    await toStep(page, 4);
+    await equipmentChip(page, BENCH.name).click();
+    await next(page).click();
+    await back(page).click();
+    await back(page).click();
+    await more(page).click();
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.4"])).toBeVisible();
+    const { events } = await goalEvents(page);
+    expect(events).toHaveLength(3);
+    expect(events[2].data.equipment).toEqual([BENCH.id]);
+  });
+
+  test("passes axe with 44 px controls at 320 px, and at 200 % text without sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await toStep(page, 4);
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     await page.evaluate(() => {

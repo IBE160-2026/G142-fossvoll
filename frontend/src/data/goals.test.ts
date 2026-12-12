@@ -1,7 +1,8 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { db } from "./db";
-import { loadLatestGoal, saveGoalChange } from "./goals";
+import { loadLatestGoal, saveEquipmentChange, saveGoalChange } from "./goals";
+import { appendEvent } from "./events";
 import { listOutbox } from "./outbox";
 import { withEmptyDb } from "./test-db";
 
@@ -54,5 +55,61 @@ describe("saveGoalChange", () => {
     await expect(saveGoalChange({ experience: "litt", focus: [] })).rejects.toThrow();
     expect(await db.events.count()).toBe(0);
     expect(await listOutbox()).toHaveLength(0);
+  });
+});
+
+describe("saveEquipmentChange", () => {
+  const BENCH = "equipment.barbell-bench";
+  const RACK = "equipment.squat-rack";
+  const at = new Date("2026-12-12T10:00:00Z");
+  const seed = () => saveGoalChange({ ...answers, focus: [...answers.focus] }, new Date("2026-12-01T10:00:00Z"), "Europe/Oslo");
+
+  it("appends a GoalChange with the goal answers, the ticks in content order and an outbox entry", async () => {
+    await seed();
+    expect(await saveEquipmentChange([RACK, BENCH, "equipment.unknown"], at, "Europe/Oslo")).toBe(true);
+    const latest = await loadLatestGoal();
+    expect(latest).toEqual({ ...answers, focus: ["bein", "rygg"], equipment: [BENCH, RACK], effectiveFromWeek: "2026-W50" });
+    expect(await db.events.where("type").equals("GoalChange").count()).toBe(2);
+    expect(await listOutbox()).toHaveLength(2);
+  });
+
+  it("writes nothing for no ticks when no equipment is stored", async () => {
+    await seed();
+    expect(await saveEquipmentChange([], at, "Europe/Oslo")).toBe(false);
+    expect(await db.events.count()).toBe(1);
+  });
+
+  it("writes nothing when the same set is ticked again", async () => {
+    await seed();
+    await saveEquipmentChange([BENCH], at, "Europe/Oslo");
+    expect(await saveEquipmentChange([BENCH], at, "Europe/Oslo")).toBe(false);
+    expect(await db.events.count()).toBe(2);
+  });
+
+  it("appends a GoalChange without equipment when the ticks are cleared", async () => {
+    await seed();
+    await saveEquipmentChange([BENCH], at, "Europe/Oslo");
+    expect(await saveEquipmentChange([], at, "Europe/Oslo")).toBe(true);
+    const latest = await loadLatestGoal();
+    expect(latest).not.toHaveProperty("equipment");
+    expect(latest?.weeklyGoal).toBe(3);
+    expect(await db.events.count()).toBe(3);
+  });
+
+  it("throws with ticks and no goal yet, and writes nothing", async () => {
+    await expect(saveEquipmentChange([BENCH], at, "Europe/Oslo")).rejects.toThrow();
+    expect(await db.events.count()).toBe(0);
+  });
+
+  it("writes nothing with no ticks and no goal yet", async () => {
+    expect(await saveEquipmentChange([], at, "Europe/Oslo")).toBe(false);
+    expect(await db.events.count()).toBe(0);
+  });
+
+  it("clears a stored list of only unknown ids with a GoalChange without equipment", async () => {
+    await appendEvent("GoalChange", { ...answers, focus: [...answers.focus], equipment: ["equipment.gone"], effectiveFromWeek: "2026-W49" }, "2026-12-01T10:00:00Z");
+    expect(await saveEquipmentChange([], at, "Europe/Oslo")).toBe(true);
+    expect(await loadLatestGoal()).not.toHaveProperty("equipment");
+    expect(await db.events.count()).toBe(2);
   });
 });

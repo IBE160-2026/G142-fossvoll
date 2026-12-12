@@ -90,3 +90,5 @@
 - [ ] 2026-12-12 [story-2-2](975-2026-12-12-12-49-33-story-2-2-mot-buddy-og-gjor-ham-min.md) — ingen e2e for avslutningsskjermen med eget Buddy-utseende
 - [ ] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — visuell sjekk av 7-dagers-stripen i nettleser gjenstår
 - [ ] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — story 2.4 må lese/skrive `equipment` på `GoalChange`
+- [ ] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — Playwright er ikke kjørt på nytt etter review-patchen
+- [ ] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — visuell sjekk av steg 4 i nettleser/på telefon gjenstår

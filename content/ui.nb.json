@@ -262,6 +262,9 @@
   "week-strip.day.6": "L",
   "week-strip.day.7": "S",
   "onboarding.goals.later": "Du kan endre alt senere.",
+  "onboarding.equipment.legend": "Utstyr på treningssenteret",
+  "onboarding.equipment.later": "Du kan endre alt senere.",
+  "onboarding.equipment.skip": "Hopp over",
   "swatch.name": "{group}: {name}",
   "swatch.name-selected": "{group}: {name}, valgt"
 }

@@ -28,6 +28,8 @@ export interface DeviceSettings {
   nameDraft: string;
   /** Onboarding Step 3: the answers so far, until NESTE writes the `GoalChange`. Never synced. */
   goalsDraft: GoalAnswers;
+  /** Onboarding Step 4: the ticked Equipment ids, until NESTE or "Hopp over" settles them. Never synced. */
+  equipmentDraft: string[];
 }
 
 export type DeviceSettingKey = keyof DeviceSettings;
