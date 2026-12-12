@@ -209,6 +209,38 @@
     --px-inner: inset var(--px-n) var(--px-n) 0 var(--level-badge-bevel-dark);
   }
 
+  /* ---------- Text field ---------- */
+  .text-field-label {
+    font: var(--text-field-label);
+    color: var(--color-ink);
+  }
+  .text-field-well {
+    min-height: var(--text-field-min-height);
+    background-color: var(--text-field-background);
+    --px-ol-color: var(--text-field-outline);
+    --px-inset-color: var(--text-field-inset);
+  }
+  .text-field-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-field-foreground);
+    font: var(--text-field-text);
+  }
+  .text-field-input::placeholder {
+    color: var(--text-field-placeholder);
+  }
+  .text-field-error {
+    color: var(--text-field-error-foreground);
+    font: var(--text-field-error-text);
+  }
+  .text-field-error-icon {
+    color: var(--text-field-error-icon);
+  }
+
   /* ---------- Stepper ---------- */
   .stepper {
     background-color: var(--stepper-background);

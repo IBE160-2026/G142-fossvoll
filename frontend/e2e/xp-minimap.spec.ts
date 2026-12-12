@@ -1,5 +1,6 @@
 // Story 1.9: the Session XP bar, the "+15 XP" pop and the Mini-map.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 import {
   appendSnapshotExercises,
   buddySlot,

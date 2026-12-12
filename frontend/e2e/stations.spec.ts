@@ -1,5 +1,6 @@
 // Story 1.8: shared stations and room progress (tag states, NESTE, Bytt til, Edge chips).
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 import {
   buddySlot,
   choiceBox,

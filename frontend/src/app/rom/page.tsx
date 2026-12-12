@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ui from "@content/ui.nb.json";
+import { OnboardingGate } from "@/features/onboarding/OnboardingGate";
 import { RomScreen } from "@/features/rom/RomScreen";
 import { documentTitle } from "../document-title";
 
@@ -10,5 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function RomPage() {
-  return <RomScreen />;
+  return (
+    <OnboardingGate>
+      <RomScreen />
+    </OnboardingGate>
+  );
 }

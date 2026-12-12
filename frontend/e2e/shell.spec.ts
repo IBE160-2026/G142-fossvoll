@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
 import { VIEWS, smallControls, ui } from "./views";
 
 const TAB_VIEWS = VIEWS.filter((v) => v.tab);
@@ -362,6 +363,8 @@ test.describe("kit behaviour", () => {
   });
 
   const showToast = async (page: Page) => {
+    // A first visit onboards a fresh install; the fake clock starts only after it.
+    await page.goto("/komponenter");
     await page.clock.install({ time: new Date("2026-01-05T10:00:00Z") });
     await page.goto("/komponenter");
     // Paused: only runFor moves time, so actions never eat into the 5 s.
