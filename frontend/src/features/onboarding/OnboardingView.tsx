@@ -9,6 +9,7 @@ import { documentTitle } from "@/app/document-title";
 import { HeaderBar } from "@/features/kit/HeaderBar";
 import { StepAccount } from "./StepAccount";
 import { StepBuddy } from "./StepBuddy";
+import { StepGoals } from "./StepGoals";
 import { StepPlaceholder } from "./StepPlaceholder";
 import { useDocumentTitle } from "./use-document-title";
 
@@ -79,6 +80,8 @@ export function OnboardingView() {
           <StepAccount key={1} initialEmail={state.email} />
         ) : state.step === 2 ? (
           <StepBuddy key={2} initialLook={state.look} initialName={state.name} />
+        ) : state.step === 3 ? (
+          <StepGoals key={3} initialAnswers={state.goals} />
         ) : (
           <StepPlaceholder key={state.step} onNext={next} />
         )}

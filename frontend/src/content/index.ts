@@ -49,6 +49,7 @@ export const BUDDY_LINE_CATEGORIES = [
   "rest",
   "zero-set",
   "account-pending",
+  "goals-intro",
   "first-time",
   "save-failed",
   "finish-lett",

@@ -10,6 +10,7 @@ import { parseDecimal, validKg, validReps } from "@/rules/logging";
 import {
   ButtonPrimary,
   ButtonSecondary,
+  Chip,
   ChoiceDialog,
   CloseIcon,
   BackIcon,
@@ -25,6 +26,7 @@ import {
   TextLink,
   Toast,
   useStatus,
+  WeekStrip,
 } from "@/features/kit";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -50,6 +52,7 @@ export function KitDemo() {
   const [reps, setReps] = useState("0");
   const [feeling, setFeeling] = useState<Feeling | undefined>("passe");
   const [email, setEmail] = useState("john@");
+  const [chips, setChips] = useState<string[]>(["bein"]);
   const [swatch, setSwatch] = useState<"fersken" | "lavendel">("fersken");
   const pressed = () => announce(ui["kit.button.pressed-status"]);
 
@@ -208,6 +211,26 @@ export function KitDemo() {
           value={feeling}
           onChange={setFeeling}
         />
+      </Section>
+
+      <Section title={ui["kit.section.chip"]}>
+        <fieldset className="flex flex-col gap-2 border-0 p-0">
+          <legend className="type-body mb-2 font-bold">{ui["onboarding.goals.focus.legend"]}</legend>
+          <div className="flex flex-wrap gap-2">
+            {["bein", "rygg", "bryst"].map((id) => (
+              <Chip
+                key={id}
+                label={ui[`onboarding.goals.focus.${id}` as "onboarding.goals.focus.bein"]}
+                pressed={chips.includes(id)}
+                onToggle={() => setChips((on) => (on.includes(id) ? on.filter((c) => c !== id) : [...on, id]))}
+              />
+            ))}
+          </div>
+        </fieldset>
+      </Section>
+
+      <Section title={ui["kit.section.week-strip"]}>
+        <WeekStrip count={chips.length + 2} />
       </Section>
 
       <Section title={ui["kit.section.swatch"]}>

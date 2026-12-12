@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import type { BuddyLookData } from "@/rules/buddy-look";
+import type { GoalAnswers } from "@/rules/goals";
 import { db } from "./db";
 
 /**
@@ -25,6 +26,8 @@ export interface DeviceSettings {
   buddyLookDraft: BuddyLookData;
   /** Onboarding Step 2: the name field's text, until NESTE saves it. Never synced. */
   nameDraft: string;
+  /** Onboarding Step 3: the answers so far, until NESTE writes the `GoalChange`. Never synced. */
+  goalsDraft: GoalAnswers;
 }
 
 export type DeviceSettingKey = keyof DeviceSettings;

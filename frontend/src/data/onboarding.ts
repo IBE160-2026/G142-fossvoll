@@ -1,8 +1,10 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { DEFAULT_LOOK, normalizeLook, type BuddyLookData } from "@/rules/buddy-look";
+import { answersOf, EMPTY_ANSWERS, firstMissing, normalizeAnswers, type GoalAnswers } from "@/rules/goals";
 import { BUDDY_LOOK_ID, saveBuddyLook } from "./buddy-look";
 import { db } from "./db";
 import { getDeviceSetting, setDeviceSetting } from "./device-settings";
+import { loadLatestGoal, saveGoalChange } from "./goals";
 import { ensureSeedPlan } from "./plan";
 import { updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
@@ -19,6 +21,8 @@ export interface OnboardingState {
   look: BuddyLookData;
   /** Step 2's name text: the draft, else the saved name, else empty. */
   name: string;
+  /** Step 3's answers: the draft, else the latest `GoalChange`, else none. */
+  goals: GoalAnswers;
   /** Done on this device: never shown again. */
   completed: boolean;
 }
@@ -30,7 +34,7 @@ const clampStep = (step: number) => Math.min(ONBOARDING_STEPS, Math.max(1, Math.
  * (an install from before onboarding existed) counts as completed.
  */
 export async function loadOnboarding(): Promise<OnboardingState> {
-  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook] = await Promise.all([
+  const [step, email, completedFlag, settings, lookDraft, nameDraft, savedLook, goalsDraft, latestGoal] = await Promise.all([
     getDeviceSetting("onboardingStep"),
     getDeviceSetting("pendingEmail"),
     getDeviceSetting("onboardingCompleted"),
@@ -38,12 +42,15 @@ export async function loadOnboarding(): Promise<OnboardingState> {
     getDeviceSetting("buddyLookDraft"),
     getDeviceSetting("nameDraft"),
     db.buddyLook.get(BUDDY_LOOK_ID),
+    getDeviceSetting("goalsDraft"),
+    loadLatestGoal(),
   ]);
   return {
     step: clampStep(step ?? 1),
     email: email ?? "",
     look: lookDraft ? normalizeLook(lookDraft) : savedLook ? normalizeLook(savedLook) : DEFAULT_LOOK,
     name: nameDraft ?? settings?.name ?? "",
+    goals: goalsDraft ? normalizeAnswers(goalsDraft) : latestGoal ? answersOf(latestGoal) : EMPTY_ANSWERS,
     completed: completedFlag === true || Boolean(settings?.activeSplitId),
   };
 }
@@ -107,6 +114,25 @@ export async function saveBuddyStep(look: BuddyLookData, name: string): Promise<
   const saved = (await db.userSettings.get(USER_SETTINGS_ID))?.name?.trim() ?? "";
   if (trimmed !== saved) await updateUserSettings({ name: trimmed });
   await goToStep(3);
+}
+
+/** Keeps Step 3's answers as a draft on this device (resume after a reload). Not in the outbox. */
+export async function saveGoalsDraft(answers: GoalAnswers): Promise<void> {
+  await setDeviceSetting("goalsDraft", normalizeAnswers(answers));
+}
+
+/**
+ * Step 3's NESTE: appends a `GoalChange` (with its outbox entry) and moves to Step 4, in one
+ * transaction, so a failure writes nothing and the next tap retries. Incomplete answers throw.
+ * The draft is dropped: the `GoalChange` now holds the answers, so Back shows them.
+ */
+export async function saveGoalsStep(answers: GoalAnswers): Promise<void> {
+  if (firstMissing(answers) !== undefined) throw new Error("The goals are not complete");
+  await db.transaction("rw", db.events, db.outbox, db.deviceSettings, async () => {
+    await saveGoalChange(answers);
+    await db.deviceSettings.delete("goalsDraft");
+    await goToStep(4);
+  });
 }
 
 /**

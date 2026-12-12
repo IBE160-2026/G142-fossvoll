@@ -166,7 +166,7 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
       }).observe(document, { childList: true, subtree: true, characterData: true });
     });
     await startSession(page);
-    const sessionId = (await readStore(page, "events"))[0].id;
+    const sessionId = (await readStore(page, "events")).find((e) => e.type === "SessionStarted")!.id;
     await walkTo(page, TAGS_A[0]);
     await kg(page).fill("60");
     await reps(page).fill("8");
@@ -417,7 +417,7 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
 
   test("next Session: the prefill comes from the last Session's newest Set", async ({ page }) => {
     await startSession(page);
-    const sessionId = (await readStore(page, "events"))[0].id as string;
+    const sessionId = (await readStore(page, "events")).find((e) => e.type === "SessionStarted")!.id as string;
     await walkTo(page, TAGS_A[0]);
     await logValues(page, "60", "8");
     await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");

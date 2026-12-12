@@ -28,6 +28,11 @@
       "text": "Jeg lager kontoen din så fort vi har nett."
     },
     {
+      "id": "buddy.goals-intro",
+      "category": "goals-intro",
+      "text": "Fortell meg om målene dine, så finner vi noe som passer."
+    },
+    {
       "id": "buddy.first-time",
       "category": "first-time",
       "text": "Første gang! Velg en vekt som føles grei."

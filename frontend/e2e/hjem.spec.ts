@@ -116,26 +116,30 @@ test.describe("seeded plan", () => {
       [split.id, 0, "workout.full-body-a"],
       [split.id, 1, "workout.full-body-b"],
     ]);
-    expect(stores.events).toEqual([
+    const goalChange = stores.events.find((e) => e.type === "GoalChange")!;
+    expect(goalChange).toBeDefined();
+    const splitEvents = stores.events.filter((e) => e.type !== "GoalChange");
+    expect(splitEvents).toEqual([
       expect.objectContaining({ type: "SplitChosen", data: { splitId: split.id, templateId: "split.full-body-ab" } }),
     ]);
-    const event = stores.events[0];
+    const event = splitEvents[0];
     const outbox = stores.outbox.map((e) => [e.type, e.id]);
     expect(outbox).toEqual([
       ["UserSettings", "user-settings"],
       ["BuddyLook", "buddy-look"],
+      ["GoalChange", goalChange.id],
       ["Split", split.id],
       ["Workout", workouts[0].id],
       ["Workout", workouts[1].id],
       ["SplitChosen", event.id],
       ["UserSettings", "user-settings"],
     ]);
-    expect(stores.outbox[5]).toMatchObject({ updatedAt: event.occurredAt, deletedAt: null });
+    expect(stores.outbox[6]).toMatchObject({ updatedAt: event.occurredAt, deletedAt: null });
 
     // A later start writes nothing.
     await page.reload();
     await waitForAppStart(page);
-    expect((await readStores(page)).outbox).toHaveLength(7);
+    expect((await readStores(page)).outbox).toHaveLength(8);
   });
 });
 

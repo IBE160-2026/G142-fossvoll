@@ -1,5 +1,6 @@
 export { ButtonPrimary } from "./ButtonPrimary";
 export { ButtonSecondary } from "./ButtonSecondary";
+export { Chip } from "./Chip";
 export { ChoiceDialog, type ChoiceOption } from "./ChoiceDialog";
 export { HeaderBar } from "./HeaderBar";
 export { IconButton } from "./IconButton";
@@ -16,4 +17,5 @@ export { TabBar, TABS } from "./TabBar";
 export { TextField } from "./TextField";
 export { TextLink } from "./TextLink";
 export { Toast, TOAST_MIN_MS } from "./Toast";
+export { WeekStrip } from "./WeekStrip";
 export { XpBar } from "./XpBar";

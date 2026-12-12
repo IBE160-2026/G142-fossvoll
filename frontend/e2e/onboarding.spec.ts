@@ -2,6 +2,7 @@
 // ./fixtures), because these specs are about a fresh install meeting onboarding.
 import { expect, test, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
+import { answerGoals } from "./fixtures";
 import { buddy, startButton } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
 
@@ -49,7 +50,10 @@ const counts = (page: Page) =>
 async function toStep(page: Page, step: number) {
   await open(page);
   await email(page).fill("john@example.no");
-  for (let n = 1; n < step; n++) await next(page).click();
+  for (let n = 1; n < step; n++) {
+    if (n === 3) await answerGoals(page);
+    await next(page).click();
+  }
   await expect(heading(page, ui[`onboarding.step.${step as 3}`])).toBeVisible();
 }
 
@@ -351,7 +355,10 @@ test.describe("Step 2 Møt Buddy", () => {
     await swatch(page, legendOf("legs"), optionName("sokker")).click();
     const previewFills = await buddyFills(page);
     await nameField(page).fill("John");
-    for (let n = 2; n <= 6; n++) await next(page).click();
+    for (let n = 2; n <= 6; n++) {
+      if (n === 3) await answerGoals(page);
+      await next(page).click();
+    }
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByText(buddyGreeting("John"), { exact: true })).toBeVisible();
     // Hjem draws idle (3 frames); the preview waves (cheer): compare the shared look, not frames.
@@ -405,3 +412,177 @@ test.describe("Step 2 Møt Buddy", () => {
 
 const GREETING = buddyContent.lines.find((l) => l.category === "greeting-happy")!.text;
 const buddyGreeting = (name: string) => GREETING.replace("{name}", name);
+
+const GOALS_LINE = buddyContent.lines.find((l) => l.category === "goals-intro")!.text;
+const goalsUi = (key: string) => ui[`onboarding.goals.${key}` as "onboarding.goals.later"];
+const radio = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
+const chip = (page: Page, id: string) => page.getByRole("button", { name: goalsUi(`focus.${id}`), exact: true });
+const weekly = (page: Page) => page.getByRole("spinbutton", { name: goalsUi("weekly.label") });
+const more = (page: Page) => page.getByRole("button", { name: goalsUi("weekly.increase"), exact: true });
+const line = (page: Page, group: string) => page.getByText(goalsUi(`missing.${group}`), { exact: true });
+
+/** The stored GoalChange events and the outbox types, straight from IndexedDB. */
+const goalEvents = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ events: { data: Record<string, unknown>; occurredAt: string }[]; outbox: string[] }>(
+        (resolve, reject) => {
+          const open = indexedDB.open("reproute");
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const idb = open.result;
+            const tx = idb.transaction(["events", "outbox"], "readonly");
+            const events = tx.objectStore("events").getAll();
+            const outbox = tx.objectStore("outbox").getAll();
+            tx.oncomplete = () => {
+              idb.close();
+              resolve({
+                events: events.result.filter((e: { type: string }) => e.type === "GoalChange"),
+                outbox: outbox.result.map((e: { type: string }) => e.type),
+              });
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        },
+      ),
+  );
+
+test.describe("Step 3 Dine mål", () => {
+  test("shows the four groups, the strip, the Buddy line and the reassurance", async ({ page }) => {
+    await toStep(page, 3);
+    for (const id of ["experience", "objective", "focus", "weekly"]) {
+      await expect(page.getByRole("group", { name: goalsUi(`${id}.legend`) })).toBeVisible();
+    }
+    await expect(page.getByText(GOALS_LINE, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(goalsUi("later"), { exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: "0 av 7 dager" })).toBeVisible();
+    await expect(weekly(page)).toHaveValue("");
+    for (const id of ["bein", "rygg", "bryst", "mage", "skuldre", "armer", "hele-kroppen"]) {
+      await expect(chip(page, id)).toHaveAttribute("aria-pressed", "false");
+    }
+    await expect(next(page)).toBeEnabled();
+  });
+
+  test("nothing set: NESTE focuses Erfaring, shows its line and writes nothing", async ({ page }) => {
+    await toStep(page, 3);
+    await next(page).click();
+    await expect(radio(page, goalsUi("experience.helt-ny"))).toBeFocused();
+    await expect(line(page, "experience")).toBeVisible();
+    await expect(heading(page, ui["onboarding.step.3"])).toBeVisible();
+    expect((await goalEvents(page)).events).toHaveLength(0);
+    // The line clears when answered.
+    await radio(page, goalsUi("experience.helt-ny")).click();
+    await expect(line(page, "experience")).toHaveCount(0);
+  });
+
+  test("goes group by group: Mål, Fokus, Økter", async ({ page }) => {
+    await toStep(page, 3);
+    await radio(page, goalsUi("experience.litt")).click();
+    await next(page).click();
+    await expect(radio(page, goalsUi("objective.bli-sterkere"))).toBeFocused();
+    await expect(line(page, "objective")).toBeVisible();
+    await radio(page, goalsUi("objective.bygge-muskler")).click();
+    await next(page).click();
+    await expect(chip(page, "bein")).toBeFocused();
+    await expect(line(page, "focus")).toBeVisible();
+    await chip(page, "bein").click();
+    await expect(chip(page, "bein")).toHaveAttribute("aria-pressed", "true");
+    await expect(line(page, "focus")).toHaveCount(0);
+    await next(page).click();
+    await expect(weekly(page)).toBeFocused();
+    await expect(weekly(page)).toHaveAttribute("aria-invalid", "true");
+    await expect(line(page, "weeklyGoal")).toBeVisible();
+    expect((await goalEvents(page)).events).toHaveLength(0);
+  });
+
+  test("untoggling the last chip is unanswered again", async ({ page }) => {
+    await toStep(page, 3);
+    await answerGoals(page);
+    await chip(page, "bein").click();
+    await chip(page, "rygg").click();
+    await next(page).click();
+    await expect(chip(page, "bein")).toBeFocused();
+    await expect(line(page, "focus")).toBeVisible();
+  });
+
+  test("the stepper starts at 1 and the strip follows it", async ({ page }) => {
+    await toStep(page, 3);
+    await more(page).click();
+    await expect(weekly(page)).toHaveValue("1");
+    await expect(page.getByRole("img", { name: "1 av 7 dager" })).toBeVisible();
+    for (let n = 0; n < 8; n++) await more(page).click();
+    await expect(weekly(page)).toHaveValue("7");
+    await expect(page.getByRole("img", { name: "7 av 7 dager" })).toBeVisible();
+  });
+
+  test("all set: one GoalChange with the current ISO Week and an outbox entry, then Step 4", async ({ page }) => {
+    await toStep(page, 3);
+    await answerGoals(page);
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.4"])).toBeFocused();
+    const { events, outbox } = await goalEvents(page);
+    expect(events).toHaveLength(1);
+    expect(events[0].data).toMatchObject({
+      experience: "helt-ny",
+      objective: "bygge-muskler",
+      focus: ["bein", "rygg"],
+      weeklyGoal: 3,
+    });
+    expect(events[0].data.effectiveFromWeek).toMatch(/^\d{4}-W\d{2}$/);
+    expect(outbox.filter((t) => t === "GoalChange")).toHaveLength(1);
+  });
+
+  test("a reload keeps the draft; Back from Step 4 restores the answers; NESTE again appends", async ({ page }) => {
+    await toStep(page, 3);
+    await radio(page, goalsUi("objective.ga-ned-i-vekt")).click();
+    await chip(page, "mage").click();
+    await more(page).click();
+    await page.reload();
+    await expect(heading(page, ui["onboarding.step.3"])).toBeVisible();
+    await expect(radio(page, goalsUi("objective.ga-ned-i-vekt"))).toHaveAttribute("aria-checked", "true");
+    await expect(chip(page, "mage")).toHaveAttribute("aria-pressed", "true");
+    await expect(weekly(page)).toHaveValue("1");
+    await radio(page, goalsUi("experience.mye")).click();
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.4"])).toBeVisible();
+    await back(page).click();
+    await expect(radio(page, goalsUi("experience.mye"))).toHaveAttribute("aria-checked", "true");
+    await expect(chip(page, "mage")).toHaveAttribute("aria-pressed", "true");
+    await expect(weekly(page)).toHaveValue("1");
+    await more(page).click();
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.4"])).toBeVisible();
+    const { events } = await goalEvents(page);
+    expect(events).toHaveLength(2);
+    expect(events[1].data.weeklyGoal).toBe(2);
+  });
+
+  test("works offline", async ({ page, context }) => {
+    await toStep(page, 3);
+    await context.setOffline(true);
+    await answerGoals(page);
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.4"])).toBeVisible();
+    await context.setOffline(false);
+  });
+
+  test("passes axe with 44 px controls at 320 px, and at 200 % text without sideways scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await toStep(page, 3);
+    await next(page).click();
+    await expect(line(page, "experience")).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await answerGoals(page);
+    expect(await axeViolations(page)).toEqual([]);
+    expect(await smallControls(page)).toEqual([]);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const sideways = await page.evaluate(() => {
+      window.scrollTo(10_000, window.scrollY);
+      return window.scrollX > 0;
+    });
+    expect(sideways).toBe(false);
+  });
+});

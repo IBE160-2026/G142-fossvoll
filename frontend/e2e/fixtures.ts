@@ -32,6 +32,17 @@ const onboarded = (page: Page) =>
       }),
   );
 
+/** Answers Step 3 the way a User does: Helt ny, Bygge muskler, Bein + Rygg, 3 økter i uka. */
+export async function answerGoals(page: Page) {
+  await page.getByRole("radio", { name: ui["onboarding.goals.experience.helt-ny"], exact: true }).click();
+  await page.getByRole("radio", { name: ui["onboarding.goals.objective.bygge-muskler"], exact: true }).click();
+  for (const id of ["bein", "rygg"] as const) {
+    await page.getByRole("button", { name: ui[`onboarding.goals.focus.${id}`], exact: true }).click();
+  }
+  const more = page.getByRole("button", { name: ui["onboarding.goals.weekly.increase"], exact: true });
+  for (let n = 0; n < 3; n++) await more.click();
+}
+
 /** Leaves onboarding the way a User does: an email, then NESTE through every step. */
 export async function finishOnboarding(page: Page) {
   await expect(page).toHaveURL(/\/onboarding$/);
@@ -43,6 +54,7 @@ export async function finishOnboarding(page: Page) {
         name: ui[`onboarding.step.${step as 1}`],
       }),
     ).toBeVisible();
+    if (step === 3) await answerGoals(page);
     await page.getByRole("button", { name: ui["onboarding.next"], exact: true }).click();
   }
   await expect(page).not.toHaveURL(/\/onboarding$/);

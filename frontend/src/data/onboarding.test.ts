@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LOOK } from "@/rules/buddy-look";
+import { EMPTY_ANSWERS } from "@/rules/goals";
 import { db } from "./db";
 import {
   completeOnboardingInterim,
@@ -8,6 +9,8 @@ import {
   loadOnboarding,
   saveBuddyStep,
   saveEmail,
+  saveGoalsDraft,
+  saveGoalsStep,
   saveLookDraft,
   saveNameDraft,
 } from "./onboarding";
@@ -25,6 +28,7 @@ describe("onboarding state", () => {
       email: "",
       look: DEFAULT_LOOK,
       name: "",
+      goals: EMPTY_ANSWERS,
       completed: false,
     });
     expect(await db.splits.count()).toBe(0);
@@ -39,6 +43,7 @@ describe("onboarding state", () => {
       email: "john@example.no",
       look: DEFAULT_LOOK,
       name: "",
+      goals: EMPTY_ANSWERS,
       completed: false,
     });
     expect(await listOutbox()).toHaveLength(before);
@@ -114,5 +119,63 @@ describe("Step 2 Møt Buddy", () => {
     const count = (await listOutbox()).length;
     await saveBuddyStep(picked, "John");
     expect(await listOutbox()).toHaveLength(count);
+  });
+});
+
+describe("Step 3 goals", () => {
+  const answers = { experience: "helt-ny", objective: "bygge-muskler", focus: ["bein", "rygg"], weeklyGoal: 3 } as const;
+  const complete = () => ({ ...answers, focus: [...answers.focus] });
+
+  it("keeps a draft and restores it", async () => {
+    await saveGoalsDraft({ experience: "litt", focus: ["mage"] });
+    expect((await loadOnboarding()).goals).toEqual({ experience: "litt", focus: ["mage"] });
+    expect(await listOutbox()).toHaveLength(0);
+  });
+
+  it("NESTE writes one GoalChange with an outbox entry and moves to Step 4", async () => {
+    await goToStep(3);
+    await saveGoalsDraft(complete());
+    await saveGoalsStep(complete());
+    const state = await loadOnboarding();
+    expect(state.step).toBe(4);
+    expect(state.goals).toEqual(complete());
+    expect(await db.deviceSettings.get("goalsDraft")).toBeUndefined();
+    expect(await db.events.where("type").equals("GoalChange").count()).toBe(1);
+    expect((await listOutbox()).map((e) => e.type)).toEqual(["GoalChange"]);
+  });
+
+  it("the draft wins over the latest GoalChange; without a draft the GoalChange prefills", async () => {
+    await saveGoalsStep(complete());
+    await saveGoalsDraft({ ...complete(), weeklyGoal: 5 });
+    expect((await loadOnboarding()).goals.weeklyGoal).toBe(5);
+  });
+
+  it("NESTE again appends another GoalChange", async () => {
+    await saveGoalsStep(complete());
+    await saveGoalsStep({ ...complete(), weeklyGoal: 4 });
+    expect(await db.events.where("type").equals("GoalChange").count()).toBe(2);
+  });
+
+  it("a failure inside the write rolls everything back", async () => {
+    await goToStep(3);
+    await saveGoalsDraft(complete());
+    const original = db.deviceSettings.delete.bind(db.deviceSettings);
+    db.deviceSettings.delete = (() => Promise.reject(new Error("boom"))) as unknown as typeof db.deviceSettings.delete;
+    try {
+      await expect(saveGoalsStep(complete())).rejects.toThrow();
+    } finally {
+      db.deviceSettings.delete = original;
+    }
+    expect(await db.events.count()).toBe(0);
+    expect(await listOutbox()).toHaveLength(0);
+    expect((await loadOnboarding()).step).toBe(3);
+    expect(await db.deviceSettings.get("goalsDraft")).toBeDefined();
+  });
+
+  it("incomplete answers write nothing and stay on the step", async () => {
+    await goToStep(3);
+    await expect(saveGoalsStep({ experience: "litt", focus: [] })).rejects.toThrow();
+    expect(await db.events.count()).toBe(0);
+    expect((await loadOnboarding()).step).toBe(3);
   });
 });

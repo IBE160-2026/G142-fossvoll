@@ -1,6 +1,7 @@
 import { Dexie, type Table } from "dexie";
 import type { BuddyLookData } from "@/rules/buddy-look";
 import type { Energy, Feeling } from "@/rules/finish";
+import type { GoalData } from "@/rules/goals";
 import type { SessionFinish, SessionSnapshot } from "@/rules/session";
 
 /** Schema version stamped on every record and outbox entry. */
@@ -26,7 +27,7 @@ export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>
 export type EditableType = "UserSettings" | "BuddyLook" | "Split" | "Workout" | "Set";
 
 /** Immutable event types. */
-export type EventType = "SplitChosen" | "SessionStarted" | "SessionFinished" | "SessionFeedback";
+export type EventType = "GoalChange" | "SplitChosen" | "SessionStarted" | "SessionFinished" | "SessionFeedback";
 
 /** What an outbox entry carries: an editable record or an event. */
 export type OutboxType = EditableType | EventType;
@@ -82,6 +83,8 @@ export interface SetRecord extends EditableRecord {
 
 /** Data of each event type. */
 export interface EventDataMap {
+  /** The User's goals from an ISO Week on; the latest one effective on or before a Week applies. */
+  GoalChange: GoalData;
   SplitChosen: { splitId: string; templateId: string };
   /** The immutable snapshot of the Workout the Session runs. Its event id is the Session id. */
   SessionStarted: SessionSnapshot;
