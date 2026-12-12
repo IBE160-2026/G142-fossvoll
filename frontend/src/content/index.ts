@@ -64,6 +64,7 @@ export const BUDDY_LINE_CATEGORIES = [
   "plan-pick",
   "plan-chosen",
   "first-time",
+  "plan-empty",
   "save-failed",
   "finish-lett",
   "finish-passe",
