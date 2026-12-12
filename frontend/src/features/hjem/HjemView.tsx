@@ -71,6 +71,7 @@ export function HjemView() {
 
   useEffect(() => {
     router.prefetch("/rom");
+    router.prefetch("/plan");
   }, [router]);
 
   let speech = "";
@@ -87,7 +88,14 @@ export function HjemView() {
   // START ØKT: start a Session on the next Workout (or reopen the open one), then the room.
   // No spinner and no confirmation; a failed write stores nothing and the next tap retries.
   const start = async () => {
-    if (!next || starting.current) return;
+    // No Workout to start (no plan yet): Plan is where one is made.
+    // Not while the plan or the Session history is still loading: a Workout may exist.
+    if (plan === undefined || sessionEvents === undefined) return;
+    if (!next) {
+      router.push("/plan");
+      return;
+    }
+    if (starting.current) return;
     starting.current = true;
     try {
       await startOrResumeSession(next);

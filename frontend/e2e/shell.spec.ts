@@ -5,7 +5,6 @@ import { VIEWS, smallControls, ui } from "./views";
 const TAB_VIEWS = VIEWS.filter((v) => v.tab);
 // Hjem has no placeholder: its START ØKT button shows instead (see hjem.spec.ts).
 const PLACEHOLDERS: Record<string, string> = {
-  "/plan": ui["screen.plan.placeholder"],
   "/fremgang": ui["screen.fremgang.placeholder"],
   "/buddy": ui["screen.buddy.placeholder"],
 };
@@ -109,7 +108,7 @@ test.describe("tab shell", () => {
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/apple-touch-icon.png");
   });
 
-  test("tapping Plan on a 375 px phone marks it active and shows the placeholder", async ({ page }) => {
+  test("tapping Plan on a 375 px phone marks it active and shows the Plan view", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
     const nav = mainNav(page);
@@ -121,7 +120,7 @@ test.describe("tab shell", () => {
     await expect(page).toHaveTitle(`${ui["screen.plan.title"]} – ${ui["app.name"]}`);
     await expect(nav.getByRole("link", { name: ui["tab.plan"] })).toHaveAttribute("aria-current", "page");
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
-    await expect(page.getByText(PLACEHOLDERS["/plan"])).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: ui["screen.plan.title"] })).toBeVisible();
   });
 
   test("the tabs sit in a 96 px left rail at 1280 px", async ({ page }) => {
@@ -151,6 +150,8 @@ test.describe("tab shell", () => {
       if (view.path === "/") {
         await expect(h1).toHaveText(ui["screen.hjem.title"]);
         await expect(page.getByRole("button", { name: new RegExp(ui["hjem.start"], "i") })).toBeVisible();
+      } else if (view.path === "/plan") {
+        await expect(h1).toHaveText(ui["screen.plan.title"]);
       } else {
         await expect(page.getByText(PLACEHOLDERS[view.path])).toBeVisible();
       }

@@ -70,6 +70,11 @@
       "text": "Jeg fikk ikke lagret settet. Prøv igjen?"
     },
     {
+      "id": "buddy.plan-empty",
+      "category": "plan-empty",
+      "text": "Skal vi lage en plan?"
+    },
+    {
       "id": "buddy.finish-lett",
       "category": "finish-lett",
       "text": "Lett i dag? Fint – da har du krefter til neste gang."
