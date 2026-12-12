@@ -428,7 +428,7 @@ So that tracking never interrupts my workout.
 
 **Given** valid prefilled values
 **When** I tap LOGG SETT once
-**Then** the `Set` record and its outbox entry are committed in one Dexie transaction before any acknowledgement (AR-10, AD-19), and then: Buddy plays lift then cheer with a heart, the Toast "Sett 1 logget · 60 kg × 8" shows ≥ 5 s, the next Set is prefilled and the rest state shows Buddy sipping and "Pust ut litt. Klar når du er." with an optional count-up "Pause 0:45" and no countdown (UX-DR30)
+**Then** the `Set` record and its outbox entry are committed in one Dexie transaction before any acknowledgement (AR-10, AD-19), and then: the Toast "Sett 1 logget · 60 kg × 8" shows ≥ 5 s, the next Set is prefilled and the rest state shows "Pust ut litt. Klar når du er." with an optional count-up "Pause 0:45" and no countdown (UX-DR30; Buddy's lift, cheer and sip moved to Story 7.6)
 **And** exactly one status message is announced: "Sett 1 logget, 60 kilo, 8 reps. Pluss 15 XP." (the XP value is shown in Story 1.9)
 **And** I can tap LOGG SETT again immediately; animations never delay it beyond 100 ms (NFR-1, SM-9)
 
@@ -1289,3 +1289,20 @@ So that I start the week with a smile, never a guilt trip.
 **Given** Innstillinger → Varsler
 **Then** the toggle turns the greeting on or off; when the browser has denied permission it shows off with the sub-line "Slått av i nettleseren."
 **And** on iPhone the greeting works only when installed to the Home Screen; otherwise nothing else changes
+
+### Story 7.6: Buddy's reaction to a logged Set
+
+As John,
+I want Buddy to react when I log a Set,
+So that every Set feels like a small win.
+
+**Acceptance Criteria:**
+
+**Given** I tap LOGG SETT with valid values
+**When** the Set is committed
+**Then** Buddy lifts (1.2 s), then cheers (0.7 s) with a heart, and during the rest state sips from his mint bottle (UX-DR30)
+**And** the reaction never delays or blocks logging: I can tap LOGG SETT again immediately and a tap is acted on within 100 ms (NFR-1, SM-9)
+**And** under reduced motion the reaction is a static frame
+
+**Given** the art
+**Then** the lift and cheer frames and the heart exist in the Buddy mockup; the sip pose is a new 2-frame drawing from the idle frame plus the bottle (the origin of this story is Story 1.7b, split from Story 1.7 and moved here by Jens on 2026-12-12)

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-11-2026 23:00
+last_updated: 12-11-2026 23:30
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -48,7 +48,7 @@ development_status:
   1-9-xp-bar-and-mini-map: done
   1-10-finish-at-the-garderobe-with-one-celebration: done
   1-11-zero-set-finishes-and-stale-sessions: done
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
 
   epic-2: backlog
   2-1-onboarding-frame-and-account-step: backlog
@@ -100,4 +100,55 @@ development_status:
   7-3-premium-as-a-mock-up: backlog
   7-4-sound-vibration-motion-controls-and-privacy-settings: backlog
   7-5-weekly-greeting-from-buddy: backlog
+  7-6-buddy-s-reaction-to-a-logged-set: backlog
   epic-7-retrospective: optional
+action_items:
+  - id: "epic-1-retro-item-1-decide-story-1-7b-buddy-per-set-reaction"
+    epic: 1
+    action: "Decide Story 1.7b (Buddy per-Set reaction, UX-DR30): add as a story or
+      move to Epic 7, and strike it from Story 1.7 AC in epics.md"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
+  - id: "epic-1-retro-item-2-stabilise-the-two-flaky-e2e-tests-rom-sp"
+    epic: 1
+    action: "Stabilise the two flaky e2e tests (rom.spec.ts Edge chip, logging.spec.ts
+      Joystick first move) before Epic 2"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
+  - id: "epic-1-retro-item-3-split-roomview-tsx-1000-lines-27-hook-ca"
+    epic: 1
+    action: "Split RoomView.tsx (1000 lines, 27 hook calls) before the next story
+      that changes the room"
+    owner: "Winston"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
+  - id: "epic-1-retro-item-4-close-platform-gaps-webkit-playwright-pr"
+    epic: 1
+    action: "Close platform gaps: WebKit Playwright project, text-only 200% check
+      at 320px, two-tab IndexedDB upgrade test, time START OKT on a real phone"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
+  - id: "epic-1-retro-item-5-reconcile-specs-to-as-built-story-list-1"
+    epic: 1
+    action: "Reconcile specs to as-built: story list 1.8/1.8b, remove Joystick side
+      setting (UX-DR38), note room redesign dff2b04 in specs 1.5 and 1.6"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
+  - id: "epic-1-retro-item-6-before-epic-6-resolve-sessionfinished-id"
+    epic: 1
+    action: "Before Epic 6: resolve SessionFinished.id = Session id conflict in the
+      architecture"
+    owner: "Winston"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
+  - id: "epic-1-retro-item-7-process-open-a-story-or-quick-spec-for-p"
+    epic: 1
+    action: "Process: open a story or quick spec for post-phone-test changes larger
+      than a fix; name story ids in commits as 1-8b so retros can attribute churn"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
