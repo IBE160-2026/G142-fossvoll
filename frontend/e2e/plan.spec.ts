@@ -232,3 +232,114 @@ test.describe("Edit the Workouts in my Split", () => {
     expect(await page.evaluate(() => { window.scrollTo(10_000, window.scrollY); return window.scrollX > 0; })).toBe(false);
   });
 });
+
+// Story 3.3: Add Exercises from the library.
+const addButton = (page: Page, workout = "Helkropp A") =>
+  workoutCard(page, workout).getByRole("button", { name: fmt("plan.add.label", { workout }), exact: true });
+const sheet = (page: Page) => page.getByRole("dialog", { name: fmt("library.title", { workout: "Helkropp A" }) });
+const addIn = (page: Page, exercise: string) =>
+  sheet(page).getByRole("button", { name: fmt("library.add.item", { exercise }), exact: true });
+
+test.describe("Add Exercises from the library", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("opens with focus on the title, lists everything, and Esc closes and restores focus", async ({ page }) => {
+    await page.goto("/plan");
+    await addButton(page).click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(sheet(page).getByRole("heading", { name: fmt("library.title", { workout: "Helkropp A" }) })).toBeFocused();
+    await expect(sheet(page).getByRole("searchbox", { name: ui["library.search"] })).toBeVisible();
+    await expect(sheet(page).getByRole("button", { name: ui["onboarding.goals.focus.bein"], exact: true })).toBeVisible();
+    await expect(addIn(page, "Utfall med manualer")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toBeHidden();
+    await expect(addButton(page)).toBeFocused();
+  });
+
+  test("filters live by text and Chips, announces the count once, and shows the no-results line", async ({ page }) => {
+    await page.goto("/plan");
+    await addButton(page).click();
+    const s = sheet(page);
+    await s.getByRole("searchbox", { name: ui["library.search"] }).fill("kabel");
+    await expect(page.getByRole("status")).toHaveText(/øvelser?$/);
+    await expect(addIn(page, "Kabelcrunch")).toBeVisible();
+    await expect(addIn(page, "Utfall med manualer")).toHaveCount(0);
+    await s.getByRole("button", { name: ui["onboarding.goals.focus.mage"], exact: true }).click();
+    await expect(addIn(page, "Kabelcrunch")).toBeVisible();
+    await expect(addIn(page, "Hoftespark i kabel")).toHaveCount(0);
+    await s.getByRole("searchbox", { name: ui["library.search"] }).fill("zzz");
+    await expect(s.getByText(ui["library.none"])).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("0 øvelser");
+  });
+
+  test("adds a single-variant Exercise with 3 sets, closes, restores focus and announces", async ({ page }) => {
+    await page.goto("/plan");
+    await addButton(page).click();
+    await addIn(page, "Utfall med manualer").click();
+    await expect(sheet(page)).toBeHidden();
+    const a = workoutCard(page, "Helkropp A");
+    await expect(rowsOf(a).last()).toContainText("Utfall med manualer");
+    await expect(rowsOf(a).last()).toContainText("3 sett");
+    await expect(addButton(page)).toBeFocused();
+    await expect(page.getByRole("status")).toHaveText(
+      fmt("library.added", { exercise: "Utfall med manualer", workout: "Helkropp A" }),
+    );
+    await page.reload();
+    await expect(rowsOf(workoutCard(page, "Helkropp A")).last()).toContainText("Utfall med manualer");
+    // Already in the Workout: "Er i økten", no Legg til.
+    await addButton(page).click();
+    await expect(addIn(page, "Utfall med manualer")).toHaveCount(0);
+    await expect(sheet(page).getByText(ui["library.in-workout"]).first()).toBeVisible();
+  });
+
+  test("a family asks 'Velg variant' in place: no pick answers inline, a pick adds that variant", async ({ page }) => {
+    await page.goto("/plan");
+    await addButton(page).click();
+    await addIn(page, "Roing").click();
+    const s = sheet(page);
+    await expect(s.getByRole("radiogroup", { name: ui["library.variant"] })).toBeVisible();
+    await expect(s.getByRole("radio", { checked: true })).toHaveCount(0);
+    await s.getByRole("button", { name: ui["library.add"], exact: true }).click();
+    await expect(s.getByText(ui["library.variant.error"])).toBeVisible();
+    await s.getByRole("radio", { name: "Kabelapparat" }).click();
+    await s.getByRole("button", { name: ui["library.add"], exact: true }).click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(rowsOf(workoutCard(page, "Helkropp A")).last()).toContainText("Sittende kabelroing");
+  });
+
+  test("works with the keyboard only", async ({ page }) => {
+    await page.goto("/plan");
+    await addButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(sheet(page)).toBeVisible();
+    await page.keyboard.type("utfall");
+    await expect(addIn(page, "Utfall med manualer")).toBeVisible();
+    await addIn(page, "Utfall med manualer").focus();
+    await page.keyboard.press("Enter");
+    await expect(sheet(page)).toBeHidden();
+    await expect(addButton(page)).toBeFocused();
+  });
+
+  test("an open Session keeps its snapshot while an Exercise is added", async ({ page }) => {
+    await page.goto("/");
+    await startSession(page);
+    await page.goto("/plan");
+    await addButton(page).click();
+    await addIn(page, "Utfall med manualer").click();
+    await expect(sheet(page)).toBeHidden();
+    await page.goto("/");
+    await startButton(page).click();
+    await expect(page.getByText(ui["rom.progress"].replace("{n}", "1").replace("{total}", "6"))).toBeVisible();
+  });
+
+  test("fits 320 px with the sheet open, no small controls, no axe violations", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/plan");
+    await addButton(page).click();
+    await expect(sheet(page)).toBeVisible();
+    expect(await smallControls(page)).toEqual([]);
+    expect(await axeViolations(page)).toEqual([]);
+    await addIn(page, "Roing").click();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+});

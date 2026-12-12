@@ -65,3 +65,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-6-pick-a-split-and-start-my-first-workout.md`
   summary: No template has more than 3 Workouts a week, so Weekly Goals of 4–7 are under-served.
   evidence: Selector ranks by distance but content only has 2- and 3-Workout templates; add a 4+ template later.
+
+- source_spec: `.docs/implementation-artifacts/spec-3-3-add-exercises-from-the-library.md`
+  summary: Variant labels in the library's "Velg variant" show Equipment names; give variants their own label (e.g. "Stang", "Manualer") when Story 3.5 adds content.
+  evidence: Two variants on the same Equipment would get identical labels, and a rack name reads oddly where a variant name is expected.

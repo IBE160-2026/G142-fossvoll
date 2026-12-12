@@ -19,3 +19,11 @@ test("/komponenter has no violations with the Choice dialog open", async ({ page
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(await axeViolations(page)).toEqual([]);
 });
+
+test("/plan has no violations with the Exercise library sheet open at 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/plan");
+  await page.getByRole("button", { name: ui["plan.add.label"].replace("{workout}", "Helkropp A"), exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+});

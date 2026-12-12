@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveExercise, removeExercise, setPlannedSets, validPlannedSets } from "./workout-edit";
+import { addExercise, moveExercise, removeExercise, setPlannedSets, validPlannedSets } from "./workout-edit";
 
 const list = [
   { exerciseId: "a", plannedSets: 3 },
@@ -40,5 +40,20 @@ describe("validPlannedSets", () => {
   it("accepts whole numbers 1 to 10 only", () => {
     expect([1, 10, 5].every(validPlannedSets)).toBe(true);
     expect([0, 11, 2.5, NaN].some(validPlannedSets)).toBe(false);
+  });
+});
+
+describe("addExercise", () => {
+  it("appends with 3 planned Sets by default, or the given count", () => {
+    expect(addExercise(list, "d")).toEqual([...list, { exerciseId: "d", plannedSets: 3 }]);
+    expect(addExercise(list, "d", 5).at(-1)).toEqual({ exerciseId: "d", plannedSets: 5 });
+  });
+  it("never duplicates, and never returns the same array", () => {
+    const out = addExercise(list, "b");
+    expect(out).toEqual(list);
+    expect(out).not.toBe(list);
+  });
+  it("adds to an empty list", () => {
+    expect(addExercise([], "a")).toEqual([{ exerciseId: "a", plannedSets: 3 }]);
   });
 });

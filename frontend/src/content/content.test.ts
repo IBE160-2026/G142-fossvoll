@@ -56,6 +56,14 @@ describe("content references", () => {
     expect(sprites).toContain(GENERIC_SPRITE_ID);
   });
 
+  it("every Exercise family resolves, and each family has at least two members", () => {
+    const families = ids(content.families);
+    for (const e of content.exercises) if (e.family) expect(families, e.id).toContain(e.family);
+    for (const f of content.families) {
+      expect(content.exercises.filter((e) => e.family === f.id).length, f.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it("every planned Exercise exists, with a whole number of Sets ≥ 1", () => {
     const exercises = ids(content.exercises);
     for (const w of content.splits.flatMap((s) => s.workouts)) {
