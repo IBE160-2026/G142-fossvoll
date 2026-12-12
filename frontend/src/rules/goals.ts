@@ -76,3 +76,13 @@ export function normalizeAnswers(value: unknown): GoalAnswers {
 export function answersOf(goal: GoalData): GoalAnswers {
   return normalizeAnswers(goal);
 }
+
+/**
+ * Equipment ids from stored (maybe older or damaged) data: unknown ids are dropped, no
+ * duplicates, in the order of `knownIds` (the content order). `knownIds` is passed in because
+ * `rules/` imports no `content/` runtime.
+ */
+export function normalizeEquipment(value: unknown, knownIds: readonly string[]): string[] {
+  const ids = Array.isArray(value) ? value : [];
+  return knownIds.filter((id) => ids.includes(id));
+}

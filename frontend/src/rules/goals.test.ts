@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answersOf, EMPTY_ANSWERS, firstMissing, normalizeAnswers, toggleFocus, type GoalAnswers } from "./goals";
+import { answersOf, EMPTY_ANSWERS, firstMissing, normalizeAnswers, normalizeEquipment, toggleFocus, type GoalAnswers } from "./goals";
 
 const full: GoalAnswers = { experience: "helt-ny", objective: "bygge-muskler", focus: ["bein", "rygg"], weeklyGoal: 3 };
 
@@ -42,5 +42,16 @@ describe("normalizeAnswers", () => {
 
   it("reads the answers of a GoalChange", () => {
     expect(answersOf({ ...full, effectiveFromWeek: "2026-W50", equipment: ["equipment.squat-rack"] } as never)).toEqual(full);
+  });
+});
+
+describe("normalizeEquipment", () => {
+  const known = ["a", "b", "c"];
+  it("drops unknown ids and duplicates and keeps the content order", () => {
+    expect(normalizeEquipment(["c", "x", "a", "a"], known)).toEqual(["a", "c"]);
+  });
+  it("is empty for anything that is not a list", () => {
+    expect(normalizeEquipment(undefined, known)).toEqual([]);
+    expect(normalizeEquipment("a", known)).toEqual([]);
   });
 });

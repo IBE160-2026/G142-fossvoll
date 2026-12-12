@@ -9,6 +9,8 @@ import {
   loadOnboarding,
   saveBuddyStep,
   saveEmail,
+  saveEquipmentDraft,
+  saveEquipmentStep,
   saveGoalsDraft,
   saveGoalsStep,
   saveLookDraft,
@@ -29,6 +31,7 @@ describe("onboarding state", () => {
       look: DEFAULT_LOOK,
       name: "",
       goals: EMPTY_ANSWERS,
+      equipment: [],
       completed: false,
     });
     expect(await db.splits.count()).toBe(0);
@@ -44,6 +47,7 @@ describe("onboarding state", () => {
       look: DEFAULT_LOOK,
       name: "",
       goals: EMPTY_ANSWERS,
+      equipment: [],
       completed: false,
     });
     expect(await listOutbox()).toHaveLength(before);
@@ -177,5 +181,55 @@ describe("Step 3 goals", () => {
     await expect(saveGoalsStep({ experience: "litt", focus: [] })).rejects.toThrow();
     expect(await db.events.count()).toBe(0);
     expect((await loadOnboarding()).step).toBe(3);
+  });
+});
+
+describe("Step 4 equipment", () => {
+  const goals = { experience: "helt-ny", objective: "bygge-muskler", focus: ["bein"], weeklyGoal: 3 } as const;
+  const BENCH = "equipment.barbell-bench";
+  const RACK = "equipment.squat-rack";
+  const start = async () => {
+    await saveGoalsStep({ ...goals, focus: [...goals.focus] });
+  };
+
+  it("starts with nothing ticked", async () => {
+    await start();
+    expect((await loadOnboarding()).equipment).toEqual([]);
+  });
+
+  it("NESTE writes one GoalChange with the ticks and an outbox entry, drops the draft, moves to Step 5", async () => {
+    await start();
+    await saveEquipmentDraft([RACK, BENCH, "equipment.nope"]);
+    expect((await loadOnboarding()).equipment).toEqual([BENCH, RACK]);
+    await saveEquipmentStep([RACK, BENCH]);
+    const state = await loadOnboarding();
+    expect(state.step).toBe(5);
+    expect(state.equipment).toEqual([BENCH, RACK]);
+    expect(await db.deviceSettings.get("equipmentDraft")).toBeUndefined();
+    expect(await db.events.where("type").equals("GoalChange").count()).toBe(2);
+    expect(await listOutbox()).toHaveLength(2);
+  });
+
+  it("skipping with no prior equipment writes nothing and moves to Step 5", async () => {
+    await start();
+    await saveEquipmentStep([]);
+    expect((await loadOnboarding()).step).toBe(5);
+    expect(await db.events.count()).toBe(1);
+  });
+
+  it("a failure inside the write rolls everything back", async () => {
+    await start();
+    await goToStep(4);
+    await saveEquipmentDraft([BENCH]);
+    const original = db.deviceSettings.delete.bind(db.deviceSettings);
+    db.deviceSettings.delete = (() => Promise.reject(new Error("boom"))) as unknown as typeof db.deviceSettings.delete;
+    try {
+      await expect(saveEquipmentStep([BENCH])).rejects.toThrow();
+    } finally {
+      db.deviceSettings.delete = original;
+    }
+    expect(await db.events.count()).toBe(1);
+    expect((await loadOnboarding()).step).toBe(4);
+    expect(await db.deviceSettings.get("equipmentDraft")).toBeDefined();
   });
 });

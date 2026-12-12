@@ -1,6 +1,7 @@
 import { localDate } from "@/rules/local-date";
 import { isoWeek } from "@/rules/iso-week";
-import { firstMissing, type GoalAnswers, type GoalData } from "@/rules/goals";
+import { content } from "@/content";
+import { firstMissing, normalizeEquipment, type GoalAnswers, type GoalData } from "@/rules/goals";
 import { appendEvent, listEvents } from "./events";
 import { deviceTimeZone } from "./user-settings";
 
@@ -33,4 +34,41 @@ export async function saveGoalChange(
   };
   await appendEvent("GoalChange", data, now.toISOString());
   return data;
+}
+
+/**
+ * Equipment step: appends a `GoalChange` copying the latest goal's answers plus the ticked
+ * Equipment (unknown ids dropped), effective from the current ISO Week. With nothing ticked
+ * ("no filter"): writes nothing when the latest goal has no equipment, else appends one
+ * without `equipment` (the clearing event). Ticking the same set again writes nothing. With
+ * no goal yet, ticks throw (nothing is written). Returns whether an event was appended.
+ */
+export async function saveEquipmentChange(
+  ids: readonly string[],
+  now: Date = new Date(),
+  timeZone: string = deviceTimeZone(),
+): Promise<boolean> {
+  const known = content.equipment.map((e) => e.id);
+  const wanted = normalizeEquipment(ids, known);
+  const previous = await loadLatestGoal();
+  if (!previous) {
+    // Nothing to attach ticks to: fail loudly rather than drop them; no ticks is a no-op.
+    if (wanted.length > 0) throw new Error("There is no goal to attach the equipment to");
+    return false;
+  }
+  const current = normalizeEquipment(previous.equipment, known);
+  if (wanted.length === current.length && wanted.every((id, i) => id === current[i])) {
+    // Nothing changed. (A stored list of only unknown ids counts as none.)
+    if (wanted.length > 0 || previous.equipment === undefined) return false;
+  }
+  const { equipment: _old, ...rest } = previous;
+  void _old;
+  const data: GoalData = {
+    ...rest,
+    focus: [...previous.focus],
+    ...(wanted.length > 0 ? { equipment: wanted } : {}),
+    effectiveFromWeek: isoWeek(localDate(now, timeZone)),
+  };
+  await appendEvent("GoalChange", data, now.toISOString());
+  return true;
 }
