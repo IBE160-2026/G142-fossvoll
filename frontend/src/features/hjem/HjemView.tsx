@@ -8,7 +8,7 @@ import type { Workout } from "@/data/db";
 import { useFirstSplitChosenAt, useGoalChanges } from "@/data/goals";
 import { usePlan } from "@/data/plan";
 import { deviceTimeZone, useUserName, useUserSettings } from "@/data/user-settings";
-import { closeStaleZeroSetSession, useSessionEvents, useStaleSessions } from "@/data/session";
+import { closeStaleZeroSetSession, useOpenSession, useSessionEvents, useStaleSessions } from "@/data/session";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
@@ -147,7 +147,12 @@ export function HjemView() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const picked = pickedId ? [...(plan?.workouts ?? []), ...(plan?.ownWorkouts ?? [])].find((w) => w.id === pickedId) : undefined;
   const chosen = picked ?? next;
-  const chosenName = chosen ? workoutName(chosen, content) : undefined;
+  // An open Session (not a stale one) is what START ØKT reopens, whatever was picked: the strip
+  // names that Workout and "Bytt" stays away, so the caption never names a Workout that will not open.
+  const open = useOpenSession();
+  const openNow = open && !(stale ?? []).some((s) => s.id === open.id) ? open : undefined;
+  const openName = openNow ? workoutName(openNow.snapshot, content) : undefined;
+  const chosenName = openName ?? (chosen ? workoutName(chosen, content) : undefined);
   const row = (w: Workout, isNext = false): PickerRow => ({ id: w.id, name: workoutName(w, content) ?? "", next: isNext });
 
   useEffect(() => {
@@ -201,9 +206,9 @@ export function HjemView() {
           </ButtonPrimary>
           <RpgBox className="mt-2 flex min-h-hit-min flex-wrap items-center justify-between gap-x-4 px-4 py-2">
             <p id={captionId} className="type-caption">
-              {chosenName ? format(ui["hjem.next"], { workout: chosenName }) : ""}
+              {chosenName ? format(ui[openName ? "hjem.open" : "hjem.next"], { workout: chosenName }) : ""}
             </p>
-            {chosen && (
+            {chosen && !openNow && (
               <button
                 type="button"
                 id={SWITCH_ID}

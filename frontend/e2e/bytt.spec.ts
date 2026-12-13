@@ -4,6 +4,8 @@ import { backButton, EXERCISES_A, NEXT_A, scrollsSideways, seedSets, startButton
 import { axeViolations, smallControls, ui } from "./views";
 
 const NEXT_B = ui["hjem.next"].replace("{workout}", "Helkropp B");
+const OPEN_B = ui["hjem.open"].replace("{workout}", "Helkropp B");
+const OPEN_A = ui["hjem.open"].replace("{workout}", "Helkropp A");
 const switchLink = (page: Page) => page.getByRole("button", { name: ui["hjem.switch"], exact: true });
 const picker = (page: Page) => page.getByRole("dialog", { name: ui["hjem.switch.title"] });
 const row = (page: Page, name: string) => picker(page).getByRole("button", { name: new RegExp(`^${name}`) });
@@ -78,6 +80,34 @@ test.describe("Bytt ▶ on a 375 × 812 phone", () => {
     await expect(picker(page)).toBeHidden();
     await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
     await expect(switchLink(page)).toBeFocused();
+  });
+
+  test("with an open Session the strip names it and Bytt is gone (A-6)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
+    await switchLink(page).click();
+    await row(page, "Helkropp B").click();
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/rom/);
+    // Leaving the room by address keeps the Session open (the back button on an empty one asks to close it).
+    await page.goto("/");
+    await expect(page.getByText(OPEN_B, { exact: true })).toBeVisible();
+    await expect(page.getByText(NEXT_A, { exact: true })).toHaveCount(0);
+    await expect(switchLink(page)).toHaveCount(0);
+    // START ØKT reopens that same Session.
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/rom/);
+    expect(await eventsOf(page, "SessionStarted")).toHaveLength(1);
+  });
+
+  test("an open rotation Session reads Pågår too", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/rom/);
+    await page.goto("/");
+    await expect(page.getByText(OPEN_A, { exact: true })).toBeVisible();
+    await expect(switchLink(page)).toHaveCount(0);
   });
 
   test("keyboard only: a row is picked with Enter", async ({ page }) => {

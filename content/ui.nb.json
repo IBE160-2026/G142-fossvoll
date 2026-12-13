@@ -3,6 +3,7 @@
   "screen.hjem.title": "Hjem",
   "hjem.start": "Start økt",
   "hjem.next": "Neste: {workout}",
+  "hjem.open": "Pågår: {workout}",
   "hjem.switch": "Bytt",
   "hjem.switch.title": "Velg økt",
   "hjem.switch.plan": "Fra planen",
