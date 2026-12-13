@@ -32,10 +32,11 @@ context:
 - Pixel art: whole art pixels, drawn at 6×, stepped frames (no tweening), at most 2 Hz, looping; drawn in Buddy's default palette roles so the User's Buddy look (skin, hair, headband, shoes) recolors it.
 - Reduced motion (OS setting): the loop stops on the first frame, a readable start position.
 - The animation is an image named for the Exercise ("Buddy viser benkpress"); the dialog keeps the disclaimer and adds the source as a caption ("Kilde: Norsk Helseinformatikk (NHI)").
+- Key form notes (decided by the User 2026-12-13, after the animations): under the animation, short bokmål notes per Exercise in NHI's structure, "Utgangsstilling" and "Utførelse", plus NHI's own warning where the page has one (Militærpress: demanding, needs good control). Paraphrased from the recorded NHI page (never copied text, never added advice from elsewhere), stored as reviewed content in `content/how-to.nb.json`.
 - Nothing is generated at runtime; the art ships in the app bundle, so it plays offline once installed.
 
 **Never:**
-- No written technique text beyond the source caption; no How-To for other Exercises; no changes to the "?" or the dialog's focus behavior.
+- No technique text beyond the NHI-based notes; no How-To for other Exercises; no changes to the "?" or the dialog's focus behavior.
 - No raster images or video; no external fetch at runtime.
 
 ## I/O & Edge-Case Matrix
@@ -82,8 +83,11 @@ context:
 - The User's look recolors the art through `recolorMap`, now exported from `features/hjem/art/buddy-look-art.ts` (Buddy's own frames unchanged).
 - Form checked against the NHI pages on 2026-12-13 (screenshot review): bench (bar over chest ↔ on chest, feet on the floor), squat (bar on shoulders, hips to knee level, heels down), seated press (front of shoulders ↔ overhead, upright back rest), curl (elbow still, dumbbell to the shoulder), pulldown (seated, thigh pad, bar to the upper chest, slight lean back), pushdown (elbows at the sides, forearms only).
 - Vitest 758, lint and tsc clean; full Playwright on a rebuilt stack 421 passed plus one WebKit flake that passed on rerun.
+- Key form notes (Spec Change Log): `notes` per entry in `content/how-to.nb.json` ("Utgangsstilling", "Utførelse", NHI's Militærpress warning), paraphrased in bokmål from the six NHI pages re-read on 2026-12-13 (NHI's optional J-technique on the bench left out). Shown under the animation in `HowToDialog.tsx`. With the notes the dialog can be taller than a phone, so its content scrolls inside it (a focusable region) between the fixed title and "Lukk"; it opens at the top. Vitest 759; the logging, a11y, shell and offline specs pass (122) on a rebuilt stack.
 
 ## Spec Change Log
+
+- 2026-12-13, after the first implementation (`4e1fa04`): the User asked for key form notes as on NHI's pages. Amended the frozen block (the User renegotiated it): notes in "Utgangsstilling" / "Utførelse" plus NHI's warning, paraphrased from the same pages; the Never line now allows them. KEEP: the animations, metadata, source caption and all tests as built.
 
 ## Review Triage Log
 
@@ -94,6 +98,7 @@ Subagent layers not run (project rule: inline self-review plus e2e). Inline pass
 | First drafts: the lowered bench bar overlapped the head, the squat plate hid the head or vanished behind it, the seated press bar covered the face, and the curl arm and dumbbell were hard to see | medium | Fixed over three preview iterations (positions, draw order, a 5 × 5 dumbbell). Final frames reviewed against each NHI page's cues. |
 | The art is drawn by code at module load, not stored as ASCII grids as the Design Notes proposed | low | Deterministic authored art (stamps, rectangles and outlined limbs), shipped in the bundle; no runtime content generation, which is what NFR-4 rules out. `Canvas.rows()` gives the ASCII view for review and tests. |
 | Skulderpress has no own e2e (it shares the Knebøy station) | low | Covered by the art unit tests (frames, roles, recolor) and the content test that every entry has art. |
+| With the notes, focus on "Lukk" at open would scroll a tall dialog past the art and notes | medium | Fixed: the content scrolls in its own region and "Lukk" stays fixed; e2e at 320 × 568 checks the art and "Lukk" are both in view on open. |
 | One WebKit Fremgang test failed in the full run | false | Passed on rerun (4 of 4); unrelated to this change, the known combined-run flake. |
 
 ## Design Notes

@@ -804,6 +804,10 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     await expect(dialog.getByRole("img", { name: "Buddy viser benkpress", exact: true })).toBeVisible();
     await expect(dialog.getByText(ui["logging.how-to.source"].replace("{name}", "Norsk Helseinformatikk (NHI)"), { exact: true })).toBeVisible();
     await expect(dialog.getByText(ui["logging.how-to.animation"], { exact: true })).toHaveCount(0);
+    // Key form notes in NHI's structure.
+    await expect(dialog.getByText(ui["logging.how-to.notes.start"], { exact: true })).toBeVisible();
+    await expect(dialog.getByText(ui["logging.how-to.notes.execution"], { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("listitem").filter({ hasText: "Senk den rolig ned til brystet." })).toBeVisible();
     await expect(dialog.getByText(ui["logging.how-to.disclaimer"], { exact: true })).toBeVisible();
     const close = dialog.getByRole("button", { name: ui["logging.how-to.close"], exact: true });
     await expect(close).toBeFocused();
@@ -885,9 +889,12 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     expect(await axeViolations(page)).toEqual([]);
     await expect(logButton(page)).toBeInViewport({ ratio: 1 });
     expect(await scrollsSideways(page)).toBe(false);
-    // The open dialog with the art fits too, and "Lukk" can be reached.
+    // The open dialog with the art and notes fits too: it opens at the top (the art), its
+    // content scrolls inside it, and "Lukk" stays in view.
     await howToButton(page, "Benkpress").click();
     const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: ui["logging.how-to.close"], exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByRole("img", { name: "Buddy viser benkpress", exact: true })).toBeInViewport();
     await expect(dialog.getByRole("img", { name: "Buddy viser benkpress", exact: true })).toBeVisible();
     expect(await scrollsSideways(page)).toBe(false);
     const art = (await dialog.getByRole("img").boundingBox())!;
@@ -898,6 +905,21 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     await close.scrollIntoViewIfNeeded();
     const closeBox = (await close.boundingBox())!;
     expect(closeBox.height).toBeGreaterThanOrEqual(44);
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("Skulderpress shows NHI's warning; the notes scroll inside the dialog at 320 px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await startSession(page);
+    await walkTo(page, TAGS_A[1]);
+    await page.getByRole("button", { name: ui["logging.switch"].replace("{exercise}", "Skulderpress"), exact: true }).click();
+    await howToButton(page, "Skulderpress").click();
+    const dialog = page.getByRole("dialog", { name: "Skulderpress", exact: true });
+    await expect(dialog.getByRole("img", { name: "Buddy viser skulderpress", exact: true })).toBeInViewport();
+    const warning = dialog.getByText("NB: Krevende øvelse som krever god kontroll.", { exact: true });
+    await warning.scrollIntoViewIfNeeded();
+    await expect(warning).toBeInViewport();
+    await expect(dialog.getByRole("button", { name: ui["logging.how-to.close"], exact: true })).toBeInViewport({ ratio: 1 });
     expect(await axeViolations(page)).toEqual([]);
   });
 

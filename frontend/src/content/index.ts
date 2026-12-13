@@ -119,7 +119,17 @@ export interface HowToSource {
   url: string;
 }
 
-/** How-To data for one Exercise: its Buddy animation and the source its form was checked against. */
+/** Key form notes, paraphrased from the source page in its structure. */
+export interface HowToNotes {
+  /** "Utgangsstilling". */
+  start: string[];
+  /** "Utførelse". */
+  execution: string[];
+  /** The source's own warning, when it has one. */
+  warning?: string;
+}
+
+/** How-To data for one Exercise: its Buddy animation, key form notes and the source both were checked against. */
 export interface HowTo {
   exerciseId: string;
   /** The art in `features/logging/how-to-art` (e.g. `how-to.squat-barbell`); none shows a placeholder. */
@@ -127,6 +137,7 @@ export interface HowTo {
   source?: HowToSource;
   /** When the animation's form was checked against the source (YYYY-MM-DD). */
   checkedOn?: string;
+  notes?: HowToNotes;
 }
 
 export interface Content {

@@ -433,6 +433,19 @@ describe("How-To", () => {
     }
   });
 
+  it("every entry has key notes: a start and an execution, short sentences, at most one warning", () => {
+    for (const h of content.howTo) {
+      expect(h.notes?.start.length, h.exerciseId).toBeGreaterThanOrEqual(1);
+      expect(h.notes?.execution.length, h.exerciseId).toBeGreaterThanOrEqual(2);
+      for (const line of [...h.notes!.start, ...h.notes!.execution, ...(h.notes!.warning ? [h.notes!.warning] : [])]) {
+        expect(line, h.exerciseId).toMatch(/^[A-ZÆØÅ].*\.$/);
+        expect(line.length, line).toBeLessThanOrEqual(90);
+      }
+    }
+    // Only NHI's Militærpress page carries a warning.
+    expect(content.howTo.filter((h) => h.notes?.warning).map((h) => h.exerciseId)).toEqual(["exercise.shoulder-press-barbell"]);
+  });
+
   it("an Exercise without an entry has none", () => {
     expect(howToOf("exercise.hip-thrust-barbell")).toBeUndefined();
     expect(howToOf("exercise.unknown")).toBeUndefined();
