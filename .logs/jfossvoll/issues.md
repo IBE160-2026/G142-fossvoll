@@ -110,4 +110,8 @@
 - [ ] 2026-12-13 [story-3-5-fullt-ovelsesbibliotek](966-2026-12-13-02-15-00-story-3-5-fullt-ovelsesbibliotek.md) — seks nye utstyrstyper bruker generisk «Apparat»-sprite; egne sprites ikke tegnet
 - [ ] 2026-12-13 [story-3-5-fullt-ovelsesbibliotek](966-2026-12-13-02-15-00-story-3-5-fullt-ovelsesbibliotek.md) — biblioteket er ikke sortert/gruppert etter kroppsdel
 - [ ] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — Hverdagen din-svar i Endre mål lagres ikke på enheten mellom besøk
-- [ ] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — retrospektiv for Epic 3 gjenstår
+- [x] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — retrospektiv for Epic 3 gjenstår (løst 2026-12-13)
+- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — fjern rules→data-import i `rules/workout-edit.ts` og legg til test
+- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — oppdater `epic-3-context.md` og PRD §8 Q1 etter beslutningen i 3.5
+- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — WebKit-prosjekt og telefontest av Plan, bibliotek, utkast og Endre mål
+- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — lukk utdaterte issues.md-linjer (Endre mål deaktivert, full e2e for 3.3)
