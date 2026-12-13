@@ -7,6 +7,7 @@ const ex = (id: string, name: string, group: Exercise["group"], family?: string)
   name,
   equipmentId: "equipment.x",
   group,
+  weightType: "machine",
   ...(family ? { family } : {}),
 });
 const items = [

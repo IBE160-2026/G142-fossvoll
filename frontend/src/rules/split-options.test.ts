@@ -79,9 +79,9 @@ describe("splitOptions", () => {
   it("skips a template that would leave a Workout empty", () => {
     const data = {
       exercises: [
-        { id: "exercise.a", name: "A", equipmentId: "equipment.x", group: "bein" as const },
-        { id: "exercise.b", name: "B", equipmentId: "equipment.y", group: "rygg" as const },
-        { id: "exercise.c", name: "C", equipmentId: "equipment.y", group: "rygg" as const },
+        { id: "exercise.a", name: "A", equipmentId: "equipment.x", group: "bein" as const, weightType: "machine" as const },
+        { id: "exercise.b", name: "B", equipmentId: "equipment.y", group: "rygg" as const, weightType: "machine" as const },
+        { id: "exercise.c", name: "C", equipmentId: "equipment.y", group: "rygg" as const, weightType: "machine" as const },
       ],
       splits: [
         { id: "split.1", name: "1", perWeek: 1, workouts: [{ id: "workout.1", name: "1", exercises: [{ exerciseId: "exercise.a", plannedSets: 3 }] }] },
@@ -96,8 +96,8 @@ describe("splitOptions", () => {
   it("fewer than 2 fit: fills with the remaining templates ignoring the Equipment", () => {
     const data = {
       exercises: [
-        { id: "exercise.a", name: "A", equipmentId: "equipment.x", group: "bein" as const },
-        { id: "exercise.b", name: "B", equipmentId: "equipment.y", group: "rygg" as const },
+        { id: "exercise.a", name: "A", equipmentId: "equipment.x", group: "bein" as const, weightType: "machine" as const },
+        { id: "exercise.b", name: "B", equipmentId: "equipment.y", group: "rygg" as const, weightType: "machine" as const },
       ],
       splits: [
         { id: "split.1", name: "1", perWeek: 1, workouts: [{ id: "workout.1", name: "1", exercises: [{ exerciseId: "exercise.a", plannedSets: 3 }] }] },

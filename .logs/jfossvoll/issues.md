@@ -103,7 +103,9 @@
 - [x] 2026-12-12 [story-3-2-rediger-planen](969-2026-12-12-22-54-53-story-3-2-rediger-planen.md) — kjør full `npm run e2e` mot docker/produksjonsbygg (offline-spec feilet mot dev-server) (løst 2026-12-12: CI Compose + Playwright smoke grønn på PR #29)
 - [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — full `npm run e2e` ikke kjørt for 3.3 (bare plan- og a11y-spec)
 - [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — e2e for «Ikke i utstyret ditt» (seedet utstyrsliste) mangler
-- [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — variantetiketter bør ha egne navn i Story 3.5
+- [x] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — variantetiketter bør ha egne navn i Story 3.5 (løst 2026-12-13)
 - [ ] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — fast tab-bar kan dekke fokusert knapp ved scroll (axe target-size, 320 px)
 - [ ] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — egne økter kan ikke endre navn eller slettes
-- [ ] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — full `npm run e2e` ikke kjørt etter flerlegging i biblioteksarket (bare plan- og a11y-spec)
+- [x] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — full `npm run e2e` ikke kjørt etter flerlegging i biblioteksarket (bare plan- og a11y-spec) (løst 2026-12-13, full suite grønn i 3.5)
+- [ ] 2026-12-13 [story-3-5-fullt-ovelsesbibliotek](966-2026-12-13-02-15-00-story-3-5-fullt-ovelsesbibliotek.md) — seks nye utstyrstyper bruker generisk «Apparat»-sprite; egne sprites ikke tegnet
+- [ ] 2026-12-13 [story-3-5-fullt-ovelsesbibliotek](966-2026-12-13-02-15-00-story-3-5-fullt-ovelsesbibliotek.md) — biblioteket er ikke sortert/gruppert etter kroppsdel

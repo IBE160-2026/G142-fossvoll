@@ -304,7 +304,7 @@ test.describe("Add Exercises from the library", () => {
     await expect(s.getByRole("radio", { checked: true })).toHaveCount(0);
     await s.getByRole("button", { name: ui["library.add"], exact: true }).click();
     await expect(s.getByText(ui["library.variant.error"])).toBeVisible();
-    await s.getByRole("radio", { name: "Kabelapparat" }).click();
+    await s.getByRole("radio", { name: "Kabel" }).click();
     await s.getByRole("button", { name: ui["library.add"], exact: true }).click();
     await expect(s.getByRole("radiogroup", { name: ui["library.variant"] })).toHaveCount(0);
     await expect(rowsOf(workoutCard(page, "Helkropp A")).last()).toContainText("Sittende kabelroing");

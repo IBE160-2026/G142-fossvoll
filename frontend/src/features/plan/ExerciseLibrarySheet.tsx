@@ -199,7 +199,7 @@ function LibraryBody({ titleId, titleRef, workoutName, inWorkout, equipmentIds, 
           <p className="type-body font-bold break-words">{variantRow.name}</p>
           <Segmented
             label={ui["library.variant"]}
-            options={variantRow.members.map((m) => ({ id: m.id, label: equipmentLabel(m.equipmentId) }))}
+            options={variantRow.members.map((m) => ({ id: m.id, label: m.variant ?? equipmentLabel(m.equipmentId) }))}
             value={pick}
             onChange={(id) => {
               setPick(id);

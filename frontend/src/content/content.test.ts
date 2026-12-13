@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
-import { BUDDY_LINE_CATEGORIES, content, EXERCISE_GROUPS, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
+import { BUDDY_LINE_CATEGORIES, content, EXERCISE_GROUPS, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
 // Pictographic characters, flags and variation selectors (no emoji anywhere in content).
@@ -109,6 +109,48 @@ describe("Split templates and Exercises (Story 2.6)", () => {
   });
 });
 
+describe("full Exercise library (Story 3.5)", () => {
+  const equipmentIds = new Set(content.equipment.map((e) => e.id));
+  const BODYWEIGHT_EQUIPMENT = ["equipment.pull-up-bar", "equipment.floor-mat"];
+  const EXPECTED: Record<string, string> = {
+    "equipment.dumbbell-rack": "dumbbell",
+    "equipment.cable-machine": "cable",
+    "equipment.barbell-bench": "barbell",
+    "equipment.squat-rack": "barbell",
+  };
+
+  it("holds 30–40 Exercises, with the 29 placeholder ids kept", () => {
+    expect(content.exercises.length).toBeGreaterThanOrEqual(30);
+    expect(content.exercises.length).toBeLessThanOrEqual(40);
+    for (const id of ["exercise.bench-press-barbell", "exercise.sit-up-bench", "exercise.lat-pulldown-machine"]) {
+      expect(content.exercises.map((e) => e.id)).toContain(id);
+    }
+  });
+
+  it("every Exercise has a valid weight type that fits its Equipment", () => {
+    for (const e of content.exercises) {
+      expect(WEIGHT_TYPES, e.id).toContain(e.weightType);
+      expect(equipmentIds, e.id).toContain(e.equipmentId);
+      const expected = BODYWEIGHT_EQUIPMENT.includes(e.equipmentId) ? "bodyweight" : (EXPECTED[e.equipmentId] ?? "machine");
+      expect(e.weightType, e.id).toBe(expected);
+    }
+  });
+
+  it("every Equipment type resolves to a sprite (its own or the generic Apparat)", () => {
+    const sprites = new Set(content.sprites.map((s) => s.id));
+    for (const e of content.equipment) expect(sprites, e.id).toContain(spriteIdOf(e.id));
+  });
+
+  it("every family member has a variant label, unique within the family", () => {
+    for (const f of content.families) {
+      const labels = content.exercises.filter((e) => e.family === f.id).map((e) => e.variant);
+      for (const l of labels) expect(l, f.id).toBeTruthy();
+      expect(new Set(labels).size, f.id).toBe(labels.length);
+    }
+    for (const e of content.exercises) if (!e.family) expect(e.variant, e.id).toBeUndefined();
+  });
+});
+
 describe("seed content", () => {
   const nameOf = (id: string) => content.exercises.find((e) => e.id === id)?.name;
 
@@ -116,7 +158,7 @@ describe("seed content", () => {
     const seed = content.splits.find((s) => s.id === SEED_SPLIT_ID)!;
     const ids = new Set(seed.workouts.flatMap((w) => w.exercises.map((e) => e.exerciseId)));
     expect(ids.size).toBe(6);
-    expect(content.equipment).toHaveLength(5);
+    expect(content.equipment).toHaveLength(11);
     expect(new Set([...ids].map((id) => content.exercises.find((e) => e.id === id)?.equipmentId)).size).toBe(5);
   });
 
