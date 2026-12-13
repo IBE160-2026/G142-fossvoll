@@ -18,6 +18,7 @@ import { finishesOf, level } from "@/rules/level";
 import { nextWorkout } from "@/rules/rotation";
 import { toRotationHistory } from "@/rules/session";
 import { HistoryRow } from "./HistoryRow";
+import { ProgressCharts } from "./ProgressCharts";
 
 /** An empty chart frame: its title and a quiet line (Story 4.6 draws the charts in them). */
 function ChartFrame({ title }: { title: string }) {
@@ -56,6 +57,7 @@ export function FremgangView() {
           <p className={loaded ? undefined : "invisible"}>{format(ui["fremgang.sessions-done"], { count: current - 1 })}</p>
         </div>
       </RpgBox>
+      {loaded && rows.length > 0 && <ProgressCharts />}
       {loaded && rows.length > 0 && (
         <RpgBox as="section" aria-labelledby="fremgang-history">
           <h2 id="fremgang-history" className="type-label-caps px-4 pt-3 uppercase">

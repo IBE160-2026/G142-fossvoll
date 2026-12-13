@@ -59,3 +59,48 @@ export async function seed(page: Page, weeksBack: number, dates: readonly string
 /** Three Sessions on three days of a past Week: its goal (3) is met. */
 export const metWeek = (weeksAgo: number) => [0, 1, 2].map((d) => addDays(monday(weeksAgo), d));
 
+
+/** One Set to seed: the date it was logged (local, YYYY-MM-DD), its Exercise and weight. */
+export interface SeedSet {
+  date: string;
+  exerciseId: string;
+  kg: number;
+}
+
+/** Writes Sets straight into IndexedDB (a made-up Session id; the charts read Sets alone); reloads. */
+export async function seedWeights(page: Page, sets: readonly SeedSet[]) {
+  await page.evaluate(
+    (sets) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const tx = idb.transaction("sets", "readwrite");
+          const store = tx.objectStore("sets");
+          sets.forEach((s, i) => {
+            const at = `${s.date}T10:00:00.000Z`;
+            store.add({
+              id: `0190${String(i).padStart(4, "0")}-0000-7000-8000-${String(i + 5000).padStart(12, "0")}`,
+              sessionId: "chart-seed",
+              exerciseId: s.exerciseId,
+              weightKg: s.kg,
+              reps: 8,
+              loggedAt: at,
+              updatedAt: at,
+              deviceId: "e2e",
+              deletedAt: null,
+              schemaVersion: 1,
+            });
+          });
+          tx.oncomplete = () => {
+            idb.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    sets,
+  );
+  await page.reload();
+}
