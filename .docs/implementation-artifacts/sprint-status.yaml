@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-14-2026 01:00
+last_updated: 12-14-2026 00:15
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -84,7 +84,7 @@ development_status:
   5-3-how-to-button-and-view: done
   5-4-how-to-animations-for-the-six-launch-exercises: done
   5-5-progression-nudge: done
-  epic-5-retrospective: optional
+  epic-5-retrospective: done
 
   epic-6: backlog
   6-1-create-my-account: backlog
@@ -129,7 +129,7 @@ action_items:
     action: "Close platform gaps: WebKit Playwright project, text-only 200% check
       at 320px, two-tab IndexedDB upgrade test, time START OKT on a real phone"
     owner: "Amelia"
-    status: open
+    status: in-progress
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
   - id: "epic-1-retro-item-5-reconcile-specs-to-as-built-story-list-1"
     epic: 1
@@ -235,3 +235,47 @@ action_items:
     owner: "Jens"
     status: done
     ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-13.md"
+  - id: "epic-5-retro-item-20-close-the-stale-issues-md-line-innsats-b"
+    epic: 5
+    action: "Close the stale issues.md line \"Innsats-bildetekst på settrader i Økt-detalj\"\
+      \ (delivered by 5.2)"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
+  - id: "epic-5-retro-item-21-phone-test-the-epic-5-screens-innsats-in"
+    epic: 5
+    action: "Phone-test the Epic 5 screens (Innsats in the Logging sheet and the Økt-detalj
+      caption, How-To ? and dialog, the six animations, the nudge) and close the four
+      open issues.md lines"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
+  - id: "epic-5-retro-item-22-decide-on-roomview-tsx-1014-lines-split"
+    epic: 5
+    action: "Decide on RoomView.tsx (1014 lines): split it before the next room-changing
+      story, or restate Epic 1 item 3 trigger"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
+  - id: "epic-5-retro-item-23-add-the-two-missing-e2e-checks-exercise"
+    epic: 5
+    action: "Add the two missing e2e checks (Exercise without How-To shows no ?; Skulderpress
+      opens its own animation) and decide whether the Epic 4 zero-Set/stale-Session
+      e2e lines stay in the backlog"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
+  - id: "epic-5-retro-item-24-write-the-nudge-two-consecutive-weeks-re"
+    epic: 5
+    action: "Write the nudge two-consecutive-Weeks reading (anchored on the newest
+      earlier Set) into epics.md Story 5.5 or spec-5-5"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
+  - id: "epic-5-retro-item-25-have-a-trainer-or-physio-review-the-six"
+    epic: 5
+    action: "Have a trainer or physio review the six How-To animations and form notes
+      in content/how-to.nb.json before launch and record reviewer and date"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
