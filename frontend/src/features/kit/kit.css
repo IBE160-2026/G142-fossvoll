@@ -108,6 +108,17 @@
     transform: translateY(var(--px));
   }
 
+  /* ---------- Menu row ---------- */
+  .menu-row {
+    background-color: var(--menu-row-background);
+    color: var(--menu-row-foreground);
+    font: var(--menu-row-title);
+    min-height: var(--menu-row-min-height);
+  }
+  .menu-row + .menu-row {
+    box-shadow: inset 0 var(--px) 0 var(--menu-row-divider);
+  }
+
   /* ---------- Text link ---------- */
   .text-link {
     color: var(--text-link-foreground);

@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type RecordData, type UserSettings } from "./db";
+import { normalizeEffortScale, type EffortScale } from "@/rules/effort-scale";
 import { recordData, writeEditable } from "./records";
 
 /** The singleton's id. */
@@ -60,4 +61,10 @@ export function useUserSettings(): UserSettings | undefined {
  */
 export function useUserName(): string | undefined {
   return useUserSettings()?.name?.trim() || undefined;
+}
+
+/** The chosen Effort scale (the default when unset); `undefined` while the settings load. */
+export function useEffortScale(): EffortScale | undefined {
+  const settings = useUserSettings();
+  return settings ? normalizeEffortScale(settings.effortScale) : undefined;
 }

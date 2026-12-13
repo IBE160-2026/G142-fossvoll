@@ -126,3 +126,26 @@ describe("the name", () => {
     expect(await updateUserSettings({ name: "John" })).toEqual(record);
   });
 });
+
+describe("the Effort scale", () => {
+  it("is stored with one outbox entry, keeps other fields, and touches no Set", async () => {
+    await ensureUserSettings();
+    await updateUserSettings({ activeSplitId: "split-1", name: "John" });
+    const sets = await db.sets.count();
+    const before = await db.outbox.count();
+    const record = await updateUserSettings({ effortScale: "one-to-ten" });
+    expect(record).toMatchObject({ effortScale: "one-to-ten", activeSplitId: "split-1", name: "John" });
+    expect(await db.outbox.count()).toBe(before + 1);
+    const last = (await listOutbox()).at(-1)!;
+    expect(last.data).toMatchObject({ effortScale: "one-to-ten", activeSplitId: "split-1" });
+    expect(await db.sets.count()).toBe(sets);
+  });
+
+  it("writes nothing when the same scale is picked again", async () => {
+    await ensureUserSettings();
+    const first = await updateUserSettings({ effortScale: "rpe" });
+    const outbox = await db.outbox.count();
+    expect(await updateUserSettings({ effortScale: "rpe" })).toEqual(first);
+    expect(await db.outbox.count()).toBe(outbox);
+  });
+});
