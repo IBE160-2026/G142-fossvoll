@@ -52,6 +52,8 @@ export async function seed(page: Page, weeksBack: number, dates: readonly string
     { signUpWeek, dates },
   );
   await page.reload();
+  // Hjem is ready once the next Workout shows: START ØKT does nothing before the plan and the Sessions load.
+  await page.getByText(/^Neste: /).waitFor();
 }
 
 /** Three Sessions on three days of a past Week: its goal (3) is met. */
