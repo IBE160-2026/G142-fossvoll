@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-13-2026 13:31
+last_updated: 12-13-2026 17:42
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -76,7 +76,7 @@ development_status:
   4-5-fremgang-overview-and-history: done
   4-6-progress-charts-with-table-views: done
   4-7-fix-a-past-session-in-økt-detalj: done
-  epic-4-retrospective: optional
+  epic-4-retrospective: done
 
   epic-5: backlog
   5-1-choose-my-effort-scale: backlog
@@ -194,3 +194,44 @@ action_items:
     owner: "Jens"
     status: done
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-13.md"
+  - id: "epic-4-retro-item-14-draw-no-step-line-when-the-weight-chart"
+    epic: 4
+    action: "Draw no step line when the weight chart has one data point and cover
+      the drawing with a test"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-13.md"
+  - id: "epic-4-retro-item-15-add-the-webkit-iphone-playwright-project"
+    epic: 4
+    action: "Add the WebKit iPhone Playwright project and phone-test the Epic 4 screens
+      in issues.md; add e2e for zero-Set and stale-Session weeks"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-13.md"
+  - id: "epic-4-retro-item-16-make-the-rom-spec-ts-812x375-check-wait"
+    epic: 4
+    action: "Make the rom.spec.ts 812x375 check wait for Buddy to settle before reading
+      his slot, then rerun the room specs to confirm"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-13.md"
+  - id: "epic-4-retro-item-17-before-epic-5-consolidate-exercisename-a"
+    epic: 4
+    action: "Before Epic 5, consolidate exerciseName and the date label into shared
+      helpers and give use-start-session a shared home"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-13.md"
+  - id: "epic-4-retro-item-18-process-name-the-test-that-draws-a-rende"
+    epic: 4
+    action: "Process: name the test that draws a rendering matrix row, and run bmad-review
+      on the largest stories before merge"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-13.md"
+  - id: "epic-4-retro-item-19-decide-what-bytt-does-while-a-session-is"
+    epic: 4
+    action: "Decide what Bytt does while a Session is open and fix the caption"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-13.md"
