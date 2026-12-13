@@ -15,6 +15,7 @@ Bygge Story 5.4 (`/bmad-build 5.4`): Buddy-animasjoner i Pikselstua-stil for de 
 - `content/how-to.nb.json`: `animationId`, `source` (navn, sidetittel, URL) og `checkedOn: 2026-12-13` per øvelse.
 - Vitest 758, lint og tsc rene; full Playwright 421 grønne (én kjent WebKit-flak bestod ved ny kjøring). Ny e2e for bilde, kilde, redusert bevegelse, 320 px og offline.
 - Commit `4e1fa04` på `feat/5-4-how-to-animations`. Sprint-status 5-4 = review. Ikke pushet.
+- Etter ønske fra Jens: nøkkelpunkter for teknikk under animasjonen, som på NHI («Utgangsstilling», «Utførelse», og NHIs NB-advarsel på militærpress), omskrevet til bokmål fra de seks NHI-sidene (lest på nytt). Dialogens innhold ruller nå inne i dialogen så «Lukk» alltid synes. Spec oppdatert (Spec Change Log). Vitest 759; logging-, a11y-, shell- og offline-spesifikasjonene grønne (122). Commit `cf5a27c`.
 
 ### Åpne punkter
 - Telefontest av animasjonene gjenstår.
