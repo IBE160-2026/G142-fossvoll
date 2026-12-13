@@ -8,7 +8,7 @@ import type { Workout } from "@/data/db";
 import { useFirstSplitChosenAt, useGoalChanges } from "@/data/goals";
 import { usePlan } from "@/data/plan";
 import { deviceTimeZone, useUserName, useUserSettings } from "@/data/user-settings";
-import { closeStaleZeroSetSession, startOrResumeSession, useSessionEvents, useStaleSessions } from "@/data/session";
+import { closeStaleZeroSetSession, useSessionEvents, useStaleSessions } from "@/data/session";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
@@ -38,6 +38,7 @@ import {
 } from "./notices";
 import { RoomScene } from "./RoomScene";
 import { UkemalCard } from "./UkemalCard";
+import { useStartSession } from "./use-start-session";
 import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
 
 
@@ -57,7 +58,6 @@ export function HjemView() {
   const sessionEvents = useSessionEvents();
   const invite = useHomeScreenInvite();
   const captionId = useId();
-  const starting = useRef(false);
   const announce = useStatus();
   // Buddy's kind line after a zero-Set finish: the Speech box text and the one status message.
   const [zeroSet] = useState(peekZeroSetNotice);
@@ -167,28 +167,7 @@ export function HjemView() {
   }
   if (spoken !== null && !zeroSet && invite.state !== "show") speech = spoken;
 
-  // START ØKT: start a Session on the next Workout (or reopen the open one), then the room.
-  // No spinner and no confirmation; a failed write stores nothing and the next tap retries.
-  const start = async () => {
-    // No Workout to start (no plan yet): Plan is where one is made.
-    // Not while the plan or the Session history is still loading: a Workout may exist.
-    if (plan === undefined || sessionEvents === undefined) return;
-    if (!chosen) {
-      router.push("/plan");
-      return;
-    }
-    if (starting.current) return;
-    starting.current = true;
-    try {
-      await startOrResumeSession(chosen, undefined, picked ? "switch" : "rotation");
-      setPickedId(undefined);
-      router.push("/rom");
-    } catch (error: unknown) {
-      console.error("RepRoute: could not start the Session", error);
-    } finally {
-      starting.current = false;
-    }
-  };
+  const start = useStartSession(plan !== undefined && sessionEvents !== undefined, chosen, picked !== undefined, () => setPickedId(undefined));
 
   const continueStale = () => {
     if (!asking) return;

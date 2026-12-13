@@ -13,10 +13,10 @@ export const weekNo = (weeksAgo: number) => Number(isoWeek(monday(weeksAgo)).sli
  * Backdates the sign-up (the first GoalChange) to `weeksBack` Weeks ago and writes one
  * finished Session per date (loggedSetCount 3), straight into IndexedDB; then reloads.
  */
-export async function seed(page: Page, weeksBack: number, dates: readonly string[]) {
+export async function seed(page: Page, weeksBack: number, dates: readonly string[], loggedSetCount = 3) {
   const signUpWeek = isoWeek(monday(weeksBack));
   await page.evaluate(
-    ({ signUpWeek, dates }) =>
+    ({ signUpWeek, dates, loggedSetCount }) =>
       new Promise<void>((resolve, reject) => {
         const open = indexedDB.open("reproute");
         open.onerror = () => reject(open.error);
@@ -39,7 +39,7 @@ export async function seed(page: Page, weeksBack: number, dates: readonly string
                 occurredAt: at,
                 data: { workoutId: "w", templateId: "workout.full-body-a", source: "rotation", localStartDate: date, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, exercises: [] },
               });
-              store.add({ ...base, type: "SessionFinished", occurredAt: at, data: { loggedSetCount: 3, finishedAt: at } });
+              store.add({ ...base, type: "SessionFinished", occurredAt: at, data: { loggedSetCount, finishedAt: at } });
             });
           };
           tx.oncomplete = () => {
@@ -49,7 +49,7 @@ export async function seed(page: Page, weeksBack: number, dates: readonly string
           tx.onerror = () => reject(tx.error);
         };
       }),
-    { signUpWeek, dates },
+    { signUpWeek, dates, loggedSetCount },
   );
   await page.reload();
   // Hjem is ready once the next Workout shows: START ØKT does nothing before the plan and the Sessions load.

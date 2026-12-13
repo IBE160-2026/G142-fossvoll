@@ -5,7 +5,6 @@ import { VIEWS, smallControls, ui } from "./views";
 const TAB_VIEWS = VIEWS.filter((v) => v.tab);
 // Hjem has no placeholder: its START ØKT button shows instead (see hjem.spec.ts).
 const PLACEHOLDERS: Record<string, string> = {
-  "/fremgang": ui["screen.fremgang.placeholder"],
   "/buddy": ui["screen.buddy.placeholder"],
 };
 
@@ -152,6 +151,8 @@ test.describe("tab shell", () => {
         await expect(page.getByRole("button", { name: new RegExp(ui["hjem.start"], "i") })).toBeVisible();
       } else if (view.path === "/plan") {
         await expect(h1).toHaveText(ui["screen.plan.title"]);
+      } else if (view.path === "/fremgang") {
+        await expect(h1).toHaveText(ui["screen.fremgang.title"]);
       } else {
         await expect(page.getByText(PLACEHOLDERS[view.path])).toBeVisible();
       }
