@@ -3,7 +3,7 @@
 import { weeklyGoalForWeek, type GoalData } from "./goals";
 import { isoWeek } from "./iso-week";
 import { localDate } from "./local-date";
-import { addDays, mondayOf, streaks } from "./streak";
+import { addDays, mondayOf, perWeek, streaks } from "./streak";
 
 /** How many Weeks the charts show at most, ending with the current one. */
 export const CHART_WEEKS = 8;
@@ -119,8 +119,7 @@ export interface SessionsPoint {
  * sign-up Week (or the first Session's Week when there is none).
  */
 export function sessionsSeries(dates: readonly string[], goals: Goals, today: string, signUp: string | undefined): SessionsPoint[] {
-  const counts = new Map<string, number>();
-  for (const d of dates) counts.set(isoWeek(d), (counts.get(isoWeek(d)) ?? 0) + 1);
+  const counts = perWeek(dates);
   const firstDate = [...dates].sort()[0];
   const start = (signUp ? mondayFromWeek(signUp, today) : undefined) ?? firstDate ?? today;
   const current = isoWeek(today);

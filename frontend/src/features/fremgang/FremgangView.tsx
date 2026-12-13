@@ -6,7 +6,7 @@ import { usePlan } from "@/data/plan";
 import { useSessionEvents } from "@/data/session";
 import { useEarnedSetCounts } from "@/data/sets";
 import { useUserName } from "@/data/user-settings";
-import { useStartSession } from "@/features/hjem/use-start-session";
+import { useStartSession } from "@/features/app/use-start-session";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { CursorIcon } from "@/features/kit/icons";
 import { LevelBadge } from "@/features/kit/LevelBadge";

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format, GENERIC_SPRITE_ID, spriteIdOf } from "@/content";
+import { content, exerciseName, format, GENERIC_SPRITE_ID, spriteIdOf } from "@/content";
 import { ArtPaths } from "@/features/hjem/art/ArtPaths";
 import { SCENE_EDGE_TILE, SCENE_EDGE_TILE_WIDTH, SCENE_HEIGHT } from "@/features/hjem/art/scene-hjem";
 import { Buddy } from "@/features/hjem/Buddy";
@@ -103,7 +103,6 @@ export const FINISH_STILL_MS = 800;
 const clock = () => performance.now();
 
 const LIST = new Intl.ListFormat("nb", { style: "long", type: "conjunction" });
-const exerciseName = (id: string) => content.exercises.find((e) => e.id === id)?.name ?? id;
 const equipmentName = (id: string) =>
   content.equipment.find((e) => e.id === id)?.name ??
   content.sprites.find((s) => s.id === GENERIC_SPRITE_ID)?.name ??

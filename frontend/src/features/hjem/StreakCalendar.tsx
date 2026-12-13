@@ -1,18 +1,10 @@
 import ui from "@content/ui.nb.json";
-import { format } from "@/content";
+import { dateName, format } from "@/content";
 import { CheckIcon, CursorIcon, MoonIcon } from "@/features/kit/icons";
 import type { CalendarDay, CalendarWeek } from "@/rules/streak";
 
 const DAY_NAMES = [1, 2, 3, 4, 5, 6, 7].map((d) => ui[`streak.day.${d}` as "streak.day.1"]);
-const MONTHS = Array.from({ length: 12 }, (_, i) => ui[`streak.month.${i + 1}` as "streak.month.1"]);
 const INITIALS = [1, 2, 3, 4, 5, 6, 7].map((d) => ui[`week-strip.day.${d}` as "week-strip.day.1"]);
-
-/** "Tirsdag 17. nov" for a local date (YYYY-MM-DD). */
-function dateName(date: string): string {
-  const day = new Date(`${date}T00:00:00Z`);
-  const name = DAY_NAMES[(day.getUTCDay() + 6) % 7];
-  return `${name[0].toUpperCase()}${name.slice(1)} ${day.getUTCDate()}. ${MONTHS[day.getUTCMonth()]}`;
-}
 
 function cellName(day: CalendarDay): string {
   const date = dateName(day.date);

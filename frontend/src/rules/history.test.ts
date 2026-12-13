@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateLabel, historyRows } from "./history";
+import { historyRows } from "./history";
 import type { SessionEvent } from "./session";
 
 const names = { splits: [{ workouts: [{ id: "workout.full-body-a", name: "Hele kroppen A" }] }] } as never;
@@ -44,12 +44,5 @@ describe("historyRows", () => {
   });
   it("is empty without finishes", () => {
     expect(historyRows([events[4]!], new Map(), names)).toEqual([]);
-  });
-});
-
-describe("dateLabel", () => {
-  it("formats weekday, day and month in bokmål", () => {
-    expect(dateLabel("2026-11-25")).toBe("Ons 25. nov");
-    expect(dateLabel("2026-12-13")).toBe("Søn 13. des");
   });
 });
