@@ -1,6 +1,24 @@
 /* Hjem: the room scene's window sky and Buddy's idle and walk loops. */
 
 @layer components {
+  /* Ukemål pips: one per planned Session; filled = mint + ✓ (never colour alone). */
+  .ukemal-pip {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 48px;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--segmented-background);
+    color: var(--segmented-foreground);
+    --px-ol-color: var(--color-outline);
+  }
+  .ukemal-pip[data-filled="true"] {
+    background-color: var(--segmented-background-selected);
+    color: var(--segmented-foreground-selected);
+  }
+
   /* Only the sky colour follows local time. */
   .room-scene[data-sky="day"] {
     --room-scene-sky: var(--room-scene-sky-day);

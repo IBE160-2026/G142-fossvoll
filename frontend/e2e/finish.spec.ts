@@ -196,6 +196,9 @@ test.describe("finish on a 375 × 812 phone", () => {
         "0",
       );
       await expect(page.locator(".buddy-glow")).toHaveCount(0);
+      // The finish fills one Ukemål pip (goal 3 from onboarding).
+      await expect(page.getByText(ui["ukemal.line"].replace("{n}", "1").replace("{goal}", "3"), { exact: true })).toBeVisible();
+      await expect(page.locator(".ukemal-pip[data-filled=true]")).toHaveCount(1);
     };
     await hjem();
     await page.reload();

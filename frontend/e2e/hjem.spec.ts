@@ -95,8 +95,37 @@ test.describe("Hjem on a 375 × 812 phone", () => {
     await expect(h1).toHaveCount(1);
     expect(await h1.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
 
+    // The Ukemål card: three empty pips (goal 3 from onboarding) and the line, above START ØKT.
+    const card = page.getByRole("region", { name: ui["ukemal.title"] });
+    await expect(card.getByText(ui["ukemal.line"].replace("{n}", "0").replace("{goal}", "3"), { exact: true })).toBeVisible();
+    await expect(card.locator(".ukemal-pip")).toHaveCount(3);
+    await expect(card.locator(".ukemal-pip[data-filled=true]")).toHaveCount(0);
+
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
+  });
+
+  test("START ØKT stays fully visible with the Ukemål card", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: ui["ukemal.title"] })).toBeVisible();
+    await expect(startButton(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(NEXT_A, { exact: true }).locator("..")).toBeInViewport({ ratio: 1 });
+  });
+});
+
+test.describe("Hjem on a tablet", () => {
+  test.use({ viewport: { width: 768, height: 1024 } });
+
+  test("the scene is on the left, the Ukemål card and START ØKT on the right", async ({ page }) => {
+    await page.goto("/");
+    const scene = await page.locator(".room-scene").boundingBox();
+    const card = await page.getByRole("region", { name: ui["ukemal.title"] }).boundingBox();
+    const start = await startButton(page).boundingBox();
+    expect(scene).not.toBeNull();
+    expect(card!.x).toBeGreaterThanOrEqual(scene!.x + scene!.width - 1);
+    expect(start!.x).toBeGreaterThanOrEqual(scene!.x + scene!.width - 1);
+    expect(await scrollsSideways(page)).toBe(false);
+    expect(await axeViolations(page)).toEqual([]);
   });
 });
 
