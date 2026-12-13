@@ -131,5 +131,5 @@
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-1: vektgrafen tegner en linje for ett datapunkt (Story 4.6 AC) (løst 2026-12-13, PR #42)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-3: rom.spec.ts 812 × 375-testen er flaky i CI (løst 2026-12-13, PR #43)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-4: samle exerciseName og datoetikett i delte hjelpere før Epic 5 (løst 2026-12-13, PR #44)
-- [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-5: prosessvalg: uavhengige review-lag (bmad-review) på de største storyene, eller beholde selv-review + e2e (se retro)
+- [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-5: prosessvalg: uavhengige review-lag (bmad-review) på de største storyene, eller beholde selv-review + e2e (se retro) (løst 2026-12-13: Jens beholder selv-review + e2e; testen for en tegne-rad navngis i spesifikasjonen)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-6: Bytt mens en økt er åpen: strimmelen sier «Pågår: …» og Bytt skjules (løst 2026-12-13, PR #45)
