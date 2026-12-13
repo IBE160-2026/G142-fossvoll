@@ -7,7 +7,7 @@ import { db, SCHEMA_VERSION } from "./db";
 import { getDeviceId } from "./device";
 import { appendEvent, listEvents } from "./events";
 import { listOutbox } from "./outbox";
-import { createOwnWorkout, createSplit, ensureSeedPlan, loadPlan, updateWorkoutExercises } from "./plan";
+import { changeSplit, createOwnWorkout, createSplit, ensureSeedPlan, loadPlan, updateWorkoutExercises } from "./plan";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings, updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
@@ -312,5 +312,36 @@ describe("createOwnWorkout", () => {
     const id = await createOwnWorkout({ name: "Min", exercises: one });
     await updateWorkoutExercises(id, (cur) => [...cur, { exerciseId: "exercise.bench-press-barbell", plannedSets: 3 }]);
     expect((await loadPlan())!.ownWorkouts[0].exercises).toHaveLength(2);
+  });
+});
+
+describe("changeSplit (Endre mål)", () => {
+  const template = (id: string) => {
+    const t = content.splits.find((s) => s.id === id)!;
+    return { templateId: t.id, workouts: t.workouts.map((w) => ({ templateId: w.id, exercises: w.exercises })) };
+  };
+
+  it("makes a new Split active and keeps the old Split, its Workouts and history", async () => {
+    await ensureUserSettings();
+    const first = await createSplit(template("split.push-pull-legs"));
+    const second = await changeSplit(template("split.upper-lower"));
+    expect(second).not.toBe(first);
+    const plan = (await loadPlan())!;
+    expect(plan.split).toMatchObject({ id: second, templateId: "split.upper-lower" });
+    expect(plan.workouts).toHaveLength(2);
+    expect(await db.splits.get(first)).toMatchObject({ deletedAt: null });
+    expect(await db.workouts.where("splitId").equals(first).count()).toBe(3);
+    expect((await listEvents("SplitChosen")).map((e) => e.data.splitId)).toEqual([first, second]);
+  });
+
+  it("works with no active Split, rejects an empty Workout, and a failed write changes nothing", async () => {
+    await ensureUserSettings();
+    await expect(changeSplit({ templateId: "x", workouts: [{ templateId: "y", exercises: [] }] })).rejects.toThrow();
+    const first = await createSplit(template("split.push-pull-legs"));
+    const before = await counts();
+    vi.spyOn(db.workouts, "put").mockRejectedValueOnce(new Error("workout put failed"));
+    await expect(changeSplit(template("split.upper-lower"))).rejects.toThrow("workout put failed");
+    expect(await counts()).toEqual(before);
+    expect((await loadPlan())!.split.id).toBe(first);
   });
 });
