@@ -32,7 +32,7 @@ export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>
 export type EditableType = "UserSettings" | "BuddyLook" | "Split" | "Workout" | "Set";
 
 /** Immutable event types. */
-export type EventType = "GoalChange" | "SplitChosen" | "SessionStarted" | "SessionFinished" | "SessionFeedback";
+export type EventType = "GoalChange" | "SplitChosen" | "SessionStarted" | "SessionFinished" | "SessionFeedback" | "NudgeAnswer";
 
 /** What an outbox entry carries: an editable record or an event. */
 export type OutboxType = EditableType | EventType;
@@ -100,6 +100,17 @@ export interface EventDataMap {
   SessionFinished: SessionFinish;
   /** The Finish questions' answers (UUIDv7 id); written only when at least one was given. */
   SessionFeedback: SessionFeedbackData;
+  /** The answer to a progression nudge, written with that Exercise's first Set of the Session (UUIDv7 id). */
+  NudgeAnswer: NudgeAnswerData;
+}
+
+/** "step": Set 1 was logged at the suggested weight; "keep": at any other weight. */
+export interface NudgeAnswerData {
+  sessionId: string;
+  exerciseId: string;
+  previousKg: number;
+  suggestedKg: number;
+  choice: "step" | "keep";
 }
 
 /** The answers to the two Finish questions; an unanswered one is left out. */

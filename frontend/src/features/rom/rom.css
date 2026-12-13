@@ -243,6 +243,19 @@
     /* Rises and fades in 8 hard steps; the reduced-motion rule leaves it static. */
     animation: xp-pop-rise 0.8s steps(8, end) forwards;
   }
+  /* The nudge's "!" Emote bubble: 44 × 44 at a fixed offset above Buddy, right of the XP pop. */
+  .room-emote {
+    bottom: 100%;
+    left: 50%;
+    z-index: 7;
+    width: var(--emote-bubble-hit);
+    height: var(--emote-bubble-hit);
+    margin-left: 12px;
+    pointer-events: auto;
+  }
+  .room-emote-mark {
+    color: var(--emote-bubble-tip);
+  }
   .xp-pop-number {
     font: var(--xp-pop-number);
   }

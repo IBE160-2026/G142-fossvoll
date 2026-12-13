@@ -3,7 +3,8 @@ import { v7 as uuidv7 } from "uuid";
 import { validEffort, type Effort } from "@/rules/effort-scale";
 import { latestSet, setNumber, validKg, validReps, type SetValues } from "@/rules/logging";
 import { stampEditable } from "./clock";
-import { db, SCHEMA_VERSION, type SetRecord } from "./db";
+import { appendEvent } from "./events";
+import { db, SCHEMA_VERSION, type EventRecord, type NudgeAnswerData, type SetRecord } from "./db";
 import { getDeviceId } from "./device";
 import { appendOutbox, toOutboxEntry } from "./outbox";
 import { recordData, writeEditable } from "./records";
@@ -14,6 +15,8 @@ export interface LogSetInput extends SetValues {
   exerciseId: string;
   /** Optional rating; omitted when the User did not choose one. */
   effort?: Effort;
+  /** A progression nudge shown for this Set: its answer is written with it (once per Session and Exercise). */
+  nudge?: { previousKg: number; suggestedKg: number };
 }
 
 /** A committed Set and its number: that Exercise's Set count in the Session (derived, not stored). */
@@ -29,7 +32,7 @@ export interface LoggedSetResult {
  * logged. Resolves only after the commit, so a Set is acknowledged only once it is stored.
  */
 export async function logSet(input: LogSetInput, now: Date = new Date()): Promise<LoggedSetResult> {
-  const { sessionId, exerciseId, weightKg, reps, effort } = input;
+  const { sessionId, exerciseId, weightKg, reps, effort, nudge } = input;
   if (!validKg(weightKg) || !validReps(reps)) throw new Error(`Set values ${weightKg} kg × ${reps} are invalid`);
   if (effort !== undefined && !validEffort(effort)) throw new Error("Set effort is invalid");
   return db.transaction("rw", [db.sets, db.outbox, db.events, db.deviceSettings], async () => {
@@ -55,10 +58,43 @@ export async function logSet(input: LogSetInput, now: Date = new Date()): Promis
     };
     await db.sets.add(set);
     await appendOutbox(toOutboxEntry("Set", set));
+    if (nudge && !(await findNudgeAnswer(sessionId, exerciseId))) {
+      await appendEvent(
+        "NudgeAnswer",
+        { sessionId, exerciseId, ...nudge, choice: weightKg === nudge.suggestedKg ? "step" : "keep" },
+        set.loggedAt,
+      );
+    }
     const number = setNumber(await db.sets.where("sessionId").equals(sessionId).toArray(), exerciseId);
     return { set, number };
   });
 }
+
+/** The Session's answer to the nudge for an Exercise, if any. */
+async function findNudgeAnswer(sessionId: string, exerciseId: string): Promise<EventRecord<"NudgeAnswer"> | undefined> {
+  const answers = (await db.events.where("type").equals("NudgeAnswer").toArray()) as EventRecord<"NudgeAnswer">[];
+  return answers.find((a) => a.data.sessionId === sessionId && a.data.exerciseId === exerciseId);
+}
+
+/** The Exercises a Session has answered a nudge for (an answer in another Session never counts). */
+export async function listNudgeAnswered(sessionId: string | undefined): Promise<Set<string>> {
+  const answers = (await db.events.where("type").equals("NudgeAnswer").toArray()) as EventRecord<"NudgeAnswer">[];
+  return new Set(answers.filter((a) => a.data.sessionId === sessionId).map((a) => a.data.exerciseId));
+}
+
+/** The Exercises a Session has answered a nudge for, live: `undefined` while loading. */
+export function useNudgeAnswers(sessionId: string | undefined): ReadonlySet<string> | undefined {
+  const result = useLiveQuery(async () => {
+    try {
+      return { sessionId, ids: await listNudgeAnswered(sessionId) };
+    } catch {
+      return { sessionId, ids: new Set<string>() };
+    }
+  }, [sessionId]);
+  return result && result.sessionId === sessionId ? result.ids : undefined;
+}
+
+export type { NudgeAnswerData };
 
 /** The stored Set, or a throw when there is none or it is a tombstone (call inside the write). */
 function liveSet(id: string, prev: SetRecord | undefined): SetRecord {

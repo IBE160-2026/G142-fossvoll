@@ -6,7 +6,8 @@ import ui from "@content/ui.nb.json";
 import { documentTitle } from "@/app/document-title";
 import { content, format } from "@/content";
 import { finishSession, finishZeroSetSession, useOpenSession, type FinishResult } from "@/data/session";
-import { useEarnedSetCount, useLatestSet, useSessionSets, type LoggedSetResult } from "@/data/sets";
+import { useEarnedSetCount, useLatestSet, useLiveSets, useNudgeAnswers, useSessionSets, type LoggedSetResult } from "@/data/sets";
+import { deviceTimeZone } from "@/data/user-settings";
 import { FinishView } from "@/features/finish/FinishView";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { ChoiceDialog } from "@/features/kit/ChoiceDialog";
@@ -16,11 +17,12 @@ import { useStatus } from "@/features/kit/StatusRegion";
 import { Toast } from "@/features/kit/Toast";
 import { XpBar } from "@/features/kit/XpBar";
 import { clearFinishOnArrival, peekFinishOnArrival, setMilestoneCheck, setZeroSetNotice } from "@/features/hjem/notices";
-import { LoggingSheet } from "@/features/logging/LoggingSheet";
+import { LoggingSheet, nudgeMessage } from "@/features/logging/LoggingSheet";
 import { useDocked } from "@/features/logging/use-docked";
 import { buddyLine } from "@/rules/buddy-line";
 import { sessionMinutes } from "@/rules/finish";
 import { formatDecimal, latestSet, resumeStationIndex } from "@/rules/logging";
+import { progressionNudge, type Nudge } from "@/rules/nudge";
 import { exerciseDone, exerciseState, sessionProgress, stationCurrentExercise, stations } from "@/rules/stations";
 import type { OpenSession } from "@/rules/session";
 import { workoutName } from "@/rules/workout-name";
@@ -142,6 +144,23 @@ export function RomScreen() {
       ? station.exercises.filter((e) => e !== shown && !exerciseDone(e, sets)).map((e) => e.exerciseId)
       : [];
   const latest = useLatestSet(shown?.exerciseId);
+  // Progression nudges: every live Set (earlier Sessions decide) and this Session's answers.
+  const allSets = useLiveSets();
+  const answered = useNudgeAnswers(session?.id);
+  const nudgesLoaded = allSets !== undefined && answered !== undefined;
+  /** The active nudge for Set 1 of an Exercise in this Session, if any. */
+  const nudgeFor = (exerciseId: string): Nudge | undefined => {
+    if (!session || !sets || !allSets || !answered || finished) return undefined;
+    if (answered.has(exerciseId) || sets.some((s) => s.exerciseId === exerciseId)) return undefined;
+    const weightType = content.exercises.find((e) => e.id === exerciseId)?.weightType;
+    if (!weightType) return undefined;
+    return progressionNudge({ exerciseId, weightType, sets: allSets, sessionId: session.id, timeZone: deviceTimeZone() });
+  };
+  const shownNudge = shown ? nudgeFor(shown.exerciseId) : undefined;
+  // Where Buddy stands: the open sheet's station, or the station whose boxes show (phone).
+  const buddyStation = sheet ? sheet.station : choosing?.spot.kind === "station" ? choosing.spot.index : undefined;
+  const emoteExercise =
+    buddyStation !== undefined ? list[buddyStation]?.exercises.find((e) => nudgeFor(e.exerciseId))?.exerciseId : undefined;
   const hasSets = (sets?.length ?? 0) > 0;
   const total = session ? xpTotal(session.snapshot) : 0;
   // The finish bonus fills the bar: full while the Garderobe animation plays.
@@ -174,6 +193,15 @@ export function RomScreen() {
       resumeAt === undefined || !newest ? null : { station: resumeAt, exerciseId: newest.exerciseId, key: 0, focus: 0 },
     );
   }
+
+  // Buddy's nudge message is announced once per Session and Exercise (the "!" bubble never is).
+  const announcedNudges = useRef(new Set<string>());
+  const nudgeKey = session && shown && shownNudge ? `${session.id}:${shown.exerciseId}` : undefined;
+  useEffect(() => {
+    if (!nudgeKey || !shownNudge || announcedNudges.current.has(nudgeKey)) return;
+    announcedNudges.current.add(nudgeKey);
+    announce(nudgeMessage(shownNudge));
+  }, [nudgeKey, shownNudge, announce]);
 
   useEffect(() => {
     if (openSession === null && !leaving) router.replace("/");
@@ -342,6 +370,18 @@ export function RomScreen() {
     setChoosing(null);
   };
 
+  // The "!" bubble: the sheet opens for the Exercise Buddy has a tip for, as its box would.
+  const handleEmote = () => {
+    if (buddyStation === undefined || !emoteExercise) return;
+    setChoosing(null);
+    if (sheet?.station === buddyStation) {
+      setSheet({ ...sheet, exerciseId: emoteExercise, focus: sheet.focus + 1 });
+    } else {
+      openings.current += 1;
+      setSheet({ station: buddyStation, exerciseId: emoteExercise, key: openings.current, focus: 1 });
+    }
+  };
+
   // "Avslutt økta" under the Garderobe.
   const handleChooseFinish = () => requestFinish();
 
@@ -460,6 +500,12 @@ export function RomScreen() {
               onWalkRequestIgnored={handleWalkRequestIgnored}
               onViewChange={setInView}
               xpPop={xpPop ?? undefined}
+              emote={
+                // On a phone the open sheet already carries the message (and the room is short).
+                emoteExercise && !(!docked && sheet && shown?.exerciseId === emoteExercise)
+                  ? { label: ui["nudge.emote"], onTap: handleEmote }
+                  : undefined
+              }
               finishing={finished !== null}
             />
             {toast && (
@@ -495,7 +541,8 @@ export function RomScreen() {
               switchTo={switchTo}
               onSwitch={handleSwitch}
               sessionSets={sets}
-              latest={latest}
+              latest={nudgesLoaded ? latest : undefined}
+              nudge={shownNudge}
               focusRequest={sheet?.focus ?? 0}
               hint={hint}
               onLogged={handleLogged}

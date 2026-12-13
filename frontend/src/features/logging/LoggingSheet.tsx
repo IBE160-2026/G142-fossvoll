@@ -8,14 +8,18 @@ import type { SetRecord } from "@/data/db";
 import { useEffortScale } from "@/data/user-settings";
 import { logSet, type LoggedSetResult } from "@/data/sets";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
+import { Segmented } from "@/features/kit/Segmented";
+import { SpeechBox } from "@/features/kit/SpeechBox";
 import { cx } from "@/features/kit/cx";
 import { CheckIcon, CursorIcon, RightIcon } from "@/features/kit/icons";
 import type { Effort } from "@/rules/effort-scale";
+import type { Nudge } from "@/rules/nudge";
 import { buddyLine } from "@/rules/buddy-line";
 import {
   formatDecimal,
   formatRest,
   latestSet,
+  parseDecimal,
   prefill,
   setNumber,
   setPips,
@@ -31,6 +35,12 @@ import { SetSteppers, useSetFields } from "./SetFields";
 export const SAVE_RETRY_DELAYS_MS = [200, 1000] as const;
 
 const REST_LINE = buddyLine(content.buddyLines, "rest") ?? "";
+const NUDGE_LINE = buddyLine(content.buddyLines, "nudge") ?? "";
+
+/** Buddy's nudge message for these weights ("Du har tatt 60 kg to uker på rad. Klar for 62,5 kg i dag?"). */
+export function nudgeMessage(nudge: Nudge): string {
+  return format(NUDGE_LINE, { kg: formatDecimal(nudge.previousKg), next: formatDecimal(nudge.suggestedKg) });
+}
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** The Exercise the sheet is open for, at a station. */
@@ -63,6 +73,11 @@ interface LoggingSheetProps {
   focusRequest: number;
   /** Buddy's hint in the caption strip, in place of its usual first line ("Første gang! …"). */
   hint?: string;
+  /**
+   * A progression nudge for Set 1 of the open Exercise: the kg starts at the suggestion, Buddy's
+   * message and the step / keep choice show above the Steppers, and the Set logs its answer.
+   */
+  nudge?: Nudge;
   /** A Set committed: called once per Set, in tap order. */
   onLogged: (result: LoggedSetResult) => void;
   /** A Set could not be saved, even after the silent retries; `retry` tries it once more. */
@@ -128,6 +143,7 @@ function OpenSheet({
   latest,
   focusRequest,
   hint,
+  nudge,
   switchTo = [],
   onSwitch,
   onLogged,
@@ -233,9 +249,16 @@ function OpenSheet({
     <SetForm
       sessionId={sessionId}
       exercise={exercise}
-      initial={latest === undefined ? undefined : prefill(latest).values}
+      initial={
+        latest === undefined
+          ? undefined
+          : nudge
+            ? { ...prefill(latest).values, weightKg: nudge.suggestedKg }
+            : prefill(latest).values
+      }
       lastLogged={lastLogged}
       hint={hint}
+      nudge={nudge}
       onLogged={onLogged}
       onSaveFailed={onSaveFailed}
     >
@@ -298,7 +321,7 @@ function SetPips({
 }
 
 /** What one tap on LOGG SETT writes: the values and the optional rating. */
-type SetToLog = SetValues & { effort?: Effort };
+type SetToLog = SetValues & { effort?: Effort; nudge?: Nudge };
 
 interface SetFormProps {
   /** The top of the sheet body: title, pips, the Bytt til row and the meta line. */
@@ -311,6 +334,7 @@ interface SetFormProps {
   lastLogged: string | undefined;
   /** Buddy's hint, in place of the caption strip's first line. */
   hint?: string;
+  nudge?: Nudge;
   onLogged: LoggingSheetProps["onLogged"];
   onSaveFailed: LoggingSheetProps["onSaveFailed"];
 }
@@ -327,6 +351,7 @@ function SetForm({
   initial,
   lastLogged,
   hint,
+  nudge,
   onLogged,
   onSaveFailed,
 }: SetFormProps) {
@@ -366,7 +391,11 @@ function SetForm({
     const values = fields.check();
     const rated = effort.check();
     if (!values || !rated) return;
-    enqueue({ ...values, ...(rated.effort ? { effort: rated.effort } : {}) });
+    enqueue({
+      ...values,
+      ...(rated.effort ? { effort: rated.effort } : {}),
+      ...(nudge ? { nudge: { previousKg: nudge.previousKg, suggestedKg: nudge.suggestedKg } } : {}),
+    });
     // Every Set starts at "Ikke valgt".
     effort.reset();
   };
@@ -375,7 +404,8 @@ function SetForm({
     <>
       <div className="logging-sheet-body">
         {children}
-        {fields.ready && <SetSteppers fields={fields} equipmentId={exercise.equipmentId} />}
+        {fields.ready && nudge && <NudgeChoice nudge={nudge} kg={fields.kg} onPick={fields.setKg} />}
+        {fields.ready && <SetSteppers fields={fields} equipmentId={exercise.equipmentId} suggestedKg={nudge?.suggestedKg} />}
         {fields.ready && <EffortControl field={effort} />}
       </div>
       {fields.ready && (
@@ -391,6 +421,32 @@ function SetForm({
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Buddy's nudge in the sheet: his message, the Segmented "62,5 kg · ny!" / "Behold 60 kg" (it
+ * sets kg; its selection follows kg, none for another weight) and the caption.
+ */
+function NudgeChoice({ nudge, kg, onPick }: { nudge: Nudge; kg: string; onPick: (kg: string) => void }) {
+  const typed = parseDecimal(kg);
+  const value = typed === nudge.suggestedKg ? "step" : typed === nudge.previousKg ? "keep" : undefined;
+  const weight = (choice: "step" | "keep") => (choice === "step" ? nudge.suggestedKg : nudge.previousKg);
+  return (
+    <div className="logging-nudge mt-1 mb-2 flex flex-col gap-2">
+      <SpeechBox pages={[nudgeMessage(nudge)]} />
+      <Segmented
+        label={ui["nudge.choice.label"]}
+        labelHidden
+        options={[
+          { id: "step", label: format(ui["nudge.choice.step"], { kg: formatDecimal(nudge.suggestedKg) }) },
+          { id: "keep", label: format(ui["nudge.choice.keep"], { kg: formatDecimal(nudge.previousKg) }) },
+        ]}
+        value={value}
+        onChange={(choice) => onPick(formatDecimal(weight(choice)))}
+      />
+      <p className="logging-sheet-caption">{ui["nudge.caption"]}</p>
+    </div>
   );
 }
 
