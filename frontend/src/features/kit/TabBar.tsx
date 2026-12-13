@@ -42,7 +42,7 @@ export function TabBar({ label = ui["tab.nav.label"], current, className }: TabB
           <li key={href} className="flex">
             <Link
               href={href}
-              aria-current={active === href ? "page" : undefined}
+              aria-current={active === href || (href !== "/" && active.startsWith(`${href}/`)) ? "page" : undefined}
               className={cx(
                 "tab-link type-tab-label flex min-h-hit-min flex-1 flex-col items-center justify-center gap-1 py-1 text-center [overflow-wrap:anywhere]",
                 "desktop:min-h-[72px]",

@@ -104,3 +104,44 @@ export async function seedWeights(page: Page, sets: readonly SeedSet[]) {
   );
   await page.reload();
 }
+
+/** The id `seed` gives its `index`-th Session. */
+export const sessionId = (index: number) => `0190${String(index).padStart(4, "0")}-0000-7000-8000-${String(index).padStart(12, "0")}`;
+
+/** Writes Sets into the `index`-th Session `seed` made (oldest first, all logged that Session's day); reloads. */
+export async function seedSessionSets(page: Page, index: number, sets: readonly { exerciseId: string; kg: number; reps: number }[]) {
+  await page.evaluate(
+    ({ id, index, sets }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const tx = idb.transaction("sets", "readwrite");
+          const store = tx.objectStore("sets");
+          sets.forEach((s, i) => {
+            const at = new Date(Date.now() - (sets.length - i) * 1000).toISOString();
+            store.add({
+              id: `0190${String(index).padStart(4, "0")}-0001-7000-8000-${String(i).padStart(12, "0")}`,
+              sessionId: id,
+              exerciseId: s.exerciseId,
+              weightKg: s.kg,
+              reps: s.reps,
+              loggedAt: at,
+              updatedAt: at,
+              deviceId: "e2e",
+              deletedAt: null,
+              schemaVersion: 1,
+            });
+          });
+          tx.oncomplete = () => {
+            idb.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    { id: sessionId(index), index, sets },
+  );
+  await page.reload();
+}
