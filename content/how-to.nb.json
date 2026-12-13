@@ -1,0 +1,10 @@
+{
+  "howTo": [
+    { "exerciseId": "exercise.bench-press-barbell" },
+    { "exerciseId": "exercise.squat-barbell" },
+    { "exerciseId": "exercise.shoulder-press-barbell" },
+    { "exerciseId": "exercise.biceps-curl-dumbbell" },
+    { "exerciseId": "exercise.lat-pulldown-machine" },
+    { "exerciseId": "exercise.triceps-pushdown-cable" }
+  ]
+}

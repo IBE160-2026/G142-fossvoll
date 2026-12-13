@@ -138,3 +138,5 @@
 - [x] 2026-12-13 [story-5-1-effort-scale](954-2026-12-13-20-22-56-story-5-1-effort-scale.md) — Telefontest av Innstillinger og Buddy-fanen (Safari/ekte enhet) gjenstår; innstillinger.spec.ts er ikke i WebKit-prosjektet (løst 2026-12-13: Jens testet på telefon, så bra ut)
 - [ ] 2026-12-13 [story-5-2-rate-effort](953-2026-12-13-21-07-29-story-5-2-rate-effort.md) — Telefontest av Innsats i Logging-arket og Innsats-captionen i Økt-detalj gjenstår
 - [ ] 2026-12-13 [story-5-2-rate-effort](953-2026-12-13-21-07-29-story-5-2-rate-effort.md) — WebKit-iPhone-prosjektet flaket på 8 tester i en full kjøring sammen med Chromium (bestod ved ny kjøring); følg med
+- [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Telefontest av How-To «?» og dialogen gjenstår
+- [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Ingen e2e for at en øvelse uten How-To ikke viser «?» (kun enhetstest av howToOf)

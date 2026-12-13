@@ -202,6 +202,8 @@ test.describe("fixing a Set on a 375 × 812 phone", () => {
     await recordStatus(page);
 
     await title(page, "Benkpress").focus();
+    // Title, the How-To "?", then the pips.
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(pipButton(page, logged(2, "62,5", 8))).toBeFocused();
@@ -242,6 +244,8 @@ test.describe("fixing a Set on a 375 × 812 phone", () => {
     await logValues(page, 1, "60", "8");
 
     await title(page, "Benkpress").focus();
+    // Title, the How-To "?", then the pip.
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(pipButton(page, logged(1, "60", 8))).toBeFocused();
     await page.keyboard.press("Enter");

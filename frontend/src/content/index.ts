@@ -3,6 +3,7 @@
 import buddyJson from "@content/buddy.nb.json";
 import equipmentJson from "@content/equipment.nb.json";
 import exercisesJson from "@content/exercises.nb.json";
+import howToJson from "@content/how-to.nb.json";
 import splitsJson from "@content/splits.nb.json";
 import uiJson from "@content/ui.nb.json";
 
@@ -110,7 +111,13 @@ export interface BuddyLine {
   textNoName?: string;
 }
 
+/** How-To data for one Exercise. Story 5.4 adds the animation and the checked source. */
+export interface HowTo {
+  exerciseId: string;
+}
+
 export interface Content {
+  howTo: HowTo[];
   exercises: Exercise[];
   families: ExerciseFamily[];
   equipment: Equipment[];
@@ -120,6 +127,7 @@ export interface Content {
 }
 
 export const content: Content = {
+  howTo: howToJson.howTo,
   exercises: exercisesJson.exercises as Exercise[],
   families: exercisesJson.families,
   equipment: equipmentJson.equipment,
@@ -162,6 +170,10 @@ export function spriteIdOf(equipmentId: string, data: Pick<Content, "equipment" 
 export const exerciseOf = (id: string): Exercise | undefined => content.exercises.find((e) => e.id === id);
 
 /** An Exercise's name ("Benkpress"); the id itself for one the content does not know. */
+/** The Exercise's How-To, or `undefined` when it has none (then no "?" is shown). */
+export const howToOf = (exerciseId: string): HowTo | undefined =>
+  content.howTo.find((h) => h.exerciseId === exerciseId);
+
 export const exerciseName = (id: string): string => exerciseOf(id)?.name ?? id;
 
 /** The name with its variant when it has one: "Benkpress (Stang)". */

@@ -771,3 +771,83 @@ test.describe("Innsats in the Logging sheet (Story 5.2) on a 375 × 812 phone", 
     });
   }
 });
+
+const howToButton = (page: Page, exercise: string) =>
+  page.getByRole("button", { name: ui["logging.how-to.open"].replace("{exercise}", exercise), exact: true });
+
+test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("the \"?\" is named for the Exercise, 44 × 44, and never opens on its own", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    const button = howToButton(page, "Benkpress");
+    await expect(button).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    const box = (await button.boundingBox())!;
+    expect(Math.round(box.width)).toBeGreaterThanOrEqual(44);
+    expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("the dialog shows name, animation area and disclaimer; focus rules; entered values stay", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await kg(page).fill("62,5");
+    await reps(page).fill("7");
+    await page.getByRole("radio", { name: ui["logging.effort.heavy"], exact: true }).click();
+
+    await howToButton(page, "Benkpress").click();
+    const dialog = page.getByRole("dialog", { name: "Benkpress", exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(ui["logging.how-to.animation"], { exact: true })).toBeVisible();
+    await expect(dialog.getByText(ui["logging.how-to.disclaimer"], { exact: true })).toBeVisible();
+    const close = dialog.getByRole("button", { name: ui["logging.how-to.close"], exact: true });
+    await expect(close).toBeFocused();
+    // The page behind is inert: Tab never reaches it (focus stays in the dialog or leaves to the browser).
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement?.closest("dialog"))).toBe(true);
+    }
+    await close.focus();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await close.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(howToButton(page, "Benkpress")).toBeFocused();
+    await expect(kg(page)).toHaveValue("62,5");
+    await expect(reps(page)).toHaveValue("7");
+    await expect(page.getByRole("radio", { name: ui["logging.effort.heavy"], exact: true })).toHaveAttribute("aria-checked", "true");
+    expect(await readStore(page, "sets")).toEqual([]);
+  });
+
+  test("Esc closes it with focus back on the \"?\"", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await howToButton(page, "Benkpress").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(howToButton(page, "Benkpress")).toBeFocused();
+  });
+
+  test("a tap outside closes it", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await howToButton(page, "Benkpress").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.mouse.click(2, 2);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(howToButton(page, "Benkpress")).toBeFocused();
+  });
+
+  test("fits 320 px: no small controls, no axe violations, LOGG SETT visible", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    expect(await smallControls(page)).toEqual([]);
+    expect(await axeViolations(page)).toEqual([]);
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+    expect(await scrollsSideways(page)).toBe(false);
+  });
+});

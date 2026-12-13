@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
-import { BUDDY_LINE_CATEGORIES, MULTI_LINE_CATEGORIES, content, dateName, EXERCISE_GROUPS, exerciseEquipmentName, exerciseLabel, exerciseName, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
+import { BUDDY_LINE_CATEGORIES, MULTI_LINE_CATEGORIES, content, dateName, EXERCISE_GROUPS, exerciseEquipmentName, exerciseLabel, exerciseName, howToOf, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
 // Pictographic characters, flags and variation selectors (no emoji anywhere in content).
@@ -392,5 +392,29 @@ describe("shared names", () => {
     expect(dateName("2026-11-25", "short")).toBe("Ons 25. nov");
     expect(dateName("2026-12-13", "short")).toBe("Søn 13. des");
     expect(dateName("2026-12-14")).toBe("Mandag 14. des");
+  });
+});
+
+describe("How-To", () => {
+  const LAUNCH = [
+    "exercise.bench-press-barbell",
+    "exercise.squat-barbell",
+    "exercise.shoulder-press-barbell",
+    "exercise.biceps-curl-dumbbell",
+    "exercise.lat-pulldown-machine",
+    "exercise.triceps-pushdown-cable",
+  ];
+  it("has an entry for each of the six launch Exercises", () => {
+    for (const id of LAUNCH) expect(howToOf(id), id).toBeDefined();
+  });
+  it("every entry points at an existing Exercise, once", () => {
+    const ids = new Set(content.exercises.map((e) => e.id));
+    const seen = content.howTo.map((h) => h.exerciseId);
+    for (const id of seen) expect(ids, id).toContain(id);
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+  it("an Exercise without an entry has none", () => {
+    expect(howToOf("exercise.hip-thrust-barbell")).toBeUndefined();
+    expect(howToOf("exercise.unknown")).toBeUndefined();
   });
 });

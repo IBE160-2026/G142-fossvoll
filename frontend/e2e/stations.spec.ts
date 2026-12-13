@@ -180,6 +180,9 @@ test.describe("room progress on a 375 × 812 phone", () => {
     await expect(choiceBox(page, "Skulderpress")).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(title(page, "Knebøy")).toBeFocused();
+    // The How-To "?" comes next to the title, then the pips (not done yet), then Bytt til.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: ui["logging.how-to.open"].replace("{exercise}", "Knebøy"), exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(switchButton(page, "Skulderpress")).toBeFocused();
     // ▶ as a text link, a 44 px target.

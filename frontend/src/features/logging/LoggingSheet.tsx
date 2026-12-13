@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
 import ui from "@content/ui.nb.json";
-import { content, exerciseName, format } from "@/content";
+import { content, exerciseName, format, howToOf } from "@/content";
 import type { SetRecord } from "@/data/db";
 import { useEffortScale } from "@/data/user-settings";
 import { logSet, type LoggedSetResult } from "@/data/sets";
@@ -22,6 +22,7 @@ import {
   type SetPip,
   type SetValues,
 } from "@/rules/logging";
+import { HowToDialog } from "./HowToDialog";
 import { EffortControl, useEffortField } from "./EffortField";
 import { SetActions, type SetActionsOutcome, type SetActionsTarget } from "./SetActions";
 import { SetSteppers, useSetFields } from "./SetFields";
@@ -136,6 +137,8 @@ function OpenSheet({
 }: OpenSheetProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const pipsRef = useRef<HTMLOListElement>(null);
+  const [howToOpen, setHowToOpen] = useState(false);
+  const hasHowTo = howToOf(exercise.exerciseId) !== undefined;
 
   useEffect(() => {
     if (focusRequest > 0) titleRef.current?.focus();
@@ -184,6 +187,17 @@ function OpenSheet({
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="logging-sheet-title mr-auto">
           {exerciseName(exercise.exerciseId)}
         </h2>
+        {hasHowTo && (
+          <button
+            type="button"
+            className="how-to-button -ml-1"
+            aria-haspopup="dialog"
+            aria-label={format(ui["logging.how-to.open"], { exercise: exerciseName(exercise.exerciseId) })}
+            onClick={() => setHowToOpen(true)}
+          >
+            <span className="how-to-button-square" aria-hidden="true">?</span>
+          </button>
+        )}
         <SetPips
           listRef={pipsRef}
           pips={setPips(exercise.plannedSets, sessionSets, exercise.exerciseId)}
@@ -210,6 +224,7 @@ function OpenSheet({
       )}
       </div>
       <p className="logging-sheet-meta">{latest ? format(ui["logging.meta.from-last"], { meta }) : meta}</p>
+      {hasHowTo && <HowToDialog open={howToOpen} exerciseId={exercise.exerciseId} onClose={() => setHowToOpen(false)} />}
       <SetActions target={actions} equipmentId={exercise.equipmentId} onClose={closeActions} />
     </>
   );
