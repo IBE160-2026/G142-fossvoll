@@ -4,6 +4,7 @@ import buddyJson from "@content/buddy.nb.json";
 import equipmentJson from "@content/equipment.nb.json";
 import exercisesJson from "@content/exercises.nb.json";
 import splitsJson from "@content/splits.nb.json";
+import uiJson from "@content/ui.nb.json";
 
 /** The muscle group an Exercise trains (the same ids as the focus chips, bar "hele-kroppen"). */
 export const EXERCISE_GROUPS = ["bein", "rygg", "bryst", "skuldre", "armer", "mage"] as const;
@@ -155,4 +156,36 @@ export function format(template: string, values: Record<string, string | number>
 export function spriteIdOf(equipmentId: string, data: Pick<Content, "equipment" | "sprites"> = content): string {
   const spriteId = data.equipment.find((e) => e.id === equipmentId)?.spriteId;
   return spriteId && data.sprites.some((s) => s.id === spriteId) ? spriteId : GENERIC_SPRITE_ID;
+}
+
+/** The library Exercise with this id, or `undefined`. */
+export const exerciseOf = (id: string): Exercise | undefined => content.exercises.find((e) => e.id === id);
+
+/** An Exercise's name ("Benkpress"); the id itself for one the content does not know. */
+export const exerciseName = (id: string): string => exerciseOf(id)?.name ?? id;
+
+/** The name with its variant when it has one: "Benkpress (Stang)". */
+export function exerciseLabel(id: string): string {
+  const e = exerciseOf(id);
+  if (!e) return id;
+  return e.variant ? `${e.name} (${e.variant})` : e.name;
+}
+
+/** "Benk med stang", or "" for an Exercise or Equipment the content does not know. */
+export function exerciseEquipmentName(exerciseId: string): string {
+  const equipmentId = exerciseOf(exerciseId)?.equipmentId;
+  return content.equipment.find((e) => e.id === equipmentId)?.name ?? "";
+}
+
+/**
+ * A local date (YYYY-MM-DD) as words, with names from `ui.nb.json`: "long" is "Tirsdag 17. nov",
+ * "short" is "Tir 17. nov" (the weekday's first three letters).
+ */
+export function dateName(localDate: string, form: "long" | "short" = "long"): string {
+  const [y, m, d] = localDate.split("-").map(Number);
+  const day = new Date(Date.UTC(y!, m! - 1, d!));
+  const weekday = uiJson[`streak.day.${((day.getUTCDay() + 6) % 7) + 1}` as "streak.day.1"];
+  const name = form === "short" ? weekday.slice(0, 3) : weekday;
+  const month = uiJson[`streak.month.${m}` as "streak.month.1"];
+  return `${name[0]!.toUpperCase()}${name.slice(1)} ${d}. ${month}`;
 }

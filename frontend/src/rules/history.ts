@@ -54,13 +54,3 @@ export function historyRows(
   rows.sort((a, b) => b.at - a.at || (a.row.id < b.row.id ? 1 : -1));
   return rows.map((r) => r.row);
 }
-
-const WEEKDAYS = ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"];
-const MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
-
-/** "Ons 25. nov" from YYYY-MM-DD (a calendar date, so no time zone is involved). */
-export function dateLabel(localDate: string): string {
-  const [y, m, d] = localDate.split("-").map(Number);
-  const weekday = new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay();
-  return `${WEEKDAYS[weekday]} ${d}. ${MONTHS[m! - 1]}`;
-}

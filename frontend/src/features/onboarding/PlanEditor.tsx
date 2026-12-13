@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format } from "@/content";
+import { content, exerciseName, format } from "@/content";
 import { updateWorkoutExercises, type Plan } from "@/data/plan";
 import type { Workout, WorkoutExercise } from "@/data/db";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
@@ -27,7 +27,6 @@ interface PlanEditorProps {
   onFinish: (start: boolean) => Promise<void>;
 }
 
-const nameOf = (exerciseId: string) => content.exercises.find((e) => e.id === exerciseId)?.name ?? exerciseId;
 const planName = (plan: Plan) => content.splits.find((s) => s.id === plan.split.templateId)?.name ?? "";
 const nameOfWorkout = (w: Workout) => workoutName(w, content) ?? "";
 
@@ -90,7 +89,7 @@ export function PlanEditor({ plan, equipment, line, focusOnMount, onFinish }: Pl
       (current) => current.filter((e) => e.exerciseId !== exerciseId),
       (w) => !w.exercises.some((e) => e.exerciseId === exerciseId),
       `plan-workout-${workout.id}`,
-      format(ui["onboarding.plan.removed"], { exercise: nameOf(exerciseId), workout: nameOfWorkout(workout) }),
+      format(ui["onboarding.plan.removed"], { exercise: exerciseName(exerciseId), workout: nameOfWorkout(workout) }),
     );
   };
 
@@ -104,7 +103,7 @@ export function PlanEditor({ plan, equipment, line, focusOnMount, onFinish }: Pl
           : [...current, { exerciseId, plannedSets: DEFAULT_PLANNED_SETS }],
       (w) => w.exercises.some((e) => e.exerciseId === exerciseId),
       `plan-add-${workout.id}`,
-      format(ui["onboarding.plan.added"], { exercise: nameOf(exerciseId), workout: nameOfWorkout(workout) }),
+      format(ui["onboarding.plan.added"], { exercise: exerciseName(exerciseId), workout: nameOfWorkout(workout) }),
     );
   };
 
@@ -144,13 +143,13 @@ export function PlanEditor({ plan, equipment, line, focusOnMount, onFinish }: Pl
               {workout.exercises.map((e) => (
                 <li key={e.exerciseId} className="flex items-center justify-between gap-2">
                   <span className="type-body min-w-0 break-words">
-                    {nameOf(e.exerciseId)}
+                    {exerciseName(e.exerciseId)}
                     <span className="type-caption block">{format(ui["onboarding.plan.sets"], { n: e.plannedSets })}</span>
                   </span>
                   {!last && (
                     <ButtonSecondary
                       aria-label={format(ui["onboarding.plan.remove.label"], {
-                        exercise: nameOf(e.exerciseId),
+                        exercise: exerciseName(e.exerciseId),
                         workout: nameOfWorkout(workout),
                       })}
                       onClick={() => setRemoving({ workout, exerciseId: e.exerciseId })}
@@ -204,7 +203,7 @@ export function PlanEditor({ plan, equipment, line, focusOnMount, onFinish }: Pl
       </div>
       <ChoiceDialog
         open={removing !== null}
-        question={format(ui["onboarding.plan.remove.question"], { exercise: removing ? nameOf(removing.exerciseId) : "" })}
+        question={format(ui["onboarding.plan.remove.question"], { exercise: removing ? exerciseName(removing.exerciseId) : "" })}
         options={[
           { id: "keep", label: ui["onboarding.plan.remove.keep"], onSelect: () => setRemoving(null) },
           { id: "remove", label: ui["onboarding.plan.remove.confirm"], onSelect: confirmRemove },

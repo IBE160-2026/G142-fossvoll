@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format } from "@/content";
+import { content, dateName, exerciseName, exerciseOf, format } from "@/content";
 import { useSessionEvents } from "@/data/session";
 import { useSessionSets } from "@/data/sets";
 import { SetActions, type SetActionsOutcome, type SetActionsTarget } from "@/features/logging/SetActions";
@@ -11,7 +11,6 @@ import { BackIcon } from "@/features/kit/icons";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { sessionMinutes } from "@/rules/finish";
-import { dateLabel } from "@/rules/history";
 import { formatDecimal } from "@/rules/logging";
 import { setGroups } from "@/rules/session-detail";
 import { workoutName } from "@/rules/workout-name";
@@ -19,8 +18,6 @@ import { SetRow } from "./SetRow";
 
 /** The address never changes while this view is mounted. */
 const subscribeNever = () => () => {};
-
-const exerciseName = (id: string) => content.exercises.find((e) => e.id === id)?.name ?? id;
 
 /**
  * Økt-detalj: a finished Session's Sets by Exercise, one row per live Set. A row opens the Set
@@ -55,7 +52,7 @@ export function OktDetaljView() {
   if (loaded) title = found ? (workoutName(found.started.data, content) ?? ui["okt.title"]) : ui["okt.not-found"];
   const caption = found
     ? format(ui["okt.caption"], {
-        date: dateLabel(found.started.data.localStartDate),
+        date: dateName(found.started.data.localStartDate, "short"),
         minutes: format(ui["fremgang.minutes"], { count: sessionMinutes(found.started.occurredAt, found.finished.data.finishedAt) }),
       })
     : undefined;
@@ -105,7 +102,7 @@ export function OktDetaljView() {
                     n,
                     set,
                     opening: openings.current,
-                    equipmentId: group.equipmentId ?? content.exercises.find((e) => e.id === group.exerciseId)?.equipmentId ?? "",
+                    equipmentId: group.equipmentId ?? exerciseOf(group.exerciseId)?.equipmentId ?? "",
                   });
                 }}
               />

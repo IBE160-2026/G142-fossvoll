@@ -1,8 +1,8 @@
 import Link from "next/link";
 import ui from "@content/ui.nb.json";
-import { format } from "@/content";
+import { dateName, format } from "@/content";
 import { RightIcon } from "@/features/kit/icons";
-import { dateLabel, type HistoryRow as Row } from "@/rules/history";
+import type { HistoryRow as Row } from "@/rules/history";
 
 /**
  * One finished Session: Workout name, "Ons 25. nov · 52 min · 6 øvelser" and "+320 XP". A
@@ -11,7 +11,7 @@ import { dateLabel, type HistoryRow as Row } from "@/rules/history";
 export function HistoryRow({ row }: { row: Row }) {
   const zero = row.loggedSetCount < 1;
   const exercises = row.exerciseCount === 1 ? ui["fremgang.exercises-one"] : format(ui["fremgang.exercises"], { count: row.exerciseCount });
-  const parts = [dateLabel(row.localStartDate), format(ui["fremgang.minutes"], { count: row.minutes })];
+  const parts = [dateName(row.localStartDate, "short"), format(ui["fremgang.minutes"], { count: row.minutes })];
   parts.push(zero ? ui["fremgang.no-sets"] : exercises);
   return (
     <li>

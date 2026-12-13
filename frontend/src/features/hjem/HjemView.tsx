@@ -38,7 +38,7 @@ import {
 } from "./notices";
 import { RoomScene } from "./RoomScene";
 import { UkemalCard } from "./UkemalCard";
-import { useStartSession } from "./use-start-session";
+import { useStartSession } from "@/features/app/use-start-session";
 import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
 
 

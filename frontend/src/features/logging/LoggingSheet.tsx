@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format } from "@/content";
+import { content, exerciseName, format } from "@/content";
 import type { SetRecord } from "@/data/db";
 import { logSet, type LoggedSetResult } from "@/data/sets";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
@@ -27,7 +27,6 @@ import { SetSteppers, useSetFields } from "./SetFields";
 export const SAVE_RETRY_DELAYS_MS = [200, 1000] as const;
 
 const REST_LINE = buddyLine(content.buddyLines, "rest") ?? "";
-const exerciseName = (id: string) => content.exercises.find((e) => e.id === id)?.name ?? id;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** The Exercise the sheet is open for, at a station. */

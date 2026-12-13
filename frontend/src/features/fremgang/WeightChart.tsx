@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format } from "@/content";
+import { content, exerciseLabel, format } from "@/content";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { PickerSheet } from "@/features/kit/PickerSheet";
 import { changeText, kgText, weekNumber, weightSummary, type WeightPoint } from "@/rules/progress";
@@ -12,13 +12,6 @@ import { ChartTable } from "./ChartTable";
 
 const SWITCH_ID = "chart-switch-exercise";
 const weeks = (n: number) => (n === 1 ? ui["chart.weeks-one"] : format(ui["chart.weeks"], { n }));
-
-/** An Exercise's picker label: "Benkpress", or "Benkpress (Stang)" when it has a variant. */
-export function exerciseLabel(id: string): string {
-  const e = content.exercises.find((x) => x.id === id);
-  if (!e) return id;
-  return e.variant ? `${e.name} (${e.variant})` : e.name;
-}
 
 interface WeightChartProps {
   exerciseId: string;

@@ -21,7 +21,7 @@ export function mondayOf(date: string): string {
 }
 
 /** Counting Sessions per ISO Week. */
-function perWeek(dates: readonly string[]): Map<string, number> {
+export function perWeek(dates: readonly string[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const d of dates) counts.set(isoWeek(d), (counts.get(isoWeek(d)) ?? 0) + 1);
   return counts;

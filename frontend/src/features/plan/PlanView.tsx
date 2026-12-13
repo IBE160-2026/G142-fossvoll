@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format } from "@/content";
+import { content, exerciseEquipmentName, exerciseName, format } from "@/content";
 import type { Workout, WorkoutExercise } from "@/data/db";
 import { useLatestEquipment } from "@/data/goals";
 import { updateWorkoutExercises, usePlan } from "@/data/plan";
@@ -23,14 +23,6 @@ import { workoutName } from "@/rules/workout-name";
 import { moveButtonId, PlanExerciseRow, removeButtonId } from "./PlanExerciseRow";
 
 const addButtonId = (workoutId: string) => `plan-add-${workoutId}`;
-
-const exerciseName = (id: string) => content.exercises.find((e) => e.id === id)?.name ?? id;
-
-/** "Benk med stang" or "" for an Exercise or Equipment the content does not know. */
-function equipmentName(exerciseId: string): string {
-  const equipmentId = content.exercises.find((e) => e.id === exerciseId)?.equipmentId;
-  return content.equipment.find((e) => e.id === equipmentId)?.name ?? "";
-}
 
 /** "Endre mål": opens the full-screen goals flow. */
 function ChangeGoalsButton() {
@@ -168,7 +160,7 @@ export function PlanView() {
                       workoutName={wName}
                       exerciseId={e.exerciseId}
                       name={name}
-                      equipment={equipmentName(e.exerciseId)}
+                      equipment={exerciseEquipmentName(e.exerciseId)}
                       plannedSets={e.plannedSets}
                       first={index === 0}
                       last={index === list.length - 1}

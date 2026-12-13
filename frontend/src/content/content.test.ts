@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
-import { BUDDY_LINE_CATEGORIES, MULTI_LINE_CATEGORIES, content, EXERCISE_GROUPS, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
+import { BUDDY_LINE_CATEGORIES, MULTI_LINE_CATEGORIES, content, dateName, EXERCISE_GROUPS, exerciseEquipmentName, exerciseLabel, exerciseName, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
 // Pictographic characters, flags and variation selectors (no emoji anywhere in content).
@@ -372,5 +372,25 @@ describe("Stale Session strings (Story 1.11)", () => {
     expect(ui["hjem.stale.question"]).toBe("Hei John! Økta di fra i går står fortsatt åpen. Fortsett eller avslutt og lagre?");
     expect(ui["hjem.stale.continue"]).toBe("Fortsett økta");
     expect(ui["hjem.stale.finish"]).toBe("Avslutt og lagre");
+  });
+});
+
+describe("shared names", () => {
+  it("names an Exercise, with its variant as a label, and falls back to the id", () => {
+    expect(exerciseName("exercise.squat-barbell")).toBe("Knebøy");
+    expect(exerciseLabel("exercise.bench-press-barbell")).toBe("Benkpress (Stang)");
+    expect(exerciseLabel("exercise.squat-barbell")).toBe("Knebøy");
+    expect(exerciseName("exercise.unknown")).toBe("exercise.unknown");
+    expect(exerciseLabel("exercise.unknown")).toBe("exercise.unknown");
+  });
+  it("names an Exercise's Equipment, or nothing for an unknown one", () => {
+    expect(exerciseEquipmentName("exercise.bench-press-barbell")).not.toBe("");
+    expect(exerciseEquipmentName("exercise.unknown")).toBe("");
+  });
+  it("writes a date as words, long or short", () => {
+    expect(dateName("2026-11-17")).toBe("Tirsdag 17. nov");
+    expect(dateName("2026-11-25", "short")).toBe("Ons 25. nov");
+    expect(dateName("2026-12-13", "short")).toBe("Søn 13. des");
+    expect(dateName("2026-12-14")).toBe("Mandag 14. des");
   });
 });

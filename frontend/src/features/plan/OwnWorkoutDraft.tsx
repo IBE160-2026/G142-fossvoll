@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
-import { content, format } from "@/content";
+import { exerciseEquipmentName, exerciseName, format } from "@/content";
 import type { WorkoutExercise } from "@/data/db";
 import { createOwnWorkout } from "@/data/plan";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
@@ -27,16 +27,6 @@ import {
 
 const DRAFT_ID = "draft";
 const ADD_ID = `plan-add-${DRAFT_ID}`;
-
-const exerciseName = (id: string) =>
-  content.exercises.find((e) => e.id === id)?.name ?? id;
-
-function equipmentName(exerciseId: string): string {
-  const equipmentId = content.exercises.find(
-    (e) => e.id === exerciseId,
-  )?.equipmentId;
-  return content.equipment.find((e) => e.id === equipmentId)?.name ?? "";
-}
 
 interface OwnWorkoutDraftProps {
   equipmentIds: readonly string[] | null;
@@ -132,7 +122,7 @@ export function OwnWorkoutDraft({
                 workoutName={heading}
                 exerciseId={e.exerciseId}
                 name={label}
-                equipment={equipmentName(e.exerciseId)}
+                equipment={exerciseEquipmentName(e.exerciseId)}
                 plannedSets={e.plannedSets}
                 first={index === 0}
                 last={index === exercises.length - 1}
