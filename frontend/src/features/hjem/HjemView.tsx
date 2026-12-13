@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
+import type { Workout } from "@/data/db";
 import { usePlan } from "@/data/plan";
 import { useUserName } from "@/data/user-settings";
 import { closeStaleZeroSetSession, startOrResumeSession, useSessionEvents, useStaleSessions } from "@/data/session";
@@ -11,7 +12,7 @@ import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { ChoiceDialog } from "@/features/kit/ChoiceDialog";
-import { CursorIcon } from "@/features/kit/icons";
+import { CursorIcon, RightIcon } from "@/features/kit/icons";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { SpeechBox } from "@/features/kit/SpeechBox";
 import { useStatus } from "@/features/kit/StatusRegion";
@@ -22,7 +23,10 @@ import { workoutName } from "@/rules/workout-name";
 import { clearZeroSetNotice, peekZeroSetNotice, requestFinishOnArrival } from "./notices";
 import { RoomScene } from "./RoomScene";
 import { UkemalCard } from "./UkemalCard";
+import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
 
+
+const SWITCH_ID = "hjem-switch";
 
 /**
  * Hjem in Epic 1: the room scene with idle Buddy, one Speech box (the Home Screen invite
@@ -68,7 +72,13 @@ export function HjemView() {
 
   // The next Workout follows the finished Sessions (a zero-Set finish never advances it).
   const next = plan && sessionEvents ? nextWorkout(plan.workouts, toRotationHistory(sessionEvents)) : undefined;
-  const nextName = next ? workoutName(next, content) : undefined;
+  // "Bytt ▶": a pick for this visit only (never stored); dropped when its Workout is gone.
+  const [pickedId, setPickedId] = useState<string | undefined>();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const picked = pickedId ? [...(plan?.workouts ?? []), ...(plan?.ownWorkouts ?? [])].find((w) => w.id === pickedId) : undefined;
+  const chosen = picked ?? next;
+  const chosenName = chosen ? workoutName(chosen, content) : undefined;
+  const row = (w: Workout, isNext = false): PickerRow => ({ id: w.id, name: workoutName(w, content) ?? "", next: isNext });
 
   useEffect(() => {
     router.prefetch("/rom");
@@ -92,14 +102,15 @@ export function HjemView() {
     // No Workout to start (no plan yet): Plan is where one is made.
     // Not while the plan or the Session history is still loading: a Workout may exist.
     if (plan === undefined || sessionEvents === undefined) return;
-    if (!next) {
+    if (!chosen) {
       router.push("/plan");
       return;
     }
     if (starting.current) return;
     starting.current = true;
     try {
-      await startOrResumeSession(next);
+      await startOrResumeSession(chosen, undefined, picked ? "switch" : "rotation");
+      setPickedId(undefined);
       router.push("/rom");
     } catch (error: unknown) {
       console.error("RepRoute: could not start the Session", error);
@@ -138,13 +149,37 @@ export function HjemView() {
             <CursorIcon scale={3} className="mr-3 inline-block" />
             {ui["hjem.start"]}
           </ButtonPrimary>
-          <RpgBox className="mt-2 min-h-hit-min px-4 py-2">
+          <RpgBox className="mt-2 flex min-h-hit-min flex-wrap items-center justify-between gap-x-4 px-4 py-2">
             <p id={captionId} className="type-caption">
-              {nextName ? format(ui["hjem.next"], { workout: nextName }) : ""}
+              {chosenName ? format(ui["hjem.next"], { workout: chosenName }) : ""}
             </p>
+            {chosen && (
+              <button
+                type="button"
+                id={SWITCH_ID}
+                aria-haspopup="dialog"
+                onClick={() => setPickerOpen(true)}
+                className="text-link type-body inline-flex min-h-(--text-link-min-height) items-center gap-2 px-1"
+              >
+                {ui["hjem.switch"]}
+                <RightIcon scale={2} />
+              </button>
+            )}
           </RpgBox>
         </div>
       </div>
+      <WorkoutPickerSheet
+        open={pickerOpen}
+        planRows={(plan?.workouts ?? []).map((w) => row(w, w.id === next?.id))}
+        ownRows={(plan?.ownWorkouts ?? []).map((w) => row(w))}
+        currentId={chosen?.id}
+        returnFocusId={SWITCH_ID}
+        onPick={(id) => {
+          setPickedId(id === next?.id ? undefined : id);
+          setPickerOpen(false);
+        }}
+        onClose={() => setPickerOpen(false)}
+      />
       <ChoiceDialog
         open={asking !== undefined}
         question={ui["hjem.stale.question"]}

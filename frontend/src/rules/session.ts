@@ -17,6 +17,8 @@ export interface SessionSnapshot {
   workoutId: string;
   /** The Workout's content template, e.g. `workout.full-body-a` (gives its name). */
   templateId: string;
+  /** The User's own name for an own Workout (which has no template); copied at the start. */
+  name?: string;
   source: SessionSource;
   /** YYYY-MM-DD in `timeZone` at the start. */
   localStartDate: string;

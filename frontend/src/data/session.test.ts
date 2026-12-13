@@ -40,6 +40,24 @@ const sessionCounts = async () => ({
   outbox: (await listOutbox()).filter((e) => e.type === "SessionStarted" || e.type === "SessionFinished").length,
 });
 
+describe("startOrResumeSession: switch", () => {
+  it("stores source switch when a Workout was picked, and rotation by default", async () => {
+    const [, b] = await seeded();
+    const id = await startOrResumeSession(b, new Date("2026-12-09T18:00:00.000Z"), "switch");
+    const [event] = await listSessionEvents();
+    expect(event.id).toBe(id);
+    expect(event.data).toMatchObject({ workoutId: b.id, source: "switch" });
+    expect(event.data).not.toHaveProperty("name");
+  });
+
+  it("copies an own Workout's name into the snapshot", async () => {
+    const [a] = await seeded();
+    await startOrResumeSession({ ...a, name: "Mine armer" }, new Date(), "switch");
+    const [event] = await listSessionEvents();
+    expect(event.data).toMatchObject({ name: "Mine armer", source: "switch" });
+  });
+});
+
 describe("startOrResumeSession: first start", () => {
   it("appends one SessionStarted with the immutable snapshot of Helkropp A, and its outbox entry", async () => {
     const [a] = await seeded();
