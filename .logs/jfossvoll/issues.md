@@ -106,3 +106,4 @@
 - [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — variantetiketter bør ha egne navn i Story 3.5
 - [ ] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — fast tab-bar kan dekke fokusert knapp ved scroll (axe target-size, 320 px)
 - [ ] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — egne økter kan ikke endre navn eller slettes
+- [ ] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — full `npm run e2e` ikke kjørt etter flerlegging i biblioteksarket (bare plan- og a11y-spec)
