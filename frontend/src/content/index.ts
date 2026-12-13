@@ -10,13 +10,21 @@ export const EXERCISE_GROUPS = ["bein", "rygg", "bryst", "skuldre", "armer", "ma
 
 export type ExerciseGroup = (typeof EXERCISE_GROUPS)[number];
 
+/** What the Exercise is lifted with. */
+export const WEIGHT_TYPES = ["barbell", "dumbbell", "machine", "cable", "bodyweight"] as const;
+
+export type WeightType = (typeof WEIGHT_TYPES)[number];
+
 export interface Exercise {
   id: string;
   name: string;
   equipmentId: string;
   group: ExerciseGroup;
+  weightType: WeightType;
   /** Variants of one lift (barbell, dumbbell, cable) share a family slug; the library shows them as one row. */
   family?: string;
+  /** The label "Velg variant" shows for a member of a family ("Stang", "Manualer", "Kabel", "Maskin"). */
+  variant?: string;
 }
 
 /** A group of variants of one lift. */

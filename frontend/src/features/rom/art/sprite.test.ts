@@ -11,8 +11,10 @@ describe("station sprite art", () => {
     }
   });
 
-  it("every Equipment's sprite has its own art", () => {
-    for (const { id, spriteId } of content.equipment) expect(stationSprite(spriteId), id).not.toBe(GENERIC_MACHINE);
+  it("every Equipment's sprite has its own art, or is explicitly the generic Apparat (Story 3.5)", () => {
+    for (const { id, spriteId } of content.equipment) {
+      if (spriteId !== GENERIC_SPRITE_ID) expect(stationSprite(spriteId), id).not.toBe(GENERIC_MACHINE);
+    }
   });
 
   it("a sprite id without art falls back to Apparat", () => {
