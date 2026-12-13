@@ -6,6 +6,7 @@ export { HeaderBar } from "./HeaderBar";
 export { IconButton } from "./IconButton";
 export * from "./icons";
 export { LevelBadge } from "./LevelBadge";
+export { MenuRow } from "./MenuRow";
 export { RpgBox } from "./RpgBox";
 export { Segmented, type SegmentedOption } from "./Segmented";
 export { SpeechBox } from "./SpeechBox";

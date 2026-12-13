@@ -1,5 +1,6 @@
 import { Dexie, type Table } from "dexie";
 import type { BuddyLookData } from "@/rules/buddy-look";
+import type { EffortScale } from "@/rules/effort-scale";
 import type { Energy, Feeling } from "@/rules/finish";
 import type { GoalData } from "@/rules/goals";
 import type { SessionFinish, SessionSnapshot } from "@/rules/session";
@@ -43,6 +44,8 @@ export interface UserSettings extends EditableRecord {
   activeSplitId?: string;
   /** What Buddy calls the User (onboarding Step 2); unset or empty means no name. */
   name?: string;
+  /** How the User rates Sets (Innstillinger); unset means the default scale. */
+  effortScale?: EffortScale;
 }
 
 /** Buddy's look: a singleton (`buddy-look`), last-write-wins. A device without a row shows the default look. */
