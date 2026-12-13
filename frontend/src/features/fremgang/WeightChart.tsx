@@ -42,6 +42,8 @@ export function WeightChart({ exerciseId, points, onPick }: WeightChartProps) {
   const marked = points.map((p, i) => (p.kg !== undefined ? i : -1)).filter((i) => i >= 0);
   const firstMarked = marked[0];
   const lastMarked = marked[marked.length - 1];
+  // One data point is a single square marker with no line (carried flat Weeks would only imply more).
+  const drawLine = marked.length > 1;
 
   let summaryText: string | undefined;
   if (summary) {
@@ -82,8 +84,8 @@ export function WeightChart({ exerciseId, points, onPick }: WeightChartProps) {
               const edge = i === 0 ? "start" : i === points.length - 1 ? "end" : undefined;
               return (
                 <>
-                  <span className="chart-step" style={{ bottom: `${y}%` }} />
-                  {prev !== undefined && prev !== y && (
+                  {drawLine && <span className="chart-step" style={{ bottom: `${y}%` }} />}
+                  {drawLine && prev !== undefined && prev !== y && (
                     <span className="chart-rise" style={{ bottom: `${Math.min(y, prev)}%`, height: `${Math.abs(y - prev)}%` }} />
                   )}
                   {p.kg !== undefined && <span className="chart-marker" style={{ bottom: `${y}%` }} />}
