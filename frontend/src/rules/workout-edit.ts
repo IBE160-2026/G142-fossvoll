@@ -49,3 +49,11 @@ export function addExercise(
   if (next.some((e) => e.exerciseId === exerciseId)) return next;
   return [...next, { exerciseId, plannedSets }];
 }
+
+export const MAX_OWN_NAME = 40;
+
+/** The trimmed name of an own Workout, or `null` when it is empty or longer than 40 characters. */
+export function validOwnWorkoutName(value: string): string | null {
+  const name = value.trim();
+  return name.length >= 1 && name.length <= MAX_OWN_NAME ? name : null;
+}

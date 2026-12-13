@@ -69,3 +69,10 @@
 - source_spec: `.docs/implementation-artifacts/spec-3-3-add-exercises-from-the-library.md`
   summary: Variant labels in the library's "Velg variant" show Equipment names; give variants their own label (e.g. "Stang", "Manualer") when Story 3.5 adds content.
   evidence: Two variants on the same Equipment would get identical labels, and a rack name reads oddly where a variant name is expected.
+
+- source_spec: `.docs/implementation-artifacts/spec-3-4-build-my-own-workout.md`
+  summary: Fixed tab bar can cover a button that was scrolled to the viewport bottom (axe target-size at 320 px).
+  evidence: Seen on "Legg til øvelse" in the own-Workout draft; shell-wide, needs scroll-padding for the tab bar.
+- source_spec: `.docs/implementation-artifacts/spec-3-4-build-my-own-workout.md`
+  summary: Own Workouts cannot be renamed or deleted.
+  evidence: Out of scope for 3.4; no AC covers it.

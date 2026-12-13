@@ -1,9 +1,10 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { v7 as uuidv7 } from "uuid";
 import { content, SEED_SPLIT_ID } from "@/content";
-import { db, type Split, type UserSettings, type Workout, type WorkoutExercise } from "./db";
+import { db, OWN_WORKOUT_SPLIT_ID, type Split, type UserSettings, type Workout, type WorkoutExercise } from "./db";
 import { appendEvent } from "./events";
 import { recordData, writeEditable } from "./records";
+import { validOwnWorkoutName } from "@/rules/workout-edit";
 import { updateUserSettings, USER_SETTINGS_ID } from "./user-settings";
 
 /** What `createSplit` writes: the content template id and its Workouts (adapted or not). */
@@ -94,11 +95,40 @@ export async function updateWorkoutExercises(
   });
 }
 
+/**
+ * Saves an own Workout (outside any Split): a new UUIDv7 Workout record with its outbox entry.
+ * Throws, writing nothing, on an empty or too long name or no Exercise. Resolves to its id.
+ */
+export async function createOwnWorkout(input: {
+  name: string;
+  exercises: readonly WorkoutExercise[];
+}): Promise<string> {
+  const name = validOwnWorkoutName(input.name);
+  if (name === null) throw new Error("An own Workout needs a name of 1-40 characters");
+  if (input.exercises.length === 0) throw new Error("A Workout needs at least one Exercise");
+  const id = uuidv7();
+  await writeEditable<Workout>({
+    table: db.workouts,
+    type: "Workout",
+    id,
+    build: () => ({
+      splitId: OWN_WORKOUT_SPLIT_ID,
+      templateId: "",
+      name,
+      position: 0,
+      exercises: input.exercises.map(({ exerciseId, plannedSets }) => ({ exerciseId, plannedSets })),
+    }),
+  });
+  return id;
+}
+
 /** The active plan: settings, the active Split and its live Workouts in position order. */
 export interface Plan {
   settings: UserSettings;
   split: Split;
   workouts: Workout[];
+  /** The User's own Workouts (outside the rotation), oldest first. */
+  ownWorkouts: Workout[];
 }
 
 /** Reads the active plan; `null` before it is seeded (or when its Split is gone). */
@@ -110,10 +140,14 @@ export async function loadPlan(): Promise<Plan | null> {
     const split = await db.splits.get(splitId);
     if (!split || split.deletedAt !== null) return null;
     const workouts = await db.workouts.where("splitId").equals(splitId).toArray();
+    const own = await db.workouts.where("splitId").equals(OWN_WORKOUT_SPLIT_ID).toArray();
     return {
       settings,
       split,
       workouts: workouts.filter((w) => w.deletedAt === null).sort((a, b) => a.position - b.position),
+      ownWorkouts: own
+        .filter((w) => w.deletedAt === null)
+        .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt) || a.id.localeCompare(b.id)),
     };
   });
 }
