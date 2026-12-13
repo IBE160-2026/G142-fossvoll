@@ -128,7 +128,7 @@
 - [ ] 2026-12-13 [story-4-6-fremgang-diagrammer](958-2026-12-13-16-15-56-story-4-6-fremgang-diagrammer.md) — telefontest av diagrammene (verktøytips, innvendig rulling på 320 px) på ekte iPhone/WebKit
 - [ ] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — telefontest av Økt-detalj (åpne, endre, slette sett) på ekte iPhone/WebKit
 - [ ] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — Innsats-bildetekst på settrader i Økt-detalj når vurderingen finnes (Epic 5)
-- [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-1: vektgrafen tegner en linje for ett datapunkt (Story 4.6 AC)
+- [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-1: vektgrafen tegner en linje for ett datapunkt (Story 4.6 AC) (løst 2026-12-13, PR #42)
 - [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-3: rom.spec.ts 812 × 375-testen er flaky i CI
 - [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-4: samle exerciseName og datoetikett i delte hjelpere før Epic 5
 - [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-5/A-6: prosessvalg om review-lag og hva Bytt gjør med åpen økt (se retro)
