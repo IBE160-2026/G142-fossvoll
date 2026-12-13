@@ -1,5 +1,7 @@
+import Link from "next/link";
 import ui from "@content/ui.nb.json";
 import { format } from "@/content";
+import { RightIcon } from "@/features/kit/icons";
 import { dateLabel, type HistoryRow as Row } from "@/rules/history";
 
 /**
@@ -12,12 +14,15 @@ export function HistoryRow({ row }: { row: Row }) {
   const parts = [dateLabel(row.localStartDate), format(ui["fremgang.minutes"], { count: row.minutes })];
   parts.push(zero ? ui["fremgang.no-sets"] : exercises);
   return (
-    <li className="flex min-h-hit-min items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
-      <div className="min-w-0">
-        <p className="type-body">{row.name}</p>
-        <p className="type-caption">{parts.join(" · ")}</p>
-      </div>
-      {!zero && <p className="type-body shrink-0">{format(ui["fremgang.xp"], { xp: row.xp })}</p>}
+    <li>
+      <Link href={`/fremgang/okt?id=${encodeURIComponent(row.id)}`} className="flex min-h-hit-min items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
+        <div className="min-w-0">
+          <p className="type-body">{row.name}</p>
+          <p className="type-caption">{parts.join(" · ")}</p>
+        </div>
+        {!zero && <p className="type-body shrink-0">{format(ui["fremgang.xp"], { xp: row.xp })}</p>}
+        <RightIcon scale={2} className="shrink-0" />
+      </Link>
     </li>
   );
 }

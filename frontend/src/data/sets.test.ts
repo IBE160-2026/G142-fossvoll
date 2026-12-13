@@ -6,10 +6,17 @@ import { db, SCHEMA_VERSION } from "./db";
 import { getDeviceId } from "./device";
 import { listOutbox } from "./outbox";
 import { ensureSeedPlan, loadPlan } from "./plan";
-import { finishZeroSetSession, startOrResumeSession } from "./session";
+import { finishSession, finishZeroSetSession, listSessionEvents, startOrResumeSession } from "./session";
 import { countEarnedSets, deleteSet, editSet, findLatestSet, listSessionSets, logSet } from "./sets";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings } from "./user-settings";
+import { content } from "@/content";
+import { historyRows } from "@/rules/history";
+import { finishesOf, level } from "@/rules/level";
+import { localDate } from "@/rules/local-date";
+import { mood } from "@/rules/mood";
+import { streaks } from "@/rules/streak";
+import { countingDates } from "@/rules/weekly-goal";
 
 withEmptyDb();
 
@@ -321,5 +328,34 @@ describe("countEarnedSets", () => {
     const sessionId = await openSession();
     await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
     expect(await countEarnedSets("another-session")).toBe(0);
+  });
+});
+
+describe("fixing a past Session (AR-14)", () => {
+  it("never changes Level, counting dates, Streak, Mood, the finish count or the Session's XP", async () => {
+    const sessionId = await openSession();
+    const first = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    const second = await logSet({ sessionId, exerciseId: SQUAT, weightKg: 80, reps: 5 });
+    await finishSession(sessionId);
+    const goals = [{ weeklyGoal: 1, effectiveFromWeek: "2020-W01" }];
+    const read = async () => {
+      const events = await listSessionEvents();
+      const dates = countingDates(events);
+      const today = localDate(new Date(), "UTC");
+      const earned = new Map([[sessionId, await countEarnedSets(sessionId)]]);
+      return {
+        level: level(finishesOf(events)),
+        dates,
+        streak: streaks(dates, goals, today),
+        mood: mood(dates, "2020-W01", today),
+        finishes: finishesOf(events),
+        rows: historyRows(events, earned, content),
+      };
+    };
+    const before = await read();
+    expect(before.rows[0]!.xp).toBe(2 * 15 + 50);
+    await editSet(first.set.id, { weightKg: 62.5, reps: 8 });
+    await deleteSet(second.set.id);
+    expect(await read()).toEqual(before);
   });
 });
