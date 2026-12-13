@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-13-2026 17:42
+last_updated: 12-13-2026 17:43
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -108,7 +108,7 @@ action_items:
     action: "Decide Story 1.7b (Buddy per-Set reaction, UX-DR30): add as a story or
       move to Epic 7, and strike it from Story 1.7 AC in epics.md"
     owner: "Jens"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-11.md"
   - id: "epic-1-retro-item-2-stabilise-the-two-flaky-e2e-tests-rom-sp"
     epic: 1
@@ -171,7 +171,7 @@ action_items:
     action: "Require Epic 4 stories 4.1, 4.3 and 4.5 to read Weekly Goals through
       rules/goals weeklyGoalForWeek"
     owner: "Jens"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-13.md"
   - id: "epic-3-retro-item-11-add-a-webkit-iphone-playwright-project-a"
     epic: 3
