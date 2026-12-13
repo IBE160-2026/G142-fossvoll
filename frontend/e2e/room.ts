@@ -52,11 +52,17 @@ export function slotPx(slot: number, scale = 3): number {
 
 /**
  * Where Buddy's centre is, as a fractional slot from the room's start (5.5 = centred on the
- * cable station). Mirroring him does not change his box.
+ * cable station). Mirroring him does not change his box. Both boxes are read in one
+ * synchronous snapshot: the camera pans the room for 0.3 s after a resize, so two separate
+ * reads could straddle the pan and disagree.
  */
 export async function buddySlot(page: Page, scale = 3): Promise<number> {
-  const [body, world] = await Promise.all([buddy(page).boundingBox(), page.locator(".room-world").boundingBox()]);
-  return slotFromPx(body!.x + body!.width / 2 - world!.x, scale);
+  const px = await buddy(page).evaluate((el) => {
+    const body = el.getBoundingClientRect();
+    const world = document.querySelector(".room-world")!.getBoundingClientRect();
+    return body.x + body.width / 2 - world.x;
+  });
+  return slotFromPx(px, scale);
 }
 
 /** A box offered on a phone's arrival at a station ("Logg Benkpress"), done or not. */
