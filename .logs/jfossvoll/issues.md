@@ -143,3 +143,8 @@
 - [ ] 2026-12-13 [story-5-5-progression-nudge](951-2026-12-13-22-43-55-story-5-5-progression-nudge.md) — Telefontest av progresjonsforslaget («!», melding, «ny!», Behold) gjenstår
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Vurder faglig gjennomgang (trener/fysio) av de seks animasjonene før lansering; i dag sjekket mot NHI-sidenes tekst
+- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-1: lukk utdatert linje om Innsats-caption i Økt-detalj (levert av Story 5.2)
+- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-3: avgjør RoomView.tsx (1014 linjer); Epic 1 item 3-triggeren er utløst av Story 5.5
+- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-4: e2e for øvelse uten How-To (ingen «?») og for Skulderpress sin egen animasjon
+- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-5: skriv nudge-tolkningen «to uker på rad» inn i epics.md/spec-5-5
+- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-6: trener/fysio-gjennomgang av de seks How-To-animasjonene før lansering
