@@ -5,10 +5,12 @@ import type { ReactNode, Ref } from "react";
 import ui from "@content/ui.nb.json";
 import { content, exerciseName, format } from "@/content";
 import type { SetRecord } from "@/data/db";
+import { useEffortScale } from "@/data/user-settings";
 import { logSet, type LoggedSetResult } from "@/data/sets";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { cx } from "@/features/kit/cx";
 import { CheckIcon, CursorIcon, RightIcon } from "@/features/kit/icons";
+import type { Effort } from "@/rules/effort-scale";
 import { buddyLine } from "@/rules/buddy-line";
 import {
   formatDecimal,
@@ -20,6 +22,7 @@ import {
   type SetPip,
   type SetValues,
 } from "@/rules/logging";
+import { EffortControl, useEffortField } from "./EffortField";
 import { SetActions, type SetActionsOutcome, type SetActionsTarget } from "./SetActions";
 import { SetSteppers, useSetFields } from "./SetFields";
 
@@ -279,6 +282,9 @@ function SetPips({
   );
 }
 
+/** What one tap on LOGG SETT writes: the values and the optional rating. */
+type SetToLog = SetValues & { effort?: Effort };
+
 interface SetFormProps {
   /** The top of the sheet body: title, pips, the Bytt til row and the meta line. */
   children: ReactNode;
@@ -310,10 +316,11 @@ function SetForm({
   onSaveFailed,
 }: SetFormProps) {
   const fields = useSetFields(initial);
+  const effort = useEffortField(useEffortScale());
   const queue = useRef<Promise<void>>(Promise.resolve());
 
   /** Writes one Set: silent retries, then Buddy asks (and his "Prøv igjen" queues it again). */
-  const write = async (set: SetValues): Promise<void> => {
+  const write = async (set: SetToLog): Promise<void> => {
     const input = { sessionId, exerciseId: exercise.exerciseId, ...set };
     for (let attempt = 0; ; attempt++) {
       let result: LoggedSetResult;
@@ -333,7 +340,7 @@ function SetForm({
       return;
     }
   };
-  const enqueue = (set: SetValues) => {
+  const enqueue = (set: SetToLog) => {
     // The chain never breaks: a later tap still logs after anything that went wrong.
     queue.current = queue.current
       .then(() => write(set))
@@ -342,7 +349,11 @@ function SetForm({
 
   const log = () => {
     const values = fields.check();
-    if (values) enqueue(values);
+    const rated = effort.check();
+    if (!values || !rated) return;
+    enqueue({ ...values, ...(rated.effort ? { effort: rated.effort } : {}) });
+    // Every Set starts at "Ikke valgt".
+    effort.reset();
   };
 
   return (
@@ -350,6 +361,7 @@ function SetForm({
       <div className="logging-sheet-body">
         {children}
         {fields.ready && <SetSteppers fields={fields} equipmentId={exercise.equipmentId} />}
+        {fields.ready && <EffortControl field={effort} />}
       </div>
       {fields.ready && (
         <div className="logging-sheet-foot">

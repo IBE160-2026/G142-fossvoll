@@ -109,7 +109,7 @@ export async function seedWeights(page: Page, sets: readonly SeedSet[]) {
 export const sessionId = (index: number) => `0190${String(index).padStart(4, "0")}-0000-7000-8000-${String(index).padStart(12, "0")}`;
 
 /** Writes Sets into the `index`-th Session `seed` made (oldest first, all logged that Session's day); reloads. */
-export async function seedSessionSets(page: Page, index: number, sets: readonly { exerciseId: string; kg: number; reps: number }[]) {
+export async function seedSessionSets(page: Page, index: number, sets: readonly { exerciseId: string; kg: number; reps: number; effort?: unknown }[]) {
   await page.evaluate(
     ({ id, index, sets }) =>
       new Promise<void>((resolve, reject) => {
@@ -127,6 +127,7 @@ export async function seedSessionSets(page: Page, index: number, sets: readonly 
               exerciseId: s.exerciseId,
               weightKg: s.kg,
               reps: s.reps,
+              ...(s.effort ? { effort: s.effort } : {}),
               loggedAt: at,
               updatedAt: at,
               deviceId: "e2e",
