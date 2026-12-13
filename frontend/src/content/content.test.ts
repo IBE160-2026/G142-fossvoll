@@ -218,11 +218,16 @@ describe("Buddy lines", () => {
     if (line.textNoName !== undefined) {
       expect(line.text).toContain("{name}");
       expect(line.textNoName).not.toContain("{name}");
-      expect(line.textNoName).not.toMatch(/[{}]/);
+      expect(line.textNoName.replaceAll("{weeks}", "")).not.toMatch(/[{}]/);
     }
     // No other placeholders.
     // (`{max}` on the reality-conflict line is filled with `format`.)
-    const allowed = line.category === "reality-conflict" ? ["{name}", "{max}"] : ["{name}"];
+    const allowed =
+      line.category === "reality-conflict"
+        ? ["{name}", "{max}"]
+        : line.category === "milestone"
+          ? ["{name}", "{weeks}"]
+          : ["{name}"];
     expect(allowed.reduce((t, p) => t.replaceAll(p, ""), line.text)).not.toMatch(/[{}]/);
   });
 

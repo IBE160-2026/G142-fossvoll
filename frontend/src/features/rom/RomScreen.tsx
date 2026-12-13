@@ -15,7 +15,7 @@ import { SpeechBox } from "@/features/kit/SpeechBox";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { Toast } from "@/features/kit/Toast";
 import { XpBar } from "@/features/kit/XpBar";
-import { clearFinishOnArrival, peekFinishOnArrival, setZeroSetNotice } from "@/features/hjem/notices";
+import { clearFinishOnArrival, peekFinishOnArrival, setMilestoneCheck, setZeroSetNotice } from "@/features/hjem/notices";
 import { LoggingSheet } from "@/features/logging/LoggingSheet";
 import { useDocked } from "@/features/logging/use-docked";
 import { buddyLine } from "@/rules/buddy-line";
@@ -215,6 +215,8 @@ export function RomScreen() {
     setAsking(null);
     try {
       const result = await finishSession(session.id);
+      // Hjem checks whether this finish reached a Streak milestone (in memory only).
+      setMilestoneCheck(session.id);
       setSheet(null);
       setChoosing(null);
       setWalkRequest(null);

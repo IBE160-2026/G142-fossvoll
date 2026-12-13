@@ -97,3 +97,7 @@ export const AlertIcon = pixelIcon(2, 7, "M0 0h2v4h-2zM0 5h2v2h-2z");
 export const UpIcon = pixelIcon(7, 4, "M3 0h1v1h-1zM2 1h3v1h-3zM1 2h5v1h-5zM0 3h7v1h-7z");
 /** ▼ down. */
 export const DownIcon = MoreIcon;
+
+export const MoonIcon = pixelIcon(7, 7, "M2 0h3v1h-3zM1 1h2v1h-2zM0 2h2v3h-2zM1 5h2v1h-2zM2 6h4v1h-4zM5 5h2v1h-2z");
+
+export const HeartIcon = pixelIcon(7, 6, "M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v2h-7zM1 3h5v1h-5zM2 4h3v1h-3zM3 5h1v1h-1z");

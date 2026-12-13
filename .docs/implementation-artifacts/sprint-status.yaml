@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-13-2026 11:11
+last_updated: 12-13-2026 12:04
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -71,7 +71,7 @@ development_status:
   epic-4: in-progress
   4-1-ukemål-card-with-this-week-s-progress: review
   4-2-pick-another-workout-with-bytt: review
-  4-3-streak-calendar-and-milestones: backlog
+  4-3-streak-calendar-and-milestones: review
   4-4-buddy-s-mood: backlog
   4-5-fremgang-overview-and-history: backlog
   4-6-progress-charts-with-table-views: backlog
