@@ -79,6 +79,32 @@
     color: var(--how-to-button-foreground);
   }
 
+  /* How-To dialog: the question and "Lukk" stay put; the art and notes between them scroll. */
+  .how-to-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2 * var(--spacing-gutter-mobile));
+  }
+  .how-to-dialog > p,
+  .how-to-dialog > .choice-options {
+    flex: none;
+  }
+  .how-to-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* The How-To art's frame: the dialog's lavender stage. */
+  .how-to-stage {
+    background-color: var(--how-to-button-background);
+  }
+  /* Frames side by side in one strip, 0.8 s each, stepped. The global reduced-motion rule
+     stops it on the first frame (the start position). */
+  .how-to-loop {
+    animation: how-to-loop 1.6s steps(1, end) infinite;
+  }
+
   .logging-sheet-title {
     font: var(--logging-sheet-title);
   }
@@ -148,5 +174,15 @@
 @keyframes logging-sheet-up {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes how-to-loop {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(calc(-1 * var(--how-to-frame)));
   }
 }

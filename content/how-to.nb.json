@@ -1,10 +1,132 @@
 {
   "howTo": [
-    { "exerciseId": "exercise.bench-press-barbell" },
-    { "exerciseId": "exercise.squat-barbell" },
-    { "exerciseId": "exercise.shoulder-press-barbell" },
-    { "exerciseId": "exercise.biceps-curl-dumbbell" },
-    { "exerciseId": "exercise.lat-pulldown-machine" },
-    { "exerciseId": "exercise.triceps-pushdown-cable" }
+    {
+      "exerciseId": "exercise.bench-press-barbell",
+      "animationId": "how-to.bench-press-barbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Benkpress",
+        "url": "https://nhi.no/trening/treningsovelser/bryst/benkpress"
+      },
+      "checkedOn": "2026-12-13",
+      "notes": {
+        "start": [
+          "Ligg på ryggen med føttene flatt i gulvet.",
+          "Grip stanga litt bredere enn skulderbredde."
+        ],
+        "execution": [
+          "Løft stanga og hold den over brystet.",
+          "Senk den rolig ned til brystet.",
+          "Press den opp igjen."
+        ]
+      }
+    },
+    {
+      "exerciseId": "exercise.squat-barbell",
+      "animationId": "how-to.squat-barbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Knebøy, dype løft",
+        "url": "https://nhi.no/trening/treningsovelser/hoftesete/kneboy-dype-loft"
+      },
+      "checkedOn": "2026-12-13",
+      "notes": {
+        "start": [
+          "Stanga hviler på skuldrene, med et grep som holder den stødig.",
+          "Stå med føttene omtrent i skulderbredde og tærne litt utover."
+        ],
+        "execution": [
+          "Bøy i hofter og knær til hoftene er på høyde med knærne eller litt under.",
+          "Hold ryggen rett hele veien.",
+          "Hælene blir i gulvet.",
+          "Hold knærne over anklene, med samme avstand mellom dem hele veien."
+        ]
+      }
+    },
+    {
+      "exerciseId": "exercise.shoulder-press-barbell",
+      "animationId": "how-to.shoulder-press-barbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Militærpress",
+        "url": "https://nhi.no/trening/treningsovelser/skulder/militarpress"
+      },
+      "checkedOn": "2026-12-13",
+      "notes": {
+        "start": [
+          "Still ryggstøtten så du sitter stødig med rett rygg.",
+          "Hvil stanga foran på skuldrene, med bredt overhåndsgrep."
+        ],
+        "execution": [
+          "Press stanga opp over hodet.",
+          "Hold den nær kroppen, men ikke for nær ansiktet."
+        ],
+        "warning": "Krevende øvelse som krever god kontroll."
+      }
+    },
+    {
+      "exerciseId": "exercise.biceps-curl-dumbbell",
+      "animationId": "how-to.biceps-curl-dumbbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Curl med manual",
+        "url": "https://nhi.no/trening/treningsovelser/biceps/curl-med-manual"
+      },
+      "checkedOn": "2026-12-13",
+      "notes": {
+        "start": [
+          "Hold en manual i hver hånd med hammergrep.",
+          "Stå med føttene parallelt, eller sitt."
+        ],
+        "execution": [
+          "Bøy albuen og løft manualen mot forsiden av skulderen.",
+          "Vri hånden underveis så håndflaten peker mot skulderen.",
+          "Senk manualen rolig tilbake."
+        ]
+      }
+    },
+    {
+      "exerciseId": "exercise.lat-pulldown-machine",
+      "animationId": "how-to.lat-pulldown-machine",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Nedtrekk front, bredt grep",
+        "url": "https://nhi.no/trening/treningsovelser/rygg/nedtrekk-front-bredt-grep"
+      },
+      "checkedOn": "2026-12-13",
+      "notes": {
+        "start": [
+          "Sitt med lårene under putene.",
+          "Grip stanga litt bredere enn skulderbredde, med strake armer."
+        ],
+        "execution": [
+          "Trekk skuldrene ned og len deg litt bakover.",
+          "Trekk stanga ned til øvre del av brystet.",
+          "Slipp den rolig opp til armene er strake igjen."
+        ]
+      }
+    },
+    {
+      "exerciseId": "exercise.triceps-pushdown-cable",
+      "animationId": "how-to.triceps-pushdown-cable",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Triceps nedtrekk i apparat med flat stang",
+        "url": "https://nhi.no/trening/treningsovelser/triceps/triceps-nedtrekk-i-apparat-med-flat-stang"
+      },
+      "checkedOn": "2026-12-13",
+      "notes": {
+        "start": [
+          "Grip stanga med overhåndsgrep.",
+          "Stå med føttene parallelt, eller med ett bein foran for bedre støtte.",
+          "Hold albuene inntil siden, med bøyde armer."
+        ],
+        "execution": [
+          "Press stanga ned foran kroppen til armene er strake.",
+          "Skuldre og albuer står stille, bare underarmene beveger seg.",
+          "La stanga gå rolig opp igjen."
+        ]
+      }
+    }
   ]
 }

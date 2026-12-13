@@ -6,9 +6,9 @@
 - [ ] 2026-11-19 [markedsresearch-your-gym](997-2026-11-19-14-50-07-markedsresearch-your-gym.md) — les Reddit manuelt (r/fitness, r/beginnerfitness) om logging og frafall
 - [ ] 2026-11-19 [markedsresearch-your-gym](997-2026-11-19-14-50-07-markedsresearch-your-gym.md) — hent norske tall (Virke fullrapport, SATS H&H 2025)
 - [ ] 2026-11-20 [brief-oppdatering-reproute](996-2026-11-20-12-33-03-brief-oppdatering-reproute.md) — sjekk om navnet RepRoute er ledig (App Store, Google Play, varemerke)
-- [ ] 2026-11-20 [brief-oppdatering-reproute](996-2026-11-20-12-33-03-brief-oppdatering-reproute.md) — velg 5–10 øvelser og avklar kilde for korrekt teknikk før animasjonene lages
+- [x] 2026-11-20 [brief-oppdatering-reproute](996-2026-11-20-12-33-03-brief-oppdatering-reproute.md) — velg 5–10 øvelser og avklar kilde for korrekt teknikk før animasjonene lages (løst 2026-12-13: de seks lanseringsøvelsene er valgt; kilde for teknikk er NHI, https://nhi.no/trening/treningsovelser)
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — oppdater briefen med humørregel (hel uke), splittalternativer, offline-logging og effort-skalaer
-- [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — velg øvelsesbibliotek, kilde og de 5–10 øvelsene med how-to-animasjon
+- [x] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — velg øvelsesbibliotek, kilde og de 5–10 øvelsene med how-to-animasjon (løst 2026-12-13: bibliotek i Story 3.5, seks How-To-øvelser, kilde NHI https://nhi.no/trening/treningsovelser)
 - [x] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — avklar AI-rollen i prototypen (maler vs. AI) i arkitekturen (løst 2026-12-04)
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — bestem XP per økt, nivågrenser og tall for lanseringsmålene (XP og nivå løst 2026-12-04; lanseringstall står i PRD Q9)
 - [ ] 2026-11-21 [prd-reproute](995-2026-11-21-00-43-27-prd-reproute.md) — vurder alder (under 18) og GDPR før lansering
@@ -141,3 +141,5 @@
 - [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Telefontest av How-To «?» og dialogen gjenstår
 - [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Ingen e2e for at en øvelse uten How-To ikke viser «?» (kun enhetstest av howToOf)
 - [ ] 2026-12-13 [story-5-5-progression-nudge](951-2026-12-13-22-43-55-story-5-5-progression-nudge.md) — Telefontest av progresjonsforslaget («!», melding, «ny!», Behold) gjenstår
+- [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår
+- [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Vurder faglig gjennomgang (trener/fysio) av de seks animasjonene før lansering; i dag sjekket mot NHI-sidenes tekst

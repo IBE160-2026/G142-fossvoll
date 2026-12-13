@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
+import { HOW_TO_ANIMATION_IDS } from "@/features/logging/how-to-art";
 import { BUDDY_LINE_CATEGORIES, MULTI_LINE_CATEGORIES, content, dateName, EXERCISE_GROUPS, exerciseEquipmentName, exerciseLabel, exerciseName, howToOf, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
@@ -422,6 +423,29 @@ describe("How-To", () => {
     for (const id of seen) expect(ids, id).toContain(id);
     expect(new Set(seen).size).toBe(seen.length);
   });
+  it("every entry has an animation and an NHI source checked on a date", () => {
+    for (const h of content.howTo) {
+      expect(HOW_TO_ANIMATION_IDS, h.exerciseId).toContain(h.animationId);
+      expect(h.source?.name, h.exerciseId).toBe("Norsk Helseinformatikk (NHI)");
+      expect(h.source?.title, h.exerciseId).toBeTruthy();
+      expect(h.source?.url, h.exerciseId).toMatch(/^https:\/\/nhi\.no\/trening\/treningsovelser\/[a-z-]+\/[a-z0-9-]+$/);
+      expect(h.checkedOn, h.exerciseId).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("every entry has key notes: a start and an execution, short sentences, at most one warning", () => {
+    for (const h of content.howTo) {
+      expect(h.notes?.start.length, h.exerciseId).toBeGreaterThanOrEqual(1);
+      expect(h.notes?.execution.length, h.exerciseId).toBeGreaterThanOrEqual(2);
+      for (const line of [...h.notes!.start, ...h.notes!.execution, ...(h.notes!.warning ? [h.notes!.warning] : [])]) {
+        expect(line, h.exerciseId).toMatch(/^[A-ZÆØÅ].*\.$/);
+        expect(line.length, line).toBeLessThanOrEqual(90);
+      }
+    }
+    // Only NHI's Militærpress page carries a warning.
+    expect(content.howTo.filter((h) => h.notes?.warning).map((h) => h.exerciseId)).toEqual(["exercise.shoulder-press-barbell"]);
+  });
+
   it("an Exercise without an entry has none", () => {
     expect(howToOf("exercise.hip-thrust-barbell")).toBeUndefined();
     expect(howToOf("exercise.unknown")).toBeUndefined();

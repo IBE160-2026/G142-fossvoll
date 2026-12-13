@@ -81,7 +81,8 @@ const DEFAULT_FILL = {
 /** Every fill the recolor replaces. */
 export const LIMB_FILL = DEFAULT_FILL.skinLimb;
 
-function recolorMap(look: BuddyLookData): Map<string, string> {
+/** Default fill → the look's fill (skin, hair, headband, shoes); the How-To art uses it too. */
+export function recolorMap(look: BuddyLookData): Map<string, string> {
   const skin = SKIN_RAMPS[look.skin];
   const hair = HAIR_COLORS_HEX[look.hairColor];
   const map = new Map<string, string>([
@@ -266,7 +267,7 @@ export const LEG_OFFSETS: Record<FrameName, readonly [LegOffset, LegOffset]> = {
 
 // ---------- Compose ----------
 
-interface Pixel {
+export interface Pixel {
   x: number;
   y: number;
   fill: string;
