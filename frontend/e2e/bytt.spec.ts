@@ -110,7 +110,9 @@ test.describe("Bytt ▶ on a 375 × 812 phone", () => {
     await expect(switchLink(page)).toHaveCount(0);
   });
 
-  test("keyboard only: a row is picked with Enter", async ({ page }) => {
+  test("keyboard only: a row is picked with Enter", async ({ page, browserName }) => {
+    // Safari's Tab skips buttons unless the user turns that on, so this desktop-keyboard path is Chromium's.
+    test.skip(browserName === "webkit", "Tab does not reach buttons in Safari by default");
     await page.goto("/");
     await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
     await switchLink(page).focus();

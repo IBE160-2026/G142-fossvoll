@@ -83,8 +83,27 @@ export async function finishOnboarding(page: Page) {
 }
 
 export const test = base.extend({
-  page: async ({ page }, run) => {
-    const goto = page.goto.bind(page);
+  page: async ({ page, browserName }, run) => {
+    // iPhone Safari invites a visitor to add the app to the Home Screen, in place of Buddy's greeting
+    // (offline.spec.ts tests that invite itself). The other specs run as the installed app, so
+    // WebKit says it is standalone, as Chromium never shows the invite.
+    if (browserName === "webkit") {
+      await page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, "standalone", { get: () => true, configurable: true });
+      });
+    }
+    const rawGoto = page.goto.bind(page);
+    // A fresh install redirects to /onboarding while `goto("/")` is still loading: Chromium follows
+    // the redirect, WebKit reports "interrupted by another navigation". The page is where it should be.
+    const goto: typeof rawGoto = async (url, options) => {
+      try {
+        return await rawGoto(url, options);
+      } catch (error) {
+        if (!/interrupted by another navigation/.test(String(error))) throw error;
+        await page.waitForLoadState("load");
+        return null;
+      }
+    };
     page.goto = async (url, options) => {
       const response = await goto(url, options);
       await expect(page.locator("html")).toHaveAttribute("data-app-started", "true");
