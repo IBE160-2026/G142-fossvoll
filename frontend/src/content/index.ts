@@ -95,6 +95,7 @@ export const BUDDY_LINE_CATEGORIES = [
   "milestone",
   "greeting-sad",
   "emote-sad",
+  "fremgang-empty",
 ] as const;
 
 export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];

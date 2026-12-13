@@ -144,6 +144,11 @@
       "id": "buddy.emote-sad",
       "category": "emote-sad",
       "text": "Buddy har savnet deg"
+    },
+    {
+      "id": "buddy.fremgang-empty",
+      "category": "fremgang-empty",
+      "text": "Etter første økt tegner jeg den første streken."
     }
   ]
 }

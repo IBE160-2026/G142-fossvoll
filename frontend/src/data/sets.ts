@@ -170,3 +170,16 @@ export function useEarnedSetCount(sessionId: string | undefined): number | undef
   }, [sessionId]);
   return result && result.sessionId === sessionId ? result.count : undefined;
 }
+
+/** Earned Sets (tombstones included) per Session id, live: `undefined` while loading. */
+export function useEarnedSetCounts(): ReadonlyMap<string, number> | undefined {
+  return useLiveQuery(async () => {
+    const counts = new Map<string, number>();
+    try {
+      await db.sets.each((set) => counts.set(set.sessionId, (counts.get(set.sessionId) ?? 0) + 1));
+    } catch {
+      // An unreadable store shows the history without XP from Sets.
+    }
+    return counts;
+  }, []);
+}
