@@ -2,12 +2,12 @@ import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
 import { validate, version } from "uuid";
 import { describe, expect, it, vi } from "vitest";
-import { db, SCHEMA_VERSION } from "./db";
+import { db, SCHEMA_VERSION, type NudgeAnswerData } from "./db";
 import { getDeviceId } from "./device";
 import { listOutbox } from "./outbox";
 import { ensureSeedPlan, loadPlan } from "./plan";
 import { finishSession, finishZeroSetSession, listSessionEvents, startOrResumeSession } from "./session";
-import { countEarnedSets, deleteSet, editSet, findLatestSet, listSessionSets, logSet } from "./sets";
+import { countEarnedSets, deleteSet, editSet, findLatestSet, listNudgeAnswered, listSessionSets, logSet } from "./sets";
 import { setNow, withEmptyDb } from "./test-db";
 import { ensureUserSettings } from "./user-settings";
 import { content } from "@/content";
@@ -386,5 +386,56 @@ describe("Effort on a Set", () => {
     await ensureUserSettings();
     const edited = await editSet(set.id, { weightKg: 62.5, reps: 8 });
     expect(edited.effort).toEqual({ scale: "light-medium-heavy", value: "heavy" });
+  });
+});
+
+describe("a nudge answer with Set 1", () => {
+  const nudge = { previousKg: 60, suggestedKg: 62.5 };
+  const answers = async () =>
+    (await db.events.where("type").equals("NudgeAnswer").toArray()).map((e) => e.data as NudgeAnswerData);
+
+  it("is written with the Set, as step at the suggested weight", async () => {
+    const sessionId = await openSession();
+    await logSet({ sessionId, exerciseId: SQUAT, weightKg: 62.5, reps: 5, nudge });
+    expect(await answers()).toEqual([{ sessionId, exerciseId: SQUAT, previousKg: 60, suggestedKg: 62.5, choice: "step" }]);
+    expect((await listOutbox()).filter((e) => e.type === "NudgeAnswer")).toHaveLength(1);
+  });
+
+  it("is keep at any other weight", async () => {
+    const sessionId = await openSession();
+    await logSet({ sessionId, exerciseId: SQUAT, weightKg: 60, reps: 5, nudge });
+    await logSet({ sessionId, exerciseId: BENCH, weightKg: 65, reps: 5, nudge });
+    expect((await answers()).map((a) => a.choice)).toEqual(["keep", "keep"]);
+  });
+
+  it("counts only for its own Session: after Behold, the next Session can nudge again", async () => {
+    const sessionId = await openSession();
+    await logSet({ sessionId, exerciseId: SQUAT, weightKg: 60, reps: 5, nudge });
+    expect(await listNudgeAnswered(sessionId)).toEqual(new Set([SQUAT]));
+    await finishSession(sessionId);
+    const next = await openSession();
+    expect(next).not.toBe(sessionId);
+    expect(await listNudgeAnswered(next)).toEqual(new Set());
+  });
+
+  it("is written once per Session and Exercise, even for two quick taps", async () => {
+    const sessionId = await openSession();
+    await Promise.all([
+      logSet({ sessionId, exerciseId: SQUAT, weightKg: 62.5, reps: 5, nudge }),
+      logSet({ sessionId, exerciseId: SQUAT, weightKg: 62.5, reps: 5, nudge }),
+    ]);
+    expect(await answers()).toHaveLength(1);
+    expect(await db.sets.count()).toBe(2);
+  });
+
+  it("is rolled back with the Set when the write fails", async () => {
+    const sessionId = await openSession();
+    const before = await db.outbox.count();
+    vi.spyOn(db.outbox, "add").mockResolvedValueOnce(1).mockRejectedValueOnce(new Error("outbox add failed"));
+    await expect(logSet({ sessionId, exerciseId: SQUAT, weightKg: 62.5, reps: 5, nudge })).rejects.toThrow();
+    expect(await db.sets.count()).toBe(0);
+    expect(await answers()).toEqual([]);
+    vi.restoreAllMocks();
+    expect(await db.outbox.count()).toBe(before);
   });
 });

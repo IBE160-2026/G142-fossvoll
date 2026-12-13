@@ -367,6 +367,12 @@
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
+  .stepper-tag {
+    background-color: var(--stepper-new-tag);
+    color: var(--stepper-new-tag-foreground);
+    font: var(--stepper-new-tag-text);
+    --px-ol-color: var(--stepper-new-tag-outline);
+  }
   .stepper-unit {
     font: var(--stepper-unit);
     letter-spacing: 0.06em;

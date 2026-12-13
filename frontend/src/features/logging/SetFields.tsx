@@ -88,8 +88,12 @@ export function useSetFields(initial: SetValues | undefined): SetFields {
   };
 }
 
-/** The kg and reps Steppers (kg steps by the Equipment's step, reps by 1). */
-export function SetSteppers({ fields, equipmentId }: { fields: SetFields; equipmentId: string }) {
+/**
+ * The kg and reps Steppers (kg steps by the Equipment's step, reps by 1). `suggestedKg` (a
+ * progression nudge) tags the kg value "ny!" while it equals the suggestion.
+ */
+export function SetSteppers({ fields, equipmentId, suggestedKg }: { fields: SetFields; equipmentId: string; suggestedKg?: number }) {
+  const isNew = suggestedKg !== undefined && parseDecimal(fields.kg) === suggestedKg;
   return (
     <div className="stepper-pair mt-3 mb-2">
       <Stepper
@@ -100,7 +104,8 @@ export function SetSteppers({ fields, equipmentId }: { fields: SetFields; equipm
         step={kgStepOf(equipmentId)}
         min={0}
         max={MAX_KG}
-        valueText={(value) => format(ui["stepper.kg.valuetext"], { value })}
+        valueText={(value) => format(ui[isNew ? "stepper.kg.valuetext.new" : "stepper.kg.valuetext"], { value })}
+        tag={isNew ? ui["stepper.new-tag"] : undefined}
         decreaseLabel={ui["stepper.kg.decrease"]}
         increaseLabel={ui["stepper.kg.increase"]}
         invalid={fields.kgInvalid}

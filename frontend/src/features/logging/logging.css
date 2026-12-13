@@ -11,12 +11,13 @@
   }
 
   /* Phone: a flex sibling under the room at the bottom of a one-screen layout, its drop
-     thrown upward. It keeps its own height (the room above shrinks instead), so nothing in
-     it needs scrolling. It slides up on opening (the global reduced-motion rule makes that
-     instant). */
+     thrown upward. It keeps its own height (the room above shrinks instead); only when its
+     content is taller than the space under the header (e.g. with a progression nudge on a
+     small phone) does it shrink, and its body scrolls with LOGG SETT still in view. It slides
+     up on opening (the global reduced-motion rule makes that instant). */
   .logging-sheet:not([data-docked]) {
     position: relative;
-    flex: none;
+    flex: 0 1 auto;
     z-index: 20;
     box-shadow:
       inset 0 var(--px) 0 var(--logging-sheet-inset),

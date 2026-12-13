@@ -34,6 +34,8 @@ interface StepperProps {
   inputRef?: Ref<HTMLInputElement>;
   /** An empty (unanswered) value moves to `min` on the first − or +, instead of one step from it. */
   startAtMin?: boolean;
+  /** A small tag at the value's top-right corner ("ny!" on a suggested value); decorative, the value text says it. */
+  tag?: string;
   /** Shown in the empty field (e.g. "Ikke valgt"). */
   placeholder?: string;
   /** The value field lost focus (e.g. to show an invalid state only then). */
@@ -63,6 +65,7 @@ export function Stepper({
   inputRef,
   startAtMin = false,
   placeholder,
+  tag,
   onBlur,
   className,
 }: StepperProps) {
@@ -160,7 +163,12 @@ export function Stepper({
         >
           <MinusIcon scale={3} />
         </button>
-        <div className="flex min-w-0 flex-1 flex-col items-center">
+        <div className="relative flex min-w-0 flex-1 flex-col items-center">
+          {tag && (
+            <span className="stepper-tag px-box px-outline absolute -top-2 right-0 px-1" aria-hidden="true">
+              {tag}
+            </span>
+          )}
           <input
             ref={inputRef}
             type="text"

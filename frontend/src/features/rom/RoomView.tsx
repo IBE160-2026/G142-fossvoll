@@ -284,6 +284,8 @@ interface RoomViewProps {
   onViewChange?: (inView: boolean[]) => void;
   /** A logged Set's XP: each new `key` pops "+<xp> XP" over Buddy. */
   xpPop?: { key: number; xp: number };
+  /** Buddy has a tip (a progression nudge): a "!" Emote bubble over him, a button named `label`. */
+  emote?: { label: string; onTap: () => void };
   /**
    * The finish animation (a finish with Sets is saved): Buddy stands on the Garderobe rug and
    * cheers with the golden glow for `FINISH_CHEER_MS`, then walks out through the opening
@@ -327,6 +329,7 @@ export function RoomView({
   onWalkRequestIgnored,
   onViewChange,
   xpPop,
+  emote,
   finishing = false,
 }: RoomViewProps) {
   const scale = useRoomScale();
@@ -885,6 +888,18 @@ export function RoomView({
             className={exiting ? "buddy-exit" : undefined}
           />
           {xpPop && <XpPop key={xpPop.key} xp={xpPop.xp} />}
+          {emote && !finishing && (
+            <button
+              type="button"
+              aria-label={emote.label}
+              onClick={emote.onTap}
+              className="room-emote emote-bubble px-box px-outline absolute grid place-items-center"
+            >
+              <span aria-hidden="true" className="room-emote-mark type-pixel-label">
+                !
+              </span>
+            </button>
+          )}
         </div>
         {list.map((station, i) => {
           const shown = stationCurrentExercise(station, sets, active?.station === i ? active.exerciseId : undefined);

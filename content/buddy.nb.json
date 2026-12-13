@@ -12,6 +12,11 @@
       "text": "Sterkt sett! Du bestemmer tempoet."
     },
     {
+      "id": "buddy.nudge",
+      "category": "nudge",
+      "text": "Du har tatt {kg} kg to uker på rad. Klar for {next} kg i dag?"
+    },
+    {
       "id": "buddy.rest",
       "category": "rest",
       "text": "Pust ut litt. Klar når du er."

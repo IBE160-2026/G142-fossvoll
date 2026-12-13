@@ -227,8 +227,17 @@ describe("Buddy lines", () => {
         ? ["{name}", "{max}"]
         : line.category === "milestone"
           ? ["{name}", "{weeks}"]
-          : ["{name}"];
+          : line.category === "nudge"
+            ? ["{kg}", "{next}"]
+            : ["{name}"];
     expect(allowed.reduce((t, p) => t.replaceAll(p, ""), line.text)).not.toMatch(/[{}]/);
+  });
+
+  it("the nudge line carries {kg} and {next} and no name", () => {
+    const line = content.buddyLines.find((l) => l.category === "nudge");
+    expect(line?.text).toContain("{kg}");
+    expect(line?.text).toContain("{next}");
+    expect(line?.textNoName).toBeUndefined();
   });
 
   it("the reality-conflict line carries the {max} placeholder", () => {
