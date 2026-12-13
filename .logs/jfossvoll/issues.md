@@ -109,3 +109,5 @@
 - [x] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — full `npm run e2e` ikke kjørt etter flerlegging i biblioteksarket (bare plan- og a11y-spec) (løst 2026-12-13, full suite grønn i 3.5)
 - [ ] 2026-12-13 [story-3-5-fullt-ovelsesbibliotek](966-2026-12-13-02-15-00-story-3-5-fullt-ovelsesbibliotek.md) — seks nye utstyrstyper bruker generisk «Apparat»-sprite; egne sprites ikke tegnet
 - [ ] 2026-12-13 [story-3-5-fullt-ovelsesbibliotek](966-2026-12-13-02-15-00-story-3-5-fullt-ovelsesbibliotek.md) — biblioteket er ikke sortert/gruppert etter kroppsdel
+- [ ] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — Hverdagen din-svar i Endre mål lagres ikke på enheten mellom besøk
+- [ ] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — retrospektiv for Epic 3 gjenstår
