@@ -1,10 +1,64 @@
 {
   "howTo": [
-    { "exerciseId": "exercise.bench-press-barbell" },
-    { "exerciseId": "exercise.squat-barbell" },
-    { "exerciseId": "exercise.shoulder-press-barbell" },
-    { "exerciseId": "exercise.biceps-curl-dumbbell" },
-    { "exerciseId": "exercise.lat-pulldown-machine" },
-    { "exerciseId": "exercise.triceps-pushdown-cable" }
+    {
+      "exerciseId": "exercise.bench-press-barbell",
+      "animationId": "how-to.bench-press-barbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Benkpress",
+        "url": "https://nhi.no/trening/treningsovelser/bryst/benkpress"
+      },
+      "checkedOn": "2026-12-13"
+    },
+    {
+      "exerciseId": "exercise.squat-barbell",
+      "animationId": "how-to.squat-barbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Knebøy, dype løft",
+        "url": "https://nhi.no/trening/treningsovelser/hoftesete/kneboy-dype-loft"
+      },
+      "checkedOn": "2026-12-13"
+    },
+    {
+      "exerciseId": "exercise.shoulder-press-barbell",
+      "animationId": "how-to.shoulder-press-barbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Militærpress",
+        "url": "https://nhi.no/trening/treningsovelser/skulder/militarpress"
+      },
+      "checkedOn": "2026-12-13"
+    },
+    {
+      "exerciseId": "exercise.biceps-curl-dumbbell",
+      "animationId": "how-to.biceps-curl-dumbbell",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Curl med manual",
+        "url": "https://nhi.no/trening/treningsovelser/biceps/curl-med-manual"
+      },
+      "checkedOn": "2026-12-13"
+    },
+    {
+      "exerciseId": "exercise.lat-pulldown-machine",
+      "animationId": "how-to.lat-pulldown-machine",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Nedtrekk front, bredt grep",
+        "url": "https://nhi.no/trening/treningsovelser/rygg/nedtrekk-front-bredt-grep"
+      },
+      "checkedOn": "2026-12-13"
+    },
+    {
+      "exerciseId": "exercise.triceps-pushdown-cable",
+      "animationId": "how-to.triceps-pushdown-cable",
+      "source": {
+        "name": "Norsk Helseinformatikk (NHI)",
+        "title": "Triceps nedtrekk i apparat med flat stang",
+        "url": "https://nhi.no/trening/treningsovelser/triceps/triceps-nedtrekk-i-apparat-med-flat-stang"
+      },
+      "checkedOn": "2026-12-13"
+    }
   ]
 }

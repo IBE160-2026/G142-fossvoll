@@ -79,6 +79,16 @@
     color: var(--how-to-button-foreground);
   }
 
+  /* The How-To art's frame: the dialog's lavender stage. */
+  .how-to-stage {
+    background-color: var(--how-to-button-background);
+  }
+  /* Frames side by side in one strip, 0.8 s each, stepped. The global reduced-motion rule
+     stops it on the first frame (the start position). */
+  .how-to-loop {
+    animation: how-to-loop 1.6s steps(1, end) infinite;
+  }
+
   .logging-sheet-title {
     font: var(--logging-sheet-title);
   }
@@ -148,5 +158,15 @@
 @keyframes logging-sheet-up {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes how-to-loop {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(calc(-1 * var(--how-to-frame)));
   }
 }

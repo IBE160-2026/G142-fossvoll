@@ -800,7 +800,10 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     await howToButton(page, "Benkpress").click();
     const dialog = page.getByRole("dialog", { name: "Benkpress", exact: true });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(ui["logging.how-to.animation"], { exact: true })).toBeVisible();
+    // Buddy's animation (Story 5.4), its source and the disclaimer.
+    await expect(dialog.getByRole("img", { name: "Buddy viser benkpress", exact: true })).toBeVisible();
+    await expect(dialog.getByText(ui["logging.how-to.source"].replace("{name}", "Norsk Helseinformatikk (NHI)"), { exact: true })).toBeVisible();
+    await expect(dialog.getByText(ui["logging.how-to.animation"], { exact: true })).toHaveCount(0);
     await expect(dialog.getByText(ui["logging.how-to.disclaimer"], { exact: true })).toBeVisible();
     const close = dialog.getByRole("button", { name: ui["logging.how-to.close"], exact: true });
     await expect(close).toBeFocused();
@@ -820,6 +823,39 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     await expect(page.getByRole("radio", { name: ui["logging.effort.heavy"], exact: true })).toHaveAttribute("aria-checked", "true");
     expect(await readStore(page, "sets")).toEqual([]);
   });
+
+  test("the animation loops two stepped frames at 6×; reduced motion keeps the first frame", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await howToButton(page, "Benkpress").click();
+    const art = page.getByRole("dialog").getByRole("img", { name: "Buddy viser benkpress", exact: true });
+    await expect(art).toBeVisible();
+    const box = (await art.boundingBox())!;
+    expect(Math.round(box.width)).toBe(240);
+    expect(Math.round(box.height)).toBe(192);
+    const strip = art.locator("svg");
+    expect(await strip.evaluate((el) => getComputedStyle(el).animationName)).toBe("how-to-loop");
+    expect(await strip.evaluate((el) => getComputedStyle(el).animationTimingFunction)).toBe("steps(1)");
+    expect(await strip.evaluate((el) => getComputedStyle(el).getPropertyValue("--how-to-frame").trim())).toBe("240px");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await strip.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    expect(await strip.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+  });
+
+  for (const [tagName, exercise, image] of [
+    [TAGS_A[1], "Knebøy", "Buddy viser knebøy"],
+    [TAGS_A[2], "Bicepscurl", "Buddy viser bicepscurl"],
+    [TAGS_A[3], "Nedtrekk", "Buddy viser nedtrekk"],
+    [TAGS_A[4], "Triceps pushdown", "Buddy viser triceps pushdown"],
+  ] as const) {
+    test(`${exercise}: its own animation`, async ({ page }) => {
+      await startSession(page);
+      await walkTo(page, tagName);
+      await howToButton(page, exercise).click();
+      await expect(page.getByRole("dialog").getByRole("img", { name: image, exact: true })).toBeVisible();
+    });
+  }
 
   test("Esc closes it with focus back on the \"?\"", async ({ page }) => {
     await startSession(page);
@@ -849,5 +885,31 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     expect(await axeViolations(page)).toEqual([]);
     await expect(logButton(page)).toBeInViewport({ ratio: 1 });
     expect(await scrollsSideways(page)).toBe(false);
+    // The open dialog with the art fits too, and "Lukk" can be reached.
+    await howToButton(page, "Benkpress").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("img", { name: "Buddy viser benkpress", exact: true })).toBeVisible();
+    expect(await scrollsSideways(page)).toBe(false);
+    const art = (await dialog.getByRole("img").boundingBox())!;
+    const frame = (await dialog.boundingBox())!;
+    expect(art.x).toBeGreaterThanOrEqual(frame.x);
+    expect(art.x + art.width).toBeLessThanOrEqual(frame.x + frame.width);
+    const close = dialog.getByRole("button", { name: ui["logging.how-to.close"], exact: true });
+    await close.scrollIntoViewIfNeeded();
+    const closeBox = (await close.boundingBox())!;
+    expect(closeBox.height).toBeGreaterThanOrEqual(44);
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("after one online visit, the How-To animation shows offline", async ({ page, context }) => {
+    await startSession(page);
+    await waitForServiceWorker(page);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Helkropp A" })).toBeVisible();
+    await walkTo(page, TAGS_A[1]);
+    await howToButton(page, "Knebøy").click();
+    await expect(page.getByRole("dialog").getByRole("img", { name: "Buddy viser knebøy", exact: true })).toBeVisible();
+    await context.setOffline(false);
   });
 });

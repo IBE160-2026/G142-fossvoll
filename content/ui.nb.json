@@ -183,6 +183,8 @@
   "logging.how-to.open": "Slik gjør du det: {exercise}",
   "logging.how-to.close": "Lukk",
   "logging.how-to.animation": "Animasjon kommer",
+  "logging.how-to.image": "Buddy viser {exercise}",
+  "logging.how-to.source": "Kilde: {name}",
   "logging.how-to.disclaimer": "Dette er en generell veiledning, ikke råd tilpasset deg. Er du usikker, spør en trener eller legg inn en lettere vekt.",
   "nudge.emote": "Buddy har et tips",
   "nudge.choice.label": "Vekt for dette settet",
