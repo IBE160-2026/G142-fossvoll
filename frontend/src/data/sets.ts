@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { v7 as uuidv7 } from "uuid";
+import { validEffort, type Effort } from "@/rules/effort-scale";
 import { latestSet, setNumber, validKg, validReps, type SetValues } from "@/rules/logging";
 import { stampEditable } from "./clock";
 import { db, SCHEMA_VERSION, type SetRecord } from "./db";
@@ -11,6 +12,8 @@ import { recordData, writeEditable } from "./records";
 export interface LogSetInput extends SetValues {
   sessionId: string;
   exerciseId: string;
+  /** Optional rating; omitted when the User did not choose one. */
+  effort?: Effort;
 }
 
 /** A committed Set and its number: that Exercise's Set count in the Session (derived, not stored). */
@@ -26,8 +29,9 @@ export interface LoggedSetResult {
  * logged. Resolves only after the commit, so a Set is acknowledged only once it is stored.
  */
 export async function logSet(input: LogSetInput, now: Date = new Date()): Promise<LoggedSetResult> {
-  const { sessionId, exerciseId, weightKg, reps } = input;
+  const { sessionId, exerciseId, weightKg, reps, effort } = input;
   if (!validKg(weightKg) || !validReps(reps)) throw new Error(`Set values ${weightKg} kg × ${reps} are invalid`);
+  if (effort !== undefined && !validEffort(effort)) throw new Error("Set effort is invalid");
   return db.transaction("rw", [db.sets, db.outbox, db.events, db.deviceSettings], async () => {
     if (!(await db.events.get(["SessionStarted", sessionId]))) {
       throw new Error(`Session ${sessionId} does not exist`);
@@ -43,6 +47,7 @@ export async function logSet(input: LogSetInput, now: Date = new Date()): Promis
       weightKg,
       reps,
       loggedAt: now.toISOString(),
+      ...(effort ? { effort } : {}),
       updatedAt: stampEditable(null, now.getTime()),
       deviceId,
       deletedAt: null,

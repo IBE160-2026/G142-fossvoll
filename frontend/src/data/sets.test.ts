@@ -359,3 +359,32 @@ describe("fixing a past Session (AR-14)", () => {
     expect(await read()).toEqual(before);
   });
 });
+
+describe("Effort on a Set", () => {
+  it("is stored with the scale it was logged with; an unrated Set has no effort field", async () => {
+    const sessionId = await openSession();
+    const rated = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8, effort: { scale: "rpe", value: 8.5 } });
+    const plain = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8 });
+    expect((await db.sets.get(rated.set.id))?.effort).toEqual({ scale: "rpe", value: 8.5 });
+    expect("effort" in (await db.sets.get(plain.set.id))!).toBe(false);
+    expect((await setOutbox()).find((e) => e.id === rated.set.id)?.data).toMatchObject({ effort: { scale: "rpe", value: 8.5 } });
+  });
+
+  it("rejects an invalid effort and writes nothing", async () => {
+    const sessionId = await openSession();
+    const before = await db.outbox.count();
+    await expect(
+      logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8, effort: { scale: "one-to-ten", value: 7.5 } }),
+    ).rejects.toThrow("effort");
+    expect(await db.sets.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(before);
+  });
+
+  it("is kept when the Set is edited, and each Set keeps its own scale", async () => {
+    const sessionId = await openSession();
+    const { set } = await logSet({ sessionId, exerciseId: BENCH, weightKg: 60, reps: 8, effort: { scale: "light-medium-heavy", value: "heavy" } });
+    await ensureUserSettings();
+    const edited = await editSet(set.id, { weightKg: 62.5, reps: 8 });
+    expect(edited.effort).toEqual({ scale: "light-medium-heavy", value: "heavy" });
+  });
+});

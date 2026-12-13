@@ -1,6 +1,6 @@
 import { Dexie, type Table } from "dexie";
 import type { BuddyLookData } from "@/rules/buddy-look";
-import type { EffortScale } from "@/rules/effort-scale";
+import type { Effort, EffortScale } from "@/rules/effort-scale";
 import type { Energy, Feeling } from "@/rules/finish";
 import type { GoalData } from "@/rules/goals";
 import type { SessionFinish, SessionSnapshot } from "@/rules/session";
@@ -85,6 +85,8 @@ export interface SetRecord extends EditableRecord {
   reps: number;
   /** UTC ISO 8601: when LOGG SETT was tapped. */
   loggedAt: string;
+  /** How hard it felt, on the scale it was logged with; absent when not rated. */
+  effort?: Effort;
 }
 
 /** Data of each event type. */

@@ -34,6 +34,8 @@ interface StepperProps {
   inputRef?: Ref<HTMLInputElement>;
   /** An empty (unanswered) value moves to `min` on the first − or +, instead of one step from it. */
   startAtMin?: boolean;
+  /** Shown in the empty field (e.g. "Ikke valgt"). */
+  placeholder?: string;
   /** The value field lost focus (e.g. to show an invalid state only then). */
   onBlur?: () => void;
   className?: string;
@@ -60,6 +62,7 @@ export function Stepper({
   invalidText,
   inputRef,
   startAtMin = false,
+  placeholder,
   onBlur,
   className,
 }: StepperProps) {
@@ -174,6 +177,7 @@ export function Stepper({
             aria-describedby={invalid ? errorId : undefined}
             className="stepper-input"
             value={value}
+            placeholder={placeholder}
             onChange={(event) => onValueChange(event.target.value)}
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}

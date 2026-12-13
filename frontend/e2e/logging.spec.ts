@@ -677,3 +677,97 @@ test("offline: a Set logged offline is still there after reopening, with Buddy a
   await expect(buddy(page)).toBeInViewport({ ratio: 1 });
   expect(await readStore(page, "sets")).toEqual([expect.objectContaining({ weightKg: 12, reps: 10 })]);
 });
+
+/** Picks the Effort scale in Innstillinger, the way a User does. */
+async function chooseScale(page: Page, id: "rpe" | "light-medium-heavy" | "one-to-ten") {
+  await page.goto("/buddy/innstillinger");
+  await page.getByRole("radio", { name: ui[`innstillinger.effort.${id}`], exact: true }).click();
+  await expect(page.getByRole("radio", { name: ui[`innstillinger.effort.${id}`], exact: true })).toHaveAttribute("aria-checked", "true");
+}
+const effortStepper = (page: Page) => page.getByRole("spinbutton", { name: ui["logging.effort.label"], exact: true });
+const storedEfforts = async (page: Page) => (await readStore(page, "sets")).map((s) => s.effort);
+
+test.describe("Innsats in the Logging sheet (Story 5.2) on a 375 × 812 phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("Lett/middels/tung: starts unset, logs unrated in one tap, then a rating, then unset again", async ({ page }) => {
+    await chooseScale(page, "light-medium-heavy");
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    const group = page.getByRole("radiogroup", { name: ui["logging.effort.unset"], exact: true });
+    await expect(group).toBeVisible();
+    await expect(group.getByRole("radio", { checked: true })).toHaveCount(0);
+    // LOGG SETT with Innsats unset: one tap.
+    await logButton(page).click();
+    await expect(toast(page)).toBeVisible();
+    expect(await storedEfforts(page)).toEqual([undefined]);
+
+    await page.getByRole("radio", { name: ui["logging.effort.heavy"], exact: true }).click();
+    await expect(page.getByRole("radiogroup", { name: ui["logging.effort.label"], exact: true })).toBeVisible();
+    await logButton(page).click();
+    await expect.poll(async () => (await storedEfforts(page)).length).toBe(2);
+    expect(await storedEfforts(page)).toContainEqual({ scale: "light-medium-heavy", value: "heavy" });
+    await expect(page.getByRole("radiogroup", { name: ui["logging.effort.unset"], exact: true })).toBeVisible();
+  });
+
+  test("RPE: empty with Ikke valgt, + starts at 1, steps by 0.5, bad value blocks the log, resets after a log", async ({ page }) => {
+    await chooseScale(page, "rpe");
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await expect(effortStepper(page)).toHaveValue("");
+    await expect(effortStepper(page)).toHaveAttribute("placeholder", ui["logging.effort.placeholder"]);
+    await page.getByRole("button", { name: ui["logging.effort.increase"], exact: true }).click();
+    await expect(effortStepper(page)).toHaveValue("1");
+    await page.getByRole("button", { name: ui["logging.effort.increase"], exact: true }).click();
+    await expect(effortStepper(page)).toHaveValue("1,5");
+
+    await effortStepper(page).fill("11");
+    await logButton(page).click();
+    await expect(page.getByText(ui["stepper.invalid"], { exact: true })).toBeVisible();
+    await expect(effortStepper(page)).toBeFocused();
+    expect(await storedEfforts(page)).toEqual([]);
+
+    await effortStepper(page).fill("8,5");
+    await logButton(page).click();
+    await expect.poll(async () => (await storedEfforts(page)).length).toBe(1);
+    expect(await storedEfforts(page)).toEqual([{ scale: "rpe", value: 8.5 }]);
+    await expect(effortStepper(page)).toHaveValue("");
+  });
+
+  test("1–10: whole numbers only", async ({ page }) => {
+    await chooseScale(page, "one-to-ten");
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await effortStepper(page).fill("7,5");
+    await logButton(page).click();
+    await expect(page.getByText(ui["stepper.invalid"], { exact: true })).toBeVisible();
+    await effortStepper(page).fill("7");
+    await logButton(page).click();
+    await expect.poll(async () => (await storedEfforts(page)).length).toBe(1);
+    expect(await storedEfforts(page)).toEqual([{ scale: "one-to-ten", value: 7 }]);
+  });
+
+  test("a Set keeps the scale it was logged with after a switch", async ({ page }) => {
+    await chooseScale(page, "rpe");
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await effortStepper(page).fill("9");
+    await logButton(page).click();
+    await expect.poll(async () => (await storedEfforts(page)).length).toBe(1);
+    await chooseScale(page, "one-to-ten");
+    expect(await storedEfforts(page)).toEqual([{ scale: "rpe", value: 9 }]);
+  });
+
+  for (const scale of ["rpe", "light-medium-heavy"] as const) {
+    test(`${scale}: LOGG SETT stays visible at 320 px, no small controls, no axe violations`, async ({ page }) => {
+      await chooseScale(page, scale);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await startSession(page);
+      await walkTo(page, TAGS_A[0]);
+      await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+      expect(await smallControls(page)).toEqual([]);
+      expect(await axeViolations(page)).toEqual([]);
+      expect(await scrollsSideways(page)).toBe(false);
+    });
+  }
+});

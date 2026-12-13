@@ -15,8 +15,8 @@ async function openDetail(page: Page) {
   await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
   await seed(page, 3, [DAY]);
   await seedSessionSets(page, 0, [
-    { exerciseId: BENCH, kg: 60, reps: 8 },
-    { exerciseId: BENCH, kg: 62.5, reps: 6 },
+    { exerciseId: BENCH, kg: 60, reps: 8, effort: { scale: "rpe", value: 8.5 } },
+    { exerciseId: BENCH, kg: 62.5, reps: 6, effort: { scale: "light-medium-heavy", value: "medium" } },
     { exerciseId: SQUAT, kg: 80, reps: 5 },
   ]);
   await page.goto("/fremgang");
@@ -40,6 +40,19 @@ test.describe("Økt-detalj", () => {
     await expect(page.getByRole("navigation", { name: ui["tab.nav.label"] }).getByRole("link", { name: ui["tab.fremgang"] })).toHaveAttribute("aria-current", "page");
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
+  });
+
+  test("each Set row shows its effort in the scale it was logged with; an unrated Set shows none", async ({ page }) => {
+    await openDetail(page);
+    await expect(page.locator("main li").filter({ hasText: "Sett 1" }).first()).toContainText("Innsats: RPE 8,5");
+    await expect(page.locator("main li").filter({ hasText: "Sett 2" }).first()).toContainText("Innsats: Middels");
+    await expect(page.locator("main li").filter({ hasText: "80 kg" })).not.toContainText("Innsats");
+    // Endre sett changes kg and reps only: the rating stays.
+    await setButton(page, 1, "60").click();
+    await option(page, ui["logging.set.edit"]).click();
+    await dialog(page).getByRole("spinbutton", { name: ui["stepper.kg.label"], exact: true }).fill("65");
+    await option(page, ui["logging.set.save"]).click();
+    await expect(page.locator("main li").filter({ hasText: "65 kg · 8 reps" })).toContainText("Innsats: RPE 8,5");
   });
 
   test("Endre sett saves, shows endret, and the charts follow; XP and Level stay", async ({ page }) => {
