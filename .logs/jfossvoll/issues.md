@@ -141,3 +141,5 @@
 - [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Telefontest av How-To «?» og dialogen gjenstår
 - [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Ingen e2e for at en øvelse uten How-To ikke viser «?» (kun enhetstest av howToOf)
 - [ ] 2026-12-13 [story-5-5-progression-nudge](951-2026-12-13-22-43-55-story-5-5-progression-nudge.md) — Telefontest av progresjonsforslaget («!», melding, «ny!», Behold) gjenstår
+- [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår
+- [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Vurder faglig gjennomgang (trener/fysio) av de seks animasjonene før lansering; i dag sjekket mot NHI-sidenes tekst
