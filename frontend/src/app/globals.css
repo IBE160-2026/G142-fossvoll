@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../features/kit/kit.css";
 @import "../features/hjem/hjem.css";
+@import "../features/fremgang/fremgang.css";
 @import "../features/rom/rom.css";
 @import "../features/logging/logging.css";
 @import "../features/finish/finish.css";

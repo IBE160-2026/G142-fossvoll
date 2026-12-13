@@ -183,3 +183,14 @@ export function useEarnedSetCounts(): ReadonlyMap<string, number> | undefined {
     return counts;
   }, []);
 }
+
+/** Every live Set of every Session, live: `undefined` while loading (the progress charts read it). */
+export function useLiveSets(): SetRecord[] | undefined {
+  return useLiveQuery(async () => {
+    try {
+      return (await db.sets.toArray()).filter((s) => !s.deletedAt);
+    } catch {
+      return [];
+    }
+  }, []);
+}

@@ -1,0 +1,115 @@
+/* Fremgang charts: pixel-square columns built from boxes, one focusable button per Week. */
+
+@layer components {
+  .chart-scroll {
+    overflow-x: auto;
+  }
+  .chart-grid {
+    display: grid;
+    row-gap: 4px;
+  }
+  .chart-col {
+    position: relative;
+    height: 176px;
+    min-width: 0;
+    cursor: pointer;
+    background: none;
+    color: var(--progress-chart-value-label);
+  }
+  /* The scroll box clips an outside ring, so the focus ring sits inside the column. */
+  .chart-col:focus-visible {
+    outline-offset: -4px;
+  }
+  .chart-plot {
+    position: absolute;
+    inset: 52px 0 0;
+    background-image:
+      repeating-linear-gradient(to right, var(--progress-chart-grid) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(to right, var(--progress-chart-grid) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(to right, var(--progress-chart-grid) 0 2px, transparent 2px 6px);
+    background-size: 100% 2px;
+    background-position: 0 0, 0 50%, 0 100%;
+    background-repeat: no-repeat;
+  }
+  .chart-week {
+    text-align: center;
+    color: var(--progress-chart-axis-label);
+  }
+  .chart-step {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    margin-bottom: -2px;
+    background: var(--progress-chart-line);
+  }
+  .chart-rise {
+    position: absolute;
+    left: -2px;
+    width: 4px;
+    margin-bottom: -2px;
+    background: var(--progress-chart-line);
+  }
+  .chart-marker {
+    position: absolute;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    margin: 0 0 -6px -6px;
+    background: var(--progress-chart-marker);
+    box-shadow: 0 0 0 2px var(--color-surface-card);
+  }
+  .chart-value {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font: var(--progress-chart-axis-text);
+    font-weight: 700;
+    color: var(--progress-chart-value-label);
+  }
+  .chart-value[data-edge="start"],
+  .chart-tip[data-edge="start"] {
+    left: 0;
+    transform: none;
+  }
+  .chart-value[data-edge="end"],
+  .chart-tip[data-edge="end"] {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .chart-bar {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 0;
+    background: var(--progress-chart-bar);
+    box-shadow: inset 0 0 0 3px var(--progress-chart-bar-outline);
+  }
+  .chart-bar[data-current="true"] {
+    background-image: repeating-linear-gradient(135deg, var(--progress-chart-bar-outline) 0 2px, transparent 2px 6px);
+  }
+  .chart-goal {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 3px dashed var(--progress-chart-goal-line);
+  }
+  .chart-tip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 11rem;
+    padding: 4px 8px;
+    text-align: left;
+    background: var(--color-surface-card);
+    color: var(--color-ink);
+    box-shadow: 0 0 0 3px var(--color-outline);
+    font: var(--progress-chart-axis-text);
+    font-weight: 700;
+  }
+}
