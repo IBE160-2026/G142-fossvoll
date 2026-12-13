@@ -118,7 +118,7 @@
 - [x] 2026-12-13 [story-4-1-ukemal-kort](963-2026-12-13-10-50-00-story-4-1-ukemal-kort.md) — telefontest av Ukemål-kortet på ekte iPhone/WebKit (løst 2026-12-13)
 - [ ] 2026-12-13 [story-4-1-ukemal-kort](963-2026-12-13-10-50-00-story-4-1-ukemal-kort.md) — e2e for nullsett- og foreldet-økt-scenarioer i Ukemål-kortet (bare Vitest i dag)
 - [x] 2026-12-13 [story-4-2-bytt-velger](962-2026-12-13-12-00-00-story-4-2-bytt-velger.md) — telefontest av Bytt-velgeren på ekte iPhone/WebKit (løst 2026-12-13)
-- [ ] 2026-12-13 [story-4-2-bytt-velger](962-2026-12-13-12-00-00-story-4-2-bytt-velger.md) — Bytt mens en økt er åpen: bildeteksten navngir en annen økt enn den som gjenopptas
+- [x] 2026-12-13 [story-4-2-bytt-velger](962-2026-12-13-12-00-00-story-4-2-bytt-velger.md) — Bytt mens en økt er åpen: bildeteksten navngir en annen økt enn den som gjenopptas (løst 2026-12-13, PR #45)
 - [x] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — bytt de dekorative milepæl-hjertene med Emote-bobla i Story 4.4 (løst 2026-12-13)
 - [ ] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — telefontest av streak-kalenderen på ekte iPhone/WebKit
 - [ ] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — e2e for nullsett- og foreldet-økt-uker i kalenderen (bare Vitest i dag)
@@ -131,4 +131,5 @@
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-1: vektgrafen tegner en linje for ett datapunkt (Story 4.6 AC) (løst 2026-12-13, PR #42)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-3: rom.spec.ts 812 × 375-testen er flaky i CI (løst 2026-12-13, PR #43)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-4: samle exerciseName og datoetikett i delte hjelpere før Epic 5 (løst 2026-12-13, PR #44)
-- [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-5/A-6: prosessvalg om review-lag og hva Bytt gjør med åpen økt (se retro)
+- [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-5: prosessvalg: uavhengige review-lag (bmad-review) på de største storyene, eller beholde selv-review + e2e (se retro)
+- [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-6: Bytt mens en økt er åpen: strimmelen sier «Pågår: …» og Bytt skjules (løst 2026-12-13, PR #45)
