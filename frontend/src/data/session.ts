@@ -3,6 +3,7 @@ import { content } from "@/content";
 import type { Energy, Feeling } from "@/rules/finish";
 import { finishesOf, level } from "@/rules/level";
 import { localDate } from "@/rules/local-date";
+import type { SessionSource } from "@/rules/rotation";
 import {
   currentOpenSession,
   openSession,
@@ -39,14 +40,16 @@ export async function lastActivityBySession(): Promise<LastActivity> {
 
 /** The snapshot of a Workout at the start: Exercises in Workout order, Equipment from `content/`. */
 function snapshotOf(
-  workout: Pick<Workout, "id" | "templateId" | "exercises">,
+  workout: Pick<Workout, "id" | "templateId" | "exercises" | "name">,
   now: Date,
   timeZone: string,
+  source: SessionSource,
 ): SessionSnapshot {
   return {
     workoutId: workout.id,
     templateId: workout.templateId,
-    source: "rotation",
+    ...(workout.name ? { name: workout.name } : {}),
+    source,
     localStartDate: localDate(now, timeZone),
     timeZone,
     exercises: workout.exercises.map(({ exerciseId, plannedSets }) => {
@@ -62,11 +65,12 @@ function snapshotOf(
  * over `events`, `outbox` and `deviceSettings`: when a Session is open (checked inside it,
  * so a double tap or two tabs start once) it writes nothing; otherwise it appends
  * `SessionStarted` (UUIDv7 id) with an immutable snapshot of the Workout and its outbox
- * entry. Resolves to the Session id; if a write fails nothing is stored and it rejects.
+ * entry. `source` is `"switch"` for a Workout picked with "Bytt ▶" (never advances the rotation). Resolves to the Session id; if a write fails nothing is stored and it rejects.
  */
 export async function startOrResumeSession(
-  workout: Pick<Workout, "id" | "templateId" | "exercises">,
+  workout: Pick<Workout, "id" | "templateId" | "exercises" | "name">,
   now: Date = new Date(),
+  source: SessionSource = "rotation",
 ): Promise<string> {
   const settings = await db.userSettings.get(USER_SETTINGS_ID);
   const timeZone = settings?.timeZone ?? deviceTimeZone();
@@ -76,7 +80,7 @@ export async function startOrResumeSession(
     // A stale Session is not open: START ØKT starts a new one (AD-18).
     const open = currentOpenSession(await listSessionEvents(), activity, now);
     if (open) return open.id;
-    const event = await appendEvent("SessionStarted", snapshotOf(workout, now, timeZone), now.toISOString());
+    const event = await appendEvent("SessionStarted", snapshotOf(workout, now, timeZone, source), now.toISOString());
     return event.id;
   });
 }
