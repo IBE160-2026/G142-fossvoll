@@ -98,6 +98,23 @@
       "id": "buddy.finish-skip",
       "category": "finish-skip",
       "text": "Godt jobba i dag! Vi ses neste økt."
+    },
+    {
+      "id": "buddy.first-week",
+      "category": "first-week",
+      "text": "Første uke! Vi tar det i ditt tempo."
+    },
+    {
+      "id": "buddy.milestone-4",
+      "category": "milestone-4",
+      "text": "Fire uker på rad, {name}! Nå er det en vane.",
+      "textNoName": "Fire uker på rad! Nå er det en vane."
+    },
+    {
+      "id": "buddy.milestone",
+      "category": "milestone",
+      "text": "{weeks} uker på rad, {name}. Det er en ekte vane nå.",
+      "textNoName": "{weeks} uker på rad. Det er en ekte vane nå."
     }
   ]
 }

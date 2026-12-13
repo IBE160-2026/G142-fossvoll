@@ -7,7 +7,8 @@ const line = (category: string) => {
   const found = buddy.lines.find((l) => l.category === category)!;
   return "textNoName" in found && found.textNoName ? found.textNoName : found.text;
 };
-const GREETING = line("greeting-happy");
+// A fresh install is in its first Week, so the Speech box shows the first-week line.
+const GREETING = line("first-week");
 const NEXT_A = ui["hjem.next"].replace("{workout}", "Helkropp A");
 
 const startButton = (page: Page) => page.getByRole("button", { name: new RegExp(ui["hjem.start"], "i") });

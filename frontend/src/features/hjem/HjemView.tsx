@@ -5,8 +5,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
 import type { Workout } from "@/data/db";
+import { useFirstSplitChosenAt, useGoalChanges } from "@/data/goals";
 import { usePlan } from "@/data/plan";
-import { useUserName } from "@/data/user-settings";
+import { deviceTimeZone, useUserName } from "@/data/user-settings";
 import { closeStaleZeroSetSession, startOrResumeSession, useSessionEvents, useStaleSessions } from "@/data/session";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
@@ -18,9 +19,14 @@ import { SpeechBox } from "@/features/kit/SpeechBox";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { buddyLine } from "@/rules/buddy-line";
 import { nextWorkout } from "@/rules/rotation";
+import { isoWeek } from "@/rules/iso-week";
+import { localDate } from "@/rules/local-date";
 import { toRotationHistory } from "@/rules/session";
+import { signUpWeek } from "@/rules/signup-week";
+import { reachedMilestone, streaks } from "@/rules/streak";
+import { countingDates } from "@/rules/weekly-goal";
 import { workoutName } from "@/rules/workout-name";
-import { clearZeroSetNotice, peekZeroSetNotice, requestFinishOnArrival } from "./notices";
+import { clearMilestoneCheck, clearZeroSetNotice, peekMilestoneCheck, peekZeroSetNotice, requestFinishOnArrival } from "./notices";
 import { RoomScene } from "./RoomScene";
 import { UkemalCard } from "./UkemalCard";
 import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
@@ -52,6 +58,37 @@ export function HjemView() {
   const [dismissed, setDismissed] = useState<string | null>(null);
   // The newest stale Session with Sets asks (one dialog at a time); one without closes silently.
   const asking = stale?.find((s) => s.liveSetCount > 0 && s.id !== dismissed);
+
+  // A finish just reached a Streak milestone? Derived from the Streak with and without that
+  // Session; the id is in memory only, so a reload shows the normal Hjem.
+  const goals = useGoalChanges();
+  const splitAt = useFirstSplitChosenAt();
+  const [checkId] = useState(peekMilestoneCheck);
+  useEffect(() => {
+    if (checkId) clearMilestoneCheck();
+  }, [checkId]);
+  const loaded = sessionEvents !== undefined && stale !== undefined && goals !== undefined && splitAt !== undefined;
+  const today = localDate(new Date(), deviceTimeZone());
+  let milestone: number | undefined;
+  let firstWeek = false;
+  if (loaded) {
+    const dates = countingDates(sessionEvents, stale);
+    if (checkId) {
+      const without = countingDates(
+        sessionEvents.filter((e) => e.id !== checkId),
+        stale,
+      );
+      milestone = reachedMilestone(streaks(without, goals, today), streaks(dates, goals, today));
+    }
+    firstWeek = signUpWeek(goals[0]?.effectiveFromWeek, splitAt ?? undefined, deviceTimeZone()) === isoWeek(today);
+  }
+  const milestoneLine =
+    milestone === undefined
+      ? undefined
+      : milestone === 4
+        ? buddyLine(content.buddyLines, "milestone-4", name)
+        : format(buddyLine(content.buddyLines, "milestone", name) ?? "", { weeks: milestone });
+  const firstWeekLine = firstWeek ? buddyLine(content.buddyLines, "first-week", name) : undefined;
 
   const zeroSetAnnounced = useRef(false);
   useEffect(() => {
@@ -93,7 +130,7 @@ export function HjemView() {
     speech = ui["install.invite"];
     speechActions = <ButtonSecondary onClick={() => void invite.dismiss()}>{ui["install.ok"]}</ButtonSecondary>;
   } else if (invite.state === "hidden" && plan) {
-    speech = greeting;
+    speech = milestoneLine ?? firstWeekLine ?? greeting;
   }
 
   // START ØKT: start a Session on the next Workout (or reopen the open one), then the room.
@@ -138,7 +175,7 @@ export function HjemView() {
       </h1>
       {/* Full bleed: under the header, across the gutters (tablet: the left column). */}
       <div className="-mx-gutter-mobile -mt-6 tablet:mx-0 tablet:mt-0">
-        <RoomScene />
+        <RoomScene cheer={milestone !== undefined} />
       </div>
       {/* The Speech box overlaps the floor, as in the mock (tablet: right column, no overlap). */}
       <div className="relative mx-auto -mt-[40px] flex w-full max-w-[480px] flex-col gap-(--spacing-card-gap) tablet:mt-0">

@@ -144,3 +144,14 @@ export function useGoalChanges(): GoalData[] | undefined {
     }
   }, []);
 }
+
+/** When the first `SplitChosen` was written (UTC ISO): `undefined` while loading, `null` when none or unreadable. */
+export function useFirstSplitChosenAt(): string | null | undefined {
+  return useLiveQuery(async () => {
+    try {
+      return (await listEvents("SplitChosen"))[0]?.occurredAt ?? null;
+    } catch {
+      return null;
+    }
+  }, []);
+}

@@ -87,6 +87,9 @@ export const BUDDY_LINE_CATEGORIES = [
   "finish-tung",
   "finish-lav",
   "finish-skip",
+  "first-week",
+  "milestone-4",
+  "milestone",
 ] as const;
 
 export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];
@@ -94,7 +97,7 @@ export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];
 export interface BuddyLine {
   id: string;
   category: BuddyLineCategory;
-  /** May contain `{name}` (then `textNoName` is set) or, on `reality-conflict`, `{max}` (filled with `format`). */
+  /** May contain `{name}` (then `textNoName` is set), on `reality-conflict` `{max}`, on `milestone` `{weeks}` (filled with `format`). */
   text: string;
   /** The same line without the User's name. */
   textNoName?: string;

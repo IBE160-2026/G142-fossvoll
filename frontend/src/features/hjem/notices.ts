@@ -4,6 +4,8 @@
 
 /** Set by the Gym Room after a zero-Set finish: Hjem shows Buddy's kind line once. */
 let zeroSetNotice = false;
+/** Set by the Gym Room after a finish with Sets: the id of that Session, so Hjem can check for a milestone. */
+let milestoneCheck: string | null = null;
 /** Set by Hjem's stale dialog: the Gym Room finishes this Session as soon as it has loaded. */
 let finishOnArrival: string | null = null;
 
@@ -21,4 +23,12 @@ export const requestFinishOnArrival = (sessionId: string) => {
 export const peekFinishOnArrival = () => finishOnArrival;
 export const clearFinishOnArrival = () => {
   finishOnArrival = null;
+};
+
+export const setMilestoneCheck = (sessionId: string) => {
+  milestoneCheck = sessionId;
+};
+export const peekMilestoneCheck = () => milestoneCheck;
+export const clearMilestoneCheck = () => {
+  milestoneCheck = null;
 };

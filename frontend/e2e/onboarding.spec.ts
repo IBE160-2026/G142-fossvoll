@@ -393,7 +393,7 @@ test.describe("Step 2 Møt Buddy", () => {
     }
     await pickHelkroppAndGoHome(page);
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText(buddyGreeting("John"), { exact: true })).toBeVisible();
+    await expect(page.getByText(FIRST_WEEK, { exact: true })).toBeVisible();
     // Hjem draws idle (3 frames); the preview waves (cheer): compare the shared look, not frames.
     const hjemFills = await buddyFills(page);
     expect(hjemFills.some((f) => f.startsWith(LAVENDEL_BASE))).toBe(true);
@@ -443,8 +443,8 @@ test.describe("Step 2 Møt Buddy", () => {
   });
 });
 
-const GREETING = buddyContent.lines.find((l) => l.category === "greeting-happy")!.text;
-const buddyGreeting = (name: string) => GREETING.replace("{name}", name);
+// A fresh install is in its first Week: Hjem's Speech box shows the first-week line.
+const FIRST_WEEK = buddyContent.lines.find((l) => l.category === "first-week")!.text;
 
 const GOALS_LINE = buddyContent.lines.find((l) => l.category === "goals-intro")!.text;
 const goalsUi = (key: string) => ui[`onboarding.goals.${key}` as "onboarding.goals.later"];

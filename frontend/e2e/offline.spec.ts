@@ -3,7 +3,8 @@ import { test } from "./fixtures";
 import buddy from "../../content/buddy.nb.json" with { type: "json" };
 import { VIEWS, axeViolations, smallControls, ui } from "./views";
 
-const greetingLine = buddy.lines.find((l) => l.category === "greeting-happy")!;
+// A fresh install is in its first Week, so Buddy's Speech box shows the first-week line.
+const greetingLine = buddy.lines.find((l) => l.category === "first-week")!;
 const GREETING = "textNoName" in greetingLine && greetingLine.textNoName ? greetingLine.textNoName : greetingLine.text;
 
 const IPHONE_SAFARI =

@@ -1,6 +1,57 @@
 /* Hjem: the room scene's window sky and Buddy's idle and walk loops. */
 
 @layer components {
+  /* Streak calendar: cells never rely on colour alone (✓, ▶, hatch, moon + "Hvile"). */
+  .streak-cell {
+    display: flex;
+    height: var(--streak-calendar-cell-height);
+    min-width: 0;
+    margin-inline: 1px;
+    align-items: center;
+    justify-content: center;
+    color: var(--streak-calendar-glyph);
+    background-color: var(--streak-calendar-rest-day);
+    box-shadow: inset 0 0 0 2px var(--streak-calendar-rest-day-inset);
+  }
+  .streak-cell[data-state="trained"],
+  .streak-cell[data-trained="true"] {
+    background-color: var(--streak-calendar-trained);
+    box-shadow: inset 0 0 0 2px var(--streak-calendar-trained-inset);
+  }
+  .streak-cell[data-state="today"]:not([data-trained="true"]) {
+    background-color: var(--streak-calendar-today);
+    box-shadow: inset 0 0 0 2px var(--streak-calendar-today-inset);
+  }
+  .streak-cell[data-state="future"] {
+    box-shadow: inset 0 0 0 2px var(--streak-calendar-future-inset);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--streak-calendar-future-hatch) 0 2px,
+      transparent 2px 6px
+    );
+  }
+  .streak-row[data-rest="true"] > * {
+    background-color: var(--streak-calendar-rest-week);
+  }
+  .streak-row[data-rest="true"] .streak-cell {
+    background-color: var(--streak-calendar-rest-week);
+    box-shadow: inset 0 0 0 2px var(--streak-calendar-rest-week-inset);
+  }
+  .streak-row[data-rest="true"] svg {
+    color: var(--streak-calendar-moon);
+  }
+  .streak-col-head {
+    width: 6.5rem;
+  }
+  .streak-rowhead {
+    padding-right: 4px;
+  }
+  .streak-head {
+    padding: 0;
+    text-align: center;
+    font-weight: 700;
+  }
+
   /* Ukemål pips: one per planned Session; filled = mint + ✓ (never colour alone). */
   .ukemal-pip {
     display: flex;
