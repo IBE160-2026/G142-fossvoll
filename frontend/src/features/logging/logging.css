@@ -46,6 +46,38 @@
     background-color: var(--logging-sheet-background);
   }
 
+  /* The How-To "?": a 24 px lavender square with an ink "?", in a 44 px hit area. */
+  .how-to-button {
+    display: grid;
+    place-items: center;
+    width: var(--how-to-button-hit);
+    height: var(--how-to-button-hit);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--how-to-button-foreground);
+  }
+  .how-to-button-square {
+    display: grid;
+    place-items: center;
+    width: var(--how-to-button-size);
+    height: var(--how-to-button-size);
+    background-color: var(--how-to-button-background);
+    box-shadow: inset 0 calc(-1 * var(--px)) 0 var(--how-to-button-bevel-dark);
+    font: 700 14px/1 Verdana, Geneva, "DejaVu Sans", sans-serif;
+  }
+  .how-to-button:active .how-to-button-square {
+    transform: translateY(var(--px));
+  }
+  .how-to-animation {
+    display: grid;
+    place-items: center;
+    min-height: 8rem;
+    margin-bottom: 0.75rem;
+    background-color: var(--how-to-button-background);
+    color: var(--how-to-button-foreground);
+  }
+
   .logging-sheet-title {
     font: var(--logging-sheet-title);
   }
