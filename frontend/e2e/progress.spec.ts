@@ -85,6 +85,17 @@ test.describe("Progress charts", () => {
     await expect(weightCard(page).getByRole("button", { name: ui["chart.switch-exercise"] })).toBeFocused();
   });
 
+  test("one data point is a single square marker with no line", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
+    await seed(page, 2, metWeek(1));
+    await seedWeights(page, [{ date: addDays(monday(0), 0), exerciseId: BENCH, kg: 60 }]);
+    await page.goto("/fremgang");
+    await expect(weightCard(page)).toContainText("Benkpress (Stang): 60 kg");
+    await expect(weightCard(page).locator(".chart-marker")).toHaveCount(1);
+    await expect(weightCard(page).locator(".chart-step, .chart-rise")).toHaveCount(0);
+  });
+
   test("Esc in the picker changes nothing", async ({ page }) => {
     await withHistory(page);
     await weightCard(page).getByRole("button", { name: ui["chart.switch-exercise"] }).click();
