@@ -130,3 +130,17 @@ export async function saveWeeklyGoalChange(
   await appendEvent("GoalChange", data, now.toISOString());
   return true;
 }
+
+/**
+ * Every `GoalChange` in written order (Weekly Goal history): `undefined` while loading, `[]` when the
+ * store is unreadable. Read goals per Week through `weeklyGoalForWeek`.
+ */
+export function useGoalChanges(): GoalData[] | undefined {
+  return useLiveQuery(async () => {
+    try {
+      return (await listEvents("GoalChange")).map((e) => e.data);
+    } catch {
+      return [];
+    }
+  }, []);
+}

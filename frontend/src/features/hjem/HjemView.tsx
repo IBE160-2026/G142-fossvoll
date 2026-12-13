@@ -21,6 +21,7 @@ import { toRotationHistory } from "@/rules/session";
 import { workoutName } from "@/rules/workout-name";
 import { clearZeroSetNotice, peekZeroSetNotice, requestFinishOnArrival } from "./notices";
 import { RoomScene } from "./RoomScene";
+import { UkemalCard } from "./UkemalCard";
 
 
 /**
@@ -120,17 +121,18 @@ export function HjemView() {
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col tablet:grid tablet:grid-cols-2 tablet:items-start tablet:gap-x-6">
       <h1 tabIndex={-1} className="sr-only">
         {ui["screen.hjem.title"]}
       </h1>
-      {/* Full bleed: under the header, across the gutters. */}
-      <div className="-mx-gutter-mobile -mt-6 tablet:-mx-gutter-wide">
+      {/* Full bleed: under the header, across the gutters (tablet: the left column). */}
+      <div className="-mx-gutter-mobile -mt-6 tablet:mx-0 tablet:mt-0">
         <RoomScene />
       </div>
-      {/* The Speech box overlaps the floor, as in the mock. */}
-      <div className="relative mx-auto -mt-[40px] flex w-full max-w-[480px] flex-col gap-(--spacing-card-gap)">
+      {/* The Speech box overlaps the floor, as in the mock (tablet: right column, no overlap). */}
+      <div className="relative mx-auto -mt-[40px] flex w-full max-w-[480px] flex-col gap-(--spacing-card-gap) tablet:mt-0">
         <SpeechBox pages={[speech]} actions={speechActions} />
+        <UkemalCard />
         <div>
           <ButtonPrimary aria-describedby={captionId} onClick={() => void start()}>
             <CursorIcon scale={3} className="mr-3 inline-block" />
