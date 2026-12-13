@@ -37,10 +37,14 @@ export function OktDetaljView() {
   const heading = useRef<HTMLHeadingElement>(null);
   const [target, setTarget] = useState<(SetActionsTarget & { equipmentId: string }) | undefined>();
   const openings = useRef(0);
-  const [refocus, setRefocus] = useState(0);
-  // After a delete the row is gone: focus the heading (runs after the dialog's own focus return).
+  // Where focus goes once the dialog has closed: back to the row (named, because Safari does not
+  // focus a button on tap or click, so the dialog has no invoker to return to), or to the heading
+  // after a delete, when the row is gone. Runs after the dialog's own focus return.
+  const [refocus, setRefocus] = useState<{ to: string | null; seq: number } | null>(null);
   useEffect(() => {
-    if (refocus > 0) heading.current?.focus();
+    if (!refocus) return;
+    if (refocus.to === null) heading.current?.focus();
+    else document.querySelector<HTMLElement>(`[data-set-id="${refocus.to}"]`)?.focus();
   }, [refocus]);
 
   const started = events?.find((e) => e.type === "SessionStarted" && e.id === id);
@@ -60,12 +64,13 @@ export function OktDetaljView() {
 
   const close = (outcome: SetActionsOutcome) => {
     const n = target?.n ?? 0;
+    const setId = target?.set.id ?? null;
     setTarget(undefined);
+    setRefocus((r) => ({ to: outcome.kind === "deleted" ? null : setId, seq: (r?.seq ?? 0) + 1 }));
     if (outcome.kind === "edited") {
       announce(format(ui["logging.set.status-edited"], { n, kg: formatDecimal(outcome.set.weightKg), reps: formatDecimal(outcome.set.reps) }));
     } else if (outcome.kind === "deleted") {
       announce(format(ui["logging.set.status-deleted"], { n }));
-      setRefocus((r) => r + 1);
     } else if (outcome.kind === "failed") {
       announce(ui["okt.failed"]);
     }

@@ -10,5 +10,16 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? "http://localhost",
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Safari on an iPhone (WebKit with touch): the engine the app is really used on. It runs the specs
+    // that pass there (Hjem, Fremgang and the other phone-facing screens). The rest fail on WebKit for
+    // reasons of the tests (Tab skips buttons in Safari, mouse-drag Joystick gestures, Chromium-only
+    // checks) and are listed in `.logs/<user>/issues.md` to be triaged and moved in one by one.
+    {
+      name: "webkit-iphone",
+      use: { ...devices["iPhone 15"] },
+      testMatch: /(a11y|bytt|fremgang|hjem|mood|okt-detalj|progress|smoke|stale|streak)\.spec\.ts/,
+    },
+  ],
 });
