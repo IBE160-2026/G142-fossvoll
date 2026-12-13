@@ -1,6 +1,13 @@
 /* Hjem: the room scene's window sky and Buddy's idle and walk loops. */
 
 @layer components {
+  /* Buddy's Emote bubble: cream bubble with an ink outline. */
+  .emote-bubble {
+    background-color: var(--color-surface-card);
+    color: var(--color-ink);
+    --px-ol-color: var(--color-outline);
+  }
+
   /* Streak calendar: cells never rely on colour alone (✓, ▶, hatch, moon + "Hvile"). */
   .streak-cell {
     display: flex;

@@ -115,6 +115,35 @@
       "category": "milestone",
       "text": "{weeks} uker på rad, {name}. Det er en ekte vane nå.",
       "textNoName": "{weeks} uker på rad. Det er en ekte vane nå."
+    },
+    {
+      "id": "buddy.greeting-happy-2",
+      "category": "greeting-happy",
+      "text": "Fint å se deg, {name}. Vi tar det i ditt tempo.",
+      "textNoName": "Fint å se deg. Vi tar det i ditt tempo."
+    },
+    {
+      "id": "buddy.greeting-happy-3",
+      "category": "greeting-happy",
+      "text": "Hei {name}, jeg har gledet meg til neste økt.",
+      "textNoName": "Hei, jeg har gledet meg til neste økt."
+    },
+    {
+      "id": "buddy.greeting-sad",
+      "category": "greeting-sad",
+      "text": "Hei {name}, savnet deg! Klar for en rolig økt?",
+      "textNoName": "Hei, savnet deg! Klar for en rolig økt?"
+    },
+    {
+      "id": "buddy.greeting-sad-2",
+      "category": "greeting-sad",
+      "text": "Fint å se deg igjen, {name}. Vi starter rolig.",
+      "textNoName": "Fint å se deg igjen. Vi starter rolig."
+    },
+    {
+      "id": "buddy.emote-sad",
+      "category": "emote-sad",
+      "text": "Buddy har savnet deg"
     }
   ]
 }

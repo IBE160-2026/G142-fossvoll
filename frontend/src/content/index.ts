@@ -66,6 +66,9 @@ export interface SplitTemplate {
   perWeek: number;
 }
 
+/** Categories with several lines, so Buddy never repeats the previous one (UX-DR21). */
+export const MULTI_LINE_CATEGORIES = ["greeting-happy", "greeting-sad"] as const;
+
 /** Every Buddy line category (content.test.ts checks the JSON against it). */
 export const BUDDY_LINE_CATEGORIES = [
   "greeting-happy",
@@ -90,6 +93,8 @@ export const BUDDY_LINE_CATEGORIES = [
   "first-week",
   "milestone-4",
   "milestone",
+  "greeting-sad",
+  "emote-sad",
 ] as const;
 
 export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];

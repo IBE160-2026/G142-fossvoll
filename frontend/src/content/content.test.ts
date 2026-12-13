@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
-import { BUDDY_LINE_CATEGORIES, content, EXERCISE_GROUPS, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
+import { BUDDY_LINE_CATEGORIES, MULTI_LINE_CATEGORIES, content, EXERCISE_GROUPS, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
 // Pictographic characters, flags and variation selectors (no emoji anywhere in content).
@@ -236,10 +236,19 @@ describe("Buddy lines", () => {
     expect(line?.text).toContain("{max}");
   });
 
-  it("every category is a known BuddyLineCategory, used once", () => {
+  it("every category is a known BuddyLineCategory; only the greetings have several lines", () => {
     const categories = content.buddyLines.map((l) => l.category);
     for (const c of categories) expect(BUDDY_LINE_CATEGORIES).toContain(c);
-    expect(new Set(categories).size).toBe(categories.length);
+    for (const c of new Set(categories)) {
+      const count = categories.filter((x) => x === c).length;
+      if ((MULTI_LINE_CATEGORIES as readonly string[]).includes(c)) expect(count, c).toBeGreaterThanOrEqual(2);
+      else expect(count, c).toBe(1);
+    }
+  });
+
+  it("line ids are unique", () => {
+    const ids = content.buddyLines.map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("has a line for every category Hjem and the coming stories use", () => {

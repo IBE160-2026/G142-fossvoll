@@ -13,7 +13,7 @@ import { BUDDY_CHEER_0, BUDDY_CHEER_1 } from "./buddy-cheer";
 import { BUDDY_BLINK, BUDDY_IDLE_0, BUDDY_IDLE_1 } from "./buddy-idle";
 import { BUDDY_WALK_0, BUDDY_WALK_1 } from "./buddy-walk";
 
-export const FRAME_NAMES = ["idle0", "idle1", "blink", "walk0", "walk1", "cheer0", "cheer1"] as const;
+export const FRAME_NAMES = ["idle0", "idle1", "blink", "walk0", "walk1", "cheer0", "cheer1", "sad"] as const;
 export type FrameName = (typeof FRAME_NAMES)[number];
 export type BuddyFrames = Record<FrameName, readonly ArtPath[]>;
 
@@ -26,6 +26,8 @@ export const BASE_FRAMES: BuddyFrames = {
   walk1: BUDDY_WALK_1,
   cheer0: BUDDY_CHEER_0,
   cheer1: BUDDY_CHEER_1,
+  // Sad: the lowered breathe frame (shorter legs, so he sits) with half-closed eyes (overlay).
+  sad: BUDDY_IDLE_1,
 };
 
 // ---------- Palettes (DESIGN.md, Buddy color tables; tokens.css `--color-buddy-*`) ----------
@@ -167,6 +169,12 @@ export const GLAD_EYES: readonly OverlayRun[] = [
   [13, 16, "o"],
 ];
 
+/** The sad frame's half-closed eyes: an eyelid line over the top row of each eye. */
+export const SAD_LIDS: readonly OverlayRun[] = [
+  [12, 8, "oo"],
+  [12, 14, "oo"],
+];
+
 export const MOUSTACHE: readonly OverlayRun[] = [[13, 10, "hhhh"]];
 
 export const GLASSES: readonly OverlayRun[] = [
@@ -207,6 +215,7 @@ export const HEAD_OFFSETS: Record<FrameName, Offset> = {
   walk1: { dx: 0, dy: 0 },
   cheer0: { dx: 0, dy: 0 },
   cheer1: { dx: 0, dy: -2 },
+  sad: { dx: 0, dy: 1 },
 };
 
 /** Frames that draw open eyes (the blink frame keeps its closed ones). */
@@ -248,6 +257,10 @@ export const LEG_OFFSETS: Record<FrameName, readonly [LegOffset, LegOffset]> = {
   cheer1: [
     { dy: -2, tall: true },
     { dy: -2, tall: true },
+  ],
+  sad: [
+    { dy: 0, tall: false },
+    { dy: 0, tall: false },
   ],
 };
 
@@ -298,6 +311,7 @@ export function overlayPixels(look: BuddyLookData, frame: FrameName): Pixel[] {
 
   head(HAIR_OVERLAYS[look.hairShape]);
   if (look.eyes === "glad" && OPEN_EYE_FRAMES.includes(frame)) head(GLAD_EYES);
+  if (frame === "sad") head(SAD_LIDS);
   if (look.moustache) head(MOUSTACHE);
   if (look.glasses) head(GLASSES);
   if (look.legs === "sokker") {

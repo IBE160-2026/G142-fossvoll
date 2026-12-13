@@ -241,10 +241,10 @@ test.describe("reflow and motion", () => {
     expect(await scrollsSideways(page)).toBe(false);
   });
 
-  test("Buddy breathes and blinks; reduced motion keeps him still, eyes open", async ({ page }) => {
+  test("happy Buddy waves (two stepped frames); reduced motion keeps him still on the first frame", async ({ page }) => {
     await page.goto("/");
     const strip = buddyImage(page).locator("svg");
-    expect(await strip.evaluate((el) => getComputedStyle(el).animationName)).toBe("buddy-idle");
+    expect(await strip.evaluate((el) => getComputedStyle(el).animationName)).toBe("buddy-walk");
     // One frame of the strip at Hjem's 6×.
     expect(await strip.evaluate((el) => getComputedStyle(el).getPropertyValue("--buddy-frame").trim())).toBe("144px");
 
@@ -253,7 +253,7 @@ test.describe("reflow and motion", () => {
     const still = buddyImage(page).locator("svg");
     await expect(still).toBeVisible();
     expect(await still.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-    // The open-eyed frame: the strip is not shifted.
+    // The first frame: the strip is not shifted.
     expect(await still.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   });
 });

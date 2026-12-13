@@ -19,10 +19,10 @@ interface BuddyProps {
   /** Art pixels per CSS pixel step: 6 on Hjem, 3 (or 2 on short screens) in the Gym Room. */
   scale?: number;
   /**
-   * Idle (breathe and blink), the stepped walk cycle while he moves in the Gym Room, or the
-   * 2-frame cheer of a finish.
+   * Idle (breathe and blink), the stepped walk cycle while he moves in the Gym Room, the
+   * 2-frame cheer of a finish (also his wave on Hjem), or the still, seated sad frame.
    */
-  pose?: "idle" | "walk" | "cheer";
+  pose?: "idle" | "walk" | "cheer" | "sad";
   /** The strength glow: a 1 art px `xp` golden outline (a finish with Sets). */
   glow?: boolean;
   /** The art faces right; facing left mirrors it. */
@@ -56,7 +56,9 @@ export function Buddy({
       ? [art.walk0, art.walk1]
       : pose === "cheer"
         ? [art.cheer0, art.cheer1]
-        : [art.idle0, art.idle1, art.blink];
+        : pose === "sad"
+          ? [art.sad]
+          : [art.idle0, art.idle1, art.blink];
   return (
     <div
       role="img"
