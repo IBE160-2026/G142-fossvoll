@@ -123,4 +123,4 @@
 - [ ] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — telefontest av streak-kalenderen på ekte iPhone/WebKit
 - [ ] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — e2e for nullsett- og foreldet-økt-uker i kalenderen (bare Vitest i dag)
 - [ ] 2026-12-13 [story-4-4-buddys-humor](960-2026-12-13-16-00-00-story-4-4-buddys-humor.md) — tegn ekte sittende pikselkunst for trist Buddy (nå avledet i kode)
-- [ ] 2026-12-13 [story-4-4-buddys-humor](960-2026-12-13-16-00-00-story-4-4-buddys-humor.md) — telefontest av humøret (vinkende/trist Buddy og Emote-boble) på ekte iPhone/WebKit
+- [x] 2026-12-13 [story-4-4-buddys-humor](960-2026-12-13-16-00-00-story-4-4-buddys-humor.md) — telefontest av humøret (vinkende/trist Buddy og Emote-boble) på ekte iPhone/WebKit (løst 2026-12-13)
