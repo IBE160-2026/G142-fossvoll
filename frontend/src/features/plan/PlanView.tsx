@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
@@ -31,10 +32,11 @@ function equipmentName(exerciseId: string): string {
   return content.equipment.find((e) => e.id === equipmentId)?.name ?? "";
 }
 
-/** "Endre mål": rendered but disabled until Story 3.6 wires it. */
+/** "Endre mål": opens the full-screen goals flow. */
 function ChangeGoalsButton() {
+  const router = useRouter();
   return (
-    <ButtonSecondary disabled className="self-start disabled:cursor-not-allowed">
+    <ButtonSecondary className="self-start" onClick={() => router.push("/endre-mal")}>
       {ui["plan.change-goals"]}
     </ButtonSecondary>
   );

@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { db } from "./db";
-import { loadLatestGoal, saveEquipmentChange, saveGoalChange, saveWeeklyGoalChange } from "./goals";
+import { loadLatestGoal, saveEquipmentChange, saveGoalChange, saveGoalsChange, saveWeeklyGoalChange } from "./goals";
 import { appendEvent } from "./events";
 import { listOutbox } from "./outbox";
 import { withEmptyDb } from "./test-db";
@@ -145,5 +145,36 @@ describe("saveWeeklyGoalChange", () => {
     await saveGoalChange({ ...answers, focus: ["bein"] }, at, "Europe/Oslo");
     await expect(saveWeeklyGoalChange(0, at, "Europe/Oslo")).rejects.toThrow();
     expect(await db.events.count()).toBe(1);
+  });
+});
+
+describe("saveGoalsChange (Endre mål)", () => {
+  const at = new Date("2026-12-12T10:00:00Z");
+  const later = new Date("2026-12-15T10:00:00Z");
+  const mine = { ...answers, focus: ["bein", "rygg"] as ("bein" | "rygg")[] };
+
+  it("writes the first goal when there is none", async () => {
+    expect(await saveGoalsChange(mine, at, "Europe/Oslo")).toBe(true);
+    expect(await db.events.count()).toBe(1);
+  });
+
+  it("writes nothing for unchanged answers", async () => {
+    await saveGoalChange(mine, at, "Europe/Oslo");
+    expect(await saveGoalsChange({ ...mine, focus: ["rygg", "bein"] }, later, "Europe/Oslo")).toBe(false);
+    expect(await db.events.count()).toBe(1);
+  });
+
+  it("appends a GoalChange effective this Week, keeps Equipment, and leaves the old one as it was", async () => {
+    await saveGoalChange(mine, at, "Europe/Oslo");
+    await saveEquipmentChange(["equipment.dumbbell-rack"], at, "Europe/Oslo");
+    expect(await saveGoalsChange({ ...mine, weeklyGoal: 4 }, later, "Europe/Oslo")).toBe(true);
+    const events = await db.events.where("type").equals("GoalChange").sortBy("occurredAt");
+    expect(events.map((e) => (e.data as { weeklyGoal: number }).weeklyGoal)).toEqual([3, 3, 4]);
+    expect(await loadLatestGoal()).toMatchObject({ weeklyGoal: 4, effectiveFromWeek: "2026-W51", equipment: ["equipment.dumbbell-rack"] });
+  });
+
+  it("throws on incomplete answers, writing nothing", async () => {
+    await expect(saveGoalsChange({ focus: [] }, at, "Europe/Oslo")).rejects.toThrow();
+    expect(await db.events.count()).toBe(0);
   });
 });

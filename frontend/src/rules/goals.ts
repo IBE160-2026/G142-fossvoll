@@ -78,6 +78,37 @@ export function answersOf(goal: GoalData): GoalAnswers {
 }
 
 /**
+ * The Weekly Goal that applied in an ISO Week (`YYYY-Www`): the latest change effective from
+ * that Week or earlier, so a change never reaches back into past Weeks (AR-15). `changes` are
+ * in written order, so a later change in the same Week wins. `undefined` when none applied yet.
+ */
+export function weeklyGoalForWeek(
+  changes: readonly Pick<GoalData, "weeklyGoal" | "effectiveFromWeek">[],
+  week: string,
+): number | undefined {
+  let found: number | undefined;
+  let foundWeek = "";
+  for (const c of changes) {
+    if (c.effectiveFromWeek <= week && c.effectiveFromWeek >= foundWeek) {
+      found = c.weeklyGoal;
+      foundWeek = c.effectiveFromWeek;
+    }
+  }
+  return found;
+}
+
+/** Whether complete answers differ from a goal in any of the four groups (focus compared as a set). */
+export function answersDiffer(answers: GoalAnswers, goal: GoalData): boolean {
+  return (
+    answers.experience !== goal.experience ||
+    answers.objective !== goal.objective ||
+    answers.weeklyGoal !== goal.weeklyGoal ||
+    answers.focus.length !== goal.focus.length ||
+    answers.focus.some((f) => !goal.focus.includes(f))
+  );
+}
+
+/**
  * Equipment ids from stored (maybe older or damaged) data: unknown ids are dropped, no
  * duplicates, in the order of `knownIds` (the content order). `knownIds` is passed in because
  * `rules/` imports no `content/` runtime.

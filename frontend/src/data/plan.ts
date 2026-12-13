@@ -20,6 +20,19 @@ export interface NewSplit {
  * double tap or two tabs write once). Resolves to the active Split's id.
  */
 export async function createSplit(split: NewSplit): Promise<string> {
+  return writeSplit(split, false);
+}
+
+/**
+ * "Endre mål": writes a new Split like `createSplit` and makes it the active one, also when one
+ * is active. The old Split, its Workouts, Sessions and Sets stay as they are (history is never
+ * touched); own Workouts are not tied to a Split. All or nothing. Resolves to the new Split's id.
+ */
+export async function changeSplit(split: NewSplit): Promise<string> {
+  return writeSplit(split, true);
+}
+
+async function writeSplit(split: NewSplit, replace: boolean): Promise<string> {
   if (split.workouts.length === 0 || split.workouts.some((w) => w.exercises.length === 0)) {
     throw new Error("A Split needs Workouts with at least one Exercise each");
   }
@@ -28,7 +41,7 @@ export async function createSplit(split: NewSplit): Promise<string> {
     [db.userSettings, db.splits, db.workouts, db.events, db.outbox, db.deviceSettings],
     async () => {
       const settings = await db.userSettings.get(USER_SETTINGS_ID);
-      if (settings?.activeSplitId) return settings.activeSplitId;
+      if (!replace && settings?.activeSplitId) return settings.activeSplitId;
 
       const splitId = uuidv7();
       await writeEditable<Split>({

@@ -1,6 +1,6 @@
-// Stories 3.1 and 3.2: See my plan, edit the Workouts in it (move, Fjern, planned Sets).
+// Stories 3.1, 3.2 and 3.6 (Endre mål): See my plan, edit the Workouts in it (move, Fjern, planned Sets).
 import { expect, type Page } from "@playwright/test";
-import { test } from "./fixtures";
+import { answerReality, test } from "./fixtures";
 import buddy from "../../content/buddy.nb.json" with { type: "json" };
 import { backButton, EXERCISES_A, seedSets, startButton, startSession } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
@@ -39,13 +39,13 @@ const clearActiveSplit = (page: Page) =>
 test.describe("Plan on a 375 × 812 phone", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("shows the Split, Endre mål (disabled), Workouts with Exercise rows, Neste on Helkropp A and Dine økter", async ({
+  test("shows the Split, Endre mål, Workouts with Exercise rows, Neste on Helkropp A and Dine økter", async ({
     page,
   }) => {
     await page.goto("/plan");
     await expect(h1(page)).toBeVisible();
     await expect(page.getByText("Helkropp A/B", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: ui["plan.change-goals"], exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: ui["plan.change-goals"], exact: true })).toBeEnabled();
 
     const a = workoutCard(page, "Helkropp A");
     const b = workoutCard(page, "Helkropp B");
@@ -102,7 +102,7 @@ test.describe("Plan on a 375 × 812 phone", () => {
     await startButton(page).click();
     await expect(page).toHaveURL(/\/plan$/);
     await expect(page.getByText(PLAN_EMPTY, { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: ui["plan.change-goals"], exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: ui["plan.change-goals"], exact: true })).toBeEnabled();
     expect(await axeViolations(page)).toEqual([]);
   });
 });
@@ -423,6 +423,113 @@ test.describe("Build my own Workout", () => {
     await page.getByRole("heading", { level: 1 }).scrollIntoViewIfNeeded();
     expect(await smallControls(page)).toEqual([]);
     await draft(page).getByRole("textbox", { name: ui["plan.own.name"] }).scrollIntoViewIfNeeded();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+});
+
+test.describe("Endre mål (Story 3.6) on a 375 × 812 phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  const open = async (page: Page) => {
+    await page.goto("/plan");
+    await page.getByRole("button", { name: ui["plan.change-goals"], exact: true }).click();
+    await expect(page).toHaveURL(/\/endre-mal$/);
+  };
+  const stepHeading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+  const next = (page: Page) => page.getByRole("button", { name: ui["onboarding.next"], exact: true });
+  const weeklyValue = (page: Page) => page.getByRole("spinbutton", { name: ui["onboarding.goals.weekly.label"] });
+  const goalsChanges = (page: Page) =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve, reject) => {
+          const open = indexedDB.open("reproute");
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const get = open.result.transaction("events").objectStore("events").getAll();
+            get.onsuccess = () => {
+              open.result.close();
+              resolve(get.result.filter((e: { type: string }) => e.type === "GoalChange").length);
+            };
+          };
+        }),
+    );
+
+  test("opens prefilled as 'Steg 1 av 4' and Back returns to Plan with nothing written", async ({ page }) => {
+    await page.goto("/plan");
+    const before = await goalsChanges(page);
+    await open(page);
+    await expect(stepHeading(page, ui["onboarding.step.3"])).toBeVisible();
+    await expect(page.getByText("Endre mål · Steg 1 av 4", { exact: true })).toBeVisible();
+    await expect(page.getByRole("radio", { name: ui["onboarding.goals.experience.helt-ny"], exact: true })).toBeChecked();
+    await expect(page.getByRole("button", { name: ui["onboarding.goals.focus.bein"], exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: ui["a11y.back"], exact: true }).click();
+    await expect(page).toHaveURL(/\/plan$/);
+    expect(await goalsChanges(page)).toBe(before);
+  });
+
+  test("changing the Weekly Goal and picking a new Split makes it active, history stays", async ({ page }) => {
+    await page.goto("/plan");
+    const before = await goalsChanges(page);
+    await open(page);
+    await page.getByRole("button", { name: ui["onboarding.goals.weekly.increase"], exact: true }).click();
+    await next(page).click();
+    await expect(stepHeading(page, ui["onboarding.step.4"])).toBeFocused();
+    await expect(page.getByText("Endre mål · Steg 2 av 4", { exact: true })).toBeVisible();
+    await next(page).click();
+    await expect(stepHeading(page, ui["onboarding.step.5"])).toBeVisible();
+    await answerReality(page);
+    await next(page).click();
+    await next(page).click();
+    await expect(page.getByText("Endre mål · Steg 4 av 4", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /^Velg Push\/Pull\/Bein$|^Velg Overkropp\/Underkropp$/ }).first().click();
+    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page.getByText("Helkropp A/B", { exact: true })).toHaveCount(0);
+    expect(await goalsChanges(page)).toBe(before + 1);
+    await page.reload();
+    await expect(page.getByText("Helkropp A/B", { exact: true })).toHaveCount(0);
+  });
+
+  test("unchanged answers write no GoalChange, and 'Behold nåværende plan' keeps the Split", async ({ page }) => {
+    await page.goto("/plan");
+    const before = await goalsChanges(page);
+    await open(page);
+    await next(page).click();
+    await next(page).click();
+    await answerReality(page);
+    await next(page).click();
+    await next(page).click();
+    await page.getByRole("button", { name: ui["endre.keep-plan"], exact: true }).click();
+    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page.getByText("Helkropp A/B", { exact: true })).toBeVisible();
+    expect(await goalsChanges(page)).toBe(before);
+  });
+
+  test("leaving after step 1 keeps the new goal and the current Split", async ({ page }) => {
+    await page.goto("/plan");
+    const before = await goalsChanges(page);
+    await open(page);
+    await page.getByRole("button", { name: ui["onboarding.goals.weekly.decrease"], exact: true }).click();
+    await next(page).click();
+    await expect(stepHeading(page, ui["onboarding.step.4"])).toBeVisible();
+    await page.goto("/plan");
+    await expect(page.getByText("Helkropp A/B", { exact: true })).toBeVisible();
+    expect(await goalsChanges(page)).toBe(before + 1);
+    await open(page);
+    await expect(weeklyValue(page)).toHaveValue(/2/);
+  });
+
+  test("fits 320 px with no small controls and no axe violations on every step", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page);
+    for (const name of [ui["onboarding.step.3"], ui["onboarding.step.4"], ui["onboarding.step.5"]]) {
+      await expect(stepHeading(page, name)).toBeVisible();
+      expect(await smallControls(page)).toEqual([]);
+      expect(await axeViolations(page)).toEqual([]);
+      if (name === ui["onboarding.step.5"]) await answerReality(page);
+      await next(page).click();
+      if (name === ui["onboarding.step.5"]) await next(page).click();
+    }
+    await expect(page.getByRole("button", { name: ui["endre.keep-plan"], exact: true })).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
   });
 });

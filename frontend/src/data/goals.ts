@@ -2,7 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { localDate } from "@/rules/local-date";
 import { isoWeek } from "@/rules/iso-week";
 import { content } from "@/content";
-import { firstMissing, normalizeEquipment, validWeeklyGoal, type GoalAnswers, type GoalData } from "@/rules/goals";
+import { answersDiffer, firstMissing, normalizeEquipment, validWeeklyGoal, type GoalAnswers, type GoalData } from "@/rules/goals";
 import { appendEvent, listEvents } from "./events";
 import { deviceTimeZone } from "./user-settings";
 
@@ -49,6 +49,23 @@ export async function saveGoalChange(
   };
   await appendEvent("GoalChange", data, now.toISOString());
   return data;
+}
+
+/**
+ * "Endre mål" step 1: like `saveGoalChange`, but writes nothing when the answers equal the latest
+ * goal (past `GoalChange`s are never edited, and an unchanged form adds no noise). With no goal
+ * yet it writes the first one. Returns whether an event was appended.
+ */
+export async function saveGoalsChange(
+  answers: GoalAnswers,
+  now: Date = new Date(),
+  timeZone: string = deviceTimeZone(),
+): Promise<boolean> {
+  if (firstMissing(answers) !== undefined) throw new Error("The goals are not complete");
+  const previous = await loadLatestGoal();
+  if (previous && !answersDiffer(answers, previous)) return false;
+  await saveGoalChange(answers, now, timeZone);
+  return true;
 }
 
 /**
