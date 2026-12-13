@@ -1,0 +1,61 @@
+import type { Page } from "@playwright/test";
+import { isoWeek } from "../src/rules/iso-week";
+import { addDays, mondayOf } from "../src/rules/streak";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+export const now = new Date();
+export const TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+/** The Monday `weeksAgo` Weeks before this Week's. */
+export const monday = (weeksAgo: number) => addDays(mondayOf(TODAY), -7 * weeksAgo);
+export const weekNo = (weeksAgo: number) => Number(isoWeek(monday(weeksAgo)).slice(6));
+
+/**
+ * Backdates the sign-up (the first GoalChange) to `weeksBack` Weeks ago and writes one
+ * finished Session per date (loggedSetCount 3), straight into IndexedDB; then reloads.
+ */
+export async function seed(page: Page, weeksBack: number, dates: readonly string[]) {
+  const signUpWeek = isoWeek(monday(weeksBack));
+  await page.evaluate(
+    ({ signUpWeek, dates }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("reproute");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const idb = open.result;
+          const tx = idb.transaction("events", "readwrite");
+          const store = tx.objectStore("events");
+          const all = store.getAll();
+          all.onsuccess = () => {
+            for (const e of all.result.filter((x: { type: string }) => x.type === "GoalChange")) {
+              store.put({ ...e, data: { ...e.data, effectiveFromWeek: signUpWeek } });
+            }
+            dates.forEach((date, i) => {
+              const id = `0190${String(i).padStart(4, "0")}-0000-7000-8000-${String(i).padStart(12, "0")}`;
+              const at = `${date}T10:00:00.000Z`;
+              const base = { id, deviceId: "e2e", schemaVersion: 1 };
+              store.add({
+                ...base,
+                type: "SessionStarted",
+                occurredAt: at,
+                data: { workoutId: "w", templateId: "workout.full-body-a", source: "rotation", localStartDate: date, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, exercises: [] },
+              });
+              store.add({ ...base, type: "SessionFinished", occurredAt: at, data: { loggedSetCount: 3, finishedAt: at } });
+            });
+          };
+          tx.oncomplete = () => {
+            idb.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    { signUpWeek, dates },
+  );
+  await page.reload();
+  // Hjem is ready once the next Workout shows: START ØKT does nothing before the plan and the Sessions load.
+  await page.getByText(/^Neste: /).waitFor();
+}
+
+/** Three Sessions on three days of a past Week: its goal (3) is met. */
+export const metWeek = (weeksAgo: number) => [0, 1, 2].map((d) => addDays(monday(weeksAgo), d));
+

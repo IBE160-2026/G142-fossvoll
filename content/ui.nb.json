@@ -54,6 +54,7 @@
   "xp.bar.valuetext.session": "{xp} av {total} XP",
   "xp.pop.amount": "+{xp}",
   "buddy.a11y.happy": "Buddy, glad",
+  "buddy.a11y.sad": "Buddy, litt trist",
   "screen.plan.title": "Plan",
   "screen.fremgang.title": "Fremgang",
   "screen.fremgang.placeholder": "Her ser du snart hvor langt du har kommet.",

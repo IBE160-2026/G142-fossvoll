@@ -1,13 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
 import type { Workout } from "@/data/db";
 import { useFirstSplitChosenAt, useGoalChanges } from "@/data/goals";
 import { usePlan } from "@/data/plan";
-import { deviceTimeZone, useUserName } from "@/data/user-settings";
+import { deviceTimeZone, useUserName, useUserSettings } from "@/data/user-settings";
 import { closeStaleZeroSetSession, startOrResumeSession, useSessionEvents, useStaleSessions } from "@/data/session";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
@@ -17,7 +17,8 @@ import { CursorIcon, RightIcon } from "@/features/kit/icons";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { SpeechBox } from "@/features/kit/SpeechBox";
 import { useStatus } from "@/features/kit/StatusRegion";
-import { buddyLine } from "@/rules/buddy-line";
+import { buddyLine, pickLine } from "@/rules/buddy-line";
+import { mood as moodOf, type Mood } from "@/rules/mood";
 import { nextWorkout } from "@/rules/rotation";
 import { isoWeek } from "@/rules/iso-week";
 import { localDate } from "@/rules/local-date";
@@ -26,7 +27,15 @@ import { signUpWeek } from "@/rules/signup-week";
 import { reachedMilestone, streaks } from "@/rules/streak";
 import { countingDates } from "@/rules/weekly-goal";
 import { workoutName } from "@/rules/workout-name";
-import { clearMilestoneCheck, clearZeroSetNotice, peekMilestoneCheck, peekZeroSetNotice, requestFinishOnArrival } from "./notices";
+import {
+  clearMilestoneCheck,
+  clearZeroSetNotice,
+  peekLastGreeting,
+  peekMilestoneCheck,
+  peekZeroSetNotice,
+  requestFinishOnArrival,
+  setLastGreeting,
+} from "./notices";
 import { RoomScene } from "./RoomScene";
 import { UkemalCard } from "./UkemalCard";
 import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
@@ -45,7 +54,6 @@ export function HjemView() {
   // Buddy's lines carry the User's name when there is one, else their no-name variant.
   const name = useUserName();
   const zeroSetLine = buddyLine(content.buddyLines, "zero-set", name) ?? "";
-  const greeting = buddyLine(content.buddyLines, "greeting-happy", name) ?? "";
   const sessionEvents = useSessionEvents();
   const invite = useHomeScreenInvite();
   const captionId = useId();
@@ -71,8 +79,11 @@ export function HjemView() {
   const today = localDate(new Date(), deviceTimeZone());
   let milestone: number | undefined;
   let firstWeek = false;
+  let mood: Mood = "happy";
   if (loaded) {
     const dates = countingDates(sessionEvents, stale);
+    const signUp = signUpWeek(goals[0]?.effectiveFromWeek, splitAt ?? undefined, deviceTimeZone());
+    mood = moodOf(dates, signUp, today);
     if (checkId) {
       const without = countingDates(
         sessionEvents.filter((e) => e.id !== checkId),
@@ -80,7 +91,7 @@ export function HjemView() {
       );
       milestone = reachedMilestone(streaks(without, goals, today), streaks(dates, goals, today));
     }
-    firstWeek = signUpWeek(goals[0]?.effectiveFromWeek, splitAt ?? undefined, deviceTimeZone()) === isoWeek(today);
+    firstWeek = signUp === isoWeek(today);
   }
   const milestoneLine =
     milestone === undefined
@@ -89,6 +100,28 @@ export function HjemView() {
         ? buddyLine(content.buddyLines, "milestone-4", name)
         : format(buddyLine(content.buddyLines, "milestone", name) ?? "", { weeks: milestone });
   const firstWeekLine = firstWeek ? buddyLine(content.buddyLines, "first-week", name) : undefined;
+
+  // Buddy's Mood greeting: one of several lines, never the one shown last (kept in memory).
+  const settings = useUserSettings();
+  const ready = loaded && plan !== undefined && settings !== undefined;
+  const moodGreeting = useMemo(
+    () => (ready ? pickLine(content.buddyLines, mood === "sad" ? "greeting-sad" : "greeting-happy", name, peekLastGreeting()) : undefined),
+    [ready, mood, name],
+  );
+  useEffect(() => {
+    if (moodGreeting) setLastGreeting(moodGreeting.id);
+  }, [moodGreeting]);
+  // The Emote bubble's message names the button; a tap shows it in the Speech box (announced once).
+  const emoteMessage = !ready
+    ? ""
+    : mood === "sad"
+      ? (buddyLine(content.buddyLines, "emote-sad") ?? "")
+      : (milestoneLine ?? moodGreeting?.text ?? "");
+  const [spoken, setSpoken] = useState<string | null>(null);
+  const tapEmote = () => {
+    setSpoken(emoteMessage);
+    announce(emoteMessage);
+  };
 
   const zeroSetAnnounced = useRef(false);
   useEffect(() => {
@@ -130,8 +163,9 @@ export function HjemView() {
     speech = ui["install.invite"];
     speechActions = <ButtonSecondary onClick={() => void invite.dismiss()}>{ui["install.ok"]}</ButtonSecondary>;
   } else if (invite.state === "hidden" && plan) {
-    speech = milestoneLine ?? firstWeekLine ?? greeting;
+    speech = milestoneLine ?? firstWeekLine ?? moodGreeting?.text ?? "";
   }
+  if (spoken !== null && !zeroSet && invite.state !== "show") speech = spoken;
 
   // START ØKT: start a Session on the next Workout (or reopen the open one), then the room.
   // No spinner and no confirmation; a failed write stores nothing and the next tap retries.
@@ -175,7 +209,7 @@ export function HjemView() {
       </h1>
       {/* Full bleed: under the header, across the gutters (tablet: the left column). */}
       <div className="-mx-gutter-mobile -mt-6 tablet:mx-0 tablet:mt-0">
-        <RoomScene cheer={milestone !== undefined} />
+        <RoomScene mood={mood} emoteMessage={emoteMessage} onEmoteTap={tapEmote} />
       </div>
       {/* The Speech box overlaps the floor, as in the mock (tablet: right column, no overlap). */}
       <div className="relative mx-auto -mt-[40px] flex w-full max-w-[480px] flex-col gap-(--spacing-card-gap) tablet:mt-0">

@@ -69,8 +69,17 @@ const LOOKS: BuddyLookData[] = [
 ];
 
 describe("the default look", () => {
-  it("is today's art, unchanged", () => {
-    expect(composeBuddyFrames(DEFAULT_LOOK)).toEqual(BASE_FRAMES);
+  it("is today's art, unchanged (the sad frame adds only its eyelids)", () => {
+    const { sad, ...frames } = composeBuddyFrames(DEFAULT_LOOK);
+    const { sad: baseSad, ...baseFrames } = BASE_FRAMES;
+    expect(frames).toEqual(baseFrames);
+    expect(sad.slice(0, baseSad.length)).toEqual(baseSad);
+    expect(overlayPixels(DEFAULT_LOOK, "sad").map((p) => [p.x, p.y])).toEqual([
+      [8, 13],
+      [9, 13],
+      [14, 13],
+      [15, 13],
+    ]);
   });
 });
 

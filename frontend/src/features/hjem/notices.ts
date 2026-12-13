@@ -32,3 +32,10 @@ export const peekMilestoneCheck = () => milestoneCheck;
 export const clearMilestoneCheck = () => {
   milestoneCheck = null;
 };
+
+/** The id of the Mood greeting shown last, so Buddy never repeats it twice in a row (in memory only). */
+let lastGreetingId: string | undefined;
+export const peekLastGreeting = () => lastGreetingId;
+export const setLastGreeting = (id: string) => {
+  lastGreetingId = id;
+};
