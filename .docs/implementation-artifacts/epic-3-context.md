@@ -20,7 +20,7 @@ In Plan the User edits the chosen Split (add, remove, reorder, change planned Se
 - Plan shows the Split, its Workouts and the next rotation Workout; it never offers a way to start a Session.
 - Exercises can be added, removed (with in-place confirmation) and reordered in any Split Workout, and planned Set counts changed. Reordering must never be drag-only.
 - Own Workouts are built from a searchable, body-part-filterable library with machine/variation choice; each added Exercise defaults to 3 planned Sets; a Workout needs at least one Exercise; own Workouts are never part of Split rotation but can be started from Hjem via "Bytt".
-- The library has about 30-40 Exercises, each with an Equipment type that decides its Machine Station. Library size, source and Exercise-to-Equipment mapping depend on an open content decision (PRD Q1); the content story is blocked until it is made.
+- The library has about 30-40 Exercises, each with an Equipment type that decides its Machine Station. The library has 38 Exercises (decided in Story 3.5, PRD Q1 resolved); the six newest Equipment types use the generic "Apparat" sprite.
 - Endre mål may change experience, objective, focus, Weekly Goal and Equipment at any time. History is never deleted. A new Weekly Goal applies from the current Week only; past Weeks keep theirs. New Split options are offered, and the current Split stays active until the User picks one.
 - Cross-cutting acceptance criteria apply: instant logging/non-blocking UI, offline-first, bokmål-only copy with a cozy non-judging tone, and accessibility (keyboard, screen reader, 320 px, 200 % text, WCAG 2.2 AA).
 
@@ -51,7 +51,7 @@ In Plan the User edits the chosen Split (add, remove, reorder, change planned Se
 
 - 3.3 provides the library sheet that 3.4 reuses; 3.4 reuses the 3.2 row controls.
 - 3.1 is the base screen for 3.2, 3.3, 3.4 and 3.6.
-- 3.5 is blocked on the PRD Q1 content decision and enriches the library used by 3.3 and 3.4.
+- 3.5 (done) enriched the library used by 3.3 and 3.4 after the PRD Q1 content decision.
 - 3.6 reuses the Epic 2 onboarding goal steps and Split-option rules; it writes `GoalChange` and `SplitChosen` per Epic 2 conventions.
 - Epic 1 supplies the Session snapshot, seed Exercises and Gym Room sprites; Epic 2 supplies the chosen Split and onboarding steps.
 - Epic 4 (Story 4.2, "Bytt ▶" picker) consumes the own Workouts created here.

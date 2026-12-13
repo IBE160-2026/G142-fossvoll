@@ -36,4 +36,28 @@ describe("Dexie import boundary", () => {
   it("does not flag look-alike packages", async () => {
     expect(await restrictedImports('export const load = () => import("dexied");', "src/app/fixture.ts")).toEqual([]);
   }, 30_000);
+
+  it.each([
+    ['import type { Workout } from "@/data/db";', "src/rules/fixture.ts"],
+    ['import { usePlan } from "@/data/plan";', "src/rules/fixture.ts"],
+    ['import { PlanView } from "@/features/plan/PlanView";', "src/rules/fixture.ts"],
+    ['import { documentTitle } from "@/app/document-title";', "src/rules/fixture.ts"],
+    ['import { db } from "../data/db";', "src/rules/fixture.ts"],
+  ])("keeps src/rules pure: %s", async (code, file) => {
+    const messages = await restrictedImports(code, file);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain("src/rules is pure");
+  }, 30_000);
+
+  it("lets src/rules import @/content and other rules, and src/data import rules", async () => {
+    expect(await restrictedImports('import { content } from "@/content";', "src/rules/fixture.ts")).toEqual([]);
+    expect(await restrictedImports('import { isoWeek } from "./iso-week";', "src/rules/fixture.ts")).toEqual([]);
+    expect(await restrictedImports('import { isoWeek } from "@/rules/iso-week";', "src/data/fixture.ts")).toEqual([]);
+  }, 30_000);
+
+  it("still bans Dexie in src/rules", async () => {
+    const messages = await restrictedImports('import { Dexie } from "dexie";', "src/rules/fixture.ts");
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain("Only src/data may use Dexie");
+  }, 30_000);
 });
