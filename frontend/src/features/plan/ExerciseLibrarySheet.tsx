@@ -27,7 +27,7 @@ interface ExerciseLibrarySheetProps {
   equipmentIds: readonly string[] | null;
   /** The id of the button focus returns to. */
   returnFocusId: string;
-  /** Appends the Exercise; resolves true when written (the sheet then closes). */
+  /** Appends the Exercise; resolves true when written (the sheet stays open for more). */
   onAdd: (exerciseId: string) => Promise<boolean>;
   onClose: () => void;
 }
@@ -160,12 +160,17 @@ function LibraryBody({ titleId, titleRef, workoutName, inWorkout, equipmentIds, 
   const toggle = (group: ExerciseGroup) =>
     setGroups((current) => (current.includes(group) ? current.filter((g) => g !== group) : [...current, group]));
 
-  // Not written: the caller logs it, the sheet stays and the next tap retries.
-  const add = (exerciseId: string) => void onAdd(exerciseId);
+  // The sheet stays open so several Exercises can be added; focus goes to the title (the tapped
+  // button turns into "Er i økten"). Not written: the caller logs it and the next tap retries.
+  const add = async (exerciseId: string) => {
+    if (!(await onAdd(exerciseId))) return;
+    if (variantRow) setVariantRow(null);
+    else titleRef.current?.focus();
+  };
 
   const startAdd = (row: LibraryRow) => {
     const free = row.members.filter((m) => !inWorkout.includes(m.id));
-    if (free.length === 1) add(free[0].id);
+    if (free.length === 1) void add(free[0].id);
     else {
       setPick(undefined);
       setPickError(false);
@@ -179,7 +184,7 @@ function LibraryBody({ titleId, titleRef, workoutName, inWorkout, equipmentIds, 
       announce(ui["library.variant.error"]);
       return;
     }
-    add(pick);
+    void add(pick);
   };
 
   const outsideEquipment = (row: LibraryRow) => isOutsideEquipment(row.members, equipmentIds);

@@ -272,10 +272,13 @@ test.describe("Add Exercises from the library", () => {
     await expect(page.getByRole("status")).toHaveText("0 øvelser");
   });
 
-  test("adds a single-variant Exercise with 3 sets, closes, restores focus and announces", async ({ page }) => {
+  test("adds a single-variant Exercise with 3 sets, keeps the sheet open, restores focus on Lukk and announces", async ({ page }) => {
     await page.goto("/plan");
     await addButton(page).click();
     await addIn(page, "Utfall med manualer").click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(sheet(page).getByRole("heading", { name: fmt("library.title", { workout: "Helkropp A" }) })).toBeFocused();
+    await sheet(page).getByRole("button", { name: ui["library.close"], exact: true }).click();
     await expect(sheet(page)).toBeHidden();
     const a = workoutCard(page, "Helkropp A");
     await expect(rowsOf(a).last()).toContainText("Utfall med manualer");
@@ -303,7 +306,7 @@ test.describe("Add Exercises from the library", () => {
     await expect(s.getByText(ui["library.variant.error"])).toBeVisible();
     await s.getByRole("radio", { name: "Kabelapparat" }).click();
     await s.getByRole("button", { name: ui["library.add"], exact: true }).click();
-    await expect(sheet(page)).toBeHidden();
+    await expect(s.getByRole("radiogroup", { name: ui["library.variant"] })).toHaveCount(0);
     await expect(rowsOf(workoutCard(page, "Helkropp A")).last()).toContainText("Sittende kabelroing");
   });
 
@@ -316,6 +319,8 @@ test.describe("Add Exercises from the library", () => {
     await expect(addIn(page, "Utfall med manualer")).toBeVisible();
     await addIn(page, "Utfall med manualer").focus();
     await page.keyboard.press("Enter");
+    await expect(sheet(page)).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(sheet(page)).toBeHidden();
     await expect(addButton(page)).toBeFocused();
   });
@@ -326,7 +331,7 @@ test.describe("Add Exercises from the library", () => {
     await page.goto("/plan");
     await addButton(page).click();
     await addIn(page, "Utfall med manualer").click();
-    await expect(sheet(page)).toBeHidden();
+    await expect(sheet(page).getByText(ui["library.in-workout"]).first()).toBeVisible();
     await page.goto("/");
     await startButton(page).click();
     await expect(page.getByText(ui["rom.progress"].replace("{n}", "1").replace("{total}", "6"))).toBeVisible();
@@ -362,7 +367,10 @@ test.describe("Build my own Workout", () => {
     await draft(page).getByRole("textbox", { name: ui["plan.own.name"] }).fill("Mine armer");
     await draftAdd(page).click();
     await ownSheet(page, "Mine armer").getByRole("button", { name: fmt("library.add.item", { exercise: "Utfall med manualer" }), exact: true }).click();
+    await ownSheet(page, "Mine armer").getByRole("button", { name: fmt("library.add.item", { exercise: "Hammercurl" }), exact: true }).click();
+    await ownSheet(page, "Mine armer").getByRole("button", { name: ui["library.close"], exact: true }).click();
     await expect(draftAdd(page)).toBeFocused();
+    await expect(draft(page)).toContainText("Hammercurl");
     await expect(draft(page)).toContainText("3 sett");
     await saveButton(page).click();
     await expect(draft(page)).toHaveCount(0);
@@ -375,8 +383,8 @@ test.describe("Build my own Workout", () => {
     await expect(workoutCard(page, "Mine armer")).toContainText("Utfall med manualer");
     // Edit with the same controls as a Split Workout.
     await workoutCard(page, "Mine armer").getByRole("button", { name: fmt("plan.add.label", { workout: "Mine armer" }), exact: true }).click();
-    await page.getByRole("dialog", { name: fmt("library.title", { workout: "Mine armer" }) }).getByRole("button", { name: fmt("library.add.item", { exercise: "Hammercurl" }), exact: true }).click();
-    await expect(workoutCard(page, "Mine armer")).toContainText("Hammercurl");
+    await page.getByRole("dialog", { name: fmt("library.title", { workout: "Mine armer" }) }).getByRole("button", { name: fmt("library.add.item", { exercise: "Sideløft" }), exact: true }).click();
+    await expect(workoutCard(page, "Mine armer")).toContainText("Sideløft");
   });
 
   test("saving with no Exercise or no name writes nothing and moves focus", async ({ page }) => {

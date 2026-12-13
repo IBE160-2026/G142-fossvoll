@@ -222,12 +222,12 @@ export function PlanView() {
         onAdd={async (exerciseId) => {
           if (!sheetWorkout) return false;
           const wName = workoutName(sheetWorkout, content) ?? "";
+          // The sheet stays open for more; Lukk returns focus to "Legg til øvelse".
           const ok = await edit(sheetWorkout.id, (current) => addExercise(current, exerciseId), {
             done: (xs) => xs.some((x) => x.exerciseId === exerciseId),
-            target: addButtonId(sheetWorkout.id),
+            target: "",
             message: format(ui["library.added"], { exercise: exerciseName(exerciseId), workout: wName }),
           });
-          if (ok) setSheetWorkoutId(null);
           return ok;
         }}
       />

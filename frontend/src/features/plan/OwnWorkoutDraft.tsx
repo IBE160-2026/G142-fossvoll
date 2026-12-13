@@ -219,7 +219,6 @@ export function OwnWorkoutDraft({
               workout: heading,
             }),
           );
-          setSheetOpen(false);
           return true;
         }}
       />
