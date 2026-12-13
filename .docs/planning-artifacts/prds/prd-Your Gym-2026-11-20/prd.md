@@ -220,7 +220,7 @@ The app includes an Exercise library larger than the How-To set. `[ASSUMPTION: a
 **Consequences (testable):**
 - Every Exercise has an Equipment type, which decides its Machine Station in the Gym Room (FR-12).
 
-**Notes:** `[NOTE FOR PM]` Library size, source and the full Exercise-to-Equipment mapping are open (see §8).
+**Notes:** Decided in Story 3.5 (2026-12-13, see §8 Q1): 38 Exercises, each with a weight type and one Equipment type; the full Exercise-to-Equipment mapping is in `content/`.
 
 ### 4.6 Gym Room
 **Description:** A started Workout becomes a room. Buddy walks it, station by station, to the Garderobe. Realizes UJ-1.
@@ -458,7 +458,7 @@ The app shows Premium (AI-built Workouts, Avatar clothes, patterned room designs
 - **SM-C2:** Session time. Do not make Sessions longer for the game's sake. Counterbalances SM-3.
 
 ## 8. Open Questions
-1. Exercise library size and source, and the full Exercise-to-Equipment mapping (and any extra station drawings it needs). The six How-To Exercises are decided (FR-17); their form must be checked against a trusted source.
+1. **Resolved for the prototype (Story 3.5, 2026-12-13):** the library holds 38 Exercises, drafted by the assistant from standard gym knowledge and approved by the project owner in `spec-3-5-full-exercise-library-content.md`. Each has a weight type (barbell, dumbbell, machine, cable, bodyweight) and one of 11 Equipment types; the six new Equipment types use the generic "Apparat" station sprite. Still open: station drawings for those six, and checking Exercise form against a trusted source (the six How-To Exercises are decided, FR-17).
 2. Name check: is RepRoute free in the app stores and as a trademark?
 3. *Resolved 2026-12-04:* the Dashboard's options beyond "Start a workout" are "Switch" (pick another Workout) and the link to Progress (FR-18).
 4. What does AI do, exactly, in the prototype, given that Splits come from templates? (Reality Check conversation, choosing and adapting templates.)

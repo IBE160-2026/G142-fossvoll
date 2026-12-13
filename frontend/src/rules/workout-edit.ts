@@ -1,4 +1,8 @@
-import type { WorkoutExercise } from "@/data/db";
+/** One planned Exercise in a Workout: content ids and counts only, never copied text. */
+export interface WorkoutExercise {
+  exerciseId: string;
+  plannedSets: number;
+}
 
 export const MIN_PLANNED_SETS = 1;
 export const MAX_PLANNED_SETS = 10;

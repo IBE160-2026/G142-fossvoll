@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-13-2026 03:10
+last_updated: 12-13-2026 02:34
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -157,14 +157,14 @@ action_items:
     action: "Remove rules/ to data/ coupling (WorkoutExercise type in rules/workout-edit.ts:1)
       and add a test that src/rules never imports @/data"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-13.md"
   - id: "epic-3-retro-item-9-reconcile-specs-to-story-3-5-strike-the"
     epic: 3
     action: "Reconcile specs to story 3.5: strike the blocked notes in epic-3-context.md
       and record the Q1 library decision in PRD section 8"
     owner: "Jens"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-13.md"
   - id: "epic-3-retro-item-10-require-epic-4-stories-4-1-4-3-and-4-5-t"
     epic: 3
@@ -192,5 +192,5 @@ action_items:
     action: "Close the two stale issues.md lines (Endre mal disabled; full e2e not
       run for 3.3)"
     owner: "Jens"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-13.md"

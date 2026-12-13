@@ -98,10 +98,10 @@
 - [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — Step 3/4-reload-e2e er av og til flaky under full parallell kjøring
 - [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — visuell sjekk av steg 6 på telefon gjenstår
 - [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — gjennomgang av placeholder-øvelser og Buddy-copy for steg 6
-- [ ] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — «Endre mål» i Plan er deaktivert og må kobles i Story 3.6 (tomtilstanden har ingen fungerende handling til da)
+- [x] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — «Endre mål» i Plan er deaktivert og må kobles i Story 3.6 (tomtilstanden har ingen fungerende handling til da) (løst 2026-12-13)
 - [ ] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — mangler e2e for START ØKT-trykk mens Hjem laster
 - [x] 2026-12-12 [story-3-2-rediger-planen](969-2026-12-12-22-54-53-story-3-2-rediger-planen.md) — kjør full `npm run e2e` mot docker/produksjonsbygg (offline-spec feilet mot dev-server) (løst 2026-12-12: CI Compose + Playwright smoke grønn på PR #29)
-- [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — full `npm run e2e` ikke kjørt for 3.3 (bare plan- og a11y-spec)
+- [x] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — full `npm run e2e` ikke kjørt for 3.3 (bare plan- og a11y-spec) (løst 2026-12-13)
 - [ ] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — e2e for «Ikke i utstyret ditt» (seedet utstyrsliste) mangler
 - [x] 2026-12-12 [story-3-3-legg-til-ovelser](968-2026-12-12-23-40-00-story-3-3-legg-til-ovelser.md) — variantetiketter bør ha egne navn i Story 3.5 (løst 2026-12-13)
 - [ ] 2026-12-13 [story-3-4-lag-egen-okt](967-2026-12-13-00-52-37-story-3-4-lag-egen-okt.md) — fast tab-bar kan dekke fokusert knapp ved scroll (axe target-size, 320 px)
@@ -111,7 +111,7 @@
 - [ ] 2026-12-13 [story-3-5-fullt-ovelsesbibliotek](966-2026-12-13-02-15-00-story-3-5-fullt-ovelsesbibliotek.md) — biblioteket er ikke sortert/gruppert etter kroppsdel
 - [ ] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — Hverdagen din-svar i Endre mål lagres ikke på enheten mellom besøk
 - [x] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — retrospektiv for Epic 3 gjenstår (løst 2026-12-13)
-- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — fjern rules→data-import i `rules/workout-edit.ts` og legg til test
-- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — oppdater `epic-3-context.md` og PRD §8 Q1 etter beslutningen i 3.5
+- [x] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — fjern rules→data-import i `rules/workout-edit.ts` og legg til test (løst 2026-12-13)
+- [x] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — oppdater `epic-3-context.md` og PRD §8 Q1 etter beslutningen i 3.5 (løst 2026-12-13)
 - [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — WebKit-prosjekt og telefontest av Plan, bibliotek, utkast og Endre mål
-- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — lukk utdaterte issues.md-linjer (Endre mål deaktivert, full e2e for 3.3)
+- [x] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — lukk utdaterte issues.md-linjer (Endre mål deaktivert, full e2e for 3.3) (løst 2026-12-13)

@@ -3,6 +3,7 @@ import type { BuddyLookData } from "@/rules/buddy-look";
 import type { Energy, Feeling } from "@/rules/finish";
 import type { GoalData } from "@/rules/goals";
 import type { SessionFinish, SessionSnapshot } from "@/rules/session";
+import type { WorkoutExercise } from "@/rules/workout-edit";
 
 /** Schema version stamped on every record and outbox entry. */
 export const SCHEMA_VERSION = 1;
@@ -53,11 +54,7 @@ export interface Split extends EditableRecord {
   templateId: string;
 }
 
-/** One planned Exercise in a Workout: content ids and counts only, never copied text. */
-export interface WorkoutExercise {
-  exerciseId: string;
-  plannedSets: number;
-}
+export type { WorkoutExercise };
 
 export interface Workout extends EditableRecord {
   /** The Split it belongs to; `""` (`OWN_WORKOUT_SPLIT_ID`) for the User's own Workouts, which are outside any rotation. */
