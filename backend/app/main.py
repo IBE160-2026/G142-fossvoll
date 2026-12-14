@@ -15,6 +15,7 @@ from app.db import create_engine, create_session_factory
 from app.errors import ApiError
 from app.logging import configure_logging
 from app.modules.identity.router import router as identity_router
+from app.modules.sync.router import router as sync_router
 
 logger = logging.getLogger("reproute")
 
@@ -50,6 +51,7 @@ async def health() -> dict[str, str]:
 
 
 api.include_router(identity_router)
+api.include_router(sync_router)
 
 
 def _register_error_handlers(app: FastAPI) -> None:
