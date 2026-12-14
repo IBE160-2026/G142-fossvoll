@@ -12,6 +12,7 @@ import { StepAccount } from "./StepAccount";
 import { StepBuddy } from "./StepBuddy";
 import { StepEquipment } from "./StepEquipment";
 import { StepGoals } from "./StepGoals";
+import { aiGoalsOf } from "@/rules/ai-advice";
 import { StepPlan } from "./StepPlan";
 import { StepReality } from "./StepReality";
 import { useDocumentTitle } from "./use-document-title";
@@ -93,7 +94,12 @@ export function OnboardingView() {
         ) : state.step === 4 ? (
           <StepEquipment key={4} initialIds={state.equipment} />
         ) : state.step === 5 ? (
-          <StepReality key={5} initialAnswers={state.reality} weeklyGoal={state.weeklyGoal} />
+          <StepReality
+            key={5}
+            initialAnswers={state.reality}
+            weeklyGoal={state.weeklyGoal}
+            aiGoals={aiGoalsOf(state.goals, state.weeklyGoal, state.equipment)}
+          />
         ) : (
           <StepPlan key={6} state={state} onFinish={finish} />
         )}

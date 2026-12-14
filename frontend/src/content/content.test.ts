@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import ui from "@content/ui.nb.json";
 import { HOW_TO_ANIMATION_IDS } from "@/features/logging/how-to-art";
+import { buddyLine } from "@/rules/buddy-line";
 import { BUDDY_LINE_CATEGORIES, MULTI_LINE_CATEGORIES, content, dateName, EXERCISE_GROUPS, exerciseEquipmentName, exerciseLabel, exerciseName, howToOf, WEIGHT_TYPES, format, GENERIC_SPRITE_ID, kgStepOf, SEED_SPLIT_ID, spriteIdOf } from "./index";
 
 const ID = /^[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
@@ -224,7 +225,7 @@ describe("Buddy lines", () => {
     // No other placeholders.
     // (`{max}` on the reality-conflict line is filled with `format`.)
     const allowed =
-      line.category === "reality-conflict"
+      line.category === "reality-conflict" || line.category === "reality-conflict-topic"
         ? ["{name}", "{max}"]
         : line.category === "milestone"
           ? ["{name}", "{weeks}"]
@@ -449,5 +450,49 @@ describe("How-To", () => {
   it("an Exercise without an entry has none", () => {
     expect(howToOf("exercise.hip-thrust-barbell")).toBeUndefined();
     expect(howToOf("exercise.unknown")).toBeUndefined();
+  });
+});
+
+describe("the AI's choices (Story 6.5)", () => {
+  const topicLines = (category: string) => content.buddyLines.filter((l) => l.category === category);
+
+  it("has the three adaptations, each with a card label", () => {
+    expect(content.adaptations.map((a) => a.id)).toEqual([
+      "adaptation.fewer-sets",
+      "adaptation.shorter-workouts",
+      "adaptation.focus-first",
+    ]);
+    for (const a of content.adaptations) expect(a.label.length).toBeGreaterThan(0);
+  });
+
+  it("has a Reality Check line for each question, and ledig only when there is no conflict", () => {
+    expect(topicLines("reality-conflict-topic").map((l) => l.topic).sort()).toEqual(["barn", "jobb", "skole", "travle-helger"]);
+    expect(topicLines("reality-ok-topic").map((l) => l.topic).sort()).toEqual(["barn", "jobb", "ledig", "skole", "travle-helger"]);
+    expect(content.buddyLines.find((l) => l.id === "buddy.reality-conflict-helger")?.topic).toBe("travle-helger");
+  });
+
+  it("every conflict line carries {max}, no ok line does, and none has a {name}", () => {
+    for (const l of topicLines("reality-conflict-topic")) expect(l.text, l.id).toContain("{max}");
+    for (const l of topicLines("reality-ok-topic")) expect(l.text, l.id).not.toContain("{max}");
+    for (const l of [...topicLines("reality-conflict-topic"), ...topicLines("reality-ok-topic"), ...topicLines("plan-why")]) {
+      expect(l.text, l.id).not.toContain("{name}");
+    }
+  });
+
+  it("has the three why lines and Buddy's offline line", () => {
+    expect(topicLines("plan-why").map((l) => l.id)).toEqual([
+      "buddy.plan-why-few-days",
+      "buddy.plan-why-focus",
+      "buddy.plan-why-calm-start",
+    ]);
+    expect(buddyLine(content.buddyLines, "ai-offline")).toBe("Buddy trenger nett for å finne på noe personlig. Planen din virker fortsatt.");
+    expect(ui["ai.caption"]).toBe("Tilpasset av Buddy");
+  });
+
+  it("no line blames or advises on health", () => {
+    const words = /\b(skyld|burde|må ta|lat|dårlig|smerte|skade|diagnose)\b/i;
+    for (const l of content.buddyLines.filter((l) => /reality-.*-topic|plan-why|ai-offline/.test(l.category))) {
+      expect(l.text, l.id).not.toMatch(words);
+    }
   });
 });

@@ -392,6 +392,8 @@
   "onboarding.account.created": "Kontoen din er laget.",
   "account.ask.submit": "Lag konto",
   "account.ask.unavailable": "Fikk ikke kontakt med serveren. Prøv igjen om litt.",
+  "ai.caption": "Tilpasset av Buddy",
+  "ai.adaptations": "Tilpasninger",
   "account.signin.legend": "Logg inn",
   "account.signin.submit": "Logg inn",
   "account.signin.open": "Logg inn",

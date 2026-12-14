@@ -169,6 +169,80 @@
       "id": "buddy.fremgang-empty",
       "category": "fremgang-empty",
       "text": "Etter første økt tegner jeg den første streken."
+    },
+    {
+      "id": "buddy.reality-ok-jobb",
+      "category": "reality-ok-topic",
+      "topic": "jobb",
+      "text": "Jobb tar plass, men dette ser ut til å passe uka di. Da kjører vi på."
+    },
+    {
+      "id": "buddy.reality-ok-barn",
+      "category": "reality-ok-topic",
+      "topic": "barn",
+      "text": "Med barn i hverdagen er dette en plan som kan holde. Vi tar det derfra."
+    },
+    {
+      "id": "buddy.reality-ok-skole",
+      "category": "reality-ok-topic",
+      "topic": "skole",
+      "text": "Skole og trening kan gå fint sammen. Dette høres overkommelig ut."
+    },
+    {
+      "id": "buddy.reality-ok-helger",
+      "category": "reality-ok-topic",
+      "topic": "travle-helger",
+      "text": "Selv med travle helger ser dette ut til å gå opp. Da setter vi i gang."
+    },
+    {
+      "id": "buddy.reality-ok-ledig",
+      "category": "reality-ok-topic",
+      "topic": "ledig",
+      "text": "Du har god plass i uka. Da kan vi godt satse."
+    },
+    {
+      "id": "buddy.reality-conflict-jobb",
+      "category": "reality-conflict-topic",
+      "topic": "jobb",
+      "text": "Jobben tar mye av uka. Hva med {max} økter i uka til å begynne med? Du kan alltid øke senere."
+    },
+    {
+      "id": "buddy.reality-conflict-barn",
+      "category": "reality-conflict-topic",
+      "topic": "barn",
+      "text": "Det er mye å få til med barn. Skal vi starte med {max} økter i uka? Du kan alltid øke senere."
+    },
+    {
+      "id": "buddy.reality-conflict-skole",
+      "category": "reality-conflict-topic",
+      "topic": "skole",
+      "text": "Skole tar tid. Hva med {max} økter i uka nå, så ser vi hvordan det går?"
+    },
+    {
+      "id": "buddy.reality-conflict-helger",
+      "category": "reality-conflict-topic",
+      "topic": "travle-helger",
+      "text": "Når helgene er travle, kan {max} økter i uka være et godt sted å begynne."
+    },
+    {
+      "id": "buddy.plan-why-few-days",
+      "category": "plan-why",
+      "text": "Få dager i uka? Da får du mest ut av hver økt."
+    },
+    {
+      "id": "buddy.plan-why-focus",
+      "category": "plan-why",
+      "text": "Tar fokusområdene dine først."
+    },
+    {
+      "id": "buddy.plan-why-calm-start",
+      "category": "plan-why",
+      "text": "En rolig start som er lett å følge."
+    },
+    {
+      "id": "buddy.ai-offline",
+      "category": "ai-offline",
+      "text": "Buddy trenger nett for å finne på noe personlig. Planen din virker fortsatt."
     }
   ]
 }

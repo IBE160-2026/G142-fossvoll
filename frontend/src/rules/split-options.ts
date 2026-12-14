@@ -19,6 +19,10 @@ export interface SplitOption {
   perWeek: number;
   /** In rotation order; never empty, each with at least one Exercise. */
   workouts: WorkoutTemplate[];
+  /** Adaptation ids the AI added (Story 6.5), already applied to `workouts`; unset for a rule-made option. */
+  adaptations?: string[];
+  /** A reviewed `plan-why` line id the AI attached; unset when none. */
+  whyId?: string;
 }
 
 type ContentData = Pick<Content, "exercises" | "splits">;

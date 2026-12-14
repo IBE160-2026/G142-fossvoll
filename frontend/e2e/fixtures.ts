@@ -61,6 +61,15 @@ export const uniqueEmail = () => `john+${Date.now().toString(36)}${Math.random()
  */
 export async function mockSync(page: Page) {
   await page.route("**/api/sync/**", (route) => route.abort("connectionfailed"));
+  await blockAi(page);
+}
+
+/**
+ * Keeps the AI out of a spec that is not about it: the real mock AI would reorder and adapt the
+ * plan (a different Workout order than the specs know). The app treats a failed call as no AI.
+ */
+export async function blockAi(page: Page) {
+  await page.route("**/api/ai/advice", (route) => route.abort("connectionfailed"));
 }
 
 /** Fills Step 1: the email, and the password when the app is online and asks for one. */
@@ -95,11 +104,16 @@ export async function pickHelkroppAndGoHome(page: Page) {
   await page.getByRole("button", { name: ui["onboarding.plan.home"], exact: true }).click();
 }
 
-/** Leaves onboarding the way a User does: an email, then NESTE through every step. */
-export async function finishOnboarding(page: Page, address = uniqueEmail()) {
+/**
+ * Walks onboarding the way a User does as far as Step 6 (the plan options): an email (and a
+ * password when online), then NESTE through Steps 1–5 with goals and "Nei" to every Reality
+ * question. Stops on Step 6. The AI is blocked unless `ai` is set.
+ */
+export async function reachPlanStep(page: Page, address = uniqueEmail(), { ai = false }: { ai?: boolean } = {}) {
+  if (!ai) await blockAi(page);
   await expect(page).toHaveURL(/\/onboarding$/);
   await fillAccount(page, address);
-  for (let step = 1; step <= 6; step++) {
+  for (let step = 1; step <= 5; step++) {
     await expect(
       page.getByRole("heading", {
         level: 1,
@@ -112,12 +126,15 @@ export async function finishOnboarding(page: Page, address = uniqueEmail()) {
       await answerReality(page);
       await page.getByRole("button", { name: ui["onboarding.next"], exact: true }).click();
     }
-    if (step === 6) {
-      await pickHelkroppAndGoHome(page);
-      break;
-    }
     await page.getByRole("button", { name: ui["onboarding.next"], exact: true }).click();
   }
+  await expect(page.getByRole("heading", { level: 1, name: ui["onboarding.step.6"] })).toBeVisible();
+}
+
+/** Leaves onboarding the way a User does: an email, then NESTE through every step. */
+export async function finishOnboarding(page: Page, address = uniqueEmail()) {
+  await reachPlanStep(page, address);
+  await pickHelkroppAndGoHome(page);
   await expect(page).not.toHaveURL(/\/onboarding$/);
 }
 

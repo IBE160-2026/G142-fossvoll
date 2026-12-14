@@ -6,6 +6,8 @@ import { content, format } from "@/content";
 import { chooseSplit, type OnboardingState } from "@/data/onboarding";
 import { Thinking } from "@/features/kit/Thinking";
 import { useStatus } from "@/features/kit/StatusRegion";
+import { useAdvisedOptions } from "@/features/ai/use-advice";
+import { aiGoalsOf } from "@/rules/ai-advice";
 import { buddyLine } from "@/rules/buddy-line";
 import { splitOptions, type SplitOption } from "@/rules/split-options";
 import { PlanEditor } from "./PlanEditor";
@@ -46,6 +48,13 @@ export function StepPlan({ state, onFinish }: StepPlanProps) {
     [state.goals.focus, state.goals.weeklyGoal, state.weeklyGoal, state.equipment],
   );
 
+  // The AI's arrangement replaces the rule-made options if a valid one arrives before a choice.
+  const advised = useAdvisedOptions(
+    options,
+    aiGoalsOf(state.goals, state.weeklyGoal ?? state.goals.weeklyGoal, state.equipment),
+    state.reality,
+  );
+
   const choose = async (option: SplitOption) => {
     // Set before the write: the live plan can arrive before this resumes.
     setChosenHere(true);
@@ -73,5 +82,10 @@ export function StepPlan({ state, onFinish }: StepPlanProps) {
     );
   }
   if (!thought) return <Thinking />;
-  return <PlanOptions line={buddyLine(content.buddyLines, "plan-pick", name) ?? ""} options={options} onChoose={choose} />;
+  return <PlanOptions
+      line={buddyLine(content.buddyLines, "plan-pick", name) ?? ""}
+      options={advised.options}
+      adapted={advised.adapted}
+      onChoose={choose}
+    />;
 }

@@ -40,12 +40,16 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `JWT_SECRET` | ny tilfeldig verdi, minst 32 tegn, f.eks. `openssl rand -base64 48` |
 | `DATABASE_URL` | Supabase session pooler-URL fra steg 1 |
 | `PORT` | `8000` |
+| `OPENROUTER_API_KEY` | valgfri: nøkkelen til OpenRouter. Uten den svarer en enkel mock i stedet for AI |
+| `AI_MODEL` | valgfri: modellen hos OpenRouter (standard `anthropic/claude-3.5-haiku`) |
+| `FEATURE_AI` | valgfri: `false` slår AI av i backend |
 
 **frontend**
 
 | Variabel | Verdi |
 | --- | --- |
 | `PORT` | `3000` |
+| `NEXT_PUBLIC_FEATURE_AI` | valgfri, settes ved bygging: `false` slår AI av i appen |
 
 **proxy**
 
@@ -55,6 +59,8 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `BACKEND_UPSTREAM` | `backend.railway.internal:8000` |
 
 `PORT` på proxy setter Railway selv; Caddy lytter på `$PORT` og snakker ren HTTP (Railway tar seg av HTTPS).
+
+AI-modulen kjenner id-ene fra `content/` gjennom en kopi (`backend/app/modules/ai/content_ids.json`), fordi backend deployes uten `content/`. Etter en endring i adaptasjoner, planer eller Buddy-linjene kjører du `uv run python scripts/sync_ai_ids.py` i `backend/`; en test feiler hvis kopien er utdatert.
 
 Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er standardverdien eller er kortere enn 32 tegn. Da står det én JSON-linje med `"refusing to start"` i loggen.
 

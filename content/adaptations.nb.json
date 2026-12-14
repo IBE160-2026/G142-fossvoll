@@ -1,0 +1,16 @@
+{
+  "adaptations": [
+    {
+      "id": "adaptation.fewer-sets",
+      "label": "Færre sett"
+    },
+    {
+      "id": "adaptation.shorter-workouts",
+      "label": "Kortere økter"
+    },
+    {
+      "id": "adaptation.focus-first",
+      "label": "Fokus først"
+    }
+  ]
+}
