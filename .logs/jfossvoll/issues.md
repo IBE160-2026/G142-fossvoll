@@ -156,3 +156,6 @@
 - [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — beslutning: skal progresjonsforslaget tie etter en lang pause (regel i rules/nudge.ts og AC i epics.md)
 - [ ] 2026-12-14 [epic-6-sprint-planning](946-2026-12-14-09-41-26-epic-6-sprint-planning.md) — før Story 6.5: definer tillatte adaptasjoner og replikkvarianter for Reality Check/AI (content/ har ingen; arkitekturen utsetter FR-6-konfliktfunksjonen)
 - [ ] 2026-12-14 [epic-6-sprint-planning](946-2026-12-14-09-41-26-epic-6-sprint-planning.md) — før Story 6.1: bestem hvor JWT lagres (forslag: deviceSettings) og skriv det inn i AC-en
+- [ ] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — telefontest av Steg 1 online, passordspørsmålet på Hjem og Konto i Innstillinger
+- [ ] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — gjennomgang av ny Buddy-tekst (account-ask) og account.*-strengene
+- [ ] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — sett JWT_SECRET og DATABASE_URL i Railway før deploy av Epic 6 (produksjon nekter oppstart uten)

@@ -23,6 +23,10 @@ export interface DeviceSettings {
   onboardingCompleted: boolean;
   /** The email from Step 1: a pending account, never synced in Epic 2 (no password is ever stored). */
   pendingEmail: string;
+  /** The app JWT from the account (Story 6.1). Device-local: never in the outbox, never synced. */
+  authToken: string;
+  /** The email of the account that `authToken` belongs to (the pending email moves here). */
+  accountEmail: string;
   /** Onboarding Step 2: the look being picked, until NESTE saves it as `BuddyLook`. Never synced. */
   buddyLookDraft: BuddyLookData;
   /** Onboarding Step 2: the name field's text, until NESTE saves it. Never synced. */

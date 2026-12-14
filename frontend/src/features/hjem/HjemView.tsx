@@ -5,10 +5,13 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { content, format } from "@/content";
 import type { Workout } from "@/data/db";
+import { useAccount } from "@/data/account";
 import { useFirstSplitChosenAt, useGoalChanges } from "@/data/goals";
 import { usePlan } from "@/data/plan";
 import { deviceTimeZone, useUserName, useUserSettings } from "@/data/user-settings";
 import { closeStaleZeroSetSession, useOpenSession, useSessionEvents, useStaleSessions } from "@/data/session";
+import { PendingAccountPrompt } from "@/features/account/PendingAccountPrompt";
+import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
@@ -41,8 +44,9 @@ import { UkemalCard } from "./UkemalCard";
 import { useStartSession } from "@/features/app/use-start-session";
 import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
 
-
 const SWITCH_ID = "hjem-switch";
+
+const ASK_LINE = buddyLine(content.buddyLines, "account-ask") ?? "";
 
 /**
  * Hjem in Epic 1: the room scene with idle Buddy, one Speech box (the Home Screen invite
@@ -57,6 +61,8 @@ export function HjemView() {
   const zeroSetLine = buddyLine(content.buddyLines, "zero-set", name) ?? "";
   const sessionEvents = useSessionEvents();
   const invite = useHomeScreenInvite();
+  const account = useAccount();
+  const { online } = useConnectivity();
   const captionId = useId();
   const announce = useStatus();
   // Buddy's kind line after a zero-Set finish: the Speech box text and the one status message.
@@ -167,10 +173,15 @@ export function HjemView() {
   } else if (invite.state === "show") {
     speech = ui["install.invite"];
     speechActions = <ButtonSecondary onClick={() => void invite.dismiss()}>{ui["install.ok"]}</ButtonSecondary>;
+  } else if (invite.state === "hidden" && account.state === "pending" && online) {
+    // An account made offline: Buddy asks for the password each time the app opens online,
+    // until the account exists.
+    speech = ASK_LINE;
+    speechActions = <PendingAccountPrompt pendingEmail={account.email} />;
   } else if (invite.state === "hidden" && plan) {
     speech = milestoneLine ?? firstWeekLine ?? moodGreeting?.text ?? "";
   }
-  if (spoken !== null && !zeroSet && invite.state !== "show") speech = spoken;
+  if (spoken !== null && !zeroSet && invite.state !== "show" && !speechActions) speech = spoken;
 
   const start = useStartSession(plan !== undefined && sessionEvents !== undefined, chosen, picked !== undefined, () => setPickedId(undefined));
 

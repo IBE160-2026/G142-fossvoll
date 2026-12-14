@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
 import equipmentContent from "../../content/equipment.nb.json" with { type: "json" };
-import { answerGoals, answerReality, pickHelkroppAndGoHome } from "./fixtures";
+import { answerGoals, answerReality, E2E_PASSWORD, fillAccount, mockRegister, pickHelkroppAndGoHome } from "./fixtures";
 import { buddy, startButton } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
 
@@ -14,9 +14,11 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { level:
 const next = (page: Page) => page.getByRole("button", { name: ui["onboarding.next"], exact: true });
 const back = (page: Page) => page.getByRole("button", { name: ui["a11y.back"], exact: true });
 const email = (page: Page) => page.getByLabel(ui["onboarding.account.email"]);
+const password = (page: Page) => page.getByLabel(ui["onboarding.account.password"]);
 const tabs = (page: Page) => page.getByRole("navigation", { name: ui["tab.nav.label"] });
 
 async function open(page: Page) {
+  await mockRegister(page);
   await page.goto("/");
   await expect(page).toHaveURL(/\/onboarding$/);
   await expect(heading(page, ui["onboarding.step.1"])).toBeVisible();
@@ -71,7 +73,7 @@ async function deviceSetting(page: Page, key: string): Promise<unknown> {
 
 async function toStep(page: Page, step: number) {
   await open(page);
-  await email(page).fill("john@example.no");
+  await fillAccount(page);
   for (let n = 1; n < step; n++) {
     if (n === 3) await answerGoals(page);
     if (n === 5) {
@@ -105,12 +107,12 @@ test.describe("onboarding frame", () => {
 
   test("a valid email moves to Step 2: focus, title, one status, and no outbox entry", async ({ page }) => {
     await open(page);
-    await email(page).fill("  john@example.no ");
+    await fillAccount(page, "  john@example.no ");
     await next(page).click();
     await expect(heading(page, ui["onboarding.step.2"])).toBeFocused();
     await expect(page).toHaveTitle(title(ui["onboarding.step.2"]));
     await expect(page.getByText(stepOf(2), { exact: true })).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText(PENDING_LINE);
+    await expect(page.getByRole("status")).toHaveText(ui["onboarding.account.created"]);
     expect((await counts(page)).outbox).not.toContain("john@example.no");
   });
 
@@ -141,11 +143,108 @@ test.describe("onboarding frame", () => {
     await expect(heading(page, ui["onboarding.step.1"])).toBeVisible();
   });
 
-  test("the caption and a plain email field (autocomplete, no password) are there", async ({ page }) => {
+  test("online: email and password fields (autocomplete tokens, paste allowed) and the caption", async ({ page }) => {
     await open(page);
-    await expect(page.getByText(ui["onboarding.account.caption"], { exact: true })).toBeVisible();
+    await expect(page.getByText(ui["onboarding.account.caption.online"], { exact: true })).toBeVisible();
     await expect(email(page)).toHaveAttribute("autocomplete", "email");
+    await expect(password(page)).toHaveAttribute("type", "password");
+    await expect(password(page)).toHaveAttribute("autocomplete", "new-password");
+  });
+
+  test("offline: the plain email field and the pending caption, no password", async ({ page, context }) => {
+    await open(page);
+    await context.setOffline(true);
+    await expect(page.getByText(ui["onboarding.account.caption"], { exact: true })).toBeVisible();
     await expect(page.locator("input[type=password]")).toHaveCount(0);
+    await context.setOffline(false);
+  });
+
+  test("a password that is missing or too short focuses the field and shows the line; nothing moves on", async ({ page }) => {
+    await open(page);
+    await email(page).fill("john@example.no");
+    await next(page).click();
+    await expect(password(page)).toBeFocused();
+    await expect(page.getByText(ui["onboarding.account.password.missing"], { exact: true })).toBeVisible();
+    await password(page).fill("short");
+    await password(page).blur();
+    await expect(page.getByText(ui["onboarding.account.password.short"], { exact: true })).toBeVisible();
+    await expect(password(page)).toHaveAttribute("aria-invalid", "true");
+    await expect(heading(page, ui["onboarding.step.1"])).toBeVisible();
+  });
+
+  test("the account is made: token kept on the device, the password stored nowhere", async ({ page }) => {
+    await open(page);
+    await fillAccount(page);
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.2"])).toBeFocused();
+    expect(await deviceSetting(page, "authToken")).toBe("e2e.fake.token");
+    expect(await deviceSetting(page, "accountEmail")).toBe("john@example.no");
+    expect(await deviceSetting(page, "pendingEmail")).toBe("");
+    const stored = await page.evaluate(
+      () =>
+        new Promise<string>((resolve, reject) => {
+          const open = indexedDB.open("reproute");
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const idb = open.result;
+            const names = Array.from(idb.objectStoreNames);
+            const tx = idb.transaction(names, "readonly");
+            const all = names.map((n) => tx.objectStore(n).getAll());
+            tx.oncomplete = () => {
+              idb.close();
+              resolve(JSON.stringify(all.map((r) => r.result)) + JSON.stringify(Object.entries(localStorage)));
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+    );
+    expect(stored).not.toContain(E2E_PASSWORD);
+    expect((await counts(page)).outbox).not.toContain("e2e.fake.token");
+  });
+
+  test("an email that is taken: the line, \"Bruk en annen e-post\" clears it, and nothing is lost", async ({ page }) => {
+    await open(page);
+    await page.route("**/api/identity/register", (route) =>
+      route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({ error: { code: "email_taken", message: "This email is already in use." } }),
+      }),
+    );
+    await fillAccount(page);
+    await next(page).click();
+    const line = page.getByText(ui["onboarding.account.taken"], { exact: true });
+    await expect(line).toBeVisible();
+    await expect(email(page)).toBeFocused();
+    await expect(email(page)).toHaveAttribute("aria-invalid", "true");
+    await expect(heading(page, ui["onboarding.step.1"])).toBeVisible();
+    expect(await deviceSetting(page, "authToken")).toBeNull();
+    await page.getByRole("button", { name: ui["onboarding.account.other-email"], exact: true }).click();
+    await expect(line).toHaveCount(0);
+    await expect(email(page)).toHaveValue("");
+    await expect(email(page)).toBeFocused();
+  });
+
+  test("a failed request keeps the pending account and goes on", async ({ page }) => {
+    await open(page);
+    await page.route("**/api/identity/register", (route) => route.abort("connectionfailed"));
+    await fillAccount(page);
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.2"])).toBeFocused();
+    await expect(page.getByRole("status")).toHaveText(PENDING_LINE);
+    expect(await deviceSetting(page, "pendingEmail")).toBe("john@example.no");
+    expect(await deviceSetting(page, "authToken")).toBeNull();
+  });
+
+  test("a server error is treated like offline too", async ({ page }) => {
+    await open(page);
+    await page.route("**/api/identity/register", (route) =>
+      route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "x", message: "x" } }) }),
+    );
+    await fillAccount(page);
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.2"])).toBeFocused();
+    expect(await deviceSetting(page, "pendingEmail")).toBe("john@example.no");
   });
 
   test("Back keeps the answers; Step 1 has no Back", async ({ page }) => {
@@ -229,7 +328,7 @@ test.describe("onboarding accessibility", () => {
     await email(page).blur();
     expect(await axeViolations(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
-    await email(page).fill("john@example.no");
+    await fillAccount(page);
     await next(page).click();
     await expect(heading(page, ui["onboarding.step.2"])).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
@@ -297,7 +396,7 @@ test.describe("Step 2 Møt Buddy", () => {
     await expect(page.getByRole("group", { name: ui["onboarding.buddy.name.legend"] })).toBeVisible();
     await expect(nameField(page)).toHaveAttribute("autocomplete", "given-name");
     // The account line from Step 1 stays.
-    await expect(page.getByText(PENDING_LINE, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(ui["onboarding.account.created"], { exact: true }).first()).toBeVisible();
     // Default look: Fersken is selected.
     await expect(swatch(page, legendOf("skin"), optionName("fersken"), true)).toBeVisible();
   });
@@ -760,7 +859,7 @@ const keep = (page: Page, goal: number) =>
 /** Goal 5 on the goals step, then Step 5 (the helper walks goal 3 by default). */
 async function toReality(page: Page, goal = 3) {
   await open(page);
-  await email(page).fill("john@example.no");
+  await fillAccount(page);
   await next(page).click();
   await next(page).click();
   await answerGoals(page);

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import ui from "@content/ui.nb.json";
 import { content } from "@/content";
+import { useAccount } from "@/data/account";
 import { saveBuddyStep, saveLookDraft, saveNameDraft } from "@/data/onboarding";
 import { SKIN_RAMPS, HAIR_COLORS_HEX, SHOE_COLORS } from "@/features/hjem/art/buddy-look-art";
 import { Buddy } from "@/features/hjem/Buddy";
@@ -53,6 +54,7 @@ function SwatchGroup({ legend, children }: GroupProps) {
  * name to `UserSettings`. The name is optional.
  */
 export function StepBuddy({ initialLook, initialName }: { initialLook: BuddyLookData; initialName: string }) {
+  const account = useAccount();
   const saving = useRef(false);
   const [look, setLook] = useState(initialLook);
   const [name, setName] = useState(initialName);
@@ -120,7 +122,7 @@ export function StepBuddy({ initialLook, initialName }: { initialLook: BuddyLook
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-(--spacing-card-gap)">
-      <SpeechBox pages={[PENDING_LINE]} />
+      <SpeechBox pages={[account.state === "account" ? ui["onboarding.account.created"] : PENDING_LINE]} />
       <RpgBox className="flex justify-center px-4 py-4" data-testid="buddy-preview">
         <Buddy label={ui["buddy.a11y.happy"]} look={look} scale={PREVIEW_SCALE} pose="cheer" />
       </RpgBox>

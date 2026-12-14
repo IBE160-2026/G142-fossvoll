@@ -13,8 +13,11 @@ from app.logging import configure_logging
 config = context.config
 configure_logging()
 
-# No models yet. Later stories set this to the shared metadata for autogenerate.
-target_metadata = None
+# Every module's models register on this metadata (importing them is what registers).
+from app.db import Base  # noqa: E402
+from app.modules.identity import models as _identity_models  # noqa: E402, F401
+
+target_metadata = Base.metadata
 
 
 def _database_url() -> str:

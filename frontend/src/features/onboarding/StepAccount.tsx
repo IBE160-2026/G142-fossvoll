@@ -4,14 +4,19 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import ui from "@content/ui.nb.json";
 import { content } from "@/content";
-import { saveEmail } from "@/data/onboarding";
+import { useAccount } from "@/data/account";
+import { goToStep, saveEmail } from "@/data/onboarding";
+import { useConnectivity } from "@/features/app/ConnectivityProvider";
+import { createAccount } from "@/features/account/create-account";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
+import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { SpeechBox } from "@/features/kit/SpeechBox";
 import { TextField } from "@/features/kit/TextField";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { buddyLine } from "@/rules/buddy-line";
 import { cleanEmail, validateEmail, type EmailProblem } from "@/rules/email";
+import { validatePassword, type PasswordProblem } from "@/rules/password";
 
 const PENDING_LINE = buddyLine(content.buddyLines, "account-pending") ?? "";
 
@@ -20,44 +25,97 @@ const PROBLEM_TEXT: Record<EmailProblem, string> = {
   invalid: ui["onboarding.account.invalid"],
 };
 
+const PASSWORD_PROBLEM_TEXT: Record<PasswordProblem, string> = {
+  missing: ui["onboarding.account.password.missing"],
+  short: ui["onboarding.account.password.short"],
+  long: ui["onboarding.account.password.long"],
+};
+
 /**
- * Step 1 Konto: the email, kept on this device as a pending account (never synced here, and
- * no password is asked for or stored). Validates on blur; NESTE is never disabled, and with
- * a missing or invalid email it focuses the field and shows the line.
+ * Step 1 Konto. Online: email and password, and the account is made at once (the token is kept
+ * on this device, the password never is). Offline, or when the server cannot be reached: the
+ * email alone, kept as a pending account that Buddy turns into an account later. Validates on
+ * blur; NESTE is never disabled, and with a missing or invalid field it focuses it and shows the
+ * line. An email already in use keeps everything and offers "Bruk en annen e-post".
  */
 export function StepAccount({ initialEmail }: { initialEmail: string }) {
   const announce = useStatus();
-  const input = useRef<HTMLInputElement>(null);
+  const { online } = useConnectivity();
+  const account = useAccount();
+  const emailInput = useRef<HTMLInputElement>(null);
+  const passwordInput = useRef<HTMLInputElement>(null);
   const saving = useRef(false);
   const [email, setEmail] = useState(initialEmail);
+  const [password, setPassword] = useState("");
   const [showProblem, setShowProblem] = useState(false);
+  const [showPasswordProblem, setShowPasswordProblem] = useState(false);
+  const [taken, setTaken] = useState(false);
+
+  // An account made on this device already: Step 1 only shows it (Back from Step 2).
+  const made = account.state === "account" ? account.email : undefined;
+  const asksPassword = online && made === undefined;
 
   const problem = validateEmail(email);
-  const error = showProblem && problem ? PROBLEM_TEXT[problem] : undefined;
+  const passwordProblem = validatePassword(password);
+  const emailError = taken
+    ? ui["onboarding.account.taken"]
+    : showProblem && problem
+      ? PROBLEM_TEXT[problem]
+      : undefined;
+  const passwordError = showPasswordProblem && passwordProblem ? PASSWORD_PROBLEM_TEXT[passwordProblem] : undefined;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (problem) {
-      setShowProblem(true);
-      input.current?.focus();
+    if (saving.current) return;
+    if (made !== undefined) {
+      await goToStep(2);
       return;
     }
-    if (saving.current) return;
+    if (problem) {
+      setShowProblem(true);
+      emailInput.current?.focus();
+      return;
+    }
+    if (asksPassword && passwordProblem) {
+      setShowPasswordProblem(true);
+      passwordInput.current?.focus();
+      return;
+    }
     saving.current = true;
     try {
-      await saveEmail(cleanEmail(email));
-      announce(PENDING_LINE);
+      const address = cleanEmail(email);
+      const result = asksPassword ? await createAccount(address, password, 2) : "unavailable";
+      if (result === "created") {
+        announce(ui["onboarding.account.created"]);
+      } else if (result === "taken") {
+        setTaken(true);
+        emailInput.current?.focus();
+      } else if (result === "invalid") {
+        setShowProblem(true);
+        emailInput.current?.focus();
+      } else {
+        // Offline, or the server could not be reached: keep the email as a pending account.
+        await saveEmail(address);
+        announce(PENDING_LINE);
+      }
     } catch (cause: unknown) {
       // Nothing was stored; the step stays and the next tap retries.
-      console.error("RepRoute: could not save the email", cause);
+      console.error("RepRoute: could not save the account", cause);
     } finally {
       saving.current = false;
     }
   };
 
+  const useAnotherEmail = () => {
+    setTaken(false);
+    setEmail("");
+    setShowProblem(false);
+    emailInput.current?.focus();
+  };
+
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-(--spacing-card-gap)">
-      <SpeechBox pages={[ui["onboarding.account.intro"]]} />
+      <SpeechBox pages={[ui[asksPassword ? "onboarding.account.intro.online" : "onboarding.account.intro"]]} />
       <fieldset className="flex flex-col gap-3 border-0 p-0">
         <legend className="type-body mb-2 font-bold">{ui["onboarding.account.legend"]}</legend>
         <TextField
@@ -67,17 +125,44 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
-          value={email}
-          onValueChange={setEmail}
+          value={made ?? email}
+          readOnly={made !== undefined}
+          onValueChange={(value) => {
+            setEmail(value);
+            setTaken(false);
+          }}
           onBlur={() => {
             if (cleanEmail(email) !== "") setShowProblem(true);
           }}
-          error={error}
-          inputRef={input}
+          error={emailError}
+          inputRef={emailInput}
         />
+        {taken && (
+          <ButtonSecondary type="button" onClick={useAnotherEmail}>
+            {ui["onboarding.account.other-email"]}
+          </ButtonSecondary>
+        )}
+        {asksPassword && (
+          <TextField
+            label={ui["onboarding.account.password"]}
+            type="password"
+            autoComplete="new-password"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={password}
+            onValueChange={setPassword}
+            onBlur={() => {
+              if (password !== "") setShowPasswordProblem(true);
+            }}
+            error={passwordError}
+            inputRef={passwordInput}
+          />
+        )}
       </fieldset>
       <RpgBox className="min-h-hit-min px-4 py-2">
-        <p className="type-caption">{ui["onboarding.account.caption"]}</p>
+        <p className="type-caption">
+          {ui[made !== undefined ? "onboarding.account.created" : asksPassword ? "onboarding.account.caption.online" : "onboarding.account.caption"]}
+        </p>
       </RpgBox>
       <ButtonPrimary type="submit">{ui["onboarding.next"]}</ButtonPrimary>
     </form>
