@@ -14,8 +14,10 @@ from app.config import ConfigError, Settings, check_production_settings, get_set
 from app.db import create_engine, create_session_factory
 from app.errors import ApiError
 from app.logging import configure_logging
+from app.mail import MockMailer, build_mailer
 from app.modules.ai.router import router as ai_router
 from app.modules.ai.runner import build_runner
+from app.modules.identity.dev_router import router as identity_dev_router
 from app.modules.identity.router import router as identity_router
 from app.modules.sync.router import router as sync_router
 from app.rate_limit import RateLimiter
@@ -106,7 +108,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = create_session_factory(engine)
     app.state.ai_runner = build_runner(settings)
     app.state.rate_limiter = RateLimiter()
+    app.state.mailer = build_mailer(settings)
     app.include_router(api)
+    # The mock's mail holds live reset links, so production never serves it.
+    if not is_prod and isinstance(app.state.mailer, MockMailer):
+        app.include_router(identity_dev_router, prefix="/api")
     _register_error_handlers(app)
     logger.info("app configured", extra={"app_env": settings.app_env})
     return app

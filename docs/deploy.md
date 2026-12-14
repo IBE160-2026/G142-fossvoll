@@ -43,6 +43,11 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `OPENROUTER_API_KEY` | valgfri: nøkkelen til OpenRouter. Uten den svarer en enkel mock i stedet for AI |
 | `AI_MODEL` | valgfri: modellen hos OpenRouter (standard `anthropic/claude-3.5-haiku`) |
 | `FEATURE_AI` | valgfri: `false` slår AI av i backend |
+| `RESEND_API_KEY` | API-nøkkel fra Resend (steg 3b). Uten den sendes **ingen** e-post, så «Glemt passord?» virker ikke |
+| `MAIL_FROM` | avsenderen, f.eks. `RepRoute <no-reply@ditt-domene.no>`. Må settes sammen med `RESEND_API_KEY` |
+| `APP_BASE_URL` | appens offentlige adresse, `https://<proxy-domenet>`. Lenken i e-posten lages av denne, aldri av forespørselen. Må settes sammen med `RESEND_API_KEY` |
+| `RATE_LIMIT_FORGOT_PER_IP` | valgfri: forespørsler om ny passordlenke per IP i timen (standard `10`) |
+| `RATE_LIMIT_RESET_PER_IP` | valgfri: sjekker og bruk av passordlenker per IP i timen (standard `20`) |
 
 **frontend**
 
@@ -62,7 +67,17 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 
 AI-modulen kjenner id-ene fra `content/` gjennom en kopi (`backend/app/modules/ai/content_ids.json`), fordi backend deployes uten `content/`. Etter en endring i adaptasjoner, planer eller Buddy-linjene kjører du `uv run python scripts/sync_ai_ids.py` i `backend/`; en test feiler hvis kopien er utdatert.
 
-Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er standardverdien eller er kortere enn 32 tegn. Da står det én JSON-linje med `"refusing to start"` i loggen.
+Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er standardverdien eller er kortere enn 32 tegn. Da står det én JSON-linje med `"refusing to start"` i loggen. Det samme skjer når `RESEND_API_KEY` er satt uten `MAIL_FROM`, eller uten en `APP_BASE_URL` som starter med `https://`.
+
+## 3b. E-post for «Glemt passord?» (Resend)
+
+- [ ] Opprett en konto hos Resend og legg til et domene du eier (**Domains**). Sett DNS-postene Resend viser, og vent til domenet er verifisert. Uten eget domene kan Resend bare sende til din egen adresse.
+- [ ] Lag en API-nøkkel med bare sendetilgang (**API Keys → Sending access**).
+- [ ] Sett `RESEND_API_KEY`, `MAIL_FROM` og `APP_BASE_URL` på `backend` (tabellen over).
+
+Uten nøkkelen starter backend som før og skriver én advarsel i loggen. Lokalt og i CI trengs ingen nøkkel: e-posten holdes i minnet, og `POST /api/identity/dev/mail` med `{"email": "<adresse>"}` gir den siste. Den ruten finnes aldri når `APP_ENV=production`.
+
+Proxyen fjerner `token` fra adressene i sine egne logger. Railways egen edge-logg styrer vi ikke; lenken virker uansett bare én gang og i 1 time.
 
 ## 4. GitHub
 
@@ -76,6 +91,7 @@ Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er s
 - [ ] En grønn `deploy`-jobb betyr bare at tjenestene er bygget og lastet opp. Sjekk at alle tre deployments står som **Active** i Railway, og åpne URL-en for å bekrefte.
 - [ ] Åpne `https://<proxy-domenet>/` på telefonen: siden «Hjem» vises, og fanen heter «Hjem – RepRoute».
 - [ ] Åpne `https://<proxy-domenet>/api/health`: svaret er `{"status":"ok"}`.
+- [ ] Med Resend satt opp: trykk «Glemt passord?» for en ekte konto, åpne lenken i e-posten på telefonen og sett nytt passord. Se i loggen til `proxy` at adressen står som `token=REDACTED`.
 - [ ] Sjekk at proxyen sender brukerens egen IP videre: åpne `https://<proxy-domenet>/api/health` fra telefonen på mobilnett, og se i loggen til `backend` at adressen i forespørselslinja er telefonens offentlige IP, ikke en Railway-adresse. Grensene for innlogging og registrering telles per IP; ser alle like ut, deler alle brukere samme grense. Proxyen leser `X-Real-IP` fra Railways edge når `RAILWAY_ENVIRONMENT_ID` finnes (Railway setter den selv). Står det en CDN foran Railway, blir adressen CDN-ens.
 - [ ] Bekreft i story 1.1 at dette virker. Først da er deploy-kriteriet oppfylt.
 

@@ -12,6 +12,10 @@ export const VIEWS = [
   { path: "/buddy/rommet", title: `${ui["screen.rommet.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
   { path: "/buddy/innstillinger", title: `${ui["screen.innstillinger.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
   { path: "/buddy/premium", title: `${ui["screen.premium.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
+  // Outside the tab shell and the onboarding gate (Story 8.2). Without a token the reset page
+  // shows its dead-link state.
+  { path: "/glemt-passord", title: `${ui["screen.reset.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
+  { path: "/logg-inn", title: `${ui["screen.signin.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
   {
     path: "/komponenter",
     title: `${ui["screen.komponenter.title"]} – ${ui["app.name"]}`,

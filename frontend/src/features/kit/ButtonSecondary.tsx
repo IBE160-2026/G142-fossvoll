@@ -1,8 +1,8 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { cx } from "./cx";
 
 /** Cream button with bevels: Hopp over, Lukk, Bytt øvelse. */
-export function ButtonSecondary({ className, type, ...rest }: ComponentPropsWithoutRef<"button">) {
+export function ButtonSecondary({ className, type, ...rest }: ComponentPropsWithRef<"button">) {
   return (
     <button
       type={type ?? "button"}

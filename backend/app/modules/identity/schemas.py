@@ -9,6 +9,13 @@ MIN_PASSWORD_CHARS = 8
 MAX_PASSWORD_BYTES = 72  # bcrypt ignores everything after 72 bytes
 
 
+def _new_password(value: str) -> str:
+    """The rule for a password being set, at register and at reset."""
+    if len(value) < MIN_PASSWORD_CHARS or len(value.encode()) > MAX_PASSWORD_BYTES:
+        raise ValueError("invalid password")
+    return value
+
+
 class RegisterRequest(BaseModel):
     email: str
     password: str
@@ -24,9 +31,7 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def _check_password(cls, value: str) -> str:
-        if len(value) < MIN_PASSWORD_CHARS or len(value.encode()) > MAX_PASSWORD_BYTES:
-            raise ValueError("invalid password")
-        return value
+        return _new_password(value)
 
 
 class LoginRequest(BaseModel):
@@ -49,3 +54,36 @@ class UserOut(BaseModel):
 class RegisterResponse(BaseModel):
     token: str
     user: UserOut
+
+
+class ForgotRequest(BaseModel):
+    """No shape check: an address nobody has simply gets no mail."""
+
+    email: str = Field(max_length=254)
+
+    @field_validator("email")
+    @classmethod
+    def _clean_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+
+class ForgotResponse(BaseModel):
+    status: str = "accepted"
+
+
+class ResetTokenRequest(BaseModel):
+    # No length rule: a mangled link is a dead link, not an invalid request.
+    token: str
+
+
+class ResetRequest(ResetTokenRequest):
+    password: str
+
+    @field_validator("password")
+    @classmethod
+    def _check_password(cls, value: str) -> str:
+        return _new_password(value)
+
+
+class ResetResponse(BaseModel):
+    status: str = "ok"

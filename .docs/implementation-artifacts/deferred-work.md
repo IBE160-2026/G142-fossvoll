@@ -88,3 +88,28 @@
 - source_spec: `.docs/implementation-artifacts/spec-8-1-limit-how-fast-anyone-can-try.md`
   summary: Make expiry.spec.ts:43 wait for the sync pull before reading its URL.
   evidence: It checks the URL as soon as the outbox is empty, which can be before the pull is sent; failed once in a full run.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-2-forgot-my-password.md`
+  summary: Set up Resend (domain, `RESEND_API_KEY`, `MAIL_FROM`, `APP_BASE_URL` on Railway) and send one real reset mail (docs/deploy.md step 3b).
+  evidence: Needs Jens. Until then production sends no mail, so "Glemt passord?" says a link is sent but none arrives.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-2-forgot-my-password.md`
+  summary: Phone-test the reset, above all that the mailed link opens in the browser while the app is on the Home Screen.
+  evidence: The two have separate storage; the installed app should ask to sign in again on its next sync.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-2-forgot-my-password.md`
+  summary: Decide whether a successful reset should clear the sign-in limit for that email.
+  evidence: After five wrong passwords, the sign-in right after a reset can answer 429 for up to 15 minutes.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-2-forgot-my-password.md`
+  summary: Story 8.3's export must leave out `password_resets`, and Story 8.4's deletion must remove its rows.
+  evidence: The foreign key cascades on Postgres; SQLite tests do not enforce it.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-2-forgot-my-password.md`
+  summary: Old `password_resets` rows are never deleted.
+  evidence: Low; at most three an hour per account, hashes only.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-2-forgot-my-password.md`
+  summary: On the sign-in form, blurring a filled email field shows "Velg et passord" before anything is submitted.
+  evidence: Low; one flag covers both fields. It moves the buttons below by one line, which can swallow a tap.
+
