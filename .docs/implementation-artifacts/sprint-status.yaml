@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-15-2026 01:30
+last_updated: 12-14-2026 23:59
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -101,7 +101,7 @@ development_status:
   7-4-sound-vibration-motion-controls-and-privacy-settings: review
   7-5-weekly-greeting-from-buddy: review
   7-6-buddy-s-reaction-to-a-logged-set: review
-  epic-7-retrospective: optional
+  epic-7-retrospective: done
 
   epic-8: backlog
   8-1-limit-how-fast-anyone-can-try: backlog
@@ -350,3 +350,99 @@ action_items:
     owner: "Jens"
     status: open
     ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-34-decide-how-to-push-the-epic-7-chain-one"
+    epic: 7
+    action: "Decide how to push the Epic 7 chain (one PR per story stacked 7.2 to
+      7.6, or one PR) and ask for the push; after each merge set that story done,
+      then epic-7, close the issues.md lines and fix the spec frontmatter statuses
+      (7.2 done, 7.3 to 7.6 in-review)"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-35-before-the-first-push-run-the-webkit-iph"
+    epic: 7
+    action: "Before the first push, run the webkit-iphone Playwright project over
+      the Epic 7 specs on the chain tip against localhost:8087 and fix what fails
+      (Web Audio, Notification/PushManager stubs, the reaction, axe at 320px)"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-36-when-the-second-of-0004_push-and-epic-8"
+    epic: 7
+    action: "When the second of 0004_push and Epic 8's 0004_password_resets merges,
+      renumber it to 0005 with down_revision 0004; add a pytest that alembic heads
+      returns one head"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-37-one-phone-test-session-for-epic-7-fold-i"
+    epic: 7
+    action: "One phone-test session for Epic 7 (fold into Epic 6 item 27): Buddy tab
+      and Utseende at 320px, Rommet colors and the cream rim on a dark room, Lyd/Vibrasjon
+      and iOS audio unlock, Animasjoner, the Styrespak thumb zone, the Monday ask
+      and Varsler on the Home Screen, the reaction timing, and a visual review of
+      the sip pose in every look"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-38-create-the-railway-push-cron-service-and"
+    epic: 7
+    action: "Create the Railway push-cron service and the VAPID keys per docs/deploy.md
+      section 3b, after the production check (Epic 6 item 26); until then the greeting
+      is the mock"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-39-decide-styrespak-keep-the-venstre-hoyre"
+    epic: 7
+    action: "Decide Styrespak: keep the Venstre/Hoyre thumb zone on the floating Joystick
+      as built, or drop the setting"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-40-reconcile-specs-to-as-built-after-the-st"
+    epic: 7
+    action: "Reconcile specs to as-built after the Styrespak decision: epics.md Story
+      7.4 (Styrespak), 7.2 (rim always over bars and wall tops), 7.5 (Monday-only
+      from 08:00, Varsler on only where permission is granted), the architecture's
+      list of local settings, and issues.md line 67"
+    owner: "Winston"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-41-refresh-usersettings-timezone-when-the-d"
+    epic: 7
+    action: "Refresh UserSettings.timeZone when the device zone differs (or let the
+      cron use the latest zone the client reports), with a test"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-42-add-to-the-e2e-guide-in-contributing-md"
+    epic: 7
+    action: "Add to the e2e guide in CONTRIBUTING.md: scope locators to a section
+      instead of counting a class, the Notification stub in fixtures.ts and the WebKit
+      project; fix the count-based locators in innstillinger.spec.ts and rommet.spec.ts"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-43-when-innstillinger-next-changes-split-in"
+    epic: 7
+    action: "When Innstillinger next changes, split InnstillingerView.tsx into section
+      components (Innsats, Lyd/Vibrasjon/Animasjoner/Styrespak, Varsler, Personvern)"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-44-process-before-a-full-e2e-run-check-mach"
+    epic: 7
+    action: "Process: before a full e2e run check machine load and use --workers=2
+      when other suites run; treat a failure storm that passes serially as load, not
+      regressions; commit a WIP before a long step"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-45-run-sesjonslogg-for-the-epic-7-chain-aft"
+    epic: 7
+    action: "Run sesjonslogg for the Epic 7 chain after the push decision so the specs'
+      not-verified lines (sip pose, audio, push, reaction timing) reach issues.md"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
