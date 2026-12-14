@@ -180,3 +180,6 @@
 - [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — impeccable finner ikke DESIGN.md (ligger under .docs/…/ux-designs/); vurder rot-DESIGN.md eller `/impeccable document`, og kjør `/impeccable doctor`
 - [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — commit PRODUCT.md og .impeccable/config.json (ikke config.local.json); restart Claude Code så design-hooken blir aktiv
 - [ ] 2026-12-14 [worktree-story-8-1](935-2026-12-14-18-18-57-worktree-story-8-1.md) — parallelle bygg 7.1/8.1: Playwright i bare én mappe om gangen (felles stack på localhost), merge 7.1 først, fjern worktreet `Your Gym-8.1` etter merge
+- [ ] 2026-12-14 [story-8-1-rate-limiting](934-2026-12-14-19-05-05-story-8-1-rate-limiting.md) — etter første deploy: bekreft at backend ser brukerens egen IP (`docs/deploy.md`), ellers deler alle én grense
+- [ ] 2026-12-14 [story-8-1-rate-limiting](934-2026-12-14-19-05-05-story-8-1-rate-limiting.md) — vurder om IP-grensene skal gruppere IPv6 på /64 (bare relevant hvis domenet tar imot IPv6)
+- [ ] 2026-12-14 [story-8-1-rate-limiting](934-2026-12-14-19-05-05-story-8-1-rate-limiting.md) — `expiry.spec.ts:43` flaker: leser pull-URL-en før pull nødvendigvis er sendt
