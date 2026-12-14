@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-14-2026 02:11
+last_updated: 12-14-2026 07:26
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -263,7 +263,7 @@ action_items:
       opens its own animation) and decide whether the Epic 4 zero-Set/stale-Session
       e2e lines stay in the backlog"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
   - id: "epic-5-retro-item-24-write-the-nudge-two-consecutive-weeks-re"
     epic: 5
