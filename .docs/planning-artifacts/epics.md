@@ -1175,13 +1175,15 @@ So that the plan feels made for me, without ever depending on AI.
 **Given** the backend `ai` module (pydantic-ai → OpenRouter)
 **When** called with only goals and Reality Check answers (never name, email or history)
 **Then** it returns structured choices only — Split template ids, allowed adaptations and message-line ids from `content/` — and the backend validates every id against `content/`, rejecting anything else (AR-23)
+**And** the allowed adaptations are exactly `adaptation.fewer-sets` (3 → 2 planned Sets), `adaptation.shorter-workouts` (drop the last Exercise of each Workout, never below 4) and `adaptation.focus-first` (focus-area Exercises first, none removed): each a deterministic rule in `rules/`, at most two per option, shown on the option card as a reviewed label; the AI may also reorder the rule-based options (down to two, never adding a template the rules did not offer) and attach one reviewed `plan-why` line id per option (see `.docs/planning-artifacts/epic-6-5-ai-content-draft.md`)
 **And** without `OPENROUTER_API_KEY` a deterministic mock answers; `FEATURE_AI` / `NEXT_PUBLIC_FEATURE_AI` can switch it off (AR-27); pytest covers valid, invalid and timeout cases
 
 **Given** Step 6 Velg plan or Endre mål online
 **Then** the rule-based options appear first; a valid AI result arriving within the timeout replaces them before I pick; invalid output, timeout, no connection or no key leaves the rule-based options (FR-8)
+**And** an AI-adapted set of options carries the caption "Tilpasset av Buddy"
 
 **Given** Hverdagen din online
-**Then** Buddy's lines may use AI-selected reviewed message ids; offline the fixed lines are used (FR-6)
+**Then** Buddy's line is one AI-selected reviewed id: the general `reality-ok` / `reality-conflict` line, or one whose topic matches a question I answered "ja" to (`buddy.reality-ok-jobb`, `-barn`, `-skole`, `-helger`, `-ledig`; `buddy.reality-conflict-jobb`, `-barn`, `-skole`, `-helger`); offline, or on invalid output, the fixed lines are used (FR-6)
 
 **Given** no connection
 **Then** Buddy says "Buddy trenger nett for å finne på noe personlig. Planen din virker fortsatt." once, never failing silently (FR-21, UX-DR41)
