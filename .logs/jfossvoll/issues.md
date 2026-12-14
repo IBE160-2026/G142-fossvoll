@@ -161,3 +161,5 @@
 - [ ] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — sett JWT_SECRET og DATABASE_URL i Railway før deploy av Epic 6 (produksjon nekter oppstart uten)
 - [ ] 2026-12-14 [story-6-2-sync-my-data](944-2026-12-14-11-22-45-story-6-2-sync-my-data.md) — telefontest av synk: logg sett offline, koble til igjen, sjekk at de når serveren, og at Konto viser «Synket kl.» og «Venter på nett»
 - [ ] 2026-12-14 [story-6-2-sync-my-data](944-2026-12-14-11-22-45-story-6-2-sync-my-data.md) — synk-motoren stopper hele batchen hvis serveren svarer 422 på én post (kan ikke oppstå fra appen i dag); vurder per-post-fallback hvis nye posttyper kommer
+- [ ] 2026-12-14 [story-6-3-sign-in-and-merge](943-2026-12-14-12-09-10-story-6-3-sign-in-and-merge.md) — telefontest av innlogging: fersk telefon logger inn i Steg 1, Hjem-passordspørsmålet med «Logg inn på den kontoen», og Konto → Logg inn
+- [ ] 2026-12-14 [story-6-3-sign-in-and-merge](943-2026-12-14-12-09-10-story-6-3-sign-in-and-merge.md) — gjennomgang av ny Buddy-tekst (signin-offline) og account.signin.*-strengene
