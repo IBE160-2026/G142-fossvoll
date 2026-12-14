@@ -144,9 +144,9 @@
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Vurder faglig gjennomgang (trener/fysio) av de seks animasjonene før lansering; i dag sjekket mot NHI-sidenes tekst
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-1: lukk utdatert linje om Innsats-caption i Økt-detalj (levert av Story 5.2)
-- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-3: avgjør RoomView.tsx (1014 linjer); Epic 1 item 3-triggeren er utløst av Story 5.5
+- [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-3: avgjør RoomView.tsx (1014 linjer); Epic 1 item 3-triggeren er utløst av Story 5.5 (løst 2026-12-14: RoomView splittet i PR #53; hook-delen står som eget punkt)
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-4: e2e for øvelse uten How-To (ingen «?») og for Skulderpress sin egen animasjon
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-5: skriv nudge-tolkningen «to uker på rad» inn i epics.md/spec-5-5
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-6: trener/fysio-gjennomgang av de seks How-To-animasjonene før lansering
-- [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — e2e `shell.spec.ts:194` feiler på ukedager med fremtidsceller i streak-kalenderen (gradient-skravur i hjem.css); test er datoavhengig
+- [x] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — e2e `shell.spec.ts:194` feiler på ukedager med fremtidsceller i streak-kalenderen (gradient-skravur i hjem.css); test er datoavhengig (løst 2026-12-14: testen unntar skravurceller, ikke lenger datoavhengig)
 - [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — RoomView: gange-, kamera- og joystick-hookene er ikke splittet ut (ca. 25 hook-kall igjen)

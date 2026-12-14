@@ -204,7 +204,10 @@ test.describe("Pikselstua look", () => {
             const r = s.getPropertyValue(`border-${y.toLowerCase()}-${x.toLowerCase()}-radius`);
             return r !== "0px";
           }))) bad.push(`radius ${name}`);
-          if (s.backgroundImage !== "none") bad.push(`background-image ${name}`);
+          // Future days in the streak calendar are hatched on purpose (hard-stop stripes, DESIGN.md);
+          // they exist only on weekdays before Sunday, so the check must not depend on the date.
+          const hatched = el.matches('.streak-cell[data-state="future"]');
+          if (s.backgroundImage !== "none" && !hatched) bad.push(`background-image ${name}`);
           if (s.boxShadow !== "none") {
             for (const shadow of shadows(s.boxShadow)) {
               const lengths = shadow.replace(/rgba?\([^)]*\)/, "").match(/-?[\d.]+px/g) ?? [];
