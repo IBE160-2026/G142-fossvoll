@@ -27,6 +27,6 @@ export async function createAccount(email: string, password: string, nextStep?: 
     }
     return "unavailable";
   }
-  await saveAccount(result.user.email, result.token, nextStep);
+  await saveAccount(result.user.email, result.token, result.user.id, nextStep);
   return "created";
 }

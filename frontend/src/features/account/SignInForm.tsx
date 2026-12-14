@@ -23,6 +23,8 @@ const EMAIL_PROBLEM_TEXT: Record<EmailProblem, string> = {
 
 interface SignInFormProps {
   initialEmail?: string;
+  /** This phone holds that account's data: the email is shown, read-only, and only it can sign in. */
+  lockedEmail?: string;
   /** Leaves the form (back to creating an account, or closing it). */
   onCancel?: () => void;
   cancelLabel?: string;
@@ -35,20 +37,25 @@ interface SignInFormProps {
  * credentials show "Feil e-post eller passord." under the password with focus there. With no
  * connection Buddy explains that signing in needs one; the app goes on working locally.
  */
-export function SignInForm({ initialEmail = "", onCancel, cancelLabel, onSignedIn }: SignInFormProps) {
+export function SignInForm({ initialEmail = "", lockedEmail, onCancel, cancelLabel, onSignedIn }: SignInFormProps) {
   const announce = useStatus();
   const { online } = useConnectivity();
   const emailInput = useRef<HTMLInputElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState(lockedEmail ?? initialEmail);
+  const [otherAccount, setOtherAccount] = useState(false);
   const [password, setPassword] = useState("");
   const [showProblem, setShowProblem] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [offlineFailure, setOfflineFailure] = useState(false);
 
   const emailProblem = validateEmail(email);
-  const emailError = showProblem && emailProblem ? EMAIL_PROBLEM_TEXT[emailProblem] : undefined;
+  const emailError = otherAccount
+    ? ui["account.signin.other-account"]
+    : showProblem && emailProblem
+      ? EMAIL_PROBLEM_TEXT[emailProblem]
+      : undefined;
   const passwordError = wrong
     ? ui["account.signin.wrong"]
     : showProblem && password === ""
@@ -74,6 +81,7 @@ export function SignInForm({ initialEmail = "", onCancel, cancelLabel, onSignedI
     }
     busy.current = true;
     setWrong(false);
+    setOtherAccount(false);
     setOfflineFailure(false);
     try {
       const result = await signIn(cleanEmail(email), password);
@@ -82,6 +90,9 @@ export function SignInForm({ initialEmail = "", onCancel, cancelLabel, onSignedI
         requestAnimationFrame(() => passwordInput.current?.focus());
       } else if (result === "offline") {
         setOfflineFailure(true);
+      } else if (result === "other-account") {
+        setOtherAccount(true);
+        requestAnimationFrame(() => emailInput.current?.focus());
       } else {
         announce(ui["account.signin.done"]);
         onSignedIn?.();
@@ -106,7 +117,11 @@ export function SignInForm({ initialEmail = "", onCancel, cancelLabel, onSignedI
           autoCapitalize="none"
           spellCheck={false}
           value={email}
-          onValueChange={setEmail}
+          readOnly={lockedEmail !== undefined}
+          onValueChange={(value) => {
+            setEmail(value);
+            setOtherAccount(false);
+          }}
           onBlur={() => {
             if (cleanEmail(email) !== "") setShowProblem(true);
           }}

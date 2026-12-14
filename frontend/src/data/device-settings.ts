@@ -27,6 +27,12 @@ export interface DeviceSettings {
   authToken: string;
   /** The email of the account that `authToken` belongs to (the pending email moves here). */
   accountEmail: string;
+  /** The id of the account this device's data belongs to (kept after "Logg ut"). Device-local. */
+  accountId: string;
+  /** The login ran out or the server rejected it: sync is paused until the User signs in again. */
+  authExpired: boolean;
+  /** The User tapped "Ikke nå" on Buddy's question to sign in again; clears at the next sign-in. */
+  expiredDismissed: boolean;
   /** Sync (Story 6.2): the server sequence number the last pull reached. Device-local. */
   syncCursor: number;
   /** Sync (Story 6.2): when the last sync finished without a failure (UTC ISO). Device-local. */

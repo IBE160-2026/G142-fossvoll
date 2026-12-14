@@ -163,3 +163,6 @@
 - [ ] 2026-12-14 [story-6-2-sync-my-data](944-2026-12-14-11-22-45-story-6-2-sync-my-data.md) — synk-motoren stopper hele batchen hvis serveren svarer 422 på én post (kan ikke oppstå fra appen i dag); vurder per-post-fallback hvis nye posttyper kommer
 - [ ] 2026-12-14 [story-6-3-sign-in-and-merge](943-2026-12-14-12-09-10-story-6-3-sign-in-and-merge.md) — telefontest av innlogging: fersk telefon logger inn i Steg 1, Hjem-passordspørsmålet med «Logg inn på den kontoen», og Konto → Logg inn
 - [ ] 2026-12-14 [story-6-3-sign-in-and-merge](943-2026-12-14-12-09-10-story-6-3-sign-in-and-merge.md) — gjennomgang av ny Buddy-tekst (signin-offline) og account.signin.*-strengene
+- [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — telefontest av utløpt login (Buddys spørsmål på Hjem), «Logg ut» og «Fjern dataene på denne enheten»
+- [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — gjennomgang av ny tekst: signin-again, account.logout.*, account.remove.*, innstillinger.konto.expired/signed-out
+- [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — rom.spec.ts:207 (kantchip) flaker i full kjøring: kameratall 304,115 mot 305 under belastning

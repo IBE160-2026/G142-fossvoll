@@ -10,6 +10,7 @@ import { useFirstSplitChosenAt, useGoalChanges } from "@/data/goals";
 import { usePlan } from "@/data/plan";
 import { deviceTimeZone, useUserName, useUserSettings } from "@/data/user-settings";
 import { closeStaleZeroSetSession, useOpenSession, useSessionEvents, useStaleSessions } from "@/data/session";
+import { ExpiredPrompt } from "@/features/account/ExpiredPrompt";
 import { PendingAccountPrompt } from "@/features/account/PendingAccountPrompt";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
@@ -47,6 +48,7 @@ import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
 const SWITCH_ID = "hjem-switch";
 
 const ASK_LINE = buddyLine(content.buddyLines, "account-ask") ?? "";
+const AGAIN_LINE = buddyLine(content.buddyLines, "signin-again") ?? "";
 
 /**
  * Hjem in Epic 1: the room scene with idle Buddy, one Speech box (the Home Screen invite
@@ -178,6 +180,16 @@ export function HjemView() {
     // until the account exists.
     speech = ASK_LINE;
     speechActions = <PendingAccountPrompt pendingEmail={account.email} />;
+  } else if (
+    invite.state === "hidden" &&
+    account.state === "account" &&
+    account.expired &&
+    !account.dismissed &&
+    online
+  ) {
+    // The login ran out: Buddy asks until the User signs in again or says "Ikke nå".
+    speech = AGAIN_LINE;
+    speechActions = <ExpiredPrompt email={account.email} />;
   } else if (invite.state === "hidden" && plan) {
     speech = milestoneLine ?? firstWeekLine ?? moodGreeting?.text ?? "";
   }

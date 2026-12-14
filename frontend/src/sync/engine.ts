@@ -3,8 +3,10 @@ import type { PullPage, PulledRecord, PushResult, WireRecord } from "@/api/sync"
 
 /** Everything the engine touches, so it can run against fakes. */
 export interface SyncDeps {
-  /** The app token, or `null` when there is no account. */
+  /** The app token, or `null` when there is none to use (no account, or the login ran out). */
   token(): Promise<string | null>;
+  /** The server turned the token down: the device flags the login as expired. */
+  onUnauthorized(): Promise<void>;
   takeBatch(limit: number): Promise<OutboxEntry[]>;
   ack(seqs: number[]): Promise<void>;
   push(token: string, records: WireRecord[]): Promise<PushResult[]>;
@@ -67,6 +69,8 @@ async function runOnce(deps: SyncDeps): Promise<boolean> {
   return true;
 }
 
+const isApiError = (cause: unknown): cause is Error => cause instanceof Error && cause.name === "ApiError";
+
 export function createSyncEngine(deps: SyncDeps): SyncEngine {
   let running: Promise<boolean> | null = null;
   let again = false;
@@ -78,8 +82,11 @@ export function createSyncEngine(deps: SyncDeps): SyncEngine {
       try {
         ok = await runOnce(deps);
       } catch (cause: unknown) {
-        // Offline, a server error or a lost login: nothing is announced; the next trigger retries.
-        if (!(cause instanceof Error && cause.name === "ApiError")) {
+        // Offline or a server error: nothing is announced; the next trigger retries. A refused
+        // login is flagged, and the engine makes no further request until the User signs in.
+        if (isApiError(cause)) {
+          if ((cause as { code?: string }).code === "unauthorized") await deps.onUnauthorized();
+        } else {
           console.error("RepRoute: sync failed", cause);
         }
         return false;
