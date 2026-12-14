@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-14-2026 16:39
+last_updated: 12-14-2026 23:00
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -102,6 +102,15 @@ development_status:
   7-5-weekly-greeting-from-buddy: backlog
   7-6-buddy-s-reaction-to-a-logged-set: backlog
   epic-7-retrospective: optional
+
+  epic-8: backlog
+  8-1-limit-how-fast-anyone-can-try: backlog
+  8-2-forgot-my-password: backlog
+  8-3-download-my-data: backlog
+  8-4-delete-my-account: backlog
+  8-5-age-limit-and-privacy-note: backlog
+  8-6-know-the-deploy-worked-and-keep-a-copy: backlog
+  epic-8-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-decide-story-1-7b-buddy-per-set-reaction"
     epic: 1
