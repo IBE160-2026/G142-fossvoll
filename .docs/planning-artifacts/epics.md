@@ -91,7 +91,7 @@ From the Architecture spine (AD-1…AD-20, conventions, stack, structural seed).
 - AR-18: Session state (AD-18): finished if `SessionFinished` exists; stale if unfinished with no activity for 4 h; else open. Stale writes nothing. `SessionFinished` written only at the Garderobe, on "finish and save", or by the silent close of a stale zero-Set Session. A stale Session with ≥ 1 Set counts in its start Week before the User answers. At most one open Session (newest unfinished; older ones treated as stale, also across devices).
 
 **Sync and identity**
-- AR-19: Sync protocol (AD-7): wire envelope `{ id, type, schemaVersion, userId, updatedAt, deviceId, deletedAt, data }` (`userId` set from JWT); server keeps one generic `records` table with LWW winner per id and a server sequence number; `POST /api/sync/push` idempotent on `(id, updatedAt, deviceId)`; `GET /api/sync/pull?cursor=`; sync on app open, on `online` and after each save, never in the background; logging never waits for sync.
+- AR-19: Sync protocol (AD-7): wire envelope `{ id, type, schemaVersion, userId, updatedAt, deviceId, deletedAt, data }` (`userId` set from JWT); server keeps one generic `records` table with LWW winner per `(type, id)` (unique on `(user_id, type, id)`; a Session's `SessionStarted` and `SessionFinished` share its id) and a server sequence number; `POST /api/sync/push` idempotent on `(type, id, updatedAt, deviceId)`; `GET /api/sync/pull?cursor=`; sync on app open, on `online` and after each save, never in the background; logging never waits for sync.
 - AR-20: Identity (AD-8): offline onboarding stores the email locally, never the password; on reconnect Buddy asks for the password once more and backend creates the account (bcrypt, JWT valid 30 days). Email taken → "sign in to that account" or "use another email"; on sign-in all events merge into the account; the account's existing Split and goal history are kept; singletons resolved by LWW. App fully works without a valid token; on expiry sync pauses and Buddy asks to sign in again.
 - AR-21: API conventions: JSON over same-origin `/api/*`; errors `{ "error": { "code", "message" } }`; `Authorization: Bearer <JWT>`.
 
@@ -1112,9 +1112,9 @@ So that nothing is lost if my phone breaks.
 **Acceptance Criteria:**
 
 **Given** the backend `sync` module
-**Then** an Alembic migration creates only the generic `records` table (id, user_id, type, schema_version, updated_at, device_id, deleted_at, data JSON, seq) and `POST /api/sync/push` / `GET /api/sync/pull?cursor=` exist behind `Authorization: Bearer` (AR-19, AR-21)
+**Then** an Alembic migration creates only the generic `records` table (id, user_id, type, schema_version, updated_at, device_id, deleted_at, data JSON, seq), unique on `(user_id, type, id)` and `POST /api/sync/push` / `GET /api/sync/pull?cursor=` exist behind `Authorization: Bearer` (AR-19, AR-21)
 **And** `userId` is always taken from the JWT, never from the client
-**And** push is idempotent on `(id, updatedAt, deviceId)`, keeps only the LWW winner per id (later `updatedAt`, ties by `deviceId`), assigns a server sequence number to every stored change, and rejects a second `SessionFinished` for the same Session id; events are never overwritten (pytest)
+**And** push is idempotent on `(type, id, updatedAt, deviceId)`, keeps only the LWW winner per `(type, id)` (later `updatedAt`, ties by `deviceId`), assigns a server sequence number to every stored change, and rejects a second `SessionFinished` for the same Session id; events are never overwritten; a `SessionStarted` and a `SessionFinished` with the same id are both stored and pulled back (pytest)
 
 **Given** the client `sync/` module
 **When** the app opens, the `online` event fires, or a save completes
