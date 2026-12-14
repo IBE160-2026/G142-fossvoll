@@ -1091,7 +1091,7 @@ So that my Buddy and history are safe and can follow me.
 **And** pytest covers success, duplicate email (`email_taken`) and invalid input, and logs never contain the password or token (AR-28)
 
 **Given** onboarding Step 1 while online
-**Then** it asks for e-post + passord (`new-password`, paste and password managers allowed) and creates the account immediately; the token is kept on the device, the password never is (FR-1)
+**Then** it asks for e-post + passord (`new-password`, paste and password managers allowed) and creates the account immediately; the token is kept on the device in `deviceSettings` (IndexedDB, never in the outbox, never synced), the password never is (FR-1)
 
 **Given** a pending account from offline onboarding (Story 2.1)
 **When** the connection returns and I open the app
