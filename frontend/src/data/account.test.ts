@@ -72,6 +72,7 @@ describe("a fresh device", () => {
     ["a Split", async () => void (await db.splits.put({ id: "sp" } as never))],
     ["a Workout", async () => void (await db.workouts.put({ id: "w" } as never))],
     ["a Buddy look", async () => void (await db.buddyLook.put({ id: "buddy-look" } as never))],
+    ["room colors", async () => void (await db.roomColors.put({ id: "room-colors" } as never))],
   ])("is not fresh with %s", async (_name, make) => {
     await make();
     expect(await isFreshDevice()).toBe(false);

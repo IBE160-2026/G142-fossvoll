@@ -3,7 +3,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import ui from "@content/ui.nb.json";
 import { exerciseName, spriteIdOf } from "@/content";
+import { useRoomColors } from "@/data/room-colors";
 import { Buddy } from "@/features/hjem/Buddy";
+import { roomAttributes } from "@/features/hjem/room-style";
 import { BUDDY_HEIGHT, BUDDY_WIDTH } from "@/features/hjem/art/buddy-idle";
 import { MoreIcon } from "@/features/kit/icons";
 import type { SessionSnapshot } from "@/rules/session";
@@ -145,6 +147,7 @@ export function RoomView({
   finishing = false,
 }: RoomViewProps) {
   const scale = useRoomScale();
+  const roomLook = roomAttributes(useRoomColors());
   const list = useMemo(() => stations(snapshot), [snapshot]);
   const { next, total } = sessionProgress(snapshot, sets);
   // Per station: its not-done Exercises (the Edge chips count them; 0 = done).
@@ -252,7 +255,8 @@ export function RoomView({
       className="room-viewport relative flex-1 overflow-clip"
       // It may be shorter than its content (a phone with the sheet open): the vertical camera
       // then keeps the machine in use in view.
-      style={{ minHeight: Math.min(roomContentHeight(scale), ROOM_MIN_HEIGHT_PX) }}
+      style={{ ...roomLook.style, minHeight: Math.min(roomContentHeight(scale), ROOM_MIN_HEIGHT_PX) }}
+      data-rim={roomLook["data-rim"]}
       data-walk-target={path?.key}
       data-arrived={arrived}
       data-joystick={joystick ? "" : undefined}
@@ -286,6 +290,7 @@ export function RoomView({
               key={station.equipmentId}
               sprite={sprite}
               scale={scale}
+              station
               style={{
                 left: spriteLeft(i + 1, list.length, sprite.width, scale),
                 top: (stationFeetRow(i) - sprite.height) * scale,

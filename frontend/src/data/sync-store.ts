@@ -30,6 +30,7 @@ function editableTable(type: string): Table<EditableRecord, string> | undefined 
   const tables: Record<string, Table<EditableRecord, string>> = {
     UserSettings: db.userSettings as unknown as Table<EditableRecord, string>,
     BuddyLook: db.buddyLook as unknown as Table<EditableRecord, string>,
+    RoomColors: db.roomColors as unknown as Table<EditableRecord, string>,
     Split: db.splits as unknown as Table<EditableRecord, string>,
     Workout: db.workouts as unknown as Table<EditableRecord, string>,
     Set: db.sets as unknown as Table<EditableRecord, string>,
@@ -52,7 +53,7 @@ function remoteWins(remote: RemoteRecord, local: EditableRecord): boolean {
  * equals and change nothing.
  */
 export async function applyRemote(records: readonly RemoteRecord[]): Promise<void> {
-  await db.transaction("rw", [db.userSettings, db.buddyLook, db.splits, db.workouts, db.sets, db.events], async () => {
+  await db.transaction("rw", [db.userSettings, db.buddyLook, db.roomColors, db.splits, db.workouts, db.sets, db.events], async () => {
     for (const remote of records) {
       const table = editableTable(remote.type);
       if (table) {
