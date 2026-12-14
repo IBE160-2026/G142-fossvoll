@@ -29,7 +29,8 @@ import { workoutName } from "@/rules/workout-name";
 import { sessionXp, XP_PER_SET, xpFill, xpTotal } from "@/rules/xp";
 import { MiniMap, type MiniMapSquare } from "./MiniMap";
 import type { Spot } from "./room-layout";
-import { FINISH_CHEER_MS, FINISH_EXIT_MS, FINISH_STILL_MS, RoomView, spotKey } from "./RoomView";
+import { RoomView } from "./RoomView";
+import { FINISH_CHEER_MS, FINISH_EXIT_MS, FINISH_STILL_MS, spotKey } from "./use-buddy-walk";
 
 const FIRST_TIME_LINE = buddyLine(content.buddyLines, "first-time") ?? "";
 const SAVE_FAILED_LINE = buddyLine(content.buddyLines, "save-failed") ?? "";
