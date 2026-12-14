@@ -57,6 +57,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Proxy forwards the right client IP
+        run: sh proxy/test-client-ip.sh
       - name: Start the stack (no .env, no secrets)
         run: docker compose up -d --build --wait --wait-timeout 300
       - uses: actions/setup-node@v7

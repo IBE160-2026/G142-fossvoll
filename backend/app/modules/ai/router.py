@@ -12,10 +12,13 @@ from app.modules.ai.ids import load_ids
 from app.modules.ai.schemas import AdviceRequest, AdviceResponse
 from app.modules.ai.validate import InvalidAdvice, validate_advice
 from app.modules.identity.deps import current_user_id
+from app.rate_limit import Limit, RateLimiter, limiter_of
 
 logger = logging.getLogger("reproute.ai")
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+
+ADVICE_PER_USER = Limit("ai-advice-user", 30, 60 * 60)
 
 
 @router.post("/advice", response_model=AdviceResponse)
@@ -24,10 +27,12 @@ async def advice(
     request: Request,
     user_id: Annotated[uuid.UUID, Depends(current_user_id)],
     settings: Annotated[Settings, Depends(settings_of)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
 ) -> AdviceResponse:
     """Ids only, and only ones the content allows. The request body is never logged."""
     if not settings.feature_ai:
         raise ApiError(503, "ai_disabled", "AI is turned off.")
+    limiter.hit((ADVICE_PER_USER, str(user_id)))
     started = time.monotonic()
     try:
         raw = await asyncio.wait_for(request.app.state.ai_runner(body), settings.ai_timeout_seconds)

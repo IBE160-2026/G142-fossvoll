@@ -4,6 +4,7 @@ from functools import lru_cache
 from typing import Literal
 
 from fastapi import Request
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Dev-only default. Production refuses to start with it (see `check_production_settings`).
@@ -28,6 +29,9 @@ class Settings(BaseSettings):
     openrouter_api_key: str | None = None
     ai_model: str = "anthropic/claude-3.5-haiku"
     ai_timeout_seconds: float = 6.0
+    # Per client IP. Only the e2e stack raises them: every test there comes from one address.
+    rate_limit_login_per_ip: int = Field(default=20, ge=1)
+    rate_limit_register_per_ip: int = Field(default=10, ge=1)
 
     @property
     def is_production(self) -> bool:

@@ -8,6 +8,7 @@ import { useAccount } from "@/data/account";
 import { goToStep, saveEmail } from "@/data/onboarding";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { createAccount } from "@/features/account/create-account";
+import { LimitedLine } from "@/features/account/LimitedLine";
 import { PASSWORD_PROBLEM_TEXT } from "@/features/account/password-text";
 import { SignInForm } from "@/features/account/SignInForm";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
@@ -32,7 +33,9 @@ const PROBLEM_TEXT: Record<EmailProblem, string> = {
  * on this device, the password never is). Offline, or when the server cannot be reached: the
  * email alone, kept as a pending account that Buddy turns into an account later. Validates on
  * blur; NESTE is never disabled, and with a missing or invalid field it focuses it and shows the
- * line. An email already in use keeps everything and offers "Bruk en annen e-post".
+ * line. An email already in use keeps everything and offers "Bruk en annen e-post". Too many
+ * attempts show a line once; if the next NESTE is refused too, the account is kept pending, so
+ * a new User is never stuck here.
  */
 export function StepAccount({ initialEmail }: { initialEmail: string }) {
   const announce = useStatus();
@@ -41,11 +44,13 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
   const emailInput = useRef<HTMLInputElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
   const saving = useRef(false);
+  const refused = useRef(false);
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [showProblem, setShowProblem] = useState(false);
   const [showPasswordProblem, setShowPasswordProblem] = useState(false);
   const [taken, setTaken] = useState(false);
+  const [limited, setLimited] = useState(false);
   const [mode, setMode] = useState<"register" | "signin">("register");
 
   // An account made on this device already: Step 1 only shows it (Back from Step 2).
@@ -79,6 +84,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
       return;
     }
     saving.current = true;
+    setLimited(false);
     try {
       const address = cleanEmail(email);
       const result = asksPassword ? await createAccount(address, password, 2) : "unavailable";
@@ -90,8 +96,11 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
       } else if (result === "invalid") {
         setShowProblem(true);
         emailInput.current?.focus();
+      } else if (result === "limited" && !refused.current) {
+        refused.current = true;
+        setLimited(true);
       } else {
-        // Offline, or the server could not be reached: keep the email as a pending account.
+        // Offline, the server could not be reached, or it refused twice: a pending account.
         await saveEmail(address);
         announce(PENDING_LINE);
       }
@@ -185,6 +194,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
           {ui["account.signin.have"]}
         </ButtonSecondary>
       )}
+      {limited && <LimitedLine />}
     </form>
   );
 }

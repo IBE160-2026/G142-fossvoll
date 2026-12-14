@@ -390,6 +390,7 @@
   "onboarding.account.taken": "Denne e-posten er allerede i bruk",
   "onboarding.account.other-email": "Bruk en annen e-post",
   "onboarding.account.created": "Kontoen din er laget.",
+  "account.limited": "For mange forsøk. Prøv igjen om litt.",
   "account.ask.submit": "Lag konto",
   "account.ask.unavailable": "Fikk ikke kontakt med serveren. Prøv igjen om litt.",
   "ai.caption": "Tilpasset av Buddy",

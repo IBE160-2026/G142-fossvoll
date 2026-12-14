@@ -76,6 +76,7 @@ Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er s
 - [ ] En grønn `deploy`-jobb betyr bare at tjenestene er bygget og lastet opp. Sjekk at alle tre deployments står som **Active** i Railway, og åpne URL-en for å bekrefte.
 - [ ] Åpne `https://<proxy-domenet>/` på telefonen: siden «Hjem» vises, og fanen heter «Hjem – RepRoute».
 - [ ] Åpne `https://<proxy-domenet>/api/health`: svaret er `{"status":"ok"}`.
+- [ ] Sjekk at proxyen sender brukerens egen IP videre: åpne `https://<proxy-domenet>/api/health` fra telefonen på mobilnett, og se i loggen til `backend` at adressen i forespørselslinja er telefonens offentlige IP, ikke en Railway-adresse. Grensene for innlogging og registrering telles per IP; ser alle like ut, deler alle brukere samme grense. Proxyen leser `X-Real-IP` fra Railways edge når `RAILWAY_ENVIRONMENT_ID` finnes (Railway setter den selv). Står det en CDN foran Railway, blir adressen CDN-ens.
 - [ ] Bekreft i story 1.1 at dette virker. Først da er deploy-kriteriet oppfylt.
 
 ## Feilsøking
