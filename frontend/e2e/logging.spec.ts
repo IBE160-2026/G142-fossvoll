@@ -215,6 +215,36 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     expect(await axeViolations(page)).toEqual([]);
   });
 
+  test("a logged Set plays the pip and coin blip and vibrates once, only after a tap", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { oscillators: number; vibrations: unknown[] };
+      w.oscillators = 0;
+      w.vibrations = [];
+      const create = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function (this: AudioContext) {
+        w.oscillators += 1;
+        return create.call(this);
+      };
+      Object.defineProperty(Navigator.prototype, "vibrate", {
+        value: (pattern: unknown) => w.vibrations.push(pattern),
+        configurable: true,
+      });
+    });
+    const counts = () =>
+      page.evaluate(() => {
+        const w = window as unknown as { oscillators: number; vibrations: unknown[] };
+        return { oscillators: w.oscillators, vibrations: w.vibrations.length };
+      });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    expect(await counts()).toEqual({ oscillators: 0, vibrations: 0 });
+
+    await logButton(page).click();
+    await expect(toast(page)).toHaveText(/^Sett 1 logget/);
+    // The pip (1 note), the coin blip (2 notes) and one light tap.
+    await expect.poll(() => counts()).toEqual({ oscillators: 3, vibrations: 1 });
+  });
+
   test("a double tap logs two Sets: the Toast says Sett 2", async ({ page }) => {
     await startSession(page);
     await walkTo(page, TAGS_A[0]);
@@ -842,8 +872,9 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     expect(await strip.evaluate((el) => getComputedStyle(el).animationTimingFunction)).toBe("steps(1)");
     expect(await strip.evaluate((el) => getComputedStyle(el).getPropertyValue("--how-to-frame").trim())).toBe("240px");
 
+    // The app follows the system change (it sets html[data-motion]) a moment later.
     await page.emulateMedia({ reducedMotion: "reduce" });
-    expect(await strip.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await expect.poll(() => strip.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     expect(await strip.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   });
 

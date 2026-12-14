@@ -17,6 +17,7 @@ export { Swatch } from "./Swatch";
 export { TabBar, TABS } from "./TabBar";
 export { TextField } from "./TextField";
 export { TextLink } from "./TextLink";
+export { Toggle } from "./Toggle";
 export { Toast, TOAST_MIN_MS } from "./Toast";
 export { WeekStrip } from "./WeekStrip";
 export { XpBar } from "./XpBar";

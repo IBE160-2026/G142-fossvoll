@@ -8,6 +8,7 @@ import { content, format } from "@/content";
 import { finishSession, finishZeroSetSession, useOpenSession, type FinishResult } from "@/data/session";
 import { useEarnedSetCount, useLatestSet, useLiveSets, useNudgeAnswers, useSessionSets, type LoggedSetResult } from "@/data/sets";
 import { deviceTimeZone } from "@/data/user-settings";
+import { cue, reducedMotion } from "@/features/app/feedback";
 import { FinishView } from "@/features/finish/FinishView";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { ChoiceDialog } from "@/features/kit/ChoiceDialog";
@@ -65,8 +66,6 @@ interface Finished {
 
 /** Which finish question the Choice dialog asks: with no Set logged, or with stations left. */
 type Asking = "empty" | "early";
-
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The focusable control for a spot: a station tag or the Garderobe button. */
 const focusSpot = (key: string) => document.querySelector<HTMLElement>(`[data-spot="${key}"]`)?.focus();
@@ -202,6 +201,7 @@ export function RomScreen() {
     if (!nudgeKey || !shownNudge || announcedNudges.current.has(nudgeKey)) return;
     announcedNudges.current.add(nudgeKey);
     announce(nudgeMessage(shownNudge));
+    cue("nudge");
   }, [nudgeKey, shownNudge, announce]);
 
   useEffect(() => {
@@ -251,6 +251,8 @@ export function RomScreen() {
       setWalkRequest(null);
       setToast(null);
       setFinished({ session, result, phase: "animating" });
+      // One jingle and a double tap, only for a finish with Sets (never the zero-Set finish).
+      cue("finish");
     } catch (error: unknown) {
       console.error("RepRoute: finish failed", error);
       finishing.current = false;
@@ -403,6 +405,9 @@ export function RomScreen() {
     const kg = formatDecimal(set.weightKg);
     pops.current += 1;
     setXpPop({ key: pops.current, xp: XP_PER_SET });
+    // A pip and a light tap; the XP pop's coin blip follows. Never awaited, so logging is never delayed.
+    cue("set");
+    cue("xp");
     toasts.current += 1;
     setToast({ key: toasts.current, message: format(ui["logging.toast"], { n: number, kg, reps: set.reps }) });
     announce(format(ui["logging.status"], { n: number, kg, reps: set.reps, xp: XP_PER_SET }));

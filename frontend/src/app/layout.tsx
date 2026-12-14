@@ -4,6 +4,7 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import ui from "@content/ui.nb.json";
 import { AppStart } from "@/features/app/AppStart";
 import { ConnectivityProvider } from "@/features/app/ConnectivityProvider";
+import { DeviceFeedback } from "@/features/app/DeviceFeedback";
 import { SyncRunner } from "@/sync/SyncRunner";
 import { RouteFocus } from "@/features/kit/RouteFocus";
 import { StatusProvider } from "@/features/kit/StatusRegion";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               {children}
               <RouteFocus />
               <AppStart />
+              <DeviceFeedback />
               <SyncRunner />
             </ConnectivityProvider>
           </StatusProvider>

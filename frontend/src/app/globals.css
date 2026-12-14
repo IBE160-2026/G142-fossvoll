@@ -130,11 +130,19 @@
   animation: px-blink 0.5s steps(1, end) 10;
 }
 
-/* OS reduced motion: every loop stops on its resting (readable) frame. */
+/* Reduced motion: every loop stops on its resting (readable) frame. It applies when Animasjoner is
+   Av (`html[data-motion="reduced"]`), or, until the User has picked, when the OS asks for it. */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion]) *,
+  html:not([data-motion]) *::before,
+  html:not([data-motion]) *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;

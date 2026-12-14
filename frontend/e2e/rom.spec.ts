@@ -1,5 +1,6 @@
 import buddyJson from "../../content/buddy.nb.json" with { type: "json" };
 import { expect, type Page } from "@playwright/test";
+import { setDeviceSettingRaw } from "./account-flows";
 import { test } from "./fixtures";
 import {
   backButton,
@@ -655,6 +656,43 @@ test.describe("the Joystick on a 375 × 812 touch screen", () => {
     expect(await buddySlot(page)).toBeGreaterThan(before);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await cdp.detach();
+  });
+});
+
+test.describe("Styrespak on a 375 × 812 touch screen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  const holdAt = async (page: Page, fraction: number) => {
+    const point = await page.evaluate((f) => {
+      const view = document.querySelector(".room-viewport")!.getBoundingClientRect();
+      for (let y = view.bottom - 24; y > view.top + 24; y -= 8) {
+        const x = view.left + view.width * f;
+        const hit = document.elementFromPoint(x, y);
+        if (hit && !hit.closest("button, .edge-chip, .room-buddy")) return { x: Math.round(x), y: Math.round(y) };
+      }
+      throw new Error("No free floor");
+    }, fraction);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+    await page.waitForTimeout(400);
+    const shown = await joystick(page).count();
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+    return shown > 0;
+  };
+
+  test("Venstre (the default) starts the Joystick on the left, not on the far right", async ({ page }) => {
+    await startSession(page);
+    expect(await holdAt(page, 0.1)).toBe(true);
+    expect(await holdAt(page, 0.9)).toBe(false);
+  });
+
+  test("Høyre starts it on the right, not on the far left", async ({ page }) => {
+    await page.goto("/");
+    await setDeviceSettingRaw(page, "joystickSide", "right");
+    await startSession(page);
+    expect(await holdAt(page, 0.9)).toBe(true);
+    expect(await holdAt(page, 0.1)).toBe(false);
   });
 });
 
