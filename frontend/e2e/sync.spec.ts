@@ -1,74 +1,11 @@
 // Story 6.2: sync, against the real backend and database. Plain Playwright `test` (a fresh
 // install meets onboarding, and a real account is made with a unique email).
 import { expect, test, type Page } from "@playwright/test";
-import { finishOnboarding } from "./fixtures";
+import { deviceSetting, idb, pending, serverRecords, signedUp } from "./account-flows";
 import { openExercise, startSession, tag, tagExercise, TAGS_A, waitForArrival } from "./room";
 import { ui } from "./views";
 
 const konto = (page: Page) => page.getByRole("region", { name: ui["innstillinger.konto.title"], exact: true });
-
-/** Runs `fn` against the app's IndexedDB in the page (`fn` is serialised: it cannot use closures). */
-function idb<T, A = undefined>(page: Page, fn: (db: IDBDatabase, arg: A) => Promise<T>, arg?: A): Promise<T> {
-  return page.evaluate(
-    async ({ source, argument }) => {
-      const open = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("reproute");
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => resolve(request.result);
-      });
-      try {
-        return await (0, eval)(`(${source})`)(open, argument);
-      } finally {
-        open.close();
-      }
-    },
-    { source: fn.toString(), argument: arg },
-  );
-}
-
-const deviceSetting = (page: Page, key: string) =>
-  idb(
-    page,
-    (db, k: string) =>
-      new Promise<unknown>((resolve, reject) => {
-        const req = db.transaction("deviceSettings", "readonly").objectStore("deviceSettings").get(k);
-        req.onsuccess = () => resolve(req.result?.value ?? null);
-        req.onerror = () => reject(req.error);
-      }),
-    key,
-  );
-
-/** How many outbox entries wait to be pushed: of one type, or of any when `type` is omitted. */
-const pending = (page: Page, type?: string) =>
-  idb(
-    page,
-    (db, t: string | undefined) =>
-      new Promise<number>((resolve, reject) => {
-        const req = db.transaction("outbox", "readonly").objectStore("outbox").getAll();
-        req.onsuccess = () => resolve(req.result.filter((e: { type: string }) => t === undefined || e.type === t).length);
-        req.onerror = () => reject(req.error);
-      }),
-    type,
-  );
-
-/** What the server holds for this account. */
-async function serverRecords(page: Page) {
-  const token = (await deviceSetting(page, "authToken")) as string;
-  const response = await page.request.get("/api/sync/pull?cursor=0&limit=500", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.status()).toBe(200);
-  return (await response.json()).records as { id: string; type: string; data: Record<string, unknown> }[];
-}
-
-/** A fresh install onboarded online with a real account, then Hjem with the first sync done. */
-async function signedUp(page: Page) {
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/onboarding$/);
-  await finishOnboarding(page);
-  await expect.poll(() => deviceSetting(page, "lastSyncedAt"), { timeout: 15_000 }).not.toBeNull();
-  await expect.poll(() => pending(page)).toBe(0);
-}
 
 test.describe("sync against the real backend", () => {
   test.use({ viewport: { width: 375, height: 812 } });

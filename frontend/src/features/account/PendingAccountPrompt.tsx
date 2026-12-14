@@ -12,6 +12,7 @@ import { buddyLine } from "@/rules/buddy-line";
 import { cleanEmail, validateEmail } from "@/rules/email";
 import { validatePassword, type PasswordProblem } from "@/rules/password";
 import { createAccount } from "./create-account";
+import { SignInForm } from "./SignInForm";
 
 const ASK_LINE = buddyLine(content.buddyLines, "account-ask") ?? "";
 
@@ -37,6 +38,7 @@ export function PendingAccountPrompt({ pendingEmail }: { pendingEmail: string })
   const [taken, setTaken] = useState(false);
   const [editEmail, setEditEmail] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   // Buddy's question is a new Buddy message: announced once when it shows.
   useEffect(() => {
@@ -99,6 +101,10 @@ export function PendingAccountPrompt({ pendingEmail }: { pendingEmail: string })
     emailInput.current?.focus();
   };
 
+  if (signingIn) {
+    return <SignInForm initialEmail={email} onCancel={() => setSigningIn(false)} />;
+  }
+
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex w-full flex-col gap-3">
       {editEmail && (
@@ -119,9 +125,14 @@ export function PendingAccountPrompt({ pendingEmail }: { pendingEmail: string })
             inputRef={emailInput}
           />
           {taken && (
-            <ButtonSecondary type="button" onClick={useAnotherEmail}>
-              {ui["onboarding.account.other-email"]}
-            </ButtonSecondary>
+            <>
+              <ButtonSecondary type="button" onClick={() => setSigningIn(true)}>
+                {ui["account.signin.taken"]}
+              </ButtonSecondary>
+              <ButtonSecondary type="button" onClick={useAnotherEmail}>
+                {ui["onboarding.account.other-email"]}
+              </ButtonSecondary>
+            </>
           )}
         </>
       )}

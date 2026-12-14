@@ -1,7 +1,7 @@
 import re
 import uuid
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 # The same plain shape the client checks: something, "@", a dotted domain, no spaces.
 _EMAIL_SHAPE = re.compile(r"^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$")
@@ -27,6 +27,18 @@ class RegisterRequest(BaseModel):
         if len(value) < MIN_PASSWORD_CHARS or len(value.encode()) > MAX_PASSWORD_BYTES:
             raise ValueError("invalid password")
         return value
+
+
+class LoginRequest(BaseModel):
+    """Sign-in: no password policy here, so a wrong or odd password is just not a match."""
+
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=1000)
+
+    @field_validator("email")
+    @classmethod
+    def _clean_email(cls, value: str) -> str:
+        return value.strip().lower()
 
 
 class UserOut(BaseModel):

@@ -9,3 +9,8 @@ export interface RegisterResult {
 export function register(email: string, password: string): Promise<RegisterResult> {
   return postJson<RegisterResult>("/api/identity/register", { email, password });
 }
+
+/** Signs in; throws `ApiError` (`invalid_credentials`, `network` …). Same answer as `register`. */
+export function login(email: string, password: string): Promise<RegisterResult> {
+  return postJson<RegisterResult>("/api/identity/login", { email, password });
+}

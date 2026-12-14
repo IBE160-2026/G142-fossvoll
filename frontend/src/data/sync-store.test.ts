@@ -161,3 +161,41 @@ describe("the outbox and the cursor", () => {
     expect(await getSyncCursor()).toBe(42);
   });
 });
+
+describe("two devices (Story 6.3)", () => {
+  const t = (n: number) => `2026-12-14T09:00:${String(n).padStart(2, "0")}.000Z`;
+
+  it("whole-record last-write-wins in either order, a tombstone included", async () => {
+    // Device A edited at :05 (62.5 kg), device B at :08 (it deleted the Set).
+    const a = set({ deviceId: "dev-a", updatedAt: t(5), data: { weightKg: 62.5, reps: 8 } });
+    const b = set({ deviceId: "dev-b", updatedAt: t(8), deletedAt: t(8), data: { weightKg: 60, reps: 8 } });
+
+    await applyRemote([a, b]);
+    const forward = await stored();
+    await db.sets.clear();
+    await applyRemote([b, a]);
+    const backward = await stored();
+
+    expect(forward).toEqual(backward);
+    expect(forward).toMatchObject({ deletedAt: t(8), deviceId: "dev-b", weightKg: 60 });
+  });
+
+  it("never mixes fields of two writes: the loser's data is gone whole", async () => {
+    await applyRemote([set({ deviceId: "dev-a", updatedAt: t(1), data: { weightKg: 50, reps: 5, extra: true } })]);
+    await applyRemote([set({ deviceId: "dev-b", updatedAt: t(2), data: { weightKg: 70, reps: 3 } })]);
+    const record = await stored();
+    expect(record).toMatchObject({ weightKg: 70, reps: 3 });
+    expect(record).not.toHaveProperty("extra");
+  });
+
+  it("a device's pushed history and the account's events are a union", async () => {
+    await applyRemote([
+      { ...set(), id: "mine", type: "SessionStarted", data: { workoutId: "w1" } },
+      { ...set(), id: "theirs", type: "SessionStarted", deviceId: "dev-z", data: { workoutId: "w2" } },
+    ]);
+    expect((await db.events.where("type").equals("SessionStarted").toArray()).map((e) => e.id).sort()).toEqual([
+      "mine",
+      "theirs",
+    ]);
+  });
+});

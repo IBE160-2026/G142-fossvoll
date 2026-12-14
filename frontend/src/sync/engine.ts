@@ -22,10 +22,11 @@ export const PUSH_BATCH = 100;
 export interface SyncEngine {
   /**
    * Asks for a sync. One run at a time: a trigger during a run makes it go once more when it
-   * is done, so a change saved mid-run is not left waiting. Resolves when the engine is idle.
-   * Never throws: a failure is quiet and the next trigger tries again.
+   * is done, so a change saved mid-run is not left waiting. Resolves when the engine is idle:
+   * `true` when the last run finished, `false` when it stopped (no account, offline, a
+   * failure). Never throws: a failure is quiet and the next trigger tries again.
    */
-  trigger(): Promise<void>;
+  trigger(): Promise<boolean>;
 }
 
 const toWire = (entry: OutboxEntry): WireRecord => ({
@@ -39,9 +40,9 @@ const toWire = (entry: OutboxEntry): WireRecord => ({
 });
 
 /** Push the outbox in batches, then pull from the stored cursor into `apply` (AD-7). */
-async function runOnce(deps: SyncDeps): Promise<void> {
+async function runOnce(deps: SyncDeps): Promise<boolean> {
   const token = await deps.token();
-  if (!token) return;
+  if (!token) return false;
 
   // Push: an entry leaves the outbox once the server has answered for it.
   for (;;) {
@@ -63,25 +64,28 @@ async function runOnce(deps: SyncDeps): Promise<void> {
     if (!page.more || page.records.length === 0) break;
   }
   await deps.markSynced(deps.now());
+  return true;
 }
 
 export function createSyncEngine(deps: SyncDeps): SyncEngine {
-  let running: Promise<void> | null = null;
+  let running: Promise<boolean> | null = null;
   let again = false;
 
-  const loop = async () => {
+  const loop = async (): Promise<boolean> => {
+    let ok = false;
     do {
       again = false;
       try {
-        await runOnce(deps);
+        ok = await runOnce(deps);
       } catch (cause: unknown) {
         // Offline, a server error or a lost login: nothing is announced; the next trigger retries.
         if (!(cause instanceof Error && cause.name === "ApiError")) {
           console.error("RepRoute: sync failed", cause);
         }
-        return;
+        return false;
       }
     } while (again);
+    return ok;
   };
 
   return {

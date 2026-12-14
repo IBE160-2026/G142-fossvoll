@@ -79,6 +79,7 @@ export const BUDDY_LINE_CATEGORIES = [
   "zero-set",
   "account-pending",
   "account-ask",
+  "signin-offline",
   "goals-intro",
   "equipment-intro",
   "reality-conflict",

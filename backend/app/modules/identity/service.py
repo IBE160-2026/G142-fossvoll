@@ -17,8 +17,18 @@ async def hash_password(password: str) -> str:
     return hashed.decode()
 
 
+MAX_PASSWORD_BYTES = 72  # bcrypt keeps no more; register refuses longer ones
+
+# Checked when no user has the email, so an unknown email costs the same time as a wrong password.
+DUMMY_HASH = "$2b$12$ngjej0zduRV3PXxofa89Z.cwso3H8sJGZk8QkSCFjEL/PU6cxZSN."
+
+
 async def verify_password(password: str, password_hash: str) -> bool:
-    return await asyncio.to_thread(bcrypt.checkpw, password.encode(), password_hash.encode())
+    """Whether `password` matches the bcrypt hash. One longer than 72 bytes never matches."""
+    raw = password.encode()
+    if len(raw) > MAX_PASSWORD_BYTES:
+        return False
+    return await asyncio.to_thread(bcrypt.checkpw, raw, password_hash.encode())
 
 
 def make_token(user_id: uuid.UUID, secret: str, now: datetime | None = None) -> str:
