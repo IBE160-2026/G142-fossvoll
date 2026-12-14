@@ -3,11 +3,6 @@ import { test } from "./fixtures";
 import { VIEWS, smallControls, ui } from "./views";
 
 const TAB_VIEWS = VIEWS.filter((v) => v.tab);
-// Hjem has no placeholder: its START ØKT button shows instead (see hjem.spec.ts).
-const PLACEHOLDERS: Record<string, string> = {
-  "/buddy": ui["screen.buddy.placeholder"],
-};
-
 const mainNav = (page: Page) => page.getByRole("navigation", { name: ui["tab.nav.label"] });
 
 test.describe("every view", () => {
@@ -154,7 +149,9 @@ test.describe("tab shell", () => {
       } else if (view.path === "/fremgang") {
         await expect(h1).toHaveText(ui["screen.fremgang.title"]);
       } else {
-        await expect(page.getByText(PLACEHOLDERS[view.path])).toBeVisible();
+        // The Buddy tab: the room's Buddy and the first Menu row (see utseende.spec.ts).
+        await expect(h1).toHaveText(ui["screen.buddy.title"]);
+        await expect(page.getByRole("link", { name: ui["buddy.menu.utseende"], exact: true })).toBeVisible();
       }
     }
   });

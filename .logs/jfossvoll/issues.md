@@ -183,3 +183,5 @@
 - [ ] 2026-12-14 [story-8-1-rate-limiting](934-2026-12-14-19-05-05-story-8-1-rate-limiting.md) — etter første deploy: bekreft at backend ser brukerens egen IP (`docs/deploy.md`), ellers deler alle én grense
 - [ ] 2026-12-14 [story-8-1-rate-limiting](934-2026-12-14-19-05-05-story-8-1-rate-limiting.md) — vurder om IP-grensene skal gruppere IPv6 på /64 (bare relevant hvis domenet tar imot IPv6)
 - [ ] 2026-12-14 [story-8-1-rate-limiting](934-2026-12-14-19-05-05-story-8-1-rate-limiting.md) — `expiry.spec.ts:43` flaker: leser pull-URL-en før pull nødvendigvis er sendt
+- [ ] 2026-12-14 [story-7-1-buddy-tab-og-utseende](935-2026-12-14-18-27-38-story-7-1-buddy-tab-og-utseende.md) — telefontest av Buddy-fanen og Utseende (også 320 px): Buddy og menyrader, og om 6×-forhåndsvisningen bør være sticky når man blar i valgene
+- [ ] 2026-12-14 [story-7-1-buddy-tab-og-utseende](935-2026-12-14-18-27-38-story-7-1-buddy-tab-og-utseende.md) — Buddy-fanen viser alltid glad Buddy mens Hjem viser trist etter en tapt uke; vurder å la fanen følge humøret (lav prioritet)

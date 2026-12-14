@@ -16,9 +16,9 @@ const EDGE_PATTERN_ID = "scene-hjem-edge";
 
 interface RoomSceneProps {
   mood: Mood;
-  /** The Emote bubble's message (its name); empty while the greeting is not ready. */
-  emoteMessage: string;
-  onEmoteTap: () => void;
+  /** The Emote bubble's message (its name); empty while the greeting is not ready. Leave out for a room without a bubble (the Buddy tab). */
+  emoteMessage?: string;
+  onEmoteTap?: () => void;
 }
 
 /**
@@ -65,7 +65,7 @@ export function RoomScene({ mood, emoteMessage, onEmoteTap }: RoomSceneProps) {
         pose={mood === "sad" ? "sad" : "cheer"}
         className="absolute top-[-12px] left-1/2 ml-[-78px]"
       />
-      {emoteMessage && <EmoteBubble mood={mood} message={emoteMessage} onTap={onEmoteTap} />}
+      {emoteMessage && onEmoteTap && <EmoteBubble mood={mood} message={emoteMessage} onTap={onEmoteTap} />}
     </div>
   );
 }
