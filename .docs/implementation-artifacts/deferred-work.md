@@ -23,7 +23,7 @@
   evidence: Unverified (would be medium). Settle it with a run at 320 px with a root `font-size: 200%` (or browser text zoom), checking for clipping and horizontal scroll in the HUD and caption strip.
 - source_spec: `.docs/implementation-artifacts/spec-1-5-start-a-session-and-generate-the-gym-room.md`
   summary: The sync contract conflicts with AR-14. `SessionFinished.id` equals the Session id, but AD-7/AR-19 and the spine store events in one `records` table and keep the "LWW winner per id", so a Session's start and finish would collide on the server.
-  evidence: Pre-existing in the planning docs. The client now keys `events` by `[type+id]` (Story 1.5). Before Epic 6, decide in the architecture whether to key records and outbox merges by `(type, id)`, or to give `SessionFinished` its own id plus a `sessionId`.
+  evidence: Pre-existing in the planning docs. The client now keys `events` by `[type+id]` (Story 1.5). Before Epic 6, decide in the architecture whether to key records and outbox merges by `(type, id)`, or to give `SessionFinished` its own id plus a `sessionId`. **Resolved 2026-12-14:** records are identified by `(type, id)` in AD-3, AD-7, AR-19 and Story 6.2, so the finish keeps the Session id.
 - source_spec: `.docs/implementation-artifacts/spec-1-5-start-a-session-and-generate-the-gym-room.md`
   summary: The Gym Room's "200 % text" e2e uses CSS `zoom: 2`, so text-only enlargement of the staggered tags (fixed 52 px row offset) and the header is unverified.
   evidence: Unverified (would be medium). Settle it with a 320 px run at root `font-size: 200%` in `/rom`, checking for overlapping tags, clipping and sideways scroll.

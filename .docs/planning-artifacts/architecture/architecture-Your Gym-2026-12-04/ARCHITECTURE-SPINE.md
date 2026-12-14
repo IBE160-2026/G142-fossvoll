@@ -69,7 +69,7 @@ Arrows are the only allowed dependency directions. `Rules` imports nothing but `
 
 - **Binds:** FR-15, FR-20, FR-21, all synced records
 - **Prevents:** id collisions between devices; units inventing different merge or delete semantics.
-- **Rule:** Every record gets its permanent id on the device when created (UUIDv7), except singletons (AD-8). Editable records carry `updatedAt` (UTC) and `deviceId`; a write sets `updatedAt = max(now, previous updatedAt + 1 ms)`. On conflict the later `updatedAt` wins, ties broken by `deviceId`, per whole record. Deletes set `deletedAt` (tombstone) and sync like edits; nothing is hard-deleted in the prototype. Events (AD-15) are never edited.
+- **Rule:** Every record gets its permanent id on the device when created (UUIDv7), except singletons (AD-8). Editable records carry `updatedAt` (UTC) and `deviceId`; a write sets `updatedAt = max(now, previous updatedAt + 1 ms)`. On conflict the later `updatedAt` wins, ties broken by `deviceId`, per whole record. Deletes set `deletedAt` (tombstone) and sync like edits; nothing is hard-deleted in the prototype. Events (AD-15) are never edited. A record is identified by `(type, id)`: ids are unique per type, not across types, so a Session's `SessionStarted` and `SessionFinished` share the Session's id (AD-4) without colliding. Local keys, the outbox and the server all use `(type, id)`.
 
 ### AD-4 — One frozen finish per Session [ADOPTED]
 
@@ -95,8 +95,8 @@ Arrows are the only allowed dependency directions. `Rules` imports nothing but `
 - **Prevents:** reliance on Background Sync (Chromium-only); dropped edits; echo loops; frontend and backend choosing different record shapes.
 - **Rule:**
   - Wire envelope: `{ id, type, schemaVersion, userId, updatedAt, deviceId, deletedAt, data }`. `userId` is set by the server from the JWT, never trusted from the client.
-  - The server stores one generic `records` table, keeps only the last-write-wins winner per id (AD-3) and gives every stored change a server sequence number.
-  - `POST /api/sync/push`: a batch from the outbox, idempotent on `(id, updatedAt, deviceId)`. `GET /api/sync/pull?cursor=`: records with a sequence number above the cursor, plus the new cursor.
+  - The server stores one generic `records` table, keeps only the last-write-wins winner per `(type, id)` (AD-3), enforced by a unique key on `(user_id, type, id)`, and gives every stored change a server sequence number. An event is never overwritten: a second event with the same `(type, id)` is rejected, which is how a second `SessionFinished` for a Session is refused (AD-4).
+  - `POST /api/sync/push`: a batch from the outbox, idempotent on `(type, id, updatedAt, deviceId)`. `GET /api/sync/pull?cursor=`: records with a sequence number above the cursor, plus the new cursor.
   - Pulled records are applied through the repository's `applyRemote()`, which never writes to the outbox.
   - Sync runs on app open, on the `online` event and after each save; never in the background. Logging never waits for sync.
 
