@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-14-2026 07:52
+last_updated: 12-14-2026 08:13
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -240,7 +240,7 @@ action_items:
     action: "Close the stale issues.md line \"Innsats-bildetekst på settrader i Økt-detalj\"\
       \ (delivered by 5.2)"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
   - id: "epic-5-retro-item-21-phone-test-the-epic-5-screens-innsats-in"
     epic: 5
