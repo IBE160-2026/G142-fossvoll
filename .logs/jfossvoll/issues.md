@@ -179,3 +179,4 @@
 - [x] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — restart Claude Code, bekreft at `/impeccable` finnes, kjør `/impeccable init` i prosjektet (løst 2026-12-14)
 - [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — impeccable finner ikke DESIGN.md (ligger under .docs/…/ux-designs/); vurder rot-DESIGN.md eller `/impeccable document`, og kjør `/impeccable doctor`
 - [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — commit PRODUCT.md og .impeccable/config.json (ikke config.local.json); restart Claude Code så design-hooken blir aktiv
+- [ ] 2026-12-14 [worktree-story-8-1](935-2026-12-14-18-18-57-worktree-story-8-1.md) — parallelle bygg 7.1/8.1: Playwright i bare én mappe om gangen (felles stack på localhost), merge 7.1 først, fjern worktreet `Your Gym-8.1` etter merge
