@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-14-2026 23:59
+last_updated: 12-15-2026 00:20
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -94,13 +94,13 @@ development_status:
   6-5-buddy-s-personal-touch-with-ai: done
   epic-6-retrospective: done
 
-  epic-7: in-progress
+  epic-7: done
   7-1-buddy-tab-and-changing-buddy-s-look: done
-  7-2-recolor-my-room: review
-  7-3-premium-as-a-mock-up: review
-  7-4-sound-vibration-motion-controls-and-privacy-settings: review
-  7-5-weekly-greeting-from-buddy: review
-  7-6-buddy-s-reaction-to-a-logged-set: review
+  7-2-recolor-my-room: done
+  7-3-premium-as-a-mock-up: done
+  7-4-sound-vibration-motion-controls-and-privacy-settings: done
+  7-5-weekly-greeting-from-buddy: done
+  7-6-buddy-s-reaction-to-a-logged-set: done
   epic-7-retrospective: done
 
   epic-8: backlog

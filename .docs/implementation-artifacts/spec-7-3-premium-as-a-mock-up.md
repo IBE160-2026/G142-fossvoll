@@ -2,7 +2,7 @@
 title: 'Story 7.3: Premium as a mock-up'
 type: 'feature'
 created: '2026-12-14'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '17b8c4ed1ea25a48c53cec36a8b431750f553b75'
 review_loop_iteration: 0

@@ -2,7 +2,7 @@
 title: 'Story 7.4: Sound, vibration, motion, controls and privacy settings'
 type: 'feature'
 created: '2026-12-14'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'bcf267d0d1762de9c0697dc4a3f30cfac26c4c4b'
 review_loop_iteration: 0
