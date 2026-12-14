@@ -8,6 +8,7 @@ import { useAccount } from "@/data/account";
 import { goToStep, saveEmail } from "@/data/onboarding";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { createAccount } from "@/features/account/create-account";
+import { SignInForm } from "@/features/account/SignInForm";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { RpgBox } from "@/features/kit/RpgBox";
@@ -50,6 +51,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
   const [showProblem, setShowProblem] = useState(false);
   const [showPasswordProblem, setShowPasswordProblem] = useState(false);
   const [taken, setTaken] = useState(false);
+  const [mode, setMode] = useState<"register" | "signin">("register");
 
   // An account made on this device already: Step 1 only shows it (Back from Step 2).
   const made = account.state === "account" ? account.email : undefined;
@@ -113,6 +115,19 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
     emailInput.current?.focus();
   };
 
+  if (mode === "signin") {
+    return (
+      <div className="flex flex-col gap-(--spacing-card-gap)">
+        <SignInForm
+          initialEmail={email}
+          onCancel={() => setMode("register")}
+          cancelLabel={ui["account.signin.back"]}
+          onSignedIn={() => setMode("register")}
+        />
+      </div>
+    );
+  }
+
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-(--spacing-card-gap)">
       <SpeechBox pages={[ui[asksPassword ? "onboarding.account.intro.online" : "onboarding.account.intro"]]} />
@@ -138,9 +153,14 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
           inputRef={emailInput}
         />
         {taken && (
-          <ButtonSecondary type="button" onClick={useAnotherEmail}>
-            {ui["onboarding.account.other-email"]}
-          </ButtonSecondary>
+          <>
+            <ButtonSecondary type="button" onClick={() => setMode("signin")}>
+              {ui["account.signin.taken"]}
+            </ButtonSecondary>
+            <ButtonSecondary type="button" onClick={useAnotherEmail}>
+              {ui["onboarding.account.other-email"]}
+            </ButtonSecondary>
+          </>
         )}
         {asksPassword && (
           <TextField
@@ -165,6 +185,11 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
         </p>
       </RpgBox>
       <ButtonPrimary type="submit">{ui["onboarding.next"]}</ButtonPrimary>
+      {made === undefined && (
+        <ButtonSecondary type="button" onClick={() => setMode("signin")}>
+          {ui["account.signin.have"]}
+        </ButtonSecondary>
+      )}
     </form>
   );
 }

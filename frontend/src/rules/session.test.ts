@@ -140,3 +140,22 @@ describe("AD-18 state: open, stale, finished", () => {
     expect(ev[0].data.localStartDate).toBe("2026-12-09");
   });
 });
+
+describe("a merge of two devices' Sessions (Story 6.3)", () => {
+  const phone = [started("p1", "2026-12-10T08:00:00.000Z", "w-a")];
+  const laptop = [started("l1", "2026-12-10T09:00:00.000Z", "w-b")];
+  const now = new Date("2026-12-10T09:30:00.000Z");
+
+  it("leaves one open Session, the newest, and the older one stale at once, in either order", () => {
+    for (const merged of [[...phone, ...laptop], [...laptop, ...phone]]) {
+      expect(currentOpenSession(merged, new Map(), now)?.id).toBe("l1");
+      expect(staleSessions(merged, new Map(), now).map((s) => s.id)).toEqual(["p1"]);
+    }
+  });
+
+  it("a finish made on the other device closes that Session everywhere", () => {
+    const merged = [...phone, ...laptop, finished("l1", "2026-12-10T09:20:00.000Z", 3)];
+    expect(currentOpenSession(merged, new Map(), now)?.id).toBe("p1");
+    expect(staleSessions(merged, new Map(), now)).toEqual([]);
+  });
+});

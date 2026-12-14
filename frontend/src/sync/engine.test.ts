@@ -55,14 +55,14 @@ describe("sync engine", () => {
   it("does nothing without an account", async () => {
     const push = vi.fn();
     const { engine, state } = setup({ token: async () => null, push }, 3);
-    await engine.trigger();
+    await expect(engine.trigger()).resolves.toBe(false);
     expect(push).not.toHaveBeenCalled();
     expect(state.synced).toEqual([]);
   });
 
   it("pushes the outbox in batches of 100 and empties it", async () => {
     const { engine, outbox, state } = setup({}, 250);
-    await engine.trigger();
+    await expect(engine.trigger()).resolves.toBe(true);
     expect(state.pushed.map((b) => b.length)).toEqual([PUSH_BATCH, PUSH_BATCH, 50]);
     expect(outbox).toEqual([]);
     expect(state.synced).toEqual(["2026-12-14T12:00:00.000Z"]);
@@ -111,7 +111,7 @@ describe("sync engine", () => {
       { push: async () => Promise.reject(new ApiError("network", 0, "No connection")), pull },
       3,
     );
-    await expect(engine.trigger()).resolves.toBeUndefined();
+    await expect(engine.trigger()).resolves.toBe(false);
     expect(outbox).toHaveLength(3);
     expect(pull).not.toHaveBeenCalled();
     expect(state.synced).toEqual([]);
@@ -120,7 +120,7 @@ describe("sync engine", () => {
   it("stops quietly on a 401 and keeps the cursor", async () => {
     const { engine, state } = setup({ pull: async () => Promise.reject(new ApiError("unauthorized", 401, "x")) });
     state.cursor = 7;
-    await expect(engine.trigger()).resolves.toBeUndefined();
+    await expect(engine.trigger()).resolves.toBe(false);
     expect(state.cursor).toBe(7);
     expect(state.synced).toEqual([]);
   });
@@ -137,7 +137,7 @@ describe("sync engine", () => {
   it("logs a failure that is not an API error, and still never throws", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const { engine } = setup({ takeBatch: async () => Promise.reject(new Error("db")) });
-    await expect(engine.trigger()).resolves.toBeUndefined();
+    await expect(engine.trigger()).resolves.toBe(false);
     expect(log).toHaveBeenCalled();
   });
 
@@ -152,7 +152,7 @@ describe("sync engine", () => {
     const { engine, pages } = setup();
     pages.length = 0;
     pages.push({ records: [], cursor: 0, more: true });
-    await expect(engine.trigger()).resolves.toBeUndefined();
+    await expect(engine.trigger()).resolves.toBe(true);
   });
 
   it("runs one at a time, and a trigger during a run makes it go once more", async () => {

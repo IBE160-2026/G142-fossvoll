@@ -126,3 +126,59 @@ def test_logs_never_contain_the_password_token_or_email(client, caplog) -> None:
     logged = " ".join(f"{record.getMessage()} {vars(record)}" for record in caplog.records)
     for secret in (PASSWORD, "x" * 12, "y" * 12, body["token"], EMAIL):
         assert secret not in logged
+
+
+def login(client: TestClient, email: str = EMAIL, password: str = PASSWORD):
+    return client.post("/api/identity/login", json={"email": email, "password": password})
+
+
+def test_login_returns_the_same_kind_of_token_as_register(client) -> None:
+    registered = register(client).json()
+    response = login(client)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["user"] == registered["user"]
+    claims = jwt.decode(body["token"], SECRET, algorithms=["HS256"])
+    assert claims["sub"] == registered["user"]["id"]
+    assert (
+        datetime.fromtimestamp(claims["exp"], UTC) - datetime.fromtimestamp(claims["iat"], UTC)
+    ).days == 30
+
+
+@pytest.mark.parametrize("email", ["JOHN@EXAMPLE.NO", "  john@example.no "])
+def test_login_ignores_letter_case_and_spaces_in_the_email(client, email) -> None:
+    register(client)
+    assert login(client, email=email).status_code == 200
+
+
+def test_a_wrong_password_and_an_unknown_email_get_the_same_answer(client) -> None:
+    register(client)
+    wrong = login(client, password="not the password")
+    unknown = login(client, email="nobody@example.no")
+    assert wrong.status_code == unknown.status_code == 401
+    assert wrong.json() == unknown.json()
+    assert wrong.json()["error"]["code"] == "invalid_credentials"
+
+
+@pytest.mark.parametrize("password", ["", "a" * 73, "æ" * 37, "a" * 1000])
+def test_a_password_that_cannot_exist_is_just_wrong(client, password) -> None:
+    register(client)
+    response = login(client, password=password)
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "invalid_credentials"
+
+
+def test_login_with_missing_fields_is_a_validation_error(client) -> None:
+    response = client.post("/api/identity/login", json={"email": EMAIL})
+    assert response.status_code == 422
+
+
+def test_login_logs_never_contain_the_password_token_or_email(client, caplog) -> None:
+    register(client)
+    caplog.set_level(logging.INFO)
+    ok = login(client).json()
+    login(client, password="wrong password here")
+    login(client, email="nobody@example.no")
+    logged = " ".join(f"{record.getMessage()} {vars(record)}" for record in caplog.records)
+    for secret in (PASSWORD, "wrong password here", ok["token"], EMAIL, "nobody@example.no"):
+        assert secret not in logged
