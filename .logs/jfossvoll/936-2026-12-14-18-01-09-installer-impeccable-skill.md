@@ -17,3 +17,20 @@ Brukeren ba om å installere «skillen i utklippstavla». Utklippstavla innehold
 ### Åpne punkter
 - Manuell kopi hopper over design-hooken og subagentene (`.claude/agents`, hook i settings.json). Hooken må installeres separat via `npx impeccable install` om den ønskes.
 - Start Claude Code på nytt og bekreft at `/impeccable` finnes; kjør deretter `/impeccable init` i prosjektet som skal bruke den.
+
+## 2026-12-14 kl. 18:04 — jfossvoll
+
+### Oppgave
+Kjørte `/impeccable init` i Your Gym for å lage PRODUCT.md.
+
+### Plan
+- Kjørte `impeccable context` (ingen PRODUCT.md funnet), leste `reference/init.md`, brief, PRD og frontend-oppsettet.
+- Én intervjurunde (3 spørsmål) for å bekrefte produkt, prinsipper og kontekst.
+
+### Resultat
+- Skrev `PRODUCT.md` i prosjektroten (platform: web; brukere, formål, posisjonering, begrensninger, prinsipper, tilgjengelighet). Bygger på brief og PRD; DESIGN.md/EXPERIENCE.md i `.docs/planning-artifacts/ux-designs/` er urørt. PRODUCT.md er ikke committet.
+- Hoppet over live-modus-konfig (`.impeccable/live/config.json`) og buildPath (ingen bildegenerering tilgjengelig).
+
+### Åpne punkter
+- `impeccable context` meldte `hook-not-installed`; kjør `/impeccable doctor` for detaljer.
+- impeccable ser ikke DESIGN.md under `.docs/…/ux-designs/` (rapporterte «ingen visuell autoritet»); vurder om en rot-DESIGN.md eller `/impeccable document` trengs.

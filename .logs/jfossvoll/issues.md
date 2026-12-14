@@ -176,4 +176,5 @@
 - [ ] 2026-12-14 [epic-8-launch-gates](937-2026-12-14-17-15-19-epic-8-launch-gates.md) — beslutning for Story 8.5: laveste alder (og foresatt under 18), dataregion og behandlerliste (Supabase, Railway, OpenRouter, Resend); storyen er blokkert til da
 - [ ] 2026-12-14 [epic-8-launch-gates](937-2026-12-14-17-15-19-epic-8-launch-gates.md) — opprett Resend-konto og API-nøkkel (RESEND_API_KEY, MAIL_FROM) før Story 8.2 skal sende ekte e-post
 - [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — impeccable er manuelt kopiert uten design-hook og subagenter; kjør `npx impeccable install` selv hvis hooken ønskes
-- [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — restart Claude Code, bekreft at `/impeccable` finnes, kjør `/impeccable init` i prosjektet
+- [x] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — restart Claude Code, bekreft at `/impeccable` finnes, kjør `/impeccable init` i prosjektet (løst 2026-12-14)
+- [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — impeccable finner ikke DESIGN.md (ligger under .docs/…/ux-designs/); vurder rot-DESIGN.md eller `/impeccable document`, og kjør `/impeccable doctor`
