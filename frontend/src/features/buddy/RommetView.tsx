@@ -10,6 +10,8 @@ import { Swatch } from "@/features/kit/Swatch";
 import { SwatchGroup } from "@/features/kit/SwatchGroup";
 import { ROOM_OPTIONS, type RoomColorsData, type RoomOption } from "@/rules/room-colors";
 import { createPickSaver } from "./pick-saver";
+import { PremiumSwatches } from "./PremiumSwatches";
+import { PREMIUM_FLOORS, PREMIUM_FURNITURE, PREMIUM_WALLS } from "./premium-items";
 
 type OptionKey = keyof typeof ui;
 const optionName = (id: RoomOption) => ui[`rommet.option.${id}` as OptionKey] as string;
@@ -24,7 +26,8 @@ const floorColors = (id: RoomOption) => [token(`floor-${id}-light`), token(`floo
  * Buddy → Rommet: a live preview of Buddy in the room and the free wall and floor Swatches,
  * chosen independently. Every tap shows at once and saves `RoomColors` (no draft, no save
  * button); the Hjem room and the Gym Room read the same row. The picks wait for the saved
- * colors, so the default room never flashes by.
+ * colors, so the default room never flashes by. Premium patterns and furniture only open the
+ * Premium view.
  */
 export function RommetView() {
   const announce = useStatus();
@@ -50,7 +53,7 @@ export function RommetView() {
     };
   }, [announce]);
 
-  const group = (kind: "wall" | "floor", visual: (id: RoomOption) => string[]) => {
+  const group = (kind: "wall" | "floor", visual: (id: RoomOption) => string[], premium: readonly string[]) => {
     const legend = ui[`rommet.legend.${kind}`];
     return (
       <SwatchGroup legend={legend}>
@@ -64,6 +67,7 @@ export function RommetView() {
             colors={visual(id)}
           />
         ))}
+        <PremiumSwatches group={legend} ids={premium} />
       </SwatchGroup>
     );
   };
@@ -81,8 +85,11 @@ export function RommetView() {
           <div className="-mx-gutter-mobile tablet:mx-0" data-testid="room-preview">
             <RoomScene mood="happy" room={room} />
           </div>
-          {group("wall", wallColors)}
-          {group("floor", floorColors)}
+          {group("wall", wallColors, PREMIUM_WALLS)}
+          {group("floor", floorColors, PREMIUM_FLOORS)}
+          <SwatchGroup legend={ui["rommet.legend.furniture"]}>
+            <PremiumSwatches group={ui["rommet.legend.furniture"]} ids={PREMIUM_FURNITURE} />
+          </SwatchGroup>
         </>
       )}
     </>

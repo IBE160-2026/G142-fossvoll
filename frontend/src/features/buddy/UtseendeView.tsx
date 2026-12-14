@@ -6,8 +6,11 @@ import { loadBuddyLook, saveBuddyLook } from "@/data/buddy-look";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { useStatus } from "@/features/kit/StatusRegion";
 import type { BuddyLookData } from "@/rules/buddy-look";
+import { SwatchGroup } from "@/features/kit/SwatchGroup";
 import { LookPicker } from "./LookPicker";
 import { createPickSaver } from "./pick-saver";
+import { PremiumSwatches } from "./PremiumSwatches";
+import { PREMIUM_CLOTHES } from "./premium-items";
 
 /**
  * Buddy → Utseende: the Buddy creator picks with the saved look selected. Every tap shows
@@ -45,7 +48,15 @@ export function UtseendeView() {
           {ui["screen.utseende.title"]}
         </h1>
       </RpgBox>
-      {look && <LookPicker look={look} onChange={(patch) => saver.current?.pick(patch)} />}
+      {look && (
+        <>
+          <LookPicker look={look} onChange={(patch) => saver.current?.pick(patch)} />
+          {/* Clothes are Premium: they only open the Premium view. */}
+          <SwatchGroup legend={ui["utseende.legend.clothes"]}>
+            <PremiumSwatches group={ui["utseende.legend.clothes"]} ids={PREMIUM_CLOTHES} />
+          </SwatchGroup>
+        </>
+      )}
     </>
   );
 }

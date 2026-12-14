@@ -80,7 +80,7 @@ test.describe("Buddy tab (Story 7.1)", () => {
     expect(rowBox!.y).toBeGreaterThan(buddyBox!.y + buddyBox!.height);
   });
 
-  test("Rommet opens its screen and Premium its placeholder", async ({ page }) => {
+  test("Rommet and Premium open their screens", async ({ page }) => {
     for (const [row, title] of [
       [ui["buddy.menu.rommet"], ui["screen.rommet.title"]],
       [ui["buddy.menu.premium"], ui["screen.premium.title"]],
@@ -90,8 +90,6 @@ test.describe("Buddy tab (Story 7.1)", () => {
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await expect(page).toHaveTitle(`${title} – ${ui["app.name"]}`);
     }
-    // Premium stays a placeholder until Story 7.3.
-    await expect(page.getByText(ui["buddy.coming-soon"], { exact: true })).toBeVisible();
   });
 
   test("Utseende opens from its row with its own heading and title", async ({ page }) => {
@@ -104,7 +102,7 @@ test.describe("Buddy tab (Story 7.1)", () => {
 });
 
 test.describe("Utseende (Story 7.1)", () => {
-  test("shows the saved look selected and offers no clothes or name field", async ({ page }) => {
+  test("shows the saved look selected and offers no name field (clothes are Premium Swatches, see premium.spec.ts)", async ({ page }) => {
     await page.goto("/buddy/utseende");
     await expect(swatch(page, legendOf("skin"), optionName("fersken"), true)).toBeVisible();
     await expect(page.getByLabel(ui["onboarding.buddy.name.label"])).toHaveCount(0);
