@@ -8,7 +8,10 @@ export const VIEWS = [
   { path: "/plan", title: `${ui["screen.plan.title"]} – ${ui["app.name"]}`, status: 200, tab: true },
   { path: "/fremgang", title: `${ui["screen.fremgang.title"]} – ${ui["app.name"]}`, status: 200, tab: true },
   { path: "/buddy", title: `${ui["screen.buddy.title"]} – ${ui["app.name"]}`, status: 200, tab: true },
+  { path: "/buddy/utseende", title: `${ui["screen.utseende.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
+  { path: "/buddy/rommet", title: `${ui["screen.rommet.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
   { path: "/buddy/innstillinger", title: `${ui["screen.innstillinger.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
+  { path: "/buddy/premium", title: `${ui["screen.premium.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
   {
     path: "/komponenter",
     title: `${ui["screen.komponenter.title"]} – ${ui["app.name"]}`,
