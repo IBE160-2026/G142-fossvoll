@@ -15,7 +15,9 @@ import { Thinking } from "@/features/kit/Thinking";
 import { EquipmentForm } from "@/features/onboarding/EquipmentForm";
 import { GoalsForm } from "@/features/onboarding/GoalsForm";
 import { OnboardingGate } from "@/features/onboarding/OnboardingGate";
+import { useAdvisedOptions } from "@/features/ai/use-advice";
 import { PlanOptions } from "@/features/onboarding/PlanOptions";
+import { aiGoalsOf } from "@/rules/ai-advice";
 import { RealityForm } from "@/features/onboarding/RealityForm";
 import { THINKING_MIN_MS } from "@/features/onboarding/StepPlan";
 import { useDocumentTitle } from "@/features/onboarding/use-document-title";
@@ -113,6 +115,12 @@ function Flow() {
     [step, goal, equipment],
   );
 
+  const advised = useAdvisedOptions(
+    options,
+    aiGoalsOf(goals, goal?.weeklyGoal ?? goals.weeklyGoal, equipment),
+    reality,
+  );
+
   const refreshGoal = async () => setGoal(await loadLatestGoal());
 
   const submitGoals = async (answers: GoalAnswers) => {
@@ -176,6 +184,7 @@ function Flow() {
             key={3}
             initialAnswers={reality}
             weeklyGoal={goal?.weeklyGoal ?? null}
+            aiGoals={aiGoalsOf(goals, goal?.weeklyGoal ?? goals.weeklyGoal, equipment)}
             onChange={setReality}
             onAccept={(max) => finishReality(max)}
             onKeep={() => finishReality()}
@@ -184,7 +193,12 @@ function Flow() {
           <Thinking />
         ) : (
           <>
-            <PlanOptions line={buddyLine(content.buddyLines, "plan-pick") ?? ""} options={options} onChoose={choose} />
+            <PlanOptions
+              line={buddyLine(content.buddyLines, "plan-pick") ?? ""}
+              options={advised.options}
+              adapted={advised.adapted}
+              onChoose={choose}
+            />
             <ButtonSecondary onClick={leave}>{ui["endre.keep-plan"]}</ButtonSecondary>
           </>
         )}

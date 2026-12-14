@@ -1,0 +1,36 @@
+{
+  "templates": [
+    "split.full-body-ab",
+    "split.upper-lower",
+    "split.push-pull-legs"
+  ],
+  "adaptations": [
+    "adaptation.fewer-sets",
+    "adaptation.shorter-workouts",
+    "adaptation.focus-first"
+  ],
+  "plan_why": [
+    "buddy.plan-why-few-days",
+    "buddy.plan-why-focus",
+    "buddy.plan-why-calm-start"
+  ],
+  "reality_ok": {
+    "general": "buddy.reality-ok",
+    "topics": {
+      "jobb": "buddy.reality-ok-jobb",
+      "barn": "buddy.reality-ok-barn",
+      "skole": "buddy.reality-ok-skole",
+      "travle-helger": "buddy.reality-ok-helger",
+      "ledig": "buddy.reality-ok-ledig"
+    }
+  },
+  "reality_conflict": {
+    "general": "buddy.reality-conflict",
+    "topics": {
+      "jobb": "buddy.reality-conflict-jobb",
+      "barn": "buddy.reality-conflict-barn",
+      "skole": "buddy.reality-conflict-skole",
+      "travle-helger": "buddy.reality-conflict-helger"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import buddyJson from "@content/buddy.nb.json";
 import equipmentJson from "@content/equipment.nb.json";
 import exercisesJson from "@content/exercises.nb.json";
 import howToJson from "@content/how-to.nb.json";
+import adaptationsJson from "@content/adaptations.nb.json";
 import splitsJson from "@content/splits.nb.json";
 import uiJson from "@content/ui.nb.json";
 
@@ -69,7 +70,13 @@ export interface SplitTemplate {
 }
 
 /** Categories with several lines, so Buddy never repeats the previous one (UX-DR21). */
-export const MULTI_LINE_CATEGORIES = ["greeting-happy", "greeting-sad"] as const;
+export const MULTI_LINE_CATEGORIES = [
+  "greeting-happy",
+  "greeting-sad",
+  "reality-ok-topic",
+  "reality-conflict-topic",
+  "plan-why",
+] as const;
 
 /** Every Buddy line category (content.test.ts checks the JSON against it). */
 export const BUDDY_LINE_CATEGORIES = [
@@ -81,6 +88,10 @@ export const BUDDY_LINE_CATEGORIES = [
   "account-ask",
   "signin-offline",
   "signin-again",
+  "reality-ok-topic",
+  "reality-conflict-topic",
+  "plan-why",
+  "ai-offline",
   "goals-intro",
   "equipment-intro",
   "reality-conflict",
@@ -113,6 +124,17 @@ export interface BuddyLine {
   text: string;
   /** The same line without the User's name. */
   textNoName?: string;
+  /** For `reality-ok-topic` and `reality-conflict-topic`: the question the line is about, or `ledig`. */
+  topic?: RealityTopic;
+}
+
+/** What a topic Reality Check line is about: a question answered "ja", or `ledig` (all four "nei"). */
+export type RealityTopic = "jobb" | "travle-helger" | "barn" | "skole" | "ledig";
+
+/** An adaptation the AI may add to a Split option: a permanent id and its card label. */
+export interface Adaptation {
+  id: string;
+  label: string;
 }
 
 /** Where an Exercise's form was checked (NFR-4): a named trusted source, checked once. */
@@ -151,6 +173,7 @@ export interface Content {
   sprites: Sprite[];
   splits: SplitTemplate[];
   buddyLines: BuddyLine[];
+  adaptations: Adaptation[];
 }
 
 export const content: Content = {
@@ -161,6 +184,7 @@ export const content: Content = {
   sprites: equipmentJson.sprites,
   splits: splitsJson.splits.map((s) => ({ ...s, perWeek: s.workouts.length })),
   buddyLines: buddyJson.lines as BuddyLine[],
+  adaptations: adaptationsJson.adaptations,
 };
 
 /** Fallback sprite for Equipment without its own. */

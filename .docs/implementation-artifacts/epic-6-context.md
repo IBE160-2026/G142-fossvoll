@@ -39,9 +39,15 @@ The User gets a real account (email and password), signs in on another device, a
 - Innstillinger gets a "Konto" section: the account email, or "Kontoen lages når du er på nett igjen." for a pending account; later stories add sync status ("Synket kl. 14:02" / "Venter på nett"), "Logg inn" and "Logg ut".
 - One polite status region per screen; sync is never announced. Offline: no blocking banner. The AI-needs-connection Buddy line shows once, never failing silently.
 
+## Status and decisions after 6.1–6.4
+
+- Built: register and login (bcrypt, 30-day JWT in `deviceSettings`), sync (`records` unique on `(user_id, type, id)`, per-user `seq`, LWW, `applyRemote`, single-flight engine), sign-in on another device (a fresh device adopts the account), expiry (`authExpired`, Buddy asks on Hjem, `Logg ut`, in-place data removal). The app token comes from `usableToken()`; AI needs it like sync does.
+- AI (Story 6.5) is a selector of ids only. Decided: three adaptations (`adaptation.fewer-sets`, `adaptation.shorter-workouts`, `adaptation.focus-first`, at most two per option, deterministic in `rules/`), Reality Check lines keyed by topic, three `plan-why` lines, the caption "Tilpasset av Buddy"; the AI may reorder the rule-based options (down to two) but never add a template the rules left out. See `.docs/planning-artifacts/epic-6-5-ai-content-draft.md`.
+- The backend deploys with `backend/` as its root, so it cannot read `content/`: the AI module keeps an id snapshot that a test holds equal to `content/`.
+
 ## Cross-Story Dependencies
 
 - 6.1 builds the Konto section and the token storage that 6.2–6.4 extend; 6.2 needs the account (JWT) from 6.1; 6.3 and 6.4 need 6.1 and 6.2.
 - 6.3's "Logg inn på den kontoen" completes 6.1's email-taken path.
-- 6.5 needs a content decision first (allowed template adaptations and Reality Check line variants are not yet defined).
+- 6.5 builds on the Step 5 and Step 6 screens (also reused by Endre mål) and on the token from 6.1–6.4; its content decisions are made.
 - Depends on Story 2.1 (pending email, onboarding Step 1) and Story 5.1 (Innstillinger).

@@ -9,6 +9,9 @@ import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { AlertIcon } from "@/features/kit/icons";
 import { Segmented } from "@/features/kit/Segmented";
 import { SpeechBox } from "@/features/kit/SpeechBox";
+import type { BuddyLine } from "@/content";
+import { useAdvisedRealityLine, useAiOfflineNotice } from "@/features/ai/use-advice";
+import type { AiGoals } from "@/rules/ai-advice";
 import { buddyLine } from "@/rules/buddy-line";
 import {
   firstUnanswered,
@@ -36,6 +39,8 @@ interface RealityFormProps {
   initialAnswers: RealityAnswers;
   /** The latest Weekly Goal; `null` when there is none (then nothing conflicts). */
   weeklyGoal: number | null;
+  /** The goals a request may carry; when set, the AI may pick Buddy's wording (Story 6.5). */
+  aiGoals?: AiGoals;
   /** Called with the answers after every change (to keep a draft). */
   onChange?: (answers: RealityAnswers) => void;
   /** The User takes the suggested lower number. A rejection keeps the step so the next tap retries. */
@@ -57,7 +62,7 @@ function visibleCount(answers: RealityAnswers): number {
  * first unanswered question with a "!" line. With all four answered NESTE shows the result in
  * place: a warm line and NESTE, or (on a conflict) the suggested lower number with two choices.
  */
-export function RealityForm({ initialAnswers, weeklyGoal, onChange, onAccept, onKeep }: RealityFormProps) {
+export function RealityForm({ initialAnswers, weeklyGoal, aiGoals, onChange, onAccept, onKeep }: RealityFormProps) {
   const saving = useRef(false);
   const lineId = useId();
   const groups = useRef<Partial<Record<RealityQuestion, HTMLFieldSetElement | null>>>({});
@@ -67,6 +72,11 @@ export function RealityForm({ initialAnswers, weeklyGoal, onChange, onAccept, on
   const [answers, setAnswers] = useState<RealityAnswers>(initialAnswers);
   const [flagged, setFlagged] = useState<RealityQuestion | undefined>();
   const [showResult, setShowResult] = useState(false);
+  // The AI's line is fetched when the fourth answer is given and used only if it is there when
+  // NESTE is pressed: the line is fixed for as long as the result shows, never swapped.
+  const aiLine = useAdvisedRealityLine(answers, weeklyGoal, aiGoals);
+  const [shownAiLine, setShownAiLine] = useState<BuddyLine | undefined>();
+  const offlineNotice = useAiOfflineNotice(aiGoals !== undefined && showResult);
 
   const count = visibleCount(answers);
   const focusQuestion = (q: RealityQuestion) =>
@@ -87,6 +97,7 @@ export function RealityForm({ initialAnswers, weeklyGoal, onChange, onAccept, on
     const next = { ...answers, [q]: value === "ja" };
     setAnswers(next);
     setShowResult(false);
+    setShownAiLine(undefined);
     onChange?.(next);
   };
 
@@ -98,6 +109,7 @@ export function RealityForm({ initialAnswers, weeklyGoal, onChange, onAccept, on
       focusQuestion(missing);
       return;
     }
+    setShownAiLine(aiLine);
     setShowResult(true);
   };
 
@@ -116,7 +128,9 @@ export function RealityForm({ initialAnswers, weeklyGoal, onChange, onAccept, on
 
   const result = realityCheck(answers, weeklyGoal);
   const lead = firstYes(answers);
-  const conflictText = `${lead ? `${format(ui["onboarding.reality.lead"], { topic: text(`onboarding.reality.legend.${lead}`) })} ` : ""}${format(CONFLICT_LINE, { max: result.max })}`;
+  const conflictText = shownAiLine
+    ? format(shownAiLine.text, { max: result.max })
+    : `${lead ? `${format(ui["onboarding.reality.lead"], { topic: text(`onboarding.reality.legend.${lead}`) })} ` : ""}${format(CONFLICT_LINE, { max: result.max })}`;
   const unanswered = firstUnanswered(answers);
 
   return (
@@ -155,6 +169,7 @@ export function RealityForm({ initialAnswers, weeklyGoal, onChange, onAccept, on
       {showResult && result.suggestion !== undefined ? (
         <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-3 outline-none">
           <SpeechBox pages={[conflictText]} />
+          {offlineNotice && <p className="type-caption">{offlineNotice}</p>}
           <ButtonPrimary type="button" onClick={() => void run(() => onAccept(result.suggestion!))}>
             {format(ui["onboarding.reality.accept"], { max: result.suggestion })}
           </ButtonPrimary>
@@ -164,7 +179,8 @@ export function RealityForm({ initialAnswers, weeklyGoal, onChange, onAccept, on
         </div>
       ) : showResult ? (
         <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-3 outline-none">
-          <SpeechBox pages={[OK_LINE]} />
+          <SpeechBox pages={[shownAiLine?.text ?? OK_LINE]} />
+          {offlineNotice && <p className="type-caption">{offlineNotice}</p>}
           <ButtonPrimary type="button" onClick={() => void run(onKeep)}>
             {ui["onboarding.next"]}
           </ButtonPrimary>

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import ui from "@content/ui.nb.json";
-import { format } from "@/content";
+import { content, format } from "@/content";
+import { useAiOfflineNotice } from "@/features/ai/use-advice";
+import { useStatus } from "@/features/kit/StatusRegion";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { SpeechBox } from "@/features/kit/SpeechBox";
@@ -12,6 +14,8 @@ interface PlanOptionsProps {
   /** Buddy's line above the cards. */
   line: string;
   options: SplitOption[];
+  /** The options are the AI's arrangement (Story 6.5): the caption "Tilpasset av Buddy" shows. */
+  adapted?: boolean;
   /** Velg on a card; a rejection keeps the cards so the next tap retries. */
   onChoose: (option: SplitOption) => Promise<void>;
 }
@@ -20,13 +24,20 @@ interface PlanOptionsProps {
  * Step 6's Split option cards: name, Workouts per week and the Workout list, each with Velg.
  * Focus moves to the first card's Velg when the cards appear.
  */
-export function PlanOptions({ line, options, onChoose }: PlanOptionsProps) {
+export function PlanOptions({ line, options, adapted = false, onChoose }: PlanOptionsProps) {
+  const announce = useStatus();
+  const offlineNotice = useAiOfflineNotice(true);
   const busy = useRef(false);
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     listRef.current?.querySelector("button")?.focus();
   }, []);
+
+  // Said once when the AI's arrangement replaces the rule-made options.
+  useEffect(() => {
+    if (adapted) announce(ui["ai.caption"]);
+  }, [adapted, announce]);
 
   const choose = async (option: SplitOption) => {
     if (busy.current) return;
@@ -44,6 +55,8 @@ export function PlanOptions({ line, options, onChoose }: PlanOptionsProps) {
   return (
     <div className="flex flex-col gap-(--spacing-card-gap)">
       <SpeechBox pages={[line]} />
+      {adapted && <p className="type-caption">{ui["ai.caption"]}</p>}
+      {offlineNotice && <p className="type-caption">{offlineNotice}</p>}
       <ul ref={listRef} aria-label={ui["onboarding.plan.options.legend"]} className="m-0 flex list-none flex-col gap-(--spacing-card-gap) p-0">
         {options.map((option) => (
           <li key={option.templateId}>
@@ -52,6 +65,16 @@ export function PlanOptions({ line, options, onChoose }: PlanOptionsProps) {
                 {option.name}
               </h2>
               <p className="type-caption">{format(ui["onboarding.plan.per-week"], { n: option.perWeek })}</p>
+              {option.adaptations && option.adaptations.length > 0 && (
+                <ul aria-label={ui["ai.adaptations"]} className="type-caption m-0 flex list-none flex-wrap gap-2 p-0">
+                  {option.adaptations.map((id) => (
+                    <li key={id} className="px-box px-outline px-2">
+                      {content.adaptations.find((a) => a.id === id)?.label ?? id}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {option.whyId && <p className="type-caption">{content.buddyLines.find((l) => l.id === option.whyId)?.text}</p>}
               <ul aria-label={ui["onboarding.plan.workouts"]} className="type-body m-0 list-disc pl-5">
                 {option.workouts.map((w) => (
                   <li key={w.id}>{w.name}</li>

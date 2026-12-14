@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     jwt_secret: str = DEV_JWT_SECRET
     database_url: str = DEV_DATABASE_URL
     log_level: str = "INFO"
+    # AI (Story 6.5): off with FEATURE_AI=false; without a key a deterministic mock answers.
+    feature_ai: bool = True
+    openrouter_api_key: str | None = None
+    ai_model: str = "anthropic/claude-3.5-haiku"
+    ai_timeout_seconds: float = 6.0
 
     @property
     def is_production(self) -> bool:

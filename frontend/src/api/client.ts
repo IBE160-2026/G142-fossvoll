@@ -32,7 +32,13 @@ async function errorOf(response: Response): Promise<ApiError> {
   return new ApiError("http_error", response.status, `HTTP ${response.status}`);
 }
 
-async function request<T>(method: "GET" | "POST", path: string, token?: string, body?: unknown): Promise<T> {
+async function request<T>(
+  method: "GET" | "POST",
+  path: string,
+  token?: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -42,6 +48,7 @@ async function request<T>(method: "GET" | "POST", path: string, token?: string, 
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
   } catch {
     throw new ApiError("network", 0, "No connection");
@@ -51,8 +58,8 @@ async function request<T>(method: "GET" | "POST", path: string, token?: string, 
 }
 
 /** POSTs `body` as JSON and returns the JSON answer. Never logs the body. */
-export function postJson<T>(path: string, body: unknown, token?: string): Promise<T> {
-  return request<T>("POST", path, token, body);
+export function postJson<T>(path: string, body: unknown, token?: string, signal?: AbortSignal): Promise<T> {
+  return request<T>("POST", path, token, body, signal);
 }
 
 /** GETs the JSON answer. */
