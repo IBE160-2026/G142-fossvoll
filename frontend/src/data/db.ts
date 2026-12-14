@@ -47,6 +47,12 @@ export interface UserSettings extends EditableRecord {
   name?: string;
   /** How the User rates Sets (Innstillinger); unset means the default scale. */
   effortScale?: EffortScale;
+  /**
+   * Whether the User wants Buddy's Monday greeting (Story 7.5). Unset until Buddy has asked once
+   * on Hjem; `false` after "Nei takk" or a blocked permission. The account's choice: every
+   * device follows it, each with its own push subscription.
+   */
+  weeklyGreeting?: boolean;
 }
 
 /** Buddy's look: a singleton (`buddy-look`), last-write-wins. A device without a row shows the default look. */

@@ -68,7 +68,7 @@ test.describe("Innstillinger (Story 5.1)", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/buddy/innstillinger");
     for (const name of [LYD, VIBRASJON, ANIMASJONER]) await expect(sw(page, name)).toHaveAttribute("aria-checked", "true");
-    await expect(page.locator(".toggle-state")).toHaveText(["På", "På", "På"]);
+    await expect(page.getByRole("region", { name: ui["innstillinger.device.title"], exact: true }).locator(".toggle-state")).toHaveText(["På", "På", "På"]);
     await expect(page.locator("html")).toHaveAttribute("data-motion", "full");
     const waiting = await pending(page);
 
@@ -76,7 +76,7 @@ test.describe("Innstillinger (Story 5.1)", () => {
     await expect(sw(page, LYD)).toHaveAttribute("aria-checked", "false");
     await sw(page, VIBRASJON).click();
     await sw(page, ANIMASJONER).click();
-    await expect(page.locator(".toggle-state")).toHaveText(["Av", "Av", "Av"]);
+    await expect(page.getByRole("region", { name: ui["innstillinger.device.title"], exact: true }).locator(".toggle-state")).toHaveText(["Av", "Av", "Av"]);
     await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
     expect([await deviceSetting(page, "sound"), await deviceSetting(page, "vibration"), await deviceSetting(page, "animations")]).toEqual([false, false, false]);
     expect(await pending(page)).toBe(waiting);

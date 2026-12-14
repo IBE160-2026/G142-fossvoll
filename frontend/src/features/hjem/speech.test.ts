@@ -8,6 +8,7 @@ const base: HjemSpeechInput = {
   account: { state: "none" },
   online: true,
   hasPlan: true,
+  weeklyAsk: false,
 };
 const kind = (over: Partial<HjemSpeechInput>) => hjemSpeechKind({ ...base, ...over });
 const account = (over: Partial<Extract<AccountState, { state: "account" }>> = {}): AccountState => ({
@@ -59,5 +60,20 @@ describe("mayBeReplacedByEmote", () => {
   it("only a greeting or silence", () => {
     expect(["greeting", "none"].every((k) => mayBeReplacedByEmote(k as never))).toBe(true);
     expect(["zero-set", "install-invite", "pending-account", "expired-login"].some((k) => mayBeReplacedByEmote(k as never))).toBe(false);
+  });
+});
+
+describe("the Monday greeting question", () => {
+  it("comes after the other questions and before the greeting", () => {
+    expect(kind({ weeklyAsk: true })).toBe("weekly-ask");
+    expect(kind({ weeklyAsk: true, hasPlan: false })).toBe("none");
+    expect(kind({ weeklyAsk: true, zeroSet: true })).toBe("zero-set");
+    expect(kind({ weeklyAsk: true, inviteState: "show" })).toBe("install-invite");
+    expect(kind({ weeklyAsk: true, account: { state: "pending", email: "a@b.no" } })).toBe("pending-account");
+    expect(kind({ weeklyAsk: true, account: account({ expired: true }) })).toBe("expired-login");
+  });
+
+  it("is a question: an Emote never replaces it", () => {
+    expect(mayBeReplacedByEmote("weekly-ask")).toBe(false);
   });
 });

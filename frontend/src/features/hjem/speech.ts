@@ -6,10 +6,11 @@ import type { AccountState } from "@/data/account";
  * - `install-invite`: the iPhone Home Screen invitation;
  * - `pending-account`: an account made offline, online now, asks for the password;
  * - `expired-login`: the login ran out, asks to sign in again (until "Ikke nå");
+ * - `weekly-ask`: after the first finished Session with a Set, Buddy asks once about the Monday greeting;
  * - `greeting`: the milestone, first-week or Mood line once the plan is read;
  * - `none`: nothing to say yet.
  */
-export type HjemSpeechKind = "zero-set" | "install-invite" | "pending-account" | "expired-login" | "greeting" | "none";
+export type HjemSpeechKind = "zero-set" | "install-invite" | "pending-account" | "expired-login" | "weekly-ask" | "greeting" | "none";
 
 export interface HjemSpeechInput {
   zeroSet: boolean;
@@ -18,14 +19,17 @@ export interface HjemSpeechInput {
   account: AccountState;
   online: boolean;
   hasPlan: boolean;
+  /** The question is due: first finished Session with a Set, not answered, and this device can take push. */
+  weeklyAsk: boolean;
 }
 
-export function hjemSpeechKind({ zeroSet, inviteState, account, online, hasPlan }: HjemSpeechInput): HjemSpeechKind {
+export function hjemSpeechKind({ zeroSet, inviteState, account, online, hasPlan, weeklyAsk }: HjemSpeechInput): HjemSpeechKind {
   if (zeroSet) return "zero-set";
   if (inviteState === "show") return "install-invite";
   if (inviteState !== "hidden") return "none";
   if (account.state === "pending" && online) return "pending-account";
   if (account.state === "account" && account.expired && !account.dismissed && online) return "expired-login";
+  if (hasPlan && weeklyAsk) return "weekly-ask";
   return hasPlan ? "greeting" : "none";
 }
 

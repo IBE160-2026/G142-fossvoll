@@ -37,6 +37,8 @@ export interface DeviceSettings {
   syncCursor: number;
   /** Sync (Story 6.2): when the last sync finished without a failure (UTC ISO). Device-local. */
   lastSyncedAt: string;
+  /** Push (Story 7.5): `<accountId>:<endpoint>` of the subscription the server has for this device. Device-local. */
+  pushRegistered: string;
   /** Onboarding Step 2: the look being picked, until NESTE saves it as `BuddyLook`. Never synced. */
   buddyLookDraft: BuddyLookData;
   /** Onboarding Step 2: the name field's text, until NESTE saves it. Never synced. */

@@ -8,6 +8,7 @@ from app.config import Settings
 from app.db import Base
 from app.main import create_app
 from app.modules.identity import models as _identity_models  # noqa: F401
+from app.modules.push import models as _push_models  # noqa: F401
 from app.modules.sync import models as _sync_models  # noqa: F401
 
 TEST_SECRET = "test-secret-with-at-least-thirty-two-characters"

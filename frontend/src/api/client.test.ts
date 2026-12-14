@@ -24,6 +24,11 @@ describe("postJson", () => {
     expect(log).not.toHaveBeenCalled();
   });
 
+  it("accepts an answer with no body (204)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 204 })));
+    expect(await postJson("/api/x", {})).toBeUndefined();
+  });
+
   it("reads the error shape", async () => {
     answer(409, { error: { code: "email_taken", message: "in use" } });
     const error = await register("a@b.no", "12345678").catch((e: unknown) => e);

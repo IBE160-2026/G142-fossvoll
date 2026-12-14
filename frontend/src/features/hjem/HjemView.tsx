@@ -12,6 +12,8 @@ import { deviceTimeZone, useUserName, useUserSettings } from "@/data/user-settin
 import { closeStaleZeroSetSession, useOpenSession, useSessionEvents, useStaleSessions } from "@/data/session";
 import { ExpiredPrompt } from "@/features/account/ExpiredPrompt";
 import { PendingAccountPrompt } from "@/features/account/PendingAccountPrompt";
+import { usePermission, usePushSupport } from "@/features/push/use-weekly-greeting";
+import { WEEKLY_ASK_LINE, WeeklyAsk } from "@/features/push/WeeklyAsk";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { useHomeScreenInvite } from "@/features/app/home-screen-invite";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
@@ -88,9 +90,11 @@ export function HjemView() {
   const today = localDate(new Date(), deviceTimeZone());
   let milestone: number | undefined;
   let firstWeek = false;
+  let hasFinishedSet = false;
   let mood: Mood = "happy";
   if (loaded) {
     const dates = countingDates(sessionEvents, stale);
+    hasFinishedSet = dates.length > 0;
     const signUp = signUpWeek(goals[0]?.effectiveFromWeek, splitAt ?? undefined, deviceTimeZone());
     mood = moodOf(dates, signUp, today);
     if (checkId) {
@@ -113,6 +117,12 @@ export function HjemView() {
   // Buddy's Mood greeting: one of several lines, never the one shown last (kept in memory).
   const settings = useUserSettings();
   const ready = loaded && plan !== undefined && settings !== undefined;
+  // Buddy asks about the Monday greeting once, after the first finished Session with a Set, and
+  // only where this device can take a push and the browser has not blocked it already.
+  const pushSupport = usePushSupport();
+  const permission = usePermission();
+  const weeklyAsk =
+    ready && hasFinishedSet && settings.weeklyGreeting === undefined && pushSupport === "ok" && permission !== "denied";
   const moodGreeting = useMemo(
     () => (ready ? pickLine(content.buddyLines, mood === "sad" ? "greeting-sad" : "greeting-happy", name, peekLastGreeting()) : undefined),
     [ready, mood, name],
@@ -175,6 +185,7 @@ export function HjemView() {
     account,
     online,
     hasPlan: Boolean(plan),
+    weeklyAsk,
   });
   let speech = "";
   let speechActions = null;
@@ -192,6 +203,9 @@ export function HjemView() {
     // The login ran out: Buddy asks until the User signs in again or says "Ikke nå".
     speech = AGAIN_LINE;
     speechActions = <ExpiredPrompt email={account.email} />;
+  } else if (kind === "weekly-ask") {
+    speech = WEEKLY_ASK_LINE;
+    speechActions = <WeeklyAsk onReply={setSpoken} />;
   } else if (kind === "greeting") {
     speech = milestoneLine ?? firstWeekLine ?? moodGreeting?.text ?? "";
   }

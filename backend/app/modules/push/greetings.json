@@ -1,0 +1,25 @@
+{
+  "title": "Buddy",
+  "messages": [
+    {
+      "id": "buddy.weekly-greeting-1",
+      "text": "Ny uke! Buddy har vannflaska klar."
+    },
+    {
+      "id": "buddy.weekly-greeting-2",
+      "text": "God mandag! Rommet er klart når du er det."
+    },
+    {
+      "id": "buddy.weekly-greeting-3",
+      "text": "Ny uke, nye muligheter. Vi tar det i ditt tempo."
+    },
+    {
+      "id": "buddy.weekly-greeting-4",
+      "text": "Buddy heier på deg, uansett hvordan uka blir."
+    },
+    {
+      "id": "buddy.weekly-greeting-5",
+      "text": "Mandag! Buddy har strukket seg og er klar for en rolig start."
+    }
+  ]
+}

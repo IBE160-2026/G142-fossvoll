@@ -17,6 +17,8 @@ from app.logging import configure_logging
 from app.modules.ai.router import router as ai_router
 from app.modules.ai.runner import build_runner
 from app.modules.identity.router import router as identity_router
+from app.modules.push.router import router as push_router
+from app.modules.push.sender import build_sender
 from app.modules.sync.router import router as sync_router
 
 logger = logging.getLogger("reproute")
@@ -55,6 +57,7 @@ async def health() -> dict[str, str]:
 api.include_router(identity_router)
 api.include_router(sync_router)
 api.include_router(ai_router)
+api.include_router(push_router)
 
 
 def _register_error_handlers(app: FastAPI) -> None:
@@ -104,6 +107,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
     app.state.ai_runner = build_runner(settings)
+    app.state.push_sender = build_sender(settings)
     app.include_router(api)
     _register_error_handlers(app)
     logger.info("app configured", extra={"app_env": settings.app_env})
