@@ -34,3 +34,19 @@ Kjørte `/impeccable init` i Your Gym for å lage PRODUCT.md.
 ### Åpne punkter
 - `impeccable context` meldte `hook-not-installed`; kjør `/impeccable doctor` for detaljer.
 - impeccable ser ikke DESIGN.md under `.docs/…/ux-designs/` (rapporterte «ingen visuell autoritet»); vurder om en rot-DESIGN.md eller `/impeccable document` trengs.
+
+## 2026-12-14 kl. 18:06 — jfossvoll
+
+### Oppgave
+Kjørte `/impeccable doctor`, og slo deretter på design-hooken etter ønske.
+
+### Plan
+- `impeccable doctor --json` ga ett funn (`hook-not-installed`); brukeren ba om `impeccable hooks on`.
+
+### Resultat
+- `impeccable hooks on` skrev `.impeccable/config.json` og `.impeccable/config.local.json` og koblet hooken for Claude Code (`hooks status`: .claude wired). Andre verktøy (.agents, .cursor m.fl.) er ikke koblet, med vilje.
+- `.impeccable/` og `PRODUCT.md` er ukommittert.
+- Hooken er ikke testet på en faktisk UI-endring.
+
+### Åpne punkter
+- Commit `PRODUCT.md` og `.impeccable/config.json` (ikke `config.local.json`); restart Claude Code så hooken blir aktiv.
