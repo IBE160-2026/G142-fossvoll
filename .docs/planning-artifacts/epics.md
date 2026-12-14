@@ -104,6 +104,7 @@ From the Architecture spine (AD-1…AD-20, conventions, stack, structural seed).
 - AR-27: Integrations mocked (AD-14): deterministic OpenRouter and Web Push mocks when keys are unset; `FEATURE_*` / `NEXT_PUBLIC_FEATURE_*` flags; production refuses to start with a missing or default `JWT_SECRET`.
 - AR-28: Backend logs structured JSON to stdout; never logs passwords, tokens or training data. Secrets never in `NEXT_PUBLIC_*` or git.
 - AR-29: Conventions: code, identifiers, API and content keys in English using PRD glossary names; weight in kg decimals; XP and counts integers.
+- AR-30: Launch readiness (Epic 8): rate limiting of login, register, password reset, export, deletion and AI advice on the server (in-process sliding windows; `429 too_many_requests` with `Retry-After`); password reset by an emailed single-use link (Resend; a deterministic in-memory mock without `RESEND_API_KEY`, as in AR-27); account deletion (immediate, permanent) and data export through Bearer endpoints; `GET /api/health` that reports the database and the Alembic revision, checked after every deploy.
 
 **Deferred (not built in the prototype; recorded so stories don't accidentally take them on)**: GDPR/under-18/account deletion/export, offsite backup and uptime monitoring, password reset email, admin content editing, staging, server trust in client data. Content decisions: default Effort scale = Lett/middels/tung (confirmed by user 2026-12-04, closes PRD Q13). Exercise library (PRD Q1): stories build on the six How-To Exercises plus a placeholder library; the full ~30–40 Exercise list + Equipment mapping is its own story, blocked on the user's content decision (confirmed 2026-12-04). FR-6 conflict function: 1 point per "yes" (job, busy weekends, kids, school), realistic max = 6 − points (min 2), suggest the max when the goal is above it (confirmed by user 2026-12-06). Nudge "very hard" thresholds (Q10): RPE ≥ 9.5; 9–10 on the 1–10 scale; "Tung" on Lett/middels/tung (confirmed by user 2026-12-06).
 
@@ -194,6 +195,8 @@ FR-25: Epic 1 - Mini-map
 FR-26: Epic 1 - XP and Level
 FR-27: Epic 7 - Weekly greeting
 FR-28: Epic 1 (honor OS reduced motion) + Epic 7 (Lyd, Vibrasjon, Animasjoner settings)
+NFR-5: Epic 7 (short privacy note) + Epic 8 (export, deletion, age limit, full privacy note; rate limiting and operations before launch)
+FR-1: also Epic 8 (password reset)
 
 ## Epic List
 
@@ -224,6 +227,10 @@ The User gets a real account (password, sign-in on another device), data syncs b
 ### Epic 7: Make it yours: room, settings, greeting and Premium
 The User changes Buddy's look, recolors the room, adjusts sound, vibration, animations and joystick side, opts in to the Monday greeting, and sees Premium as a mock-up.
 **FRs covered:** FR-3 (edit), FR-22, FR-24, FR-27, FR-28
+
+### Epic 8: Launch readiness: limits, reset, export, deletion and operations
+Before real Users arrive: the server limits how fast anyone can try, a User who forgot the password can get back in, can download and delete their data, the age limit and the privacy note are decided, and every deploy is checked and backed up.
+**FRs covered:** FR-1 (password reset), NFR-5 (export, deletion, age limit, privacy note)
 
 ## Epic 1: First workout in the Gym Room
 
@@ -1309,3 +1316,114 @@ So that every Set feels like a small win.
 
 **Given** the art
 **Then** the lift and cheer frames and the heart exist in the Buddy mockup; the sip pose is a new 2-frame drawing from the idle frame plus the bottle (the origin of this story is Story 1.7b, split from Story 1.7 and moved here by Jens on 2026-12-12)
+
+## Epic 8: Launch readiness: limits, reset, export, deletion and operations
+
+Before real Users arrive: the server limits how fast anyone can try, a User who forgot the password can get back in, can download and delete their data, the age limit and the privacy note are decided, and every deploy is checked and backed up. Order: 8.1 first (the later endpoints are born protected); 8.6 can run at any time; 8.5 waits for a decision.
+
+### Story 8.1: Limit how fast anyone can try
+
+As John,
+I want the app to slow down anyone who keeps guessing passwords or spamming the server,
+So that my account and the AI bill are not at the mercy of a script.
+
+**Acceptance Criteria:**
+
+**Given** the backend
+**Then** a small rate-limit helper keeps sliding windows in memory per key and answers `429` with `{ "error": { "code": "too_many_requests", "message" } }` and a `Retry-After` header in seconds when a limit is reached (AR-21, AR-30)
+**And** the limits are: login 5 per 15 minutes per email and 20 per 15 minutes per client IP; register 10 per hour per IP; `POST /api/ai/advice` 30 per hour per User; the later reset, export and deletion endpoints (Stories 8.2–8.4) use the same helper; sync is not limited
+**And** the client IP is the one the proxy forwards, the keys never appear in logs, and the counters live in one process (a restart resets them; Railway runs one instance, to revisit if that changes)
+**And** pytest covers a limit reached, the window passing (an injected clock), independent keys, and that normal use never hits a limit
+
+**Given** the sign-in, register and Buddy's password forms
+**When** the server answers `429`
+**Then** a calm bokmål line says "For mange forsøk. Prøv igjen om litt." under the form with focus on it; sync and the AI treat `429` as a quiet failure and retry on the next trigger
+**And** a Playwright test shows the line after repeated wrong passwords
+
+### Story 8.2: Forgot my password
+
+As John,
+I want to get back into my account when I have forgotten the password,
+So that a lost password does not lose my history.
+
+**Acceptance Criteria:**
+
+**Given** the backend `identity` module
+**Then** an Alembic migration creates only the `password_resets` table (id, user_id, token_hash, expires_at, used_at, created_at) and a `password_changed_at` column on `users`
+**And** `POST /api/identity/forgot` with an email always answers `202` with the same body, whether the email exists or not, and for an existing account sends a mail with a link `…/glemt-passord?token=…` valid for 1 hour and for one use; only a hash of the token is stored, and earlier unused tokens of that User stop working
+**And** mail goes out through Resend with `RESEND_API_KEY` and `MAIL_FROM`; without a key a deterministic in-memory mock records it, and a dev-only route returns the latest mail for the e2e (never mounted when `APP_ENV=production`, pytest)
+**And** `POST /api/identity/reset` with the token and a new password (8–72 bytes) sets the new hash, marks the token used and sets `password_changed_at`; every app token issued before that time is refused with `401`, so other devices fall into the expired-login flow of Story 6.4
+**And** the endpoints are rate limited (Story 8.1) and pytest covers success, unknown email (same answer), an expired token, a used token, a voided token, an old app token after a reset, no plaintext token in the database, and no email, token or password in the logs
+
+**Given** the sign-in form
+**Then** "Glemt passord?" under the password asks for the email (prefilled) and says "Hvis e-posten finnes, har vi sendt en lenke." whatever the answer; offline, Buddy says it needs a connection (the line from Story 6.3)
+
+**Given** I open the link
+**Then** `/glemt-passord` has its own `<h1>` and title, one new-password field (`new-password`, paste allowed) and, on success, a line and a link to sign in; an expired or used link says "Lenken er utløpt eller brukt. Be om en ny." with a button for a new one
+**And** a Playwright test runs the whole way with the mock mail: ask, open the link, set a password, sign in with it
+
+### Story 8.3: Download my data
+
+As John,
+I want to download everything RepRoute holds about me,
+So that my data is mine to keep (NFR-5).
+
+**Acceptance Criteria:**
+
+**Given** the backend
+**Then** `GET /api/identity/export` behind Bearer returns one JSON file, `reproute-data-<date>.json`, with the account (email, created) and every record of the User in the sync envelope, tombstones and events included, and never a password hash, token or another User's data (pytest); it is rate limited (Story 8.1)
+
+**Given** Innstillinger → Konto with an account
+**When** I choose "Last ned dataene mine"
+**Then** the app first tries one sync so the file is complete, then downloads the file as a download (never shown inside the app)
+**And** offline it says the download needs a connection, a failure shows a line and nothing is lost, and the file opens as valid JSON holding the Sets I logged (Playwright)
+
+### Story 8.4: Delete my account
+
+As John,
+I want to delete my account and everything on the server,
+So that I can leave and take my data with me (NFR-5).
+
+**Acceptance Criteria:**
+
+**Given** the backend
+**Then** `DELETE /api/identity/account` behind Bearer with `{ "password" }` checks the password (a wrong one deletes nothing and answers as at sign-in) and, in one transaction, deletes the User and every record, immediately and permanently; app tokens of that User stop working (`401`); other Users are untouched; the endpoint is rate limited (Story 8.1) (pytest)
+
+**Given** Innstillinger → Konto
+**When** I choose "Slett kontoen"
+**Then** a separate in-place step says what is deleted ("Dette sletter kontoen og alt som er synket. Det kan ikke angres."), offers "Last ned dataene mine" first (Story 8.3), asks for the password and needs a confirmation; it is never the default and nothing is deleted before the confirmation
+**And** afterwards the phone has no account and no token but keeps its local data, and every local record is queued again in the outbox, so a new account made later backs up the whole history (Vitest)
+**And** another device's next sync gets `401` and falls into the expired-login flow; signing in there fails with the usual line, and it can remove its data in place (Playwright with two contexts)
+
+### Story 8.5: Age limit and privacy note
+
+As John,
+I want to know who may use RepRoute and what happens to my data,
+So that I can trust the app with my training and health data (NFR-5).
+
+**Acceptance Criteria:**
+
+**Given** this story
+**Then** it is blocked until the minimum age (and whether a guardian is needed for under-18 Users), the data region and the list of processors (Supabase, Railway, OpenRouter, Resend) are decided (open item in `.logs/…/issues.md`; PRD §8 Q5; PRD NFR-5)
+
+**Given** the decision
+**Then** Step 1 asks for a confirmation of the age limit before an account is made (wording decided with the age limit), and the confirmation is kept with the account
+**And** Innstillinger → personvern (Story 7.4's short note) grows into the full reviewed bokmål note: what is stored and where, who handles it, that the AI provider gets only goals and Reality Check answers, how long it is kept, how to download (Story 8.3) and delete (Story 8.4), and a contact address; it is linked from Step 1
+
+### Story 8.6: Know the deploy worked, and keep a copy
+
+As John,
+I want to know when the live app is down or broken, and to be able to get my data back after a disaster,
+So that a bad deploy or a lost database does not go unnoticed.
+
+**Acceptance Criteria:**
+
+**Given** `GET /api/health`
+**Then** it still answers fast with `{ "status": "ok" }` and also reports `db: "ok"` after a trivial query and the Alembic `revision` the database is at; if the database cannot be reached it answers `503` (pytest)
+
+**Given** the CI deploy job
+**Then** after the Railway deploys a step polls the live `/api/health` (the repository variable `APP_URL`, documented in `docs/deploy.md`) for up to 5 minutes and fails the job unless it sees `db: "ok"` and the revision of the repo's newest migration; the last response is printed
+
+**Given** `docs/ops.md`
+**Then** it records, with a date for each, that Supabase backups are on and a restore was tried once into a scratch database, and that an uptime monitor pings `/api/health` every 5 minutes and tells Jens by mail or push when it fails; both are checked off by Jens with the evidence named
+

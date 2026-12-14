@@ -309,9 +309,9 @@ reproute/
 
 ## Deferred
 
-- **Privacy and compliance** (NFR-5): GDPR, under-18 Users, account deletion and data export. Before launch.
-- **Backup** of Supabase to offsite storage (R2) and **uptime monitoring**. Before launch.
-- **Password reset email** (provider such as Resend). Before launch; the prototype resets manually.
+- **Privacy and compliance** (NFR-5): GDPR, under-18 Users, account deletion and data export. Before launch. *Planned in Epic 8 (Stories 8.3 to 8.5); the age limit and the privacy note wait for a decision.*
+- **Backup** of Supabase to offsite storage (R2) and **uptime monitoring**. Before launch. *Planned in Epic 8 (Story 8.6).*
+- **Password reset email** (provider such as Resend). Before launch; the prototype resets manually. *Planned in Epic 8 (Story 8.2): a single-use emailed link through Resend, with a mock without a key. Rate limiting of the sensitive endpoints is Story 8.1.*
 - **Admin content editing.** Content changes ship as app versions until then.
 - **Staging environment.** Not needed for the prototype.
 - **Server trust in client data.** Records are accepted as sent; revisit if XP ever becomes social or paid.
