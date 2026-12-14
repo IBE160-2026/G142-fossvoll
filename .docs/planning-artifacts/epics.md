@@ -96,7 +96,7 @@ From the Architecture spine (AD-1…AD-20, conventions, stack, structural seed).
 - AR-21: API conventions: JSON over same-origin `/api/*`; errors `{ "error": { "code", "message" } }`; `Authorization: Bearer <JWT>`.
 
 **Content, AI, push, operations**
-- AR-22: Content (AD-10): Buddy lines, Split templates, Exercise library, Exercise → Equipment mapping and How-To metadata live as reviewed JSON in `content/`, bundled into the frontend and read by the server; records store content ids only; ids are permanent kebab-case slugs (e.g. `exercise.bench-press-barbell`), never reused; UI strings bokmål only.
+- AR-22: Content (AD-10): Buddy lines, Split templates, Exercise library, Exercise → Equipment mapping and How-To metadata live as reviewed JSON in `content/`, bundled into the frontend; the backend, which deploys without `content/`, keeps a snapshot of the ids it must accept (`backend/app/modules/ai/content_ids.json`, kept equal by a test); records store content ids only; ids are permanent kebab-case slugs (e.g. `exercise.bench-press-barbell`), never reused; UI strings bokmål only.
 - AR-23: AI is a selector (AD-9): backend `ai` module (pydantic-ai → OpenRouter) returns only template ids, allowed adaptations and message-line ids, validated against `content/`; the client shows the rule-based result first; a valid AI result within the timeout replaces it before the User picks; invalid/timeout/offline/no key → rules stand; request carries only goals and Reality Check answers.
 - AR-24: Rooms are DOM, not canvas (AD-11): sprite images with `image-rendering: pixelated` and whole-number scaling, focusable HTML station tags, live HTML text, movement by CSS transforms; no game engine.
 - AR-25: Client-rendered app shell (AD-12): no screen fetches data on the server; Serwist precaches shell, `content/` JSON, sprites, How-To animations, sounds and fonts on install (AD-20); app version = content version; server accepts content ids from any version.
@@ -1112,7 +1112,7 @@ So that nothing is lost if my phone breaks.
 **Acceptance Criteria:**
 
 **Given** the backend `sync` module
-**Then** an Alembic migration creates only the generic `records` table (id, user_id, type, schema_version, updated_at, device_id, deleted_at, data JSON, seq), unique on `(user_id, type, id)` and `POST /api/sync/push` / `GET /api/sync/pull?cursor=` exist behind `Authorization: Bearer` (AR-19, AR-21)
+**Then** an Alembic migration creates only the generic `records` table (a surrogate integer `pk` as primary key, since an id alone is not unique, then id, user_id, type, schema_version, updated_at, device_id, deleted_at, data JSON, seq), unique on `(user_id, type, id)` and `POST /api/sync/push` / `GET /api/sync/pull?cursor=` exist behind `Authorization: Bearer` (AR-19, AR-21)
 **And** `userId` is always taken from the JWT, never from the client
 **And** push is idempotent on `(type, id, updatedAt, deviceId)`, keeps only the LWW winner per `(type, id)` (later `updatedAt`, ties by `deviceId`), assigns a server sequence number to every stored change, and rejects a second `SessionFinished` for the same Session id; events are never overwritten; a `SessionStarted` and a `SessionFinished` with the same id are both stored and pulled back (pytest)
 

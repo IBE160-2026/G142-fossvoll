@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
 import equipmentContent from "../../content/equipment.nb.json" with { type: "json" };
+import { deviceSetting } from "./account-flows";
 import { answerGoals, answerReality, E2E_PASSWORD, fillAccount, mockRegister, pickHelkroppAndGoHome } from "./fixtures";
 import { buddy, startButton } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
@@ -49,27 +50,6 @@ const counts = (page: Page) =>
         };
       }),
   );
-
-/** A device setting's stored value (null when the row is missing). */
-async function deviceSetting(page: Page, key: string): Promise<unknown> {
-  return page.evaluate(
-    (k) =>
-      new Promise<unknown>((resolve, reject) => {
-        const open = indexedDB.open("reproute");
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const idb = open.result;
-          const req = idb.transaction("deviceSettings", "readonly").objectStore("deviceSettings").get(k);
-          req.onsuccess = () => {
-            idb.close();
-            resolve(req.result?.value ?? null);
-          };
-          req.onerror = () => reject(req.error);
-        };
-      }),
-    key,
-  );
-}
 
 async function toStep(page: Page, step: number) {
   await open(page);

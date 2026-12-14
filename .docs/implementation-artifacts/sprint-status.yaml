@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-14-2026 22:00
+last_updated: 12-14-2026 16:39
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -309,7 +309,7 @@ action_items:
       (the AI keeps an id snapshot of content/ with a sync script and test) into epics.md
       and the architecture"
     owner: "Winston"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
   - id: "epic-6-retro-item-30-write-a-short-e2e-guide-in-contributing"
     epic: 6
@@ -317,7 +317,7 @@ action_items:
       reachPlanStep, a unique email per run and why the WebKit project blocks the
       service worker"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
   - id: "epic-6-retro-item-31-consolidate-the-small-duplicates-passwor"
     epic: 6
@@ -325,14 +325,14 @@ action_items:
       helper) and make rom.spec.ts:207 wait for the camera to settle before it reads
       the offset"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
   - id: "epic-6-retro-item-32-when-konto-or-hjem-next-change-extract-l"
     epic: 6
     action: "When Konto or Hjem next change, extract LogoutPanel from KontoSection
       and name Hjem speech branches"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
   - id: "epic-6-retro-item-33-process-authorise-pushes-only-by-the-use"
     epic: 6

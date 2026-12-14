@@ -36,6 +36,19 @@ Disse reglene gjelder for alle stories (AR-29). Se `.docs/planning-artifacts/` f
 - Ingen `.env`-filer, nøkler eller tokens i git. Lokalt kjører alt uten hemmeligheter; i produksjon ligger de bare i Railway-variabler.
 - Backend logger JSON-linjer til stdout og logger aldri passord, tokens, `JWT_SECRET`, database-URL eller treningsdata.
 
+## E2E-tester (Playwright)
+
+Testene kjører mot en kjørende stack (`docker compose up -d --build --wait`) gjennom Caddy, i Chromium og i WebKit-iPhone-prosjektet (`frontend/playwright.config.ts`). Delte hjelpere ligger i `frontend/e2e/`:
+
+- **`fixtures.ts`:** `test` fra denne filen gjør en fersk installasjon ferdig onboardet før hver spesifikasjon. Kun `onboarding.spec.ts` og spesifikasjoner som tester en fersk installasjon bruker vanlig `test` fra Playwright.
+- **`mockRegister(page)`:** svarer på `POST /api/identity/register` i siden med et falskt token (`e2e.fake.token`), så testene ikke lager ekte kontoer i den delte databasen. Den kaller også `mockSync` og `blockAi`.
+- **`mockSync(page)`:** får `/api/sync/*` til å feile (som ved manglende nett). Svar aldri `401` her: et `401` betyr nå «innloggingen er utløpt» og setter flagget og Buddys spørsmål på Hjem.
+- **`blockAi(page)`:** holder AI ute av tester som ikke handler om den, siden et ekte svar stokker om planen og endrer rekkefølgen på øvelsene (`TAGS_A` stemmer ikke lenger). `reachPlanStep(page, adresse, { ai: true })` slår AI på.
+- **`uniqueEmail()`:** en ny e-post per kall. Bruk den når en test når den ekte backenden (`account`, `sync`, `signin`, `expiry`, `ai`), ellers får neste kjøring `email_taken`.
+- **`account-flows.ts`:** hjelpere for ekte konto mot den ekte backenden: `signedUp`, `logSets`, `deviceSetting`, `pending`, `serverRecords`, `snapshotOf` og lesing av IndexedDB.
+- **WebKit-prosjektet blokkerer service workeren** (`serviceWorkers: "block"`), fordi en forespørsel fra en side styrt av en service worker går forbi `page.route` i WebKit, og mocken da aldri treffer. Spesifikasjoner som trenger service workeren (offline) bruker `test.use({ serviceWorkers: "allow" })` og må da bruke unik e-post.
+- Les tellere og posisjoner med `expect.poll(...)` eller `toHaveText`, aldri rett etter en bevegelse: kameraet glir i 0,3 s etter at Buddy har ankommet.
+
 ## Sjekk før push
 
 ```bash

@@ -172,3 +172,4 @@
 - [x] 2026-12-14 [epic-6](941-2026-12-14-14-59-39-story-6-5-ai.md) — kjør retrospektiv for Epic 6 (løst 2026-12-14)
 - [ ] 2026-12-14 [epic-6-retrospektiv](940-2026-12-14-15-35-27-epic-6-retrospektiv.md) — A-1: sjekk produksjon etter Epic 6-deployene (backend frisk, migreringer 0002/0003, miljøvariabler, evt. OpenRouter-nøkkel)
 - [ ] 2026-12-14 [epic-6-retrospektiv](940-2026-12-14-15-35-27-epic-6-retrospektiv.md) — A-3: bestem lanserings-portene: passord-reset, kontosletting og eksport, rate limiting (login, registrering, AI)
+- [ ] 2026-12-14 [epic-6-retro-a4-a7](938-2026-12-14-16-39-33-epic-6-retro-a4-a7.md) — xp-minimap.spec.ts:224 flaker av og til i full kjøring («element is not stable» på stasjon-taggen); bestod 3 av 3 alene. Samme familie som rom.spec.ts:207

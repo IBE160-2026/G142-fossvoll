@@ -83,12 +83,20 @@ test.describe("a login that runs out", () => {
   test("a token past its date is caught on the phone: no request, the flag, Buddy asks", async ({ page }) => {
     await signedUp(page, uniqueEmail());
     const id = (await deviceSetting(page, "accountId")) as string;
-    await setDeviceSettingRaw(page, "authToken", expiredToken(id));
-    const requests = watchSync(page);
+    const expired = expiredToken(id);
+    await setDeviceSettingRaw(page, "authToken", expired);
+    // A run that began before the token was swapped may still send its last request with the old,
+    // valid token: what must never be sent is a request carrying the token that has run out.
+    const sentWithExpired: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/api/sync/") && request.headers().authorization === `Bearer ${expired}`) {
+        sentWithExpired.push(request.url());
+      }
+    });
     await page.reload();
     await expect.poll(() => deviceSetting(page, "authExpired")).toBe(true);
     await expect(again(page)).toBeVisible();
-    expect(requests).toEqual([]);
+    expect(sentWithExpired).toEqual([]);
   });
 
   test("\"Ikke nå\" is remembered; Konto still offers to sign in again", async ({ page }) => {

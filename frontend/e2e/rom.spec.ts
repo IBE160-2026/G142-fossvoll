@@ -214,7 +214,8 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await waitForArrival(page);
     expect(await buddySlot(page)).toBeCloseTo(3.5);
     // The camera followed him: centred on the dumbbell rack.
-    expect(await cameraOffset(page)).toBe(Math.round(slotPx(3.5) - 375 / 2));
+    // The camera settles with a short pan after Buddy arrives: wait for it, never read it mid-move.
+    await expect.poll(() => cameraOffset(page)).toBe(Math.round(slotPx(3.5) - 375 / 2));
     // The bench behind, the cable station ahead; the rack and lat station in view.
     await expect(page.locator(".edge-chip-end")).toHaveText("1 til");
     await expect(page.locator(".edge-chip-start")).toHaveText("1 til");
@@ -293,7 +294,7 @@ test.describe("START ØKT on a 375 × 812 phone", () => {
     await recordWalks(page);
     await page.keyboard.press("Enter");
     expect(await buddySlot(page)).toBeCloseTo(4.5);
-    expect(await cameraOffset(page)).toBe(Math.round(slotPx(4.5) - 375 / 2));
+    await expect.poll(() => cameraOffset(page)).toBe(Math.round(slotPx(4.5) - 375 / 2));
     await expect(page.locator(".walk-path")).toHaveCount(0);
     expect((await walkLog(page)).filter(([, what]) => what !== "click")).toEqual([]);
     await expect(buddy(page)).not.toHaveAttribute("data-facing");
@@ -389,7 +390,7 @@ test("at 1280 px the room sits beside the docked 360 px panel; the camera shows 
   // Keyboard focus on the Garderobe pans the camera to the far end.
   await garderobe(page).focus();
   await expect(garderobe(page)).toBeInViewport({ ratio: 1 });
-  expect(await cameraOffset(page)).toBe(984 - 920);
+  await expect.poll(() => cameraOffset(page)).toBe(984 - 920);
   expect(await axeViolations(page)).toEqual([]);
 });
 

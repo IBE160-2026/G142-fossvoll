@@ -10,17 +10,12 @@ import { TextField } from "@/features/kit/TextField";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { buddyLine } from "@/rules/buddy-line";
 import { cleanEmail, validateEmail } from "@/rules/email";
-import { validatePassword, type PasswordProblem } from "@/rules/password";
+import { validatePassword } from "@/rules/password";
 import { createAccount } from "./create-account";
+import { PASSWORD_PROBLEM_TEXT } from "./password-text";
 import { SignInForm } from "./SignInForm";
 
 const ASK_LINE = buddyLine(content.buddyLines, "account-ask") ?? "";
-
-const PASSWORD_PROBLEM_TEXT: Record<PasswordProblem, string> = {
-  missing: ui["onboarding.account.password.missing"],
-  short: ui["onboarding.account.password.short"],
-  long: ui["onboarding.account.password.long"],
-};
 
 /**
  * The controls under Buddy's question on Hjem: the password for an account that was pending

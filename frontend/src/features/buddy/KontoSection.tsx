@@ -3,23 +3,17 @@
 import { useState } from "react";
 import ui from "@content/ui.nb.json";
 import { format } from "@/content";
-import { removeLocalData, signOut, useAccount } from "@/data/account";
-import { useLastSyncedAt, useOutboxCount } from "@/data/sync-store";
+import { useAccount } from "@/data/account";
+import { useLastSyncedAt } from "@/data/sync-store";
 import { deviceTimeZone } from "@/data/user-settings";
 import { SignInForm } from "@/features/account/SignInForm";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { RpgBox } from "@/features/kit/RpgBox";
-import { useStatus } from "@/features/kit/StatusRegion";
 import { clockTime } from "@/rules/clock-time";
-import { syncEngine } from "@/sync";
+import { LogoutPanel, type LogoutStep } from "./LogoutPanel";
 
-type Panel = "none" | "signin" | "logout" | "remove";
-
-/** One last push before logging out or clearing the phone; never waits long, never blocks it. */
-async function lastPush(): Promise<void> {
-  await Promise.race([syncEngine.trigger(), new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
-}
+type Panel = "none" | "signin" | LogoutStep;
 
 /**
  * Innstillinger → Konto. An account shows its email and the sync status ("Synket kl. 14:02",
@@ -30,46 +24,13 @@ async function lastPush(): Promise<void> {
  * without an account can "Logg inn". Nothing here is announced except the outcome of a tap.
  */
 export function KontoSection() {
-  const announce = useStatus();
   const account = useAccount();
   const { online } = useConnectivity();
   const syncedAt = useLastSyncedAt();
-  const unsynced = useOutboxCount();
   const [panel, setPanel] = useState<Panel>("none");
-  const [busy, setBusy] = useState(false);
-  const [removeFailed, setRemoveFailed] = useState(false);
   if (account.state === "loading") return null;
 
   const close = () => setPanel("none");
-
-  const logOut = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await lastPush();
-      await signOut();
-      announce(ui["account.signout.done"]);
-      close();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const remove = async () => {
-    if (busy) return;
-    setBusy(true);
-    setRemoveFailed(false);
-    try {
-      if (account.state === "account") await lastPush();
-      await removeLocalData();
-      // A clean start: the app reloads into onboarding with nothing held in memory.
-      window.location.assign("/"); // eslint-disable-line @next/next/no-location-assign-relative-destination -- a full reload, on purpose
-    } catch (cause: unknown) {
-      console.error("RepRoute: could not remove the local data", cause);
-      setRemoveFailed(true);
-      setBusy(false);
-    }
-  };
 
   const email = account.state === "account" || account.state === "pending" || account.state === "signed-out" ? account.email : "";
   const syncLine =
@@ -105,35 +66,8 @@ export function KontoSection() {
         />
       )}
 
-      {panel === "logout" && (
-        <div className="flex flex-col gap-2">
-          <p>{ui["account.logout.choose"]}</p>
-          <ButtonSecondary type="button" onClick={() => void logOut()}>
-            {ui["account.logout.keep"]}
-          </ButtonSecondary>
-          <ButtonSecondary type="button" onClick={() => setPanel("remove")}>
-            {ui["account.logout.remove"]}
-          </ButtonSecondary>
-          <ButtonSecondary type="button" onClick={close}>
-            {ui["account.logout.cancel"]}
-          </ButtonSecondary>
-        </div>
-      )}
-
-      {panel === "remove" && (
-        <div className="flex flex-col gap-2" role="group" aria-label={ui["account.remove.open"]}>
-          <p>{ui["account.remove.confirm"]}</p>
-          {(unsynced ?? 0) > 0 && (
-            <p className="font-bold">{format(ui["account.remove.unsynced"], { n: unsynced ?? 0 })}</p>
-          )}
-          {removeFailed && <p role="alert">{ui["account.remove.failed"]}</p>}
-          <ButtonSecondary type="button" onClick={() => void remove()}>
-            {ui["account.remove.yes"]}
-          </ButtonSecondary>
-          <ButtonSecondary type="button" onClick={close}>
-            {ui["account.logout.cancel"]}
-          </ButtonSecondary>
-        </div>
+      {(panel === "logout" || panel === "remove") && (
+        <LogoutPanel step={panel} loggedIn={account.state === "account"} onStep={setPanel} onClose={close} />
       )}
 
       {panel === "none" && (

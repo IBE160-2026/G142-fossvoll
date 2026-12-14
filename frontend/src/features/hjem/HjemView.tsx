@@ -41,6 +41,7 @@ import {
   setLastGreeting,
 } from "./notices";
 import { RoomScene } from "./RoomScene";
+import { hjemSpeechKind, mayBeReplacedByEmote } from "./speech";
 import { UkemalCard } from "./UkemalCard";
 import { useStartSession } from "@/features/app/use-start-session";
 import { WorkoutPickerSheet, type PickerRow } from "./WorkoutPickerSheet";
@@ -168,32 +169,33 @@ export function HjemView() {
     router.prefetch("/plan");
   }, [router]);
 
+  const kind = hjemSpeechKind({
+    zeroSet,
+    inviteState: invite.state,
+    account,
+    online,
+    hasPlan: Boolean(plan),
+  });
   let speech = "";
   let speechActions = null;
-  if (zeroSet) {
+  if (kind === "zero-set") {
     speech = zeroSetLine;
-  } else if (invite.state === "show") {
+  } else if (kind === "install-invite") {
     speech = ui["install.invite"];
     speechActions = <ButtonSecondary onClick={() => void invite.dismiss()}>{ui["install.ok"]}</ButtonSecondary>;
-  } else if (invite.state === "hidden" && account.state === "pending" && online) {
+  } else if (kind === "pending-account" && account.state === "pending") {
     // An account made offline: Buddy asks for the password each time the app opens online,
     // until the account exists.
     speech = ASK_LINE;
     speechActions = <PendingAccountPrompt pendingEmail={account.email} />;
-  } else if (
-    invite.state === "hidden" &&
-    account.state === "account" &&
-    account.expired &&
-    !account.dismissed &&
-    online
-  ) {
+  } else if (kind === "expired-login" && account.state === "account") {
     // The login ran out: Buddy asks until the User signs in again or says "Ikke nå".
     speech = AGAIN_LINE;
     speechActions = <ExpiredPrompt email={account.email} />;
-  } else if (invite.state === "hidden" && plan) {
+  } else if (kind === "greeting") {
     speech = milestoneLine ?? firstWeekLine ?? moodGreeting?.text ?? "";
   }
-  if (spoken !== null && !zeroSet && invite.state !== "show" && !speechActions) speech = spoken;
+  if (spoken !== null && mayBeReplacedByEmote(kind)) speech = spoken;
 
   const start = useStartSession(plan !== undefined && sessionEvents !== undefined, chosen, picked !== undefined, () => setPickedId(undefined));
 
