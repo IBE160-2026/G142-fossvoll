@@ -139,13 +139,13 @@
 - [ ] 2026-12-13 [story-5-2-rate-effort](953-2026-12-13-21-07-29-story-5-2-rate-effort.md) — Telefontest av Innsats i Logging-arket og Innsats-captionen i Økt-detalj gjenstår
 - [ ] 2026-12-13 [story-5-2-rate-effort](953-2026-12-13-21-07-29-story-5-2-rate-effort.md) — WebKit-iPhone-prosjektet flaket på 8 tester i en full kjøring sammen med Chromium (bestod ved ny kjøring); følg med
 - [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Telefontest av How-To «?» og dialogen gjenstår
-- [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Ingen e2e for at en øvelse uten How-To ikke viser «?» (kun enhetstest av howToOf)
+- [x] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Ingen e2e for at en øvelse uten How-To ikke viser «?» (kun enhetstest av howToOf) (løst 2026-12-14: e2e i logging.spec.ts)
 - [ ] 2026-12-13 [story-5-5-progression-nudge](951-2026-12-13-22-43-55-story-5-5-progression-nudge.md) — Telefontest av progresjonsforslaget («!», melding, «ny!», Behold) gjenstår
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Vurder faglig gjennomgang (trener/fysio) av de seks animasjonene før lansering; i dag sjekket mot NHI-sidenes tekst
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-1: lukk utdatert linje om Innsats-caption i Økt-detalj (levert av Story 5.2)
 - [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-3: avgjør RoomView.tsx (1014 linjer); Epic 1 item 3-triggeren er utløst av Story 5.5 (løst 2026-12-14: RoomView splittet i PR #53; hook-delen står som eget punkt)
-- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-4: e2e for øvelse uten How-To (ingen «?») og for Skulderpress sin egen animasjon
+- [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-4: e2e for øvelse uten How-To (ingen «?») og for Skulderpress sin egen animasjon (løst 2026-12-14: e2e lagt til; Skulderpress var allerede dekket i logging.spec.ts «Skulderpress shows NHI's warning»)
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-5: skriv nudge-tolkningen «to uker på rad» inn i epics.md/spec-5-5
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-6: trener/fysio-gjennomgang av de seks How-To-animasjonene før lansering
 - [x] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — e2e `shell.spec.ts:194` feiler på ukedager med fremtidsceller i streak-kalenderen (gradient-skravur i hjem.css); test er datoavhengig (løst 2026-12-14: testen unntar skravurceller, ikke lenger datoavhengig)

@@ -923,6 +923,30 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     expect(await axeViolations(page)).toEqual([]);
   });
 
+  test("an Exercise without How-To shows no \"?\" and nothing broken or empty", async ({ page }) => {
+    // Utfall med manualer is in the library but not one of the six launch Exercises.
+    await page.goto("/plan");
+    await page.getByRole("region", { name: "Helkropp A", exact: true }).getByRole("button", { name: ui["plan.add.label"].replace("{workout}", "Helkropp A"), exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: ui["library.add.item"].replace("{exercise}", "Utfall med manualer"), exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: ui["library.close"], exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("region", { name: "Helkropp A", exact: true })).toContainText("Utfall med manualer");
+    await startSession(page);
+    // With the seventh Exercise the dumbbell station is shared: Bicepscurl and Utfall.
+    await walkTo(page, "Bicepscurl, øvelse 4 av 7. Manualstativ, også Utfall med manualer");
+    // The "?" shows for the launch Exercise at this station…
+    await expect(howToButton(page, "Bicepscurl")).toBeVisible();
+    // …and goes away for the one switched to, which has no How-To.
+    await page.getByRole("button", { name: ui["logging.switch"].replace("{exercise}", "Utfall med manualer"), exact: true }).click();
+    await expect(title(page, "Utfall med manualer")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Slik gjør du det/ })).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // The sheet is whole: the fields and LOGG SETT are there, nothing empty in the title row.
+    await expect(kg(page)).toBeVisible();
+    await expect(logButton(page)).toBeInViewport({ ratio: 1 });
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
   test("after one online visit, the How-To animation shows offline", async ({ page, context }) => {
     await startSession(page);
     await waitForServiceWorker(page);
