@@ -166,3 +166,7 @@
 - [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — telefontest av utløpt login (Buddys spørsmål på Hjem), «Logg ut» og «Fjern dataene på denne enheten»
 - [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — gjennomgang av ny tekst: signin-again, account.logout.*, account.remove.*, innstillinger.konto.expired/signed-out
 - [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — rom.spec.ts:207 (kantchip) flaker i full kjøring: kameratall 304,115 mot 305 under belastning
+- [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — telefontest av planvalg og Reality Check med AI, og uten nett («Buddy trenger nett …» én gang)
+- [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — sett OPENROUTER_API_KEY (og evt. AI_MODEL) i Railway for ekte AI; den ekte OpenRouter-banen er ikke kjørt mot nettverk
+- [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — rate limiting på /api/ai/advice (hvert kall koster; krever innlogging)
+- [ ] 2026-12-14 [epic-6](941-2026-12-14-14-59-39-story-6-5-ai.md) — kjør retrospektiv for Epic 6
