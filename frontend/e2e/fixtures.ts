@@ -55,17 +55,12 @@ export async function mockRegister(page: Page) {
 export const uniqueEmail = () => `john+${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@example.no`;
 
 /**
- * With the fake token every sync call would be refused by the real server anyway; answering 401
- * in the page keeps those specs free of sync traffic (the engine stops quietly on a 401).
+ * With the fake token the real server would answer every sync call with 401, which now means
+ * "the login ran out" and would flag the account and put Buddy's question on Hjem. Failing the
+ * call in the page instead makes the engine treat it as offline: quiet, nothing flagged.
  */
 export async function mockSync(page: Page) {
-  await page.route("**/api/sync/**", (route) =>
-    route.fulfill({
-      status: 401,
-      contentType: "application/json",
-      body: JSON.stringify({ error: { code: "unauthorized", message: "Sign in to continue." } }),
-    }),
-  );
+  await page.route("**/api/sync/**", (route) => route.abort("connectionfailed"));
 }
 
 /** Fills Step 1: the email, and the password when the app is online and asks for one. */

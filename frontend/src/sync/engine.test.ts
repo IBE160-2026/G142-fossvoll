@@ -22,10 +22,13 @@ const pulled = (seq: number): PulledRecord => ({ ...entry(seq), userId: "u", seq
 /** Fakes with an in-memory outbox, a server log and a cursor. */
 function setup(over: Partial<SyncDeps> = {}, entries = 0) {
   const outbox = Array.from({ length: entries }, (_, i) => entry(i + 1));
-  const state = { cursor: 0, synced: [] as string[], applied: [] as PulledRecord[], pushed: [] as WireRecord[][] };
+  const state = { unauthorized: 0, cursor: 0, synced: [] as string[], applied: [] as PulledRecord[], pushed: [] as WireRecord[][] };
   const pages: PullPage[] = [{ records: [], cursor: 0, more: false }];
   const deps: SyncDeps = {
     token: async () => "tok",
+    onUnauthorized: async () => {
+      state.unauthorized++;
+    },
     takeBatch: async (limit) => outbox.slice(0, limit),
     ack: async (seqs) => {
       for (const seq of seqs) outbox.splice(outbox.findIndex((e) => e.seq === seq), 1);
@@ -117,12 +120,46 @@ describe("sync engine", () => {
     expect(state.synced).toEqual([]);
   });
 
-  it("stops quietly on a 401 and keeps the cursor", async () => {
-    const { engine, state } = setup({ pull: async () => Promise.reject(new ApiError("unauthorized", 401, "x")) });
+  it("a 401 flags the login as expired, stops, and keeps the cursor and the outbox", async () => {
+    const { engine, state, outbox } = setup(
+      { push: async () => Promise.reject(new ApiError("unauthorized", 401, "x")) },
+      3,
+    );
     state.cursor = 7;
     await expect(engine.trigger()).resolves.toBe(false);
+    expect(state.unauthorized).toBe(1);
     expect(state.cursor).toBe(7);
+    expect(outbox).toHaveLength(3);
     expect(state.synced).toEqual([]);
+  });
+
+  it("a refused pull flags it too", async () => {
+    const { engine, state } = setup({ pull: async () => Promise.reject(new ApiError("unauthorized", 401, "x")) });
+    await expect(engine.trigger()).resolves.toBe(false);
+    expect(state.unauthorized).toBe(1);
+  });
+
+  it("offline and server errors never flag the login", async () => {
+    const { engine, state } = setup({ pull: async () => Promise.reject(new ApiError("network", 0, "x")) });
+    await engine.trigger();
+    const second = setup({ pull: async () => Promise.reject(new ApiError("internal_error", 500, "x")) });
+    await second.engine.trigger();
+    expect(state.unauthorized + second.state.unauthorized).toBe(0);
+  });
+
+  it("with no usable token it makes no request at all, and resumes from the stored cursor once there is one", async () => {
+    let token: string | null = null;
+    const pull = vi.fn(async () => ({ records: [], cursor: 7, more: false }));
+    const push = vi.fn(async (_t: string, records: WireRecord[]) => records.map((r) => ({ id: r.id, type: r.type, status: "stored" as const })));
+    const { engine, state } = setup({ token: async () => token, pull, push }, 2);
+    state.cursor = 7;
+    await expect(engine.trigger()).resolves.toBe(false);
+    expect(pull).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+    token = "fresh";
+    await expect(engine.trigger()).resolves.toBe(true);
+    expect(pull).toHaveBeenCalledWith("fresh", 7);
+    expect(push.mock.calls[0][1]).toHaveLength(2);
   });
 
   it("keeps the old cursor when applying a page fails", async () => {

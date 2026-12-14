@@ -1,8 +1,8 @@
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadAccount } from "@/data/account";
+import { loadAccount, markAuthExpired, saveAccount, signOut } from "@/data/account";
 import { db } from "@/data/db";
-import { getDeviceSetting } from "@/data/device-settings";
+import { getDeviceSetting, setDeviceSetting } from "@/data/device-settings";
 import { saveEmail } from "@/data/onboarding";
 import { listOutbox } from "@/data/outbox";
 import { withEmptyDb } from "@/data/test-db";
@@ -23,7 +23,9 @@ function server(login: Response | (() => Response), pulled: unknown[] = []) {
       calls.push(url);
       if (url.includes("/identity/login")) return typeof login === "function" ? login() : login.clone();
       if (url.includes("/sync/push")) return json(200, { results: [] });
-      return json(200, { records: pulled, cursor: pulled.length, more: false });
+      // As the real server: an empty page keeps the cursor that was asked from.
+      const asked = Number(new URL(url, "http://x").searchParams.get("cursor") ?? 0);
+      return json(200, { records: pulled, cursor: pulled.length || asked, more: false });
     }),
   );
   return calls;
@@ -92,5 +94,29 @@ describe("signIn", () => {
     await signIn("john@example.no", "my-secret-password");
     const rows = JSON.stringify(await db.deviceSettings.toArray());
     expect(rows).not.toContain("my-secret-password");
+  });
+});
+
+describe("signIn on a phone that holds an account", () => {
+  it("another account's login is refused and nothing changes", async () => {
+    await saveAccount("john@example.no", "old", "u0");
+    await signOut();
+    await db.sets.put({ id: "mine" } as never);
+    server(json(200, { token: "jwt", user: { id: "u9", email: "anna@example.no" } }));
+    expect(await signIn("anna@example.no", "pw")).toBe("other-account");
+    expect(await getDeviceSetting("authToken")).toBeNull();
+    expect(await getDeviceSetting("accountId")).toBe("u0");
+    expect(await db.sets.count()).toBe(1);
+  });
+
+  it("the same account signs in again and resumes from the stored cursor", async () => {
+    await saveAccount("john@example.no", "old", "u1");
+    await setDeviceSetting("syncCursor", 5);
+    await markAuthExpired();
+    await db.sets.put({ id: "mine" } as never);
+    server(json(200, { token: "fresh", user: { id: "u1", email: "john@example.no" } }), []);
+    expect(await signIn("john@example.no", "pw")).toBe("signed-in");
+    expect(await loadAccount()).toMatchObject({ state: "account", expired: false });
+    expect(await getDeviceSetting("syncCursor")).toBe(5);
   });
 });

@@ -1,10 +1,14 @@
 import { ApiError } from "@/api/client";
 import { login } from "@/api/identity";
 import { finishAdoption, isFreshDevice, saveSignIn } from "@/data/account";
+import { getDeviceSetting } from "@/data/device-settings";
 import { syncEngine } from "@/sync";
 
-/** What came of a sign-in: `wrong` credentials, no connection (`offline`), or `signed-in`. */
-export type SignInResult = "signed-in" | "wrong" | "offline";
+/**
+ * What came of a sign-in: `wrong` credentials, no connection (`offline`), `other-account` (this
+ * phone holds another account's data, so nothing was changed), or `signed-in`.
+ */
+export type SignInResult = "signed-in" | "wrong" | "offline" | "other-account";
 
 /**
  * Signs in and merges. The token is stored and the pull restarts at 0. A fresh device adopts
@@ -22,8 +26,12 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     if (cause instanceof ApiError) return cause.unavailable ? "offline" : "wrong";
     throw cause;
   }
+  // A phone that holds an account's data only takes that account back: signing in as another
+  // would mix two Users' histories on one device.
+  const known = await getDeviceSetting("accountId");
+  if (known && known !== answer.user.id) return "other-account";
   const fresh = await isFreshDevice();
-  await saveSignIn(answer.user.email, answer.token, { adopt: fresh });
+  await saveSignIn(answer.user.email, answer.token, { adopt: fresh, accountId: answer.user.id });
   const synced = await syncEngine.trigger();
   // If the pull did not happen (the connection dropped), the sync retries later; a fresh device
   // then leaves onboarding by itself once the account's plan arrives.

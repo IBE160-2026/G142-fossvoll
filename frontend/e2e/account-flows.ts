@@ -2,7 +2,7 @@
 // IndexedDB, what the server holds for an account, and the usual first steps.
 import { expect, type Page } from "@playwright/test";
 import { finishOnboarding } from "./fixtures";
-import { openExercise, startSession, tag, tagExercise, TAGS_A, waitForArrival } from "./room";
+import { openExercise, startButton, startSession, tag, tagExercise, TAGS_A, waitForAppStart, waitForArrival } from "./room";
 import { ui } from "./views";
 
 /** Runs `fn` against the app's IndexedDB in the page (`fn` is serialised: it cannot use closures). */
@@ -34,6 +34,20 @@ export const deviceSetting = (page: Page, key: string) =>
         req.onerror = () => reject(req.error);
       }),
     key,
+  );
+
+/** Writes a device setting straight into IndexedDB (reload the page afterwards: Dexie does not see it). */
+export const setDeviceSettingRaw = (page: Page, key: string, value: unknown) =>
+  idb(
+    page,
+    (db, [k, v]: [string, unknown]) =>
+      new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("deviceSettings", "readwrite");
+        tx.objectStore("deviceSettings").put({ key: k, value: v });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      }),
+    [key, value] as [string, unknown],
   );
 
 /** How many outbox entries wait to be pushed: of one type, or of any when `type` is omitted. */
@@ -80,9 +94,19 @@ export async function signedUp(page: Page, address?: string) {
   await expect.poll(() => pending(page)).toBe(0);
 }
 
-/** Starts a Session, walks to the bench and logs `count` Sets of 60 kg. */
-export async function logSets(page: Page, count: number) {
-  await startSession(page);
+/**
+ * Starts a Session (or, with `resume`, goes back into the open one), walks to the bench and
+ * logs `count` Sets of 60 kg.
+ */
+export async function logSets(page: Page, count: number, { resume = false }: { resume?: boolean } = {}) {
+  if (resume) {
+    await page.goto("/");
+    await waitForAppStart(page);
+    await startButton(page).click();
+    await expect(page).toHaveURL(/\/rom$/);
+  } else {
+    await startSession(page);
+  }
   const bench = TAGS_A[0];
   await tag(page, bench).focus();
   await page.keyboard.press("Enter");
@@ -90,9 +114,10 @@ export async function logSets(page: Page, count: number) {
   await openExercise(page, tagExercise(bench));
   await page.getByRole("spinbutton", { name: ui["stepper.kg.label"], exact: true }).fill("60");
   const log = page.getByRole("button", { name: ui["logging.log"], exact: true });
+  const held = await localSets(page);
   for (let n = 1; n <= count; n++) {
     await log.click();
-    await expect.poll(() => localSets(page)).toBeGreaterThanOrEqual(n);
+    await expect.poll(() => localSets(page)).toBeGreaterThanOrEqual(held + n);
   }
 }
 

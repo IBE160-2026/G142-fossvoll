@@ -13,18 +13,20 @@ import { syncEngine } from "./index";
  */
 export function SyncRunner() {
   const token = useDeviceSetting("authToken");
+  const expired = useDeviceSetting("authExpired");
   const count = useOutboxCount();
   const { online } = useConnectivity();
   const last = useRef<{ token: string | null | undefined; online: boolean; count: number } | null>(null);
 
   useEffect(() => {
-    if (!token || !online || count === undefined) return;
+    // A refused or run-out login pauses the sync until the User signs in again.
+    if (!token || expired === undefined || expired === true || !online || count === undefined) return;
     const before = last.current;
     last.current = { token, online, count };
     // A pushed entry leaving the outbox shrinks the count: that alone needs no new run.
     if (before && before.token === token && before.online === online && count < before.count) return;
     void syncEngine.trigger();
-  }, [token, online, count]);
+  }, [token, expired, online, count]);
 
   return null;
 }

@@ -17,7 +17,7 @@ describe("createAccount", () => {
     await saveEmail("john@example.no");
     answer(201, { token: "jwt", user: { id: "1", email: "john@example.no" } });
     expect(await createAccount("john@example.no", "12345678", 2)).toBe("created");
-    expect(await loadAccount()).toEqual({ state: "account", email: "john@example.no" });
+    expect(await loadAccount()).toEqual({ state: "account", email: "john@example.no", expired: false, dismissed: false });
     expect(await getDeviceSetting("onboardingStep")).toBe(2);
   });
 
