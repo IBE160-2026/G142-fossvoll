@@ -122,6 +122,8 @@
   "innstillinger.konto.title": "Konto",
   "innstillinger.konto.email": "E-post: {email}",
   "innstillinger.konto.pending": "Kontoen lages når du er på nett igjen.",
+  "innstillinger.konto.synced": "Synket kl. {time}",
+  "innstillinger.konto.waiting": "Venter på nett",
   "innstillinger.effort.saved": "Innsats-skala: {scale}.",
   "innstillinger.effort.failed": "Kunne ikke lagre valget. Prøv igjen.",
   "screen.rom.title": "Treningsrommet",

@@ -3,15 +3,22 @@
 import ui from "@content/ui.nb.json";
 import { format } from "@/content";
 import { useAccount } from "@/data/account";
+import { useLastSyncedAt } from "@/data/sync-store";
+import { deviceTimeZone } from "@/data/user-settings";
+import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { RpgBox } from "@/features/kit/RpgBox";
+import { clockTime } from "@/rules/clock-time";
 
 /**
  * Innstillinger → Konto: the account email, or a line saying the account is made when the
- * connection is back (a pending account). Nothing for a device with neither. Sync status,
- * "Logg inn" and "Logg ut" join this section in Stories 6.2–6.4.
+ * connection is back (a pending account). Nothing for a device with neither. An account also
+ * shows the sync status, never announced: "Synket kl. 14:02" after a sync, "Venter på nett"
+ * while offline or before the first one. "Logg inn" and "Logg ut" join in Stories 6.3–6.4.
  */
 export function KontoSection() {
   const account = useAccount();
+  const { online } = useConnectivity();
+  const syncedAt = useLastSyncedAt();
   if (account.state === "loading" || account.state === "none") return null;
   return (
     <RpgBox as="section" aria-labelledby="konto-title" className="flex flex-col gap-2 px-4 py-3">
@@ -23,6 +30,13 @@ export function KontoSection() {
           ? format(ui["innstillinger.konto.email"], { email: account.email })
           : ui["innstillinger.konto.pending"]}
       </p>
+      {account.state === "account" && (
+        <p className="type-caption">
+          {online && syncedAt
+            ? format(ui["innstillinger.konto.synced"], { time: clockTime(syncedAt, deviceTimeZone()) })
+            : ui["innstillinger.konto.waiting"]}
+        </p>
+      )}
     </RpgBox>
   );
 }

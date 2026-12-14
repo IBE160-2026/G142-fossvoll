@@ -40,6 +40,7 @@ export const E2E_PASSWORD = "correct horse battery";
  * runs against the real backend.
  */
 export async function mockRegister(page: Page) {
+  await mockSync(page);
   await page.route("**/api/identity/register", async (route) => {
     const { email } = route.request().postDataJSON() as { email: string };
     await route.fulfill({
@@ -52,6 +53,20 @@ export async function mockRegister(page: Page) {
 
 /** A fresh address per call, so a run that reaches the real backend never meets `email_taken`. */
 export const uniqueEmail = () => `john+${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@example.no`;
+
+/**
+ * With the fake token every sync call would be refused by the real server anyway; answering 401
+ * in the page keeps those specs free of sync traffic (the engine stops quietly on a 401).
+ */
+export async function mockSync(page: Page) {
+  await page.route("**/api/sync/**", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: { code: "unauthorized", message: "Sign in to continue." } }),
+    }),
+  );
+}
 
 /** Fills Step 1: the email, and the password when the app is online and asks for one. */
 export async function fillAccount(page: Page, address = "john@example.no") {
