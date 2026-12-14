@@ -88,3 +88,11 @@
 - source_spec: `.docs/implementation-artifacts/spec-8-1-limit-how-fast-anyone-can-try.md`
   summary: Make expiry.spec.ts:43 wait for the sync pull before reading its URL.
   evidence: It checks the URL as soon as the outbox is empty, which can be before the pull is sent; failed once in a full run.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-6-know-the-deploy-worked-and-keep-a-copy.md`
+  summary: Let the deploy check prove that the new code is serving, for example with a build id in the health answer.
+  evidence: Medium. `railway up --ci` returns before the deployment is live, so without a new migration the old backend passes the check at once; if the new one fails to start, Railway keeps the old one and the job is green.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-6-know-the-deploy-worked-and-keep-a-copy.md`
+  summary: Decide what devices should do after the database is restored from a backup.
+  evidence: Medium, from reading the code. Synced entries leave the outbox, so nothing written after the backup is sent again, and a device whose pull cursor is ahead of the restored `seq` skips new records until `seq` passes it.

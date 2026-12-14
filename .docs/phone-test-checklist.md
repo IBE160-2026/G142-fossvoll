@@ -15,7 +15,7 @@ Built from the 19 open phone-test lines in `.logs/jfossvoll/issues.md` (Epic 1 t
 
 ### 0.1 If you test the live URL
 
-- [ ] `<address>/api/health` shows `{"status":"ok"}` (Epic 6 retro A-1).
+- [ ] `<address>/api/health` shows `"status":"ok"` and `"db":"ok"` (Epic 6 retro A-1).
 - [ ] Creating an account works at all (section 2.1). If it does not, stop here: the backend is not running, or `JWT_SECRET` or `DATABASE_URL` is missing in Railway.
 
 ## 1. Install and first start (Story 1.3, 1.4)

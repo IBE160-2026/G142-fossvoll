@@ -68,14 +68,17 @@ Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er s
 
 - [ ] Lag et **project token** i Railway (Project Settings → Tokens), for miljøet `production`.
 - [ ] Legg det inn som repository secret `RAILWAY_TOKEN` (GitHub → Settings → Secrets and variables → Actions).
+- [ ] Legg inn repository **variable** `APP_URL` samme sted (fanen Variables): den offentlige adressen til `proxy`, med `https://` og uten sti, f.eks. `https://<proxy-domenet>`. Den er ikke hemmelig. Uten den blir `deploy`-jobben rød.
 - [ ] Anbefalt: branch protection på `main` som krever jobbene `Frontend lint + Vitest`, `Backend ruff + pytest` og `Compose + Playwright smoke`.
 
 ## 5. Første deploy og sjekk
 
 - [ ] Merge til `main` og vent på grønn CI. `deploy` kjører backend → frontend → proxy. Backend kjører `alembic upgrade head` som pre-deploy.
-- [ ] En grønn `deploy`-jobb betyr bare at tjenestene er bygget og lastet opp. Sjekk at alle tre deployments står som **Active** i Railway, og åpne URL-en for å bekrefte.
+- [ ] Siste steg i `deploy` («Wait for the live app to reach the newest migration») spør `<APP_URL>/api/health` i inntil 5 minutter, og jobben blir rød hvis det aldri svarer `db: "ok"` med revisjonen til repoets nyeste migrering. Siste svar står i loggen.
+- [ ] En grønn jobb viser at appen svarer, når databasen, og at migreringene er kjørt. Den viser **ikke** at den nye koden er den som kjører: feiler en ny deployment, beholder Railway den gamle, og den svarer likt. Sjekk derfor fortsatt at alle tre deployments står som **Active** i Railway.
 - [ ] Åpne `https://<proxy-domenet>/` på telefonen: siden «Hjem» vises, og fanen heter «Hjem – RepRoute».
-- [ ] Åpne `https://<proxy-domenet>/api/health`: svaret er `{"status":"ok"}`.
+- [ ] Åpne `https://<proxy-domenet>/api/health`: svaret er `{"status":"ok","db":"ok","revision":"<nyeste migrering>"}`. Får backend ikke svar fra databasen innen 2 sekunder, svarer den `503`.
+- [ ] Sett opp backup, gjenopprettingsprøve og oppetidsvarsling: [ops.md](ops.md).
 - [ ] Sjekk at proxyen sender brukerens egen IP videre: åpne `https://<proxy-domenet>/api/health` fra telefonen på mobilnett, og se i loggen til `backend` at adressen i forespørselslinja er telefonens offentlige IP, ikke en Railway-adresse. Grensene for innlogging og registrering telles per IP; ser alle like ut, deler alle brukere samme grense. Proxyen leser `X-Real-IP` fra Railways edge når `RAILWAY_ENVIRONMENT_ID` finnes (Railway setter den selv). Står det en CDN foran Railway, blir adressen CDN-ens.
 - [ ] Bekreft i story 1.1 at dette virker. Først da er deploy-kriteriet oppfylt.
 
@@ -83,4 +86,6 @@ Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er s
 
 - **502 fra proxy:** sjekk `FRONTEND_UPSTREAM`/`BACKEND_UPSTREAM`, og at `PORT` er 8000/3000. Ikke sett `HOST=::` eller `HOSTNAME=::`: uvicorn lytter da bare på IPv6, og Railways healthcheck (IPv4) når den ikke. Private networking i dette prosjektet støtter IPv4 og IPv6 (`railway private-network status`).
 - **Backend starter ikke:** se etter `refusing to start` i loggen (svak `JWT_SECRET`) eller Alembic-feil i pre-deploy (feil `DATABASE_URL`).
+- **`/api/health` svarer 503 (`database_unavailable`):** backend kjører, men når ikke databasen. Sjekk at Supabase-prosjektet ikke er satt på pause, og `DATABASE_URL`. Loggen til `backend` har linja `database unreachable`.
+- **Det siste steget i `deploy` er rødt:** les `last response` i loggen. `APP_URL must be …`: variabelen mangler (steg 4). `502` eller `no answer`: proxy eller backend kjører ikke. `503`: se over. `200` med gammel revisjon: migreringen ble ikke kjørt, se pre-deploy-loggen til `backend`. Kjør jobben på nytt når feilen er rettet.
 - **Frontend-bygget finner ikke `content/`:** tjenesten mangler Dockerfile path `frontend/Dockerfile`, eller den ble lastet opp fra feil mappe.

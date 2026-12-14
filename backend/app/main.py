@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import ConfigError, Settings, check_production_settings, get_settings
-from app.db import create_engine, create_session_factory
+from app.db import DatabaseProbe, create_engine, create_session_factory
 from app.errors import ApiError
 from app.logging import configure_logging
 from app.modules.ai.router import router as ai_router
@@ -21,6 +21,9 @@ from app.modules.sync.router import router as sync_router
 from app.rate_limit import RateLimiter
 
 logger = logging.getLogger("reproute")
+
+# A database that does not answer within this counts as unreachable.
+HEALTH_DB_TIMEOUT_SECONDS = 2.0
 
 _ERROR_CODES = {
     400: "bad_request",
@@ -49,8 +52,15 @@ api = APIRouter(prefix="/api")
 
 
 @api.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+async def health(request: Request) -> dict[str, str | None]:
+    """Says that the app answers, that the database does, and which revision it is at."""
+    try:
+        revision = await request.app.state.database_probe.revision(HEALTH_DB_TIMEOUT_SECONDS)
+    except Exception as exc:
+        # Only the type: the message of a database error can name the host and user.
+        logger.warning("database unreachable", extra={"reason": type(exc).__name__})
+        raise ApiError(503, "database_unavailable", "The database cannot be reached.") from None
+    return {"status": "ok", "db": "ok", "revision": revision}
 
 
 api.include_router(identity_router)
@@ -104,6 +114,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
+    app.state.database_probe = DatabaseProbe(engine)
     app.state.ai_runner = build_runner(settings)
     app.state.rate_limiter = RateLimiter()
     app.include_router(api)
