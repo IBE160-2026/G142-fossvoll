@@ -2,6 +2,7 @@
 // register call answered in the page, except the last describe, which uses the real backend.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
+import { deviceSetting } from "./account-flows";
 import { E2E_PASSWORD, finishOnboarding, mockRegister } from "./fixtures";
 import { waitForServiceWorker } from "./room";
 import { axeViolations, smallControls, ui } from "./views";
@@ -13,26 +14,6 @@ const ask = (page: Page) => page.getByRole("main").getByText(ASK, { exact: true 
 const email = (page: Page) => page.getByLabel(ui["onboarding.account.email"]);
 const submit = (page: Page) => page.getByRole("button", { name: ui["account.ask.submit"], exact: true });
 const konto = (page: Page) => page.getByRole("region", { name: ui["innstillinger.konto.title"], exact: true });
-
-/** A device setting's stored value (null when the row is missing). */
-const deviceSetting = (page: Page, key: string) =>
-  page.evaluate(
-    (k) =>
-      new Promise<unknown>((resolve, reject) => {
-        const open = indexedDB.open("reproute");
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const idb = open.result;
-          const req = idb.transaction("deviceSettings", "readonly").objectStore("deviceSettings").get(k);
-          req.onsuccess = () => {
-            idb.close();
-            resolve(req.result?.value ?? null);
-          };
-          req.onerror = () => reject(req.error);
-        };
-      }),
-    key,
-  );
 
 /** Onboards with no connection (a pending account), lands on Hjem, and stays offline. */
 async function onboardOffline(page: Page, context: BrowserContext) {

@@ -95,7 +95,7 @@ Arrows are the only allowed dependency directions. `Rules` imports nothing but `
 - **Prevents:** reliance on Background Sync (Chromium-only); dropped edits; echo loops; frontend and backend choosing different record shapes.
 - **Rule:**
   - Wire envelope: `{ id, type, schemaVersion, userId, updatedAt, deviceId, deletedAt, data }`. `userId` is set by the server from the JWT, never trusted from the client.
-  - The server stores one generic `records` table, keeps only the last-write-wins winner per `(type, id)` (AD-3), enforced by a unique key on `(user_id, type, id)`, and gives every stored change a server sequence number. An event is never overwritten: a second event with the same `(type, id)` is rejected, which is how a second `SessionFinished` for a Session is refused (AD-4).
+  - The server stores one generic `records` table, keeps only the last-write-wins winner per `(type, id)` (AD-3), enforced by a unique key on `(user_id, type, id)`, and gives every stored change a per-User server sequence number. The table's own primary key is a surrogate integer `pk`, since an id alone is not unique. An event is never overwritten: a second event with the same `(type, id)` is rejected, which is how a second `SessionFinished` for a Session is refused (AD-4).
   - `POST /api/sync/push`: a batch from the outbox, idempotent on `(type, id, updatedAt, deviceId)`. `GET /api/sync/pull?cursor=`: records with a sequence number above the cursor, plus the new cursor.
   - Pulled records are applied through the repository's `applyRemote()`, which never writes to the outbox.
   - Sync runs on app open, on the `online` event and after each save; never in the background. Logging never waits for sync.
@@ -120,7 +120,7 @@ Arrows are the only allowed dependency directions. `Rules` imports nothing but `
 
 - **Binds:** FR-6, FR-8, FR-11, FR-17, FR-23, FR-27, NFR-4, NFR-6, NFR-7
 - **Prevents:** text written in code or generated at runtime; records that break when content changes.
-- **Rule:** All User-facing Buddy lines, Split templates, the Exercise library, the Exercise → Equipment mapping and How-To metadata live as JSON in `content/`, reviewed through git and bundled into the frontend build. Records store content ids (`exerciseId`, `templateId`, `messageId`), never copied text. Ids are permanent: a change may add or retire ids, never reuse them. UI strings are bokmål only.
+- **Rule:** All User-facing Buddy lines, Split templates, the Exercise library, the Exercise → Equipment mapping and How-To metadata live as JSON in `content/`, reviewed through git and bundled into the frontend build. Records store content ids (`exerciseId`, `templateId`, `messageId`), never copied text. Ids are permanent: a change may add or retire ids, never reuse them. UI strings are bokmål only. The backend deploys with `backend/` as its root and cannot read `content/`, so the ids it must accept (the AI's allowed Split templates, adaptations, why lines and Reality Check lines) are kept as a snapshot in `backend/app/modules/ai/content_ids.json`; `backend/scripts/sync_ai_ids.py` rewrites it and `backend/tests/test_ai_ids.py` fails when it differs from `content/`.
 
 ### AD-11 — Rooms are HTML/CSS, not canvas [ADOPTED]
 

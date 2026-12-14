@@ -8,6 +8,7 @@ import { useAccount } from "@/data/account";
 import { goToStep, saveEmail } from "@/data/onboarding";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { createAccount } from "@/features/account/create-account";
+import { PASSWORD_PROBLEM_TEXT } from "@/features/account/password-text";
 import { SignInForm } from "@/features/account/SignInForm";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
@@ -17,19 +18,13 @@ import { TextField } from "@/features/kit/TextField";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { buddyLine } from "@/rules/buddy-line";
 import { cleanEmail, validateEmail, type EmailProblem } from "@/rules/email";
-import { validatePassword, type PasswordProblem } from "@/rules/password";
+import { validatePassword } from "@/rules/password";
 
 const PENDING_LINE = buddyLine(content.buddyLines, "account-pending") ?? "";
 
 const PROBLEM_TEXT: Record<EmailProblem, string> = {
   missing: ui["onboarding.account.missing"],
   invalid: ui["onboarding.account.invalid"],
-};
-
-const PASSWORD_PROBLEM_TEXT: Record<PasswordProblem, string> = {
-  missing: ui["onboarding.account.password.missing"],
-  short: ui["onboarding.account.password.short"],
-  long: ui["onboarding.account.password.long"],
 };
 
 /**
