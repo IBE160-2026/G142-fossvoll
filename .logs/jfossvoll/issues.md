@@ -127,7 +127,7 @@
 - [ ] 2026-12-13 [story-4-5-fremgang-oversikt](959-2026-12-13-13-48-45-story-4-5-fremgang-oversikt.md) — telefontest av Fremgang (historikk og tom tilstand) på ekte iPhone/WebKit
 - [ ] 2026-12-13 [story-4-6-fremgang-diagrammer](958-2026-12-13-16-15-56-story-4-6-fremgang-diagrammer.md) — telefontest av diagrammene (verktøytips, innvendig rulling på 320 px) på ekte iPhone/WebKit
 - [ ] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — telefontest av Økt-detalj (åpne, endre, slette sett) på ekte iPhone/WebKit
-- [ ] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — Innsats-bildetekst på settrader i Økt-detalj når vurderingen finnes (Epic 5)
+- [x] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — Innsats-bildetekst på settrader i Økt-detalj når vurderingen finnes (Epic 5) (løst 2026-12-14: levert av Story 5.2, `SetRow.tsx` + e2e i okt-detalj.spec.ts)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-1: vektgrafen tegner en linje for ett datapunkt (Story 4.6 AC) (løst 2026-12-13, PR #42)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-3: rom.spec.ts 812 × 375-testen er flaky i CI (løst 2026-12-13, PR #43)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-4: samle exerciseName og datoetikett i delte hjelpere før Epic 5 (løst 2026-12-13, PR #44)
@@ -143,7 +143,7 @@
 - [ ] 2026-12-13 [story-5-5-progression-nudge](951-2026-12-13-22-43-55-story-5-5-progression-nudge.md) — Telefontest av progresjonsforslaget («!», melding, «ny!», Behold) gjenstår
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Vurder faglig gjennomgang (trener/fysio) av de seks animasjonene før lansering; i dag sjekket mot NHI-sidenes tekst
-- [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-1: lukk utdatert linje om Innsats-caption i Økt-detalj (levert av Story 5.2)
+- [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-1: lukk utdatert linje om Innsats-caption i Økt-detalj (levert av Story 5.2) (løst 2026-12-14: levert av Story 5.2, `SetRow.tsx` + e2e i okt-detalj.spec.ts)
 - [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-3: avgjør RoomView.tsx (1014 linjer); Epic 1 item 3-triggeren er utløst av Story 5.5 (løst 2026-12-14: RoomView splittet i PR #53; hook-delen står som eget punkt)
 - [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-4: e2e for øvelse uten How-To (ingen «?») og for Skulderpress sin egen animasjon (løst 2026-12-14: e2e lagt til; Skulderpress var allerede dekket i logging.spec.ts «Skulderpress shows NHI's warning»)
 - [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-5: skriv nudge-tolkningen «to uker på rad» inn i epics.md/spec-5-5 (løst 2026-12-14: epics.md Story 5.5)
