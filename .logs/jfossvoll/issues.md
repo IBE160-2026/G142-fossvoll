@@ -148,3 +148,5 @@
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-4: e2e for øvelse uten How-To (ingen «?») og for Skulderpress sin egen animasjon
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-5: skriv nudge-tolkningen «to uker på rad» inn i epics.md/spec-5-5
 - [ ] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-6: trener/fysio-gjennomgang av de seks How-To-animasjonene før lansering
+- [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — e2e `shell.spec.ts:194` feiler på ukedager med fremtidsceller i streak-kalenderen (gradient-skravur i hjem.css); test er datoavhengig
+- [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — RoomView: gange-, kamera- og joystick-hookene er ikke splittet ut (ca. 25 hook-kall igjen)

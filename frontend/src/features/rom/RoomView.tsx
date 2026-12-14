@@ -3,24 +3,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import ui from "@content/ui.nb.json";
-import { content, exerciseName, format, GENERIC_SPRITE_ID, spriteIdOf } from "@/content";
-import { ArtPaths } from "@/features/hjem/art/ArtPaths";
-import { SCENE_EDGE_TILE, SCENE_EDGE_TILE_WIDTH, SCENE_HEIGHT } from "@/features/hjem/art/scene-hjem";
+import { exerciseName, spriteIdOf } from "@/content";
 import { Buddy } from "@/features/hjem/Buddy";
 import { BUDDY_HEIGHT, BUDDY_WIDTH } from "@/features/hjem/art/buddy-idle";
-import { BackIcon, CheckIcon, CursorIcon, MoreIcon, RightIcon } from "@/features/kit/icons";
+import { MoreIcon } from "@/features/kit/icons";
 import type { SessionSnapshot } from "@/rules/session";
 import type { LoggedSet } from "@/rules/logging";
 import {
-  exerciseState,
   notDoneCount,
   sessionProgress,
   stationCurrentExercise,
   stations,
   stationState,
-  type MachineStation,
-  type ProgressState,
-  type StationExercise,
 } from "@/rules/stations";
 import { decorSeed, scatterDecor } from "./art/floor-decor";
 import { ENTRANCE_DOOR, GARDEROBE } from "./art/room-fixtures";
@@ -36,11 +30,9 @@ import {
   DECOR_FLOOR_TOP,
   clampCamera,
   clampToFloor,
-  EDGE_CHIP_ROW,
   exercisesPastEdges,
   FLOOR_Y,
   JOYSTICK_SPEED,
-  footsteps,
   maxCamera,
   roomContentHeight,
   roomWidth,
@@ -58,15 +50,17 @@ import {
   ROW_DROP,
   SLOT_WIDTH,
   STATION_PITCH,
-  TILE_Y,
   tagTop,
-  TAG_HEIGHT_PX,
   walkDuration,
   type ArtPoint,
   type Spot,
 } from "./room-layout";
+import { EdgeChips } from "./EdgeChips";
+import { RoomBackground, WalkPath } from "./RoomArt";
+import { StationChoices } from "./StationChoices";
 import { StationSprite } from "./StationSprite";
 import { StationTag } from "./StationTag";
+import { tagLabel } from "./tag-label";
 import { useCoarsePointer } from "./use-coarse-pointer";
 import { useRoomScale } from "./use-room-scale";
 import { XpPop } from "./XpPop";
@@ -77,9 +71,6 @@ const DOOR_TOP = BASE_ROW - (ENTRANCE_DOOR.height - 1);
 const GARDEROBE_TOP = BASE_ROW - 32;
 /** Space between the Garderobe sign and the NESTE marker under it, in CSS px. */
 const SIGN_MARKER_GAP = 6;
-/** Floor rows drawn under the scene tile; the viewport clips what it does not need. */
-const FLOOR_ROWS = 400;
-/** The room view never gets shorter than this (CSS px): one machine and its tag. */
 const ROOM_MIN_HEIGHT_PX = 180;
 /** Space kept around a focused tag when the camera pans to it (its focus ring). */
 const FOCUS_MARGIN = 16;
@@ -101,145 +92,6 @@ export const FINISH_EXIT_MS = 600;
 export const FINISH_STILL_MS = 800;
 /** The clock `requestAnimationFrame` stamps its frames with (used in handlers only). */
 const clock = () => performance.now();
-
-const LIST = new Intl.ListFormat("nb", { style: "long", type: "conjunction" });
-const equipmentName = (id: string) =>
-  content.equipment.find((e) => e.id === id)?.name ??
-  content.sprites.find((s) => s.id === GENERIC_SPRITE_ID)?.name ??
-  id;
-
-/** A name with its state: "…, neste", "…, ferdig", or as it is (later). */
-const withState = (name: string, state: ProgressState) =>
-  state === "later" ? name : format(ui[state === "done" ? "rom.tag.done" : "rom.tag.next"], { name });
-
-/**
- * A tag's accessible name: the Exercise it shows with its state ("Benkpress, øvelse 1 av 6,
- * neste" / "…, ferdig" / "Nedtrekk, øvelse 5 av 6"); a shared station adds its Equipment and
- * its other Exercises with theirs ("Knebøystativ, også Knebøy, ferdig").
- */
-function tagLabel(
-  station: MachineStation,
-  shown: StationExercise,
-  sets: readonly LoggedSet[],
-  next: number | undefined,
-  total: number,
-): string {
-  const label = withState(
-    format(ui["rom.tag.name"], { exercise: exerciseName(shown.exerciseId), n: shown.number, total }),
-    exerciseState(shown, sets, next),
-  );
-  const others = station.exercises
-    .filter((e) => e !== shown)
-    .map((e) => withState(exerciseName(e.exerciseId), exerciseState(e, sets, next)));
-  if (others.length > 0) {
-    return format(ui["rom.tag.shared"], {
-      name: label,
-      equipment: equipmentName(station.equipmentId),
-      others: LIST.format(others),
-    });
-  }
-  return label;
-}
-
-/** The wall and floor: the Hjem scene tile, its plank row repeated above, its floor below. */
-function RoomBackground({ width, scale }: { width: number; scale: number }) {
-  return (
-    <svg
-      className="room-sprite absolute top-0 left-0 block"
-      width={width}
-      height="100%"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <pattern id="room-wall" patternUnits="userSpaceOnUse" width={SCENE_EDGE_TILE_WIDTH} height={1}>
-          <ArtPaths paths={SCENE_EDGE_TILE} />
-        </pattern>
-        <pattern
-          id="room-tile"
-          patternUnits="userSpaceOnUse"
-          y={TILE_Y}
-          width={SCENE_EDGE_TILE_WIDTH}
-          height={SCENE_HEIGHT}
-        >
-          <ArtPaths paths={SCENE_EDGE_TILE} />
-        </pattern>
-        {/* The tile's last 6 floor rows (one seam period), repeated downwards. */}
-        <pattern
-          id="room-floor"
-          patternUnits="userSpaceOnUse"
-          y={TILE_Y + SCENE_HEIGHT}
-          width={SCENE_EDGE_TILE_WIDTH}
-          height={6}
-        >
-          <g transform={`translate(0 ${6 - SCENE_HEIGHT})`}>
-            <ArtPaths paths={SCENE_EDGE_TILE} />
-          </g>
-        </pattern>
-      </defs>
-      <g transform={`scale(${scale})`}>
-        <rect x={0} y={0} width={width / scale} height={TILE_Y} fill="url(#room-wall)" />
-        <rect x={0} y={TILE_Y} width={width / scale} height={SCENE_HEIGHT} fill="url(#room-tile)" />
-        <rect x={0} y={TILE_Y + SCENE_HEIGHT} width={width / scale} height={FLOOR_ROWS} fill="url(#room-floor)" />
-      </g>
-    </svg>
-  );
-}
-
-/** A rectangle in art px as path data. */
-const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h-${w}z`;
-
-/**
- * One target bracket at the outer corner (x, y), its arms running inwards along (dx, dy):
- * 6 art px arms, a 1 px cream line inside a 1 px ink outline.
- */
-function bracket(x: number, y: number, dx: 1 | -1, dy: 1 | -1): { ink: string; cream: string } {
-  // Pixel `k` from the outer edge, along each axis.
-  const px = (k: number) => (dx > 0 ? x + k : x - 1 - k);
-  const py = (k: number) => (dy > 0 ? y + k : y - 1 - k);
-  // The rectangle over offsets [x0, x1) × [y0, y1) from the corner.
-  const span = (x0: number, x1: number, y0: number, y1: number) =>
-    rect(Math.min(px(x0), px(x1 - 1)), Math.min(py(y0), py(y1 - 1)), x1 - x0, y1 - y0);
-  return {
-    ink: span(0, 6, 0, 3) + span(0, 3, 3, 6),
-    cream: span(1, 5, 1, 2) + span(1, 2, 2, 5),
-  };
-}
-
-/**
- * The walk path (decorative): cream footsteps with an ink outline from Buddy's feet to the
- * target spot, and four corner brackets round the target that blink while it shows.
- */
-function WalkPath({ from, to, width, scale }: { from: ArtPoint; to: ArtPoint; width: number; scale: number }) {
-  const feet = (p: ArtPoint) => ({ x: p.x + BUDDY_WIDTH / 2, y: p.y + BUDDY_HEIGHT - 2 });
-  const steps = footsteps(feet(from), feet(to));
-  const left = to.x - 1;
-  const right = to.x + BUDDY_WIDTH + 1;
-  const top = to.y - 1;
-  const bottom = to.y + BUDDY_HEIGHT + 1;
-  const corners = [bracket(left, top, 1, 1), bracket(right, top, -1, 1), bracket(left, bottom, 1, -1), bracket(right, bottom, -1, -1)];
-  // Tall enough for footsteps from a lower start (front row → back row) too.
-  const height = Math.max(bottom, from.y + BUDDY_HEIGHT + 1) + 2;
-  return (
-    <svg
-      className="walk-path room-sprite absolute top-0 left-0 block"
-      width={width}
-      height={height * scale}
-      viewBox={`0 0 ${width / scale} ${height}`}
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path style={{ fill: "var(--walk-path-footstep-outline)" }} d={steps.map((p) => rect(p.x - 2, p.y - 2, 4, 4)).join("")} />
-      <path style={{ fill: "var(--walk-path-footstep)" }} d={steps.map((p) => rect(p.x - 1, p.y - 1, 2, 2)).join("")} />
-      <g className="walk-path-target animate-px-blink">
-        <path style={{ fill: "var(--walk-path-target-bracket-outline)" }} d={corners.map((c) => c.ink).join("")} />
-        <path style={{ fill: "var(--walk-path-target-bracket)" }} d={corners.map((c) => c.cream).join("")} />
-      </g>
-    </svg>
-  );
-}
 
 interface RoomViewProps {
   snapshot: SessionSnapshot;
@@ -762,8 +614,6 @@ export function RoomView({
   useLayoutEffect(() => {
     if (choosing) choicesRef.current?.querySelector<HTMLElement>("button")?.focus();
   }, [choosing?.focus]); // eslint-disable-line react-hooks/exhaustive-deps -- once per arrival
-  const choiceIndex = choosing?.spot.kind === "station" ? choosing.spot.index : undefined;
-  const choiceStation = choiceIndex !== undefined ? list[choiceIndex] : undefined;
 
   const nextIndex = list.findIndex((s) => s.exercises.some((e) => e.number === next));
   const nextSprite = nextIndex >= 0 ? stationSprite(spriteIdOf(list[nextIndex].equipmentId)) : undefined;
@@ -917,49 +767,17 @@ export function RoomView({
             />
           );
         })}
-        {choosing?.spot.kind === "garderobe" && (
-          <div
-            ref={choicesRef}
-            className="station-choices absolute flex flex-col items-center gap-2"
-            // One row lower than the back row's tags, so it never collides with the last station's.
-            style={{ left: slotLeft(lastSlot, list.length, scale) + (SLOT_WIDTH * scale) / 2, top: tagTop(0, scale) + TAG_HEIGHT_PX }}
-          >
-            <button
-              type="button"
-              className="station-choice px-box px-outline px-drop flex min-h-hit-min items-center gap-2 px-3 py-1"
-              data-camera-target=""
-              onClick={() => onChooseFinish?.()}
-            >
-              <CursorIcon scale={2} />
-              {ui["rom.choose.finish"]}
-            </button>
-          </div>
-        )}
-        {choiceIndex !== undefined && choiceStation && (
-          <div
-            ref={choicesRef}
-            className="station-choices absolute flex flex-col items-center gap-2"
-            style={{ left: stationCenter(choiceIndex, scale), top: tagTop(choiceIndex, scale) + TAG_HEIGHT_PX }}
-          >
-            {choiceStation.exercises.map((e) => {
-              const done = exerciseState(e, sets, next) === "done";
-              const name = exerciseName(e.exerciseId);
-              return (
-                <button
-                  key={e.exerciseId}
-                  type="button"
-                  className="station-choice px-box px-outline px-drop flex min-h-hit-min items-center gap-2 px-3 py-1"
-                  aria-label={format(ui[done ? "rom.choose.done" : "rom.choose"], { exercise: name })}
-                  data-camera-target=""
-                  data-done={done || undefined}
-                  onClick={() => onChoose?.(e.exerciseId)}
-                >
-                  {done ? <CheckIcon scale={2} /> : <CursorIcon scale={2} />}
-                  {name}
-                </button>
-              );
-            })}
-          </div>
+        {choosing && (
+          <StationChoices
+            choosing={choosing.spot}
+            list={list}
+            sets={sets}
+            next={next}
+            scale={scale}
+            containerRef={choicesRef}
+            onChoose={onChoose}
+            onChooseFinish={onChooseFinish}
+          />
         )}
         {/* The sign is art; the button over it carries the name (as the mock: the sign
             says "Garderobe · ferdig", the control "Garderobe – avslutt økta"). */}
@@ -984,30 +802,7 @@ export function RoomView({
       {measured && camera < maxCamera(width, viewport) && (
         <div className="room-edge-fade room-edge-fade-end" aria-hidden="true" />
       )}
-      {/* The Edge chips are tappable (pointer only): Buddy walks to the nearest station past
-          that edge. Not buttons, so they stay out of the tab order and the accessibility tree. */}
-      {measured && edges.start > 0 && (
-        <span
-          className="edge-chip edge-chip-start px-box px-outline absolute flex items-center gap-2 px-3"
-          style={{ top: Math.max(8, EDGE_CHIP_ROW * scale - cameraY) }}
-          aria-hidden="true"
-          onClick={() => walkPastEdge("start")}
-        >
-          <BackIcon scale={2} />
-          {format(ui["rom.edge-chip"], { n: edges.start })}
-        </span>
-      )}
-      {measured && edges.end > 0 && (
-        <span
-          className="edge-chip edge-chip-end px-box px-outline absolute flex items-center gap-2 px-3"
-          style={{ top: Math.max(8, EDGE_CHIP_ROW * scale - cameraY) }}
-          aria-hidden="true"
-          onClick={() => walkPastEdge("end")}
-        >
-          {format(ui["rom.edge-chip"], { n: edges.end })}
-          <RightIcon scale={2} />
-        </span>
-      )}
+      {measured && <EdgeChips edges={edges} scale={scale} cameraY={cameraY} onWalkPast={walkPastEdge} />}
       {floating.joystick && <Joystick state={floating.joystick} />}
     </div>
   );
