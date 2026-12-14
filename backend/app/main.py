@@ -2,7 +2,8 @@
 
 import logging
 import sys
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -10,7 +11,10 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import ConfigError, Settings, check_production_settings, get_settings
+from app.db import create_engine, create_session_factory
+from app.errors import ApiError
 from app.logging import configure_logging
+from app.modules.identity.router import router as identity_router
 
 logger = logging.getLogger("reproute")
 
@@ -45,7 +49,14 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+api.include_router(identity_router)
+
+
 def _register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error(_: Request, exc: ApiError) -> JSONResponse:
+        return error_response(exc.status_code, exc.code, exc.message)
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = _ERROR_CODES.get(exc.status_code, "http_error")
@@ -70,12 +81,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     check_production_settings(settings)
 
     is_prod = settings.is_production
+    engine = create_engine(settings.async_database_url)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await engine.dispose()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="RepRoute API",
         docs_url=None if is_prod else "/api/docs",
         redoc_url=None,
         openapi_url=None if is_prod else "/api/openapi.json",
     )
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.session_factory = create_session_factory(engine)
     app.include_router(api)
     _register_error_handlers(app)
     logger.info("app configured", extra={"app_env": settings.app_env})

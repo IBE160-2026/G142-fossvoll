@@ -31,6 +31,35 @@ const onboarded = (page: Page) =>
       }),
   );
 
+/** The password every e2e account uses (the fake register never keeps it; the real one hashes it). */
+export const E2E_PASSWORD = "correct horse battery";
+
+/**
+ * Answers `POST /api/identity/register` in the page, so specs that only pass through Step 1 make
+ * no real accounts (the e2e stack's database is shared by every test). `account.spec.ts` also
+ * runs against the real backend.
+ */
+export async function mockRegister(page: Page) {
+  await page.route("**/api/identity/register", async (route) => {
+    const { email } = route.request().postDataJSON() as { email: string };
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({ token: "e2e.fake.token", user: { id: "e2e-user", email: email.trim().toLowerCase() } }),
+    });
+  });
+}
+
+/** A fresh address per call, so a run that reaches the real backend never meets `email_taken`. */
+export const uniqueEmail = () => `john+${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@example.no`;
+
+/** Fills Step 1: the email, and the password when the app is online and asks for one. */
+export async function fillAccount(page: Page, address = "john@example.no") {
+  await page.getByLabel(ui["onboarding.account.email"]).fill(address);
+  const password = page.getByLabel(ui["onboarding.account.password"]);
+  if (await password.count()) await password.fill(E2E_PASSWORD);
+}
+
 /** Answers Step 3 the way a User does: Helt ny, Bygge muskler, Bein + Rygg, 3 økter i uka. */
 export async function answerGoals(page: Page) {
   await page.getByRole("radio", { name: ui["onboarding.goals.experience.helt-ny"], exact: true }).click();
@@ -57,9 +86,9 @@ export async function pickHelkroppAndGoHome(page: Page) {
 }
 
 /** Leaves onboarding the way a User does: an email, then NESTE through every step. */
-export async function finishOnboarding(page: Page) {
+export async function finishOnboarding(page: Page, address = uniqueEmail()) {
   await expect(page).toHaveURL(/\/onboarding$/);
-  await page.getByLabel(ui["onboarding.account.email"]).fill("john@example.no");
+  await fillAccount(page, address);
   for (let step = 1; step <= 6; step++) {
     await expect(
       page.getByRole("heading", {
@@ -84,6 +113,7 @@ export async function finishOnboarding(page: Page) {
 
 export const test = base.extend({
   page: async ({ page, browserName }, run) => {
+    await mockRegister(page);
     // iPhone Safari invites a visitor to add the app to the Home Screen, in place of Buddy's greeting
     // (offline.spec.ts tests that invite itself). The other specs run as the installed app, so
     // WebKit says it is standalone, as Chromium never shows the invite.

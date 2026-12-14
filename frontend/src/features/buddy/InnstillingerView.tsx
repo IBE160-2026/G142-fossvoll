@@ -3,6 +3,7 @@
 import ui from "@content/ui.nb.json";
 import { updateUserSettings, useEffortScale } from "@/data/user-settings";
 import { RpgBox } from "@/features/kit/RpgBox";
+import { KontoSection } from "./KontoSection";
 import { Segmented, type SegmentedOption } from "@/features/kit/Segmented";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { format } from "@/content";
@@ -46,6 +47,7 @@ export function InnstillingerView() {
         </ul>
         <p className="type-caption">{ui["innstillinger.effort.note"]}</p>
       </RpgBox>
+      <KontoSection />
     </>
   );
 }

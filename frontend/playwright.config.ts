@@ -18,7 +18,10 @@ export default defineConfig({
     // checks) and are listed in `.logs/<user>/issues.md` to be triaged and moved in one by one.
     {
       name: "webkit-iphone",
-      use: { ...devices["iPhone 15"] },
+      // The service worker is blocked here: in WebKit a request from a page it controls slips past
+      // `page.route`, so the fake `register` answer (e2e/fixtures.ts) would never apply and every
+      // run would make real accounts. The offline specs run in Chromium.
+      use: { ...devices["iPhone 15"], serviceWorkers: "block" },
       testMatch: /(a11y|bytt|fremgang|hjem|mood|okt-detalj|progress|smoke|stale|streak)\.spec\.ts/,
     },
   ],

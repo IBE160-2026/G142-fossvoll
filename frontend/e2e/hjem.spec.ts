@@ -258,17 +258,24 @@ test.describe("reflow and motion", () => {
   });
 });
 
-test("Hjem renders offline after one online visit", async ({ page, context }) => {
-  await page.goto("/");
-  await waitForServiceWorker(page);
-  await waitForAppStart(page);
-  await context.setOffline(true);
-  const response = await page.reload();
-  expect(response?.fromServiceWorker()).toBe(true);
-  await expect(buddyImage(page)).toBeVisible();
-  await expect(page.getByText(GREETING)).toBeVisible();
-  await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
-  await expect(startButton(page)).toBeVisible();
-  await expect(page.getByRole("button", { name: ui["offline.indicator"] })).toBeVisible();
-  await expect(xpBar(page)).toBeVisible();
+// This one needs the real service worker, which the WebKit project blocks for the other specs
+// (see playwright.config.ts); onboarding then really registers a fresh, unique account.
+test.describe("offline", () => {
+  test.use({ serviceWorkers: "allow" });
+
+  test("Hjem renders offline after one online visit", async ({ page, context }) => {
+    await page.goto("/");
+    await waitForServiceWorker(page);
+    await waitForAppStart(page);
+    await context.setOffline(true);
+    const response = await page.reload();
+    expect(response?.fromServiceWorker()).toBe(true);
+    await expect(buddyImage(page)).toBeVisible();
+    await expect(page.getByText(GREETING)).toBeVisible();
+    await expect(page.getByText(NEXT_A, { exact: true })).toBeVisible();
+    await expect(startButton(page)).toBeVisible();
+    await expect(page.getByRole("button", { name: ui["offline.indicator"] })).toBeVisible();
+    await expect(xpBar(page)).toBeVisible();
+  });
 });
+

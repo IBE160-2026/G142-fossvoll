@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from fastapi import Request
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Dev-only default. Production refuses to start with it (see `check_production_settings`).
@@ -55,3 +56,8 @@ def check_production_settings(settings: Settings) -> None:
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def settings_of(request: Request) -> Settings:
+    """FastAPI dependency: the settings this app was built with."""
+    return request.app.state.settings
