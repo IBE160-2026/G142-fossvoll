@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-14-2026 21:00
+last_updated: 12-14-2026 22:00
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -92,7 +92,7 @@ development_status:
   6-3-sign-in-on-another-device-and-merge: done
   6-4-stay-usable-when-my-login-expires: done
   6-5-buddy-s-personal-touch-with-ai: done
-  epic-6-retrospective: optional
+  epic-6-retrospective: done
 
   epic-7: backlog
   7-1-buddy-tab-and-changing-buddy-s-look: backlog
@@ -178,7 +178,7 @@ action_items:
     action: "Add a WebKit iPhone Playwright project and phone-test Plan, library sheet,
       own-Workout draft and Endre mal"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-13.md"
   - id: "epic-3-retro-item-12-extract-the-shared-step-6-endre-mal-thin"
     epic: 3
@@ -279,3 +279,65 @@ action_items:
     owner: "Jens"
     status: open
     ref: ".docs/implementation-artifacts/epic-5-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-26-check-production-after-the-epic-6-deploy"
+    epic: 6
+    action: "Check production after the Epic 6 deploys: backend healthy, migrations
+      0002 and 0003 ran, JWT_SECRET and DATABASE_URL set, register and sign-in work
+      on the live URL; set OPENROUTER_API_KEY (and AI_MODEL) for real AI; consider
+      a post-deploy health check in ci.yml"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-27-one-phone-test-session-over-the-19-open"
+    epic: 6
+    action: "One phone-test session over the 19 open lines in issues.md (Epic 4-6
+      flows; Epic 6 sign-in, expiry, logout and offline notice first)"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-28-decide-the-launch-gates-epic-6-made-real"
+    epic: 6
+    action: "Decide the launch gates Epic 6 made real: password reset, deleting the
+      account and exporting data (and what Fjern dataene says about the account),
+      and rate limiting on login, register and AI; then plan them as stories"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-29-reconcile-the-specs-story-6-2-table-colu"
+    epic: 6
+    action: "Reconcile the specs: Story 6.2 table columns (surrogate pk) and AR-22
+      (the AI keeps an id snapshot of content/ with a sync script and test) into epics.md
+      and the architecture"
+    owner: "Winston"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-30-write-a-short-e2e-guide-in-contributing"
+    epic: 6
+    action: "Write a short e2e guide in CONTRIBUTING.md: mockRegister, mockSync, blockAi,
+      reachPlanStep, a unique email per run and why the WebKit project blocks the
+      service worker"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-31-consolidate-the-small-duplicates-passwor"
+    epic: 6
+    action: "Consolidate the small duplicates (PASSWORD_PROBLEM_TEXT, the e2e deviceSetting
+      helper) and make rom.spec.ts:207 wait for the camera to settle before it reads
+      the offset"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-32-when-konto-or-hjem-next-change-extract-l"
+    epic: 6
+    action: "When Konto or Hjem next change, extract LogoutPanel from KontoSection
+      and name Hjem speech branches"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-33-process-authorise-pushes-only-by-the-use"
+    epic: 6
+    action: "Process: authorise pushes only by the user own message, and when a spec
+      would be over 1600 tokens say at planning where it could split"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-6-retro-2026-12-14.md"

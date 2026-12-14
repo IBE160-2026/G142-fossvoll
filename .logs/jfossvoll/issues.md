@@ -169,4 +169,6 @@
 - [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — telefontest av planvalg og Reality Check med AI, og uten nett («Buddy trenger nett …» én gang)
 - [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — sett OPENROUTER_API_KEY (og evt. AI_MODEL) i Railway for ekte AI; den ekte OpenRouter-banen er ikke kjørt mot nettverk
 - [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — rate limiting på /api/ai/advice (hvert kall koster; krever innlogging)
-- [ ] 2026-12-14 [epic-6](941-2026-12-14-14-59-39-story-6-5-ai.md) — kjør retrospektiv for Epic 6
+- [x] 2026-12-14 [epic-6](941-2026-12-14-14-59-39-story-6-5-ai.md) — kjør retrospektiv for Epic 6 (løst 2026-12-14)
+- [ ] 2026-12-14 [epic-6-retrospektiv](940-2026-12-14-15-35-27-epic-6-retrospektiv.md) — A-1: sjekk produksjon etter Epic 6-deployene (backend frisk, migreringer 0002/0003, miljøvariabler, evt. OpenRouter-nøkkel)
+- [ ] 2026-12-14 [epic-6-retrospektiv](940-2026-12-14-15-35-27-epic-6-retrospektiv.md) — A-3: bestem lanserings-portene: passord-reset, kontosletting og eksport, rate limiting (login, registrering, AI)
