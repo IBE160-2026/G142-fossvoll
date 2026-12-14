@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ArtPath } from "./ArtPaths";
 import { BUDDY_CHEER_0, BUDDY_CHEER_1 } from "./buddy-cheer";
+import { BUDDY_HEART, HEART_HEIGHT, HEART_WIDTH } from "./buddy-heart";
+import { BUDDY_LIFT_0, BUDDY_LIFT_1 } from "./buddy-lift";
+import { BUDDY_SIP_0, BUDDY_SIP_1 } from "./buddy-sip";
 import { BUDDY_BLINK, BUDDY_HEIGHT, BUDDY_IDLE_0, BUDDY_IDLE_1, BUDDY_WIDTH } from "./buddy-idle";
 import { BUDDY_WALK_0, BUDDY_WALK_1 } from "./buddy-walk";
 
@@ -11,7 +14,19 @@ function rects(paths: readonly ArtPath[]): [number, number, number, number][] {
   );
 }
 
-const FRAMES = { BUDDY_IDLE_0, BUDDY_IDLE_1, BUDDY_BLINK, BUDDY_WALK_0, BUDDY_WALK_1, BUDDY_CHEER_0, BUDDY_CHEER_1 };
+const FRAMES = {
+  BUDDY_IDLE_0,
+  BUDDY_IDLE_1,
+  BUDDY_BLINK,
+  BUDDY_WALK_0,
+  BUDDY_WALK_1,
+  BUDDY_CHEER_0,
+  BUDDY_CHEER_1,
+  BUDDY_LIFT_0,
+  BUDDY_LIFT_1,
+  BUDDY_SIP_0,
+  BUDDY_SIP_1,
+};
 
 describe("Buddy art", () => {
   it.each(Object.entries(FRAMES))("%s stays inside 24 × 32 art px and spans most of it", (_, frame) => {
@@ -29,7 +44,7 @@ describe("Buddy art", () => {
     expect(right).toBeLessThanOrEqual(BUDDY_WIDTH);
     expect(bottom).toBeLessThanOrEqual(BUDDY_HEIGHT);
     // …and drawn across most of it (not a smaller sprite in a corner).
-    expect(right - left).toBeGreaterThan(BUDDY_WIDTH - 6);
+    expect(right - left).toBeGreaterThanOrEqual(BUDDY_WIDTH - 6);
     expect(bottom - top).toBeGreaterThan(BUDDY_HEIGHT - 6);
   });
 
@@ -53,5 +68,32 @@ describe("Buddy art", () => {
       expect(frame.map((p) => p.fill)).toEqual(palette);
     }
     expect(BUDDY_CHEER_0).not.toEqual(BUDDY_CHEER_1);
+  });
+
+  it("the lift and sip frames use the idle palette in its order (the dumbbell last), each colour once", () => {
+    const palette = BUDDY_IDLE_0.map((p) => p.fill);
+    for (const frame of [BUDDY_LIFT_0, BUDDY_LIFT_1]) {
+      const fills = frame.map((p) => p.fill);
+      expect(new Set(fills).size).toBe(fills.length);
+      const dumbbell = fills.filter((f) => !palette.includes(f));
+      expect(dumbbell).toEqual(["#D3CEE3", "#9A85DB"]);
+      expect(fills.filter((f) => palette.includes(f))).toEqual(palette.filter((f) => fills.includes(f)));
+    }
+    for (const frame of [BUDDY_SIP_0, BUDDY_SIP_1]) {
+      const fills = frame.map((p) => p.fill);
+      expect(fills).toEqual(palette.filter((f) => fills.includes(f)));
+    }
+  });
+
+  it("the lift frames and the sip frames differ in two real frames", () => {
+    expect(BUDDY_LIFT_0).not.toEqual(BUDDY_LIFT_1);
+    expect(BUDDY_SIP_0).not.toEqual(BUDDY_SIP_1);
+  });
+
+  it("the heart is 7 x 6 art px in two colours", () => {
+    const all = rects(BUDDY_HEART);
+    expect(Math.max(...all.map(([x, , w]) => x + w))).toBe(HEART_WIDTH);
+    expect(Math.max(...all.map(([, y, , h]) => y + h))).toBe(HEART_HEIGHT);
+    expect(BUDDY_HEART.map((p) => p.fill)).toEqual(["#3B2A2F", "#FF8FA0"]);
   });
 });

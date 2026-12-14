@@ -11,9 +11,24 @@ import {
 import type { ArtPath } from "./ArtPaths";
 import { BUDDY_CHEER_0, BUDDY_CHEER_1 } from "./buddy-cheer";
 import { BUDDY_BLINK, BUDDY_IDLE_0, BUDDY_IDLE_1 } from "./buddy-idle";
+import { BUDDY_LIFT_0, BUDDY_LIFT_1 } from "./buddy-lift";
+import { BUDDY_SIP_0, BUDDY_SIP_0_PROPS, BUDDY_SIP_1, BUDDY_SIP_1_PROPS } from "./buddy-sip";
 import { BUDDY_WALK_0, BUDDY_WALK_1 } from "./buddy-walk";
 
-export const FRAME_NAMES = ["idle0", "idle1", "blink", "walk0", "walk1", "cheer0", "cheer1", "sad"] as const;
+export const FRAME_NAMES = [
+  "idle0",
+  "idle1",
+  "blink",
+  "walk0",
+  "walk1",
+  "cheer0",
+  "cheer1",
+  "lift0",
+  "lift1",
+  "sip0",
+  "sip1",
+  "sad",
+] as const;
 export type FrameName = (typeof FRAME_NAMES)[number];
 export type BuddyFrames = Record<FrameName, readonly ArtPath[]>;
 
@@ -26,8 +41,21 @@ export const BASE_FRAMES: BuddyFrames = {
   walk1: BUDDY_WALK_1,
   cheer0: BUDDY_CHEER_0,
   cheer1: BUDDY_CHEER_1,
+  lift0: BUDDY_LIFT_0,
+  lift1: BUDDY_LIFT_1,
+  sip0: BUDDY_SIP_0,
+  sip1: BUDDY_SIP_1,
   // Sad: the lowered breathe frame (shorter legs, so he sits) with half-closed eyes (overlay).
   sad: BUDDY_IDLE_1,
+};
+
+/**
+ * Props a frame holds that a look never recolors, drawn after the recolor and the overlays: the
+ * mint bottle of the sip (its cap and label share hexes with the headband).
+ */
+export const FRAME_PROPS: Partial<Record<FrameName, readonly ArtPath[]>> = {
+  sip0: BUDDY_SIP_0_PROPS,
+  sip1: BUDDY_SIP_1_PROPS,
 };
 
 // ---------- Palettes (DESIGN.md, Buddy color tables; tokens.css `--color-buddy-*`) ----------
@@ -216,11 +244,25 @@ export const HEAD_OFFSETS: Record<FrameName, Offset> = {
   walk1: { dx: 0, dy: 0 },
   cheer0: { dx: 0, dy: 0 },
   cheer1: { dx: 0, dy: -2 },
+  lift0: { dx: 0, dy: 0 },
+  lift1: { dx: 0, dy: 0 },
+  sip0: { dx: 0, dy: 0 },
+  sip1: { dx: 0, dy: 0 },
   sad: { dx: 0, dy: 1 },
 };
 
-/** Frames that draw open eyes (the blink frame keeps its closed ones). */
-export const OPEN_EYE_FRAMES: readonly FrameName[] = ["idle0", "idle1", "walk0", "walk1", "cheer0", "cheer1"];
+/** Frames that draw open eyes (the blink frame and the drinking sip frame keep their closed ones). */
+export const OPEN_EYE_FRAMES: readonly FrameName[] = [
+  "idle0",
+  "idle1",
+  "walk0",
+  "walk1",
+  "cheer0",
+  "cheer1",
+  "lift0",
+  "lift1",
+  "sip0",
+];
 
 export interface LegOffset {
   /** Rows the leg's shoe sits from the idle shoe row. */
@@ -258,6 +300,22 @@ export const LEG_OFFSETS: Record<FrameName, readonly [LegOffset, LegOffset]> = {
   cheer1: [
     { dy: -2, tall: true },
     { dy: -2, tall: true },
+  ],
+  lift0: [
+    { dy: 0, tall: true },
+    { dy: 0, tall: true },
+  ],
+  lift1: [
+    { dy: 0, tall: true },
+    { dy: 0, tall: true },
+  ],
+  sip0: [
+    { dy: 0, tall: true },
+    { dy: 0, tall: true },
+  ],
+  sip1: [
+    { dy: 0, tall: true },
+    { dy: 0, tall: true },
   ],
   sad: [
     { dy: 0, tall: false },
@@ -331,14 +389,15 @@ export function overlayPixels(look: BuddyLookData, frame: FrameName): Pixel[] {
 
 /**
  * Every frame in a look: the generated frames recolored (skin, hair, headband, cheeks,
- * shoes) with the look's overlays on top. The default look returns the frames unchanged.
+ * shoes) with the look's overlays on top, then the frame's props (the sip's bottle) which are
+ * never recolored. The default look returns the frames unchanged.
  */
 export function composeBuddyFrames(look: BuddyLookData, frames: BuddyFrames = BASE_FRAMES): BuddyFrames {
   const map = recolorMap(look);
   const out = {} as Record<FrameName, readonly ArtPath[]>;
   for (const name of FRAME_NAMES) {
     const recolored = frames[name].map(({ fill, d }) => ({ fill: map.get(fill) ?? fill, d }));
-    out[name] = [...recolored, ...pixelsToPaths(overlayPixels(look, name))];
+    out[name] = [...recolored, ...pixelsToPaths(overlayPixels(look, name)), ...(FRAME_PROPS[name] ?? [])];
   }
   return out;
 }

@@ -132,6 +132,8 @@ export function RomScreen() {
   const [inView, setInView] = useState<boolean[]>([]);
   const [xpPop, setXpPop] = useState<{ key: number; xp: number } | null>(null);
   const pops = useRef(0);
+  // Buddy's reaction to the newest logged Set (lift, cheer with a heart, sip): visual only.
+  const [reaction, setReaction] = useState<{ key: number } | null>(null);
 
   const list = useMemo(() => (session ? stations(session.snapshot) : []), [session]);
   const name = session ? (workoutName(session.snapshot, content) ?? "") : "";
@@ -405,6 +407,9 @@ export function RomScreen() {
     const kg = formatDecimal(set.weightKg);
     pops.current += 1;
     setXpPop({ key: pops.current, xp: XP_PER_SET });
+    // Buddy's reaction starts here, after the commit (`onLogged` runs once `logSet` resolved), and
+    // is only a state change: it never holds up the next tap, the write or the announcement.
+    setReaction({ key: pops.current });
     // A pip and a light tap; the XP pop's coin blip follows. Never awaited, so logging is never delayed.
     cue("set");
     cue("xp");
@@ -506,6 +511,7 @@ export function RomScreen() {
               onWalkRequestIgnored={handleWalkRequestIgnored}
               onViewChange={setInView}
               xpPop={xpPop ?? undefined}
+              reaction={reaction ?? undefined}
               emote={
                 // On a phone the open sheet already carries the message (and the room is short).
                 emoteExercise && !(!docked && sheet && shown?.exerciseId === emoteExercise)
