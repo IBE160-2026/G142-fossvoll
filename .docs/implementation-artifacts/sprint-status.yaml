@@ -35,7 +35,7 @@ project_key: NOKEY
 tracking_system: file-system
 story_location: .docs/implementation-artifacts
 development_status:
-  epic-1: in-progress
+  epic-1: done
   1-1-scaffold-and-deploy-the-reproute-skeleton: done
   1-2-pikselstua-design-system-and-app-shell: done
   1-3-installable-offline-app-with-a-local-data-store: done
@@ -50,7 +50,7 @@ development_status:
   1-11-zero-set-finishes-and-stale-sessions: done
   epic-1-retrospective: done
 
-  epic-2: in-progress
+  epic-2: done
   2-1-onboarding-frame-and-account-step: done
   2-2-meet-buddy-and-make-him-mine: done
   2-3-set-my-goals: done
@@ -68,7 +68,7 @@ development_status:
   3-6-endre-mål: done
   epic-3-retrospective: done
 
-  epic-4: in-progress
+  epic-4: done
   4-1-ukemål-card-with-this-week-s-progress: done
   4-2-pick-another-workout-with-bytt: done
   4-3-streak-calendar-and-milestones: done

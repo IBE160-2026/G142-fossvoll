@@ -154,3 +154,5 @@
 - [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — telefontest av rommet (gange, joystick, kamera) etter at hookene ble flyttet til use-buddy-walk
 
 - [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — beslutning: skal progresjonsforslaget tie etter en lang pause (regel i rules/nudge.ts og AC i epics.md)
+- [ ] 2026-12-14 [epic-6-sprint-planning](946-2026-12-14-09-41-26-epic-6-sprint-planning.md) — før Story 6.5: definer tillatte adaptasjoner og replikkvarianter for Reality Check/AI (content/ har ingen; arkitekturen utsetter FR-6-konfliktfunksjonen)
+- [ ] 2026-12-14 [epic-6-sprint-planning](946-2026-12-14-09-41-26-epic-6-sprint-planning.md) — før Story 6.1: bestem hvor JWT lagres (forslag: deviceSettings) og skriv det inn i AC-en
