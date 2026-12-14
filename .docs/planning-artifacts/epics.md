@@ -1059,6 +1059,7 @@ So that I keep getting stronger without guessing.
 
 **Given** a pure `rules/` nudge function
 **Then** Vitest tests verify (FR-23): the heaviest Set of an Exercise per calendar Week decides; the same heaviest weight in two consecutive Weeks triggers; the step is +2.5 kg for barbell, machine and cable and +1 kg for dumbbell; bodyweight / no-weight Exercises never trigger; it is suppressed when the heaviest Set of the last Session was rated very hard (RPE ≥ 9.5; 9–10 on 1–10; "Tung"), and unrated Sets never suppress it; at most once per Exercise per Session
+**And** "two consecutive Weeks" is read as the two calendar Weeks of the User's most recent earlier Sets for that Exercise: the Week of the newest earlier Set and the Week right before it, not the current Week and the one before. A User who held the same heaviest weight in those two Weeks and then took a break is still nudged on return; only Sets of earlier Sessions count, and a Set that is deleted never counts (as built in `frontend/src/rules/nudge.ts`, Story 5.5; recorded in the Epic 5 retrospective, A-5)
 
 **Given** the nudge triggers for Knebøy
 **When** Buddy arrives at the station for Set 1 of that Exercise
