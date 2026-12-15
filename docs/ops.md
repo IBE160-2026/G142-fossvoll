@@ -7,8 +7,9 @@ Før beviset inn kort (hva du så, og hvor det kan sees igjen), f.eks. navnet p�
 ## 1. Supabase har backup
 
 - [ ] Backup er slått på for produksjonsdatabasen.
-  - Dato:
-  - Bevis:
+  - Dato: 2026-12-15
+  - Bevis: Supabase → Database → Backups viser ingen backuper; prosjektet er på Free-planen, som ikke har automatisk backup.
+  - **Avvik, akseptert av Jens 2026-12-15:** appen har ingen ekte brukere ennå (skoleprosjekt), så den manglende backupen er en bevisst risiko. Punktet er ikke oppfylt. Det må løses før ekte brukere kommer, enten med Supabase Pro eller en egen planlagt `pg_dump` til privat lagring (ikke et offentlig repo: det er offentlig).
 
 Slik:
 
