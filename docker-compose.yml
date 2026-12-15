@@ -42,6 +42,14 @@ services:
       RATE_LIMIT_RESET_PER_IP: "1000"
       RATE_LIMIT_EXPORT_PER_IP: "1000"
       RATE_LIMIT_DELETE_PER_IP: "1000"
+      # Optional keys. Nothing is needed to run the app; each one left empty means a mock
+      # answers. Put your own in a local `.env` next to this file (git-ignored; see the README).
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-anthropic/claude-3.5-haiku}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     # Apply migrations, then serve (Railway runs Alembic as pre-deploy instead).
     # The proxy is the only caller (no published port), so its forwarded client address is trusted.
     command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"]
