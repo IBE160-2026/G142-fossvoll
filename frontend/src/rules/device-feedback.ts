@@ -50,27 +50,6 @@ export const VIBRATION: Readonly<Partial<Record<Cue, readonly number[]>>> = {
   finish: [100, 70, 100],
 };
 
-/** Ms between ticks of one stretch on an iPhone, whose haptic engine cannot vary its strength. */
-const TICK_GAP_MS = 30;
-
-/**
- * iPhone has no Vibration API; the hidden switch gives one fixed tick. A longer "on" stretch
- * becomes a burst of up to three ticks 30 ms apart, so a firmer cue also feels firmer.
- * Returns when each tick fires, in ms from the start.
- */
-export function hapticTickTimes(pattern: readonly number[]): number[] {
-  const times: number[] = [];
-  let at = 0;
-  pattern.forEach((ms, i) => {
-    if (i % 2 === 0) {
-      const ticks = Math.min(3, Math.max(1, Math.round(ms / TICK_GAP_MS)));
-      for (let k = 0; k < ticks; k += 1) times.push(at + k * TICK_GAP_MS);
-    }
-    at += ms;
-  });
-  return times;
-}
-
 /** Animasjoner: the User's pick wins; with none, animations run unless the system asks for reduced motion. */
 export function resolveAnimations(stored: boolean | null | undefined, systemReducedMotion: boolean): boolean {
   return typeof stored === "boolean" ? stored : !systemReducedMotion;
