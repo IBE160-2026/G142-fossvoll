@@ -33,19 +33,19 @@
 - [x] 2026-12-08 [story-1-2-pikselstua-reproute](989-2026-12-08-21-37-45-story-1-2-pikselstua-reproute.md) — story 1.3: legg til viewportFit "cover" med håndtering av safe area når appen gjøres installerbar (løst 2026-12-08 i story 1.3)
 - [x] 2026-12-08 [story-1-2-pikselstua-reproute](989-2026-12-08-21-37-45-story-1-2-pikselstua-reproute.md) — story 1.4: test at ButtonPrimary faller tilbake til pixel-label under 360 px (START ØKT) (løst 2026-12-09)
 - [ ] 2026-12-08 [story-1-2-pikselstua-reproute](989-2026-12-08-21-37-45-story-1-2-pikselstua-reproute.md) — sjekk med en WebKit-kjøring at ChoiceDialog gir fokus tilbake i Safari
-- [ ] 2026-12-08 [story-1-3-offline-datalager-reproute](988-2026-12-08-22-29-55-story-1-3-offline-datalager-reproute.md) — test på en ekte iPhone: teksten i hintet («Trykk Del …»), installasjon og offline-start
+- [x] 2026-12-08 [story-1-3-offline-datalager-reproute](988-2026-12-08-22-29-55-story-1-3-offline-datalager-reproute.md) — test på en ekte iPhone: teksten i hintet («Trykk Del …»), installasjon og offline-start (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-08 [story-1-3-offline-datalager-reproute](988-2026-12-08-22-29-55-story-1-3-offline-datalager-reproute.md) — sjekk at en åpen fane overlever en ny deploy og så offline
-- [ ] 2026-12-09 [story-1-4-hjem-og-seed-reproute](987-2026-12-09-18-52-22-story-1-4-hjem-og-seed-reproute.md) — test Hjem på telefon (START ØKT og «Neste: Helkropp A» uten scrolling, Buddy puster og blunker, himmel om kvelden og natten); story 1.4 er satt til done etter deploy uten telefontest
+- [x] 2026-12-09 [story-1-4-hjem-og-seed-reproute](987-2026-12-09-18-52-22-story-1-4-hjem-og-seed-reproute.md) — test Hjem på telefon (START ØKT og «Neste: Helkropp A» uten scrolling, Buddy puster og blunker, himmel om kvelden og natten); story 1.4 er satt til done etter deploy uten telefontest (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-09 [story-1-4-hjem-og-seed-reproute](987-2026-12-09-18-52-22-story-1-4-hjem-og-seed-reproute.md) — sjekk 200 % tekststørrelse (bare tekst, ikke zoom) på 320 px: HUD-raden og «Neste:»-teksten må ikke klippes
 - [x] 2026-12-09 [story-1-4-hjem-og-seed-reproute](987-2026-12-09-18-52-22-story-1-4-hjem-og-seed-reproute.md) — story 1.5: bytt ut den midlertidige START ØKT-replikken (buddy.room-coming-soon) med rommet; transaksjoner som kaller appendEvent må ta med deviceSettings (løst 2026-12-09)
 - [x] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — story 1.6: berøringsbrukere på 375 px når ikke stasjoner/Garderobe utenfor skjermen før Edge chip/gåing finnes (løst 2026-12-10)
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — sjekk at dokumenttittelen «Treningsrommet: Helkropp A – RepRoute» blir stående etter klientnavigasjon (route announcer leser den statiske tittelen først)
-- [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — test Treningsrommet på ekte telefon, også liggende (2×)
+- [x] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — test Treningsrommet på ekte telefon, også liggende (2×) (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — før Epic 6: rett arkitekturen så synk tåler at SessionFinished.id = Session-id (nøkkel (type, id) eller egen finish-id + sessionId)
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — mål START ØKT → rom mot 100 ms-budsjettet på ekte telefon
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — sjekk 200 % tekststørrelse (bare tekst) i Treningsrommet på 320 px: forskjøvne tagger må ikke overlappe
 - [ ] 2026-12-09 [story-1-5-treningsrommet-reproute](986-2026-12-09-20-08-45-story-1-5-treningsrommet-reproute.md) — test IndexedDB-oppgradering med to faner (gammel v2-fane åpen mens ny fane oppgraderer til v4)
-- [ ] 2026-12-10 [story-1-6-ga-mellom-stasjoner-reproute](985-2026-12-10-00-03-37-story-1-6-ga-mellom-stasjoner-reproute.md) — test gåing på ekte iPhone (Safari): tap-to-walk, Edge chip, styrespak-drag og rotasjon midt i en økt
+- [x] 2026-12-10 [story-1-6-ga-mellom-stasjoner-reproute](985-2026-12-10-00-03-37-story-1-6-ga-mellom-stasjoner-reproute.md) — test gåing på ekte iPhone (Safari): tap-to-walk, Edge chip, styrespak-drag og rotasjon midt i en økt (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [x] 2026-12-10 [story-1-6-ga-mellom-stasjoner-reproute](985-2026-12-10-00-03-37-story-1-6-ga-mellom-stasjoner-reproute.md) — story 1.7: koble Logging sheet på onArrive i RoomView (stasjonsindeksen er 0-basert) (løst 2026-12-10)
 - [ ] 2026-12-10 [story-1-7-logg-sett-reproute](984-2026-12-10-15-40-15-story-1-7-logg-sett-reproute.md) — story 1.7b: Buddys reaksjon på et logget sett (løft → jubel med hjerte → slurk); tegn ny slurk-positur fra idle-figuren og flaska
 - [ ] 2026-12-10 [story-1-7-logg-sett-reproute](984-2026-12-10-15-40-15-story-1-7-logg-sett-reproute.md) — gå gjennom nye tekster: «Gjør settet, og trykk Logg sett når du er ferdig.», «Kilo»/«Reps», «Mindre vekt»/«Mer vekt»/«Færre reps»/«Flere reps»
@@ -53,7 +53,7 @@
 - [ ] 2026-12-10 [story-1-7-logg-sett-reproute](984-2026-12-10-15-40-15-story-1-7-logg-sett-reproute.md) — story 1.10: erstatt midlertidig oppførsel (Tilbake med sett går til Hjem; Garderoben gjør ingenting når det finnes sett)
 - [ ] 2026-12-10 [story-1-7-logg-sett-reproute](984-2026-12-10-15-40-15-story-1-7-logg-sett-reproute.md) — vurder at dobbelttrykk bare annonserer siste statusmelding for skjermleser
 - [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — gå gjennom tekstene «Alle øvelsene er ferdige», «Garderobe» og «Gå til garderoben når du er ferdig»
-- [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — sjekk på ekte telefon (liggende, 2×) at Buddy i Garderoben ikke dekker NESTE-markøren for mye
+- [x] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — sjekk på ekte telefon (liggende, 2×) at Buddy i Garderoben ikke dekker NESTE-markøren for mye (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [x] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — story 1.8b: rette et sett (pip-dialog med Endre og Slett, ekstra pips) (løst 2026-12-11)
 - [ ] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — gå gjennom teksten «Bytt til …» og tag-navnet «…, ferdig»
 - [x] 2026-12-10 [story-1-8-delte-stasjoner-reproute](983-2026-12-10-16-22-51-story-1-8-delte-stasjoner-reproute.md) — push story/1-8-shared-stations, åpne PR og merge (løst 2026-12-11: PR #15 merget og deployet)
@@ -63,7 +63,7 @@
 - [ ] 2026-12-11 [story-1-8b-rette-sett-reproute](982-2026-12-11-02-12-17-story-1-8b-rette-sett-reproute.md) — gå gjennom teksten «Sett n endret …»/«Sett n slettet.» og save-failed-replikken («Prøv igjen?») ved mislykket endring eller sletting
 - [x] 2026-12-11 [story-1-8b-rette-sett-reproute](982-2026-12-11-02-12-17-story-1-8b-rette-sett-reproute.md) — story 1.9: bestem XP-baren i økta når et sett slettes (loggede sett × 15 mot «XP tas aldri tilbake») (løst 2026-12-11: tombstones teller)
 - [ ] 2026-12-11 [story-1-8b-rette-sett-reproute](982-2026-12-11-02-12-17-story-1-8b-rette-sett-reproute.md) — Joystick-testen i logging.spec.ts («its first move collapses the sheet …») er ustabil under parallell last (deferred-work.md)
-- [ ] 2026-12-11 [rommet-etter-telefontest-reproute](981-2026-12-11-18-03-40-rommet-etter-telefontest-reproute.md) — test PR #17 på ekte iPhone (styrespak med begge tomler, bokser ved stativet og garderoben, arket ved fremre rad på kort telefon, knipe-zoom)
+- [x] 2026-12-11 [rommet-etter-telefontest-reproute](981-2026-12-11-18-03-40-rommet-etter-telefontest-reproute.md) — test PR #17 på ekte iPhone (styrespak med begge tomler, bokser ved stativet og garderoben, arket ved fremre rad på kort telefon, knipe-zoom) (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-11 [rommet-etter-telefontest-reproute](981-2026-12-11-18-03-40-rommet-etter-telefontest-reproute.md) — fjern Styrespak (styrespak-side) fra story 7.4 i epics.md og fra arkitekturens liste over lokale innstillinger
 - [ ] 2026-12-11 [rommet-etter-telefontest-reproute](981-2026-12-11-18-03-40-rommet-etter-telefontest-reproute.md) — vurder å tegne Buddy og gulvpynt i rekkefølge etter hvor langt ned de står (Buddy står nå alltid foran)
 - [x] 2026-12-11 [rommet-etter-telefontest-reproute](981-2026-12-11-18-03-40-rommet-etter-telefontest-reproute.md) — «Avslutt økta» under garderoben gjør ingenting med sett logget før story 1.10 (løst 2026-12-11: story 1.10)
@@ -91,12 +91,12 @@
 - [ ] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — visuell sjekk av 7-dagers-stripen i nettleser gjenstår
 - [x] 2026-12-12 [story-2-3](974-2026-12-12-13-27-13-story-2-3-sett-mine-mal.md) — story 2.4 må lese/skrive `equipment` på `GoalChange` (løst 2026-12-12)
 - [x] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — Playwright er ikke kjørt på nytt etter review-patchen (løst 2026-12-12, onboarding-spec kjørt 3x i story 2.5)
-- [ ] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — visuell sjekk av steg 4 i nettleser/på telefon gjenstår
+- [x] 2026-12-12 [story-2-4](973-2026-12-12-13-56-24-story-2-4-utstyr.md) — visuell sjekk av steg 4 i nettleser/på telefon gjenstår (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [x] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — full Playwright-suite mot ombygd Docker-stack gjenstår (løst 2026-12-12, CI grønn på main)
 - [x] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — visuell sjekk av steg 5 i nettleser/på telefon gjenstår (løst 2026-12-12)
 - [ ] 2026-12-12 [story-2-5](972-2026-12-12-14-21-17-story-2-5-hverdagen-din.md) — copy-gjennomgang av konfliktlinjens innledning
 - [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — Step 3/4-reload-e2e er av og til flaky under full parallell kjøring
-- [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — visuell sjekk av steg 6 på telefon gjenstår
+- [x] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — visuell sjekk av steg 6 på telefon gjenstår (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-12 [story-2-6-velg-plan](971-2026-12-12-15-30-00-story-2-6-velg-plan.md) — gjennomgang av placeholder-øvelser og Buddy-copy for steg 6
 - [x] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — «Endre mål» i Plan er deaktivert og må kobles i Story 3.6 (tomtilstanden har ingen fungerende handling til da) (løst 2026-12-13)
 - [ ] 2026-12-12 [story-3-1-see-my-plan](970-2026-12-12-21-34-32-story-3-1-see-my-plan.md) — mangler e2e for START ØKT-trykk mens Hjem laster
@@ -113,20 +113,20 @@
 - [x] 2026-12-13 [story-3-6-endre-mal](965-2026-12-13-02-10-00-story-3-6-endre-mal.md) — retrospektiv for Epic 3 gjenstår (løst 2026-12-13)
 - [x] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — fjern rules→data-import i `rules/workout-edit.ts` og legg til test (løst 2026-12-13)
 - [x] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — oppdater `epic-3-context.md` og PRD §8 Q1 etter beslutningen i 3.5 (løst 2026-12-13)
-- [ ] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — WebKit-prosjekt og telefontest av Plan, bibliotek, utkast og Endre mål
+- [x] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — WebKit-prosjekt og telefontest av Plan, bibliotek, utkast og Endre mål (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [x] 2026-12-13 [epic-3-retrospektiv](964-2026-12-13-03-15-00-epic-3-retrospektiv.md) — lukk utdaterte issues.md-linjer (Endre mål deaktivert, full e2e for 3.3) (løst 2026-12-13)
 - [x] 2026-12-13 [story-4-1-ukemal-kort](963-2026-12-13-10-50-00-story-4-1-ukemal-kort.md) — telefontest av Ukemål-kortet på ekte iPhone/WebKit (løst 2026-12-13)
 - [ ] 2026-12-13 [story-4-1-ukemal-kort](963-2026-12-13-10-50-00-story-4-1-ukemal-kort.md) — e2e for nullsett- og foreldet-økt-scenarioer i Ukemål-kortet (bare Vitest i dag)
 - [x] 2026-12-13 [story-4-2-bytt-velger](962-2026-12-13-12-00-00-story-4-2-bytt-velger.md) — telefontest av Bytt-velgeren på ekte iPhone/WebKit (løst 2026-12-13)
 - [x] 2026-12-13 [story-4-2-bytt-velger](962-2026-12-13-12-00-00-story-4-2-bytt-velger.md) — Bytt mens en økt er åpen: bildeteksten navngir en annen økt enn den som gjenopptas (løst 2026-12-13, PR #45)
 - [x] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — bytt de dekorative milepæl-hjertene med Emote-bobla i Story 4.4 (løst 2026-12-13)
-- [ ] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — telefontest av streak-kalenderen på ekte iPhone/WebKit
+- [x] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — telefontest av streak-kalenderen på ekte iPhone/WebKit (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-13 [story-4-3-streak-kalender](961-2026-12-13-14-00-00-story-4-3-streak-kalender.md) — e2e for nullsett- og foreldet-økt-uker i kalenderen (bare Vitest i dag)
 - [ ] 2026-12-13 [story-4-4-buddys-humor](960-2026-12-13-16-00-00-story-4-4-buddys-humor.md) — tegn ekte sittende pikselkunst for trist Buddy (nå avledet i kode)
 - [x] 2026-12-13 [story-4-4-buddys-humor](960-2026-12-13-16-00-00-story-4-4-buddys-humor.md) — telefontest av humøret (vinkende/trist Buddy og Emote-boble) på ekte iPhone/WebKit (løst 2026-12-13)
-- [ ] 2026-12-13 [story-4-5-fremgang-oversikt](959-2026-12-13-13-48-45-story-4-5-fremgang-oversikt.md) — telefontest av Fremgang (historikk og tom tilstand) på ekte iPhone/WebKit
-- [ ] 2026-12-13 [story-4-6-fremgang-diagrammer](958-2026-12-13-16-15-56-story-4-6-fremgang-diagrammer.md) — telefontest av diagrammene (verktøytips, innvendig rulling på 320 px) på ekte iPhone/WebKit
-- [ ] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — telefontest av Økt-detalj (åpne, endre, slette sett) på ekte iPhone/WebKit
+- [x] 2026-12-13 [story-4-5-fremgang-oversikt](959-2026-12-13-13-48-45-story-4-5-fremgang-oversikt.md) — telefontest av Fremgang (historikk og tom tilstand) på ekte iPhone/WebKit (løst 2026-12-15: telefontesten gjennomført, alt ok)
+- [x] 2026-12-13 [story-4-6-fremgang-diagrammer](958-2026-12-13-16-15-56-story-4-6-fremgang-diagrammer.md) — telefontest av diagrammene (verktøytips, innvendig rulling på 320 px) på ekte iPhone/WebKit (løst 2026-12-15: telefontesten gjennomført, alt ok)
+- [x] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — telefontest av Økt-detalj (åpne, endre, slette sett) på ekte iPhone/WebKit (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [x] 2026-12-13 [story-4-7-okt-detalj](957-2026-12-13-16-58-00-story-4-7-okt-detalj.md) — Innsats-bildetekst på settrader i Økt-detalj når vurderingen finnes (Epic 5) (løst 2026-12-14: levert av Story 5.2, `SetRow.tsx` + e2e i okt-detalj.spec.ts)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-1: vektgrafen tegner en linje for ett datapunkt (Story 4.6 AC) (løst 2026-12-13, PR #42)
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-3: rom.spec.ts 812 × 375-testen er flaky i CI (løst 2026-12-13, PR #43)
@@ -136,12 +136,12 @@
 - [ ] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — WebKit-iPhone-prosjektet kjører bare spesifikasjonene som består der (a11y, bytt, fremgang, hjem, mood, okt-detalj, progress, smoke, stale, streak). 31 tester i finish, fix-set, logging, offline, onboarding, plan, rom, shell, stations og xp-minimap feiler på WebKit (Tab hopper over knapper i Safari, Joystick-drag med mus, Chrome-spesifikke sjekker); vurder én og én om det er testen eller appen, og flytt dem inn i prosjektet
 - [x] 2026-12-13 [epic-4-retrospektiv](956-2026-12-13-17-42-21-epic-4-retrospektiv.md) — A-2: WebKit-iPhone-prosjekt lagt til i Playwright og CI (løst 2026-12-13, PR #46). De enkeltstående telefontest-linjene og e2e for nullsett/foreldet-økt-uker over står fortsatt åpne
 - [x] 2026-12-13 [story-5-1-effort-scale](954-2026-12-13-20-22-56-story-5-1-effort-scale.md) — Telefontest av Innstillinger og Buddy-fanen (Safari/ekte enhet) gjenstår; innstillinger.spec.ts er ikke i WebKit-prosjektet (løst 2026-12-13: Jens testet på telefon, så bra ut)
-- [ ] 2026-12-13 [story-5-2-rate-effort](953-2026-12-13-21-07-29-story-5-2-rate-effort.md) — Telefontest av Innsats i Logging-arket og Innsats-captionen i Økt-detalj gjenstår
+- [x] 2026-12-13 [story-5-2-rate-effort](953-2026-12-13-21-07-29-story-5-2-rate-effort.md) — Telefontest av Innsats i Logging-arket og Innsats-captionen i Økt-detalj gjenstår (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-13 [story-5-2-rate-effort](953-2026-12-13-21-07-29-story-5-2-rate-effort.md) — WebKit-iPhone-prosjektet flaket på 8 tester i en full kjøring sammen med Chromium (bestod ved ny kjøring); følg med
-- [ ] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Telefontest av How-To «?» og dialogen gjenstår
+- [x] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Telefontest av How-To «?» og dialogen gjenstår (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [x] 2026-12-13 [story-5-3-how-to-button](952-2026-12-13-21-52-35-story-5-3-how-to-button.md) — Ingen e2e for at en øvelse uten How-To ikke viser «?» (kun enhetstest av howToOf) (løst 2026-12-14: e2e i logging.spec.ts)
-- [ ] 2026-12-13 [story-5-5-progression-nudge](951-2026-12-13-22-43-55-story-5-5-progression-nudge.md) — Telefontest av progresjonsforslaget («!», melding, «ny!», Behold) gjenstår
-- [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår
+- [x] 2026-12-13 [story-5-5-progression-nudge](951-2026-12-13-22-43-55-story-5-5-progression-nudge.md) — Telefontest av progresjonsforslaget («!», melding, «ny!», Behold) gjenstår (løst 2026-12-15: telefontesten gjennomført, alt ok)
+- [x] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Telefontest av How-To-animasjonene gjenstår (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-13 [story-5-4-how-to-animations](950-2026-12-13-23-31-50-story-5-4-how-to-animations.md) — Vurder faglig gjennomgang (trener/fysio) av de seks animasjonene før lansering; i dag sjekket mot NHI-sidenes tekst
 - [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-1: lukk utdatert linje om Innsats-caption i Økt-detalj (levert av Story 5.2) (løst 2026-12-14: levert av Story 5.2, `SetRow.tsx` + e2e i okt-detalj.spec.ts)
 - [x] 2026-12-14 [epic-5-retrospektiv](949-2026-12-14-00-15-31-epic-5-retrospektiv.md) — A-3: avgjør RoomView.tsx (1014 linjer); Epic 1 item 3-triggeren er utløst av Story 5.5 (løst 2026-12-14: RoomView splittet i PR #53; hook-delen står som eget punkt)
@@ -151,22 +151,22 @@
 - [x] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — e2e `shell.spec.ts:194` feiler på ukedager med fremtidsceller i streak-kalenderen (gradient-skravur i hjem.css); test er datoavhengig (løst 2026-12-14: testen unntar skravurceller, ikke lenger datoavhengig)
 - [x] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — RoomView: gange-, kamera- og joystick-hookene er ikke splittet ut (ca. 25 hook-kall igjen) (løst 2026-12-14: use-buddy-walk)
 
-- [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — telefontest av rommet (gange, joystick, kamera) etter at hookene ble flyttet til use-buddy-walk
+- [x] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — telefontest av rommet (gange, joystick, kamera) etter at hookene ble flyttet til use-buddy-walk (løst 2026-12-15: telefontesten gjennomført, alt ok)
 
 - [ ] 2026-12-14 [split-roomview](948-2026-12-14-00-45-40-split-roomview.md) — beslutning: skal progresjonsforslaget tie etter en lang pause (regel i rules/nudge.ts og AC i epics.md)
 - [ ] 2026-12-14 [epic-6-sprint-planning](946-2026-12-14-09-41-26-epic-6-sprint-planning.md) — før Story 6.5: definer tillatte adaptasjoner og replikkvarianter for Reality Check/AI (content/ har ingen; arkitekturen utsetter FR-6-konfliktfunksjonen)
 - [ ] 2026-12-14 [epic-6-sprint-planning](946-2026-12-14-09-41-26-epic-6-sprint-planning.md) — før Story 6.1: bestem hvor JWT lagres (forslag: deviceSettings) og skriv det inn i AC-en
-- [ ] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — telefontest av Steg 1 online, passordspørsmålet på Hjem og Konto i Innstillinger
+- [x] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — telefontest av Steg 1 online, passordspørsmålet på Hjem og Konto i Innstillinger (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — gjennomgang av ny Buddy-tekst (account-ask) og account.*-strengene
 - [ ] 2026-12-14 [story-6-1-create-my-account](945-2026-12-14-10-43-23-story-6-1-create-my-account.md) — sett JWT_SECRET og DATABASE_URL i Railway før deploy av Epic 6 (produksjon nekter oppstart uten)
-- [ ] 2026-12-14 [story-6-2-sync-my-data](944-2026-12-14-11-22-45-story-6-2-sync-my-data.md) — telefontest av synk: logg sett offline, koble til igjen, sjekk at de når serveren, og at Konto viser «Synket kl.» og «Venter på nett»
+- [x] 2026-12-14 [story-6-2-sync-my-data](944-2026-12-14-11-22-45-story-6-2-sync-my-data.md) — telefontest av synk: logg sett offline, koble til igjen, sjekk at de når serveren, og at Konto viser «Synket kl.» og «Venter på nett» (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-14 [story-6-2-sync-my-data](944-2026-12-14-11-22-45-story-6-2-sync-my-data.md) — synk-motoren stopper hele batchen hvis serveren svarer 422 på én post (kan ikke oppstå fra appen i dag); vurder per-post-fallback hvis nye posttyper kommer
-- [ ] 2026-12-14 [story-6-3-sign-in-and-merge](943-2026-12-14-12-09-10-story-6-3-sign-in-and-merge.md) — telefontest av innlogging: fersk telefon logger inn i Steg 1, Hjem-passordspørsmålet med «Logg inn på den kontoen», og Konto → Logg inn
+- [x] 2026-12-14 [story-6-3-sign-in-and-merge](943-2026-12-14-12-09-10-story-6-3-sign-in-and-merge.md) — telefontest av innlogging: fersk telefon logger inn i Steg 1, Hjem-passordspørsmålet med «Logg inn på den kontoen», og Konto → Logg inn (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-14 [story-6-3-sign-in-and-merge](943-2026-12-14-12-09-10-story-6-3-sign-in-and-merge.md) — gjennomgang av ny Buddy-tekst (signin-offline) og account.signin.*-strengene
-- [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — telefontest av utløpt login (Buddys spørsmål på Hjem), «Logg ut» og «Fjern dataene på denne enheten»
+- [x] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — telefontest av utløpt login (Buddys spørsmål på Hjem), «Logg ut» og «Fjern dataene på denne enheten» (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — gjennomgang av ny tekst: signin-again, account.logout.*, account.remove.*, innstillinger.konto.expired/signed-out
 - [ ] 2026-12-14 [story-6-4-expired-login](942-2026-12-14-12-56-43-story-6-4-expired-login.md) — rom.spec.ts:207 (kantchip) flaker i full kjøring: kameratall 304,115 mot 305 under belastning
-- [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — telefontest av planvalg og Reality Check med AI, og uten nett («Buddy trenger nett …» én gang)
+- [x] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — telefontest av planvalg og Reality Check med AI, og uten nett («Buddy trenger nett …» én gang) (løst 2026-12-15: telefontesten gjennomført, alt ok)
 - [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — sett OPENROUTER_API_KEY (og evt. AI_MODEL) i Railway for ekte AI; den ekte OpenRouter-banen er ikke kjørt mot nettverk
 - [ ] 2026-12-14 [story-6-5-ai](941-2026-12-14-14-59-39-story-6-5-ai.md) — rate limiting på /api/ai/advice (hvert kall koster; krever innlogging)
 - [x] 2026-12-14 [epic-6](941-2026-12-14-14-59-39-story-6-5-ai.md) — kjør retrospektiv for Epic 6 (løst 2026-12-14)
@@ -212,4 +212,5 @@
 - [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — `push-cron` deployes ikke av CI; endringer i backend må deployes for hånd (`railway up backend --path-as-root --service push-cron --ci`) eller legges inn i deploy-jobben
 - [x] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — FR-8: bare tre Split-maler, ukemål 4–7 dårlig dekket (løst 2026-12-15: fire nye maler)
 - [x] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — FR-28: skriv inn i PRD-en at Vibrasjon er skjult på iPhone (løst 2026-12-15)
-- [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — kjør SM-1, 2, 3 og 9 med førstegangsbrukere (ikke kjørt; telefontesten har 0 av 61 avkrysset)
+- [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — kjør SM-1, 2, 3 og 9 med førstegangsbrukere (ikke kjørt; telefontesten er gjort av Jens 2026-12-15, men er ikke det samme som førstegangsbrukere)
+- [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — skriv telefon og iOS-versjon øverst i `.docs/phone-test-checklist.md` (telefontesten er avkrysset, men feltet er tomt)
