@@ -86,8 +86,7 @@ jobs:
   deploy:
     name: Deploy to Railway
     needs: [frontend, backend, e2e]
-    # Opt-in: nothing is deployed until the repository variable DEPLOY_ENABLED is "true".
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-production
