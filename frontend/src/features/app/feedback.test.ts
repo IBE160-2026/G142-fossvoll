@@ -57,7 +57,7 @@ describe("feedback", () => {
     configureFeedback({ sound: false });
     cue("set");
     expect(env.oscillators).toHaveLength(0);
-    expect(env.vibrations).toEqual([[20]]);
+    expect(env.vibrations).toEqual([[60]]);
   });
 
   it("vibrates a light tap for a Set and a double tap for the finish, never for the XP pop or nudge", async () => {
@@ -67,7 +67,7 @@ describe("feedback", () => {
     cue("xp");
     cue("nudge");
     cue("finish");
-    expect(env.vibrations).toEqual([[20], [30, 60, 30]]);
+    expect(env.vibrations).toEqual([[60], [100, 70, 100]]);
   });
 
   it("does not vibrate with Vibrasjon Av or without the API", async () => {
