@@ -200,3 +200,8 @@
 - [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — før ekte brukere: avklar barn under 13 når appen ikke har aldersgrense
 - [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — 8.6: sett repository-variabelen `APP_URL` på GitHub før merge, ellers feiler deploy-jobben
 - [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — 8.6: gjør de tre sjekkene i `docs/ops.md` (backup, prøvd gjenoppretting, oppetidsvarsling)
+- [ ] 2026-12-15 [epic-8-ferdig-og-telefonfikser](931-2026-12-15-03-27-46-epic-8-ferdig-og-telefonfikser.md) — test vibrasjonen på nytt etter at den ble gjort sterkere (60 ms, 100-70-100; tikk-serier på iPhone) og gå gjennom hele Epic 8 på telefon
+- [ ] 2026-12-15 [epic-8-ferdig-og-telefonfikser](931-2026-12-15-03-27-46-epic-8-ferdig-og-telefonfikser.md) — service worker: gamle API-cache-oppføringer fra Epic 6/7-bygget fjernes ikke; legg til opprydding ved aktivering eller oppstart med e2e (retro-item 51)
+- [ ] 2026-12-15 [epic-8-ferdig-og-telefonfikser](931-2026-12-15-03-27-46-epic-8-ferdig-og-telefonfikser.md) — etter sletting av konto har en onboardet telefon bare «Logg inn», ingen «Lag konto»; avgjør og bygg (retro-item 52)
+- [ ] 2026-12-15 [epic-8-ferdig-og-telefonfikser](931-2026-12-15-03-27-46-epic-8-ferdig-og-telefonfikser.md) — test sletting og eksport mot Postgres (cascade, fremmednøkler) før produksjon (retro-item 53)
+- [ ] 2026-12-15 [epic-8-ferdig-og-telefonfikser](931-2026-12-15-03-27-46-epic-8-ferdig-og-telefonfikser.md) — docs/ops.md: slettede kontoer må slettes på nytt etter en restore, og epics.md Story 8.5 må avstemmes mot beslutningene (retro-item 54 og 55)

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-15-2026 03:50
+last_updated: 12-15-2026 03:27
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -110,7 +110,7 @@ development_status:
   8-4-delete-my-account: review
   8-5-age-limit-and-privacy-note: review
   8-6-know-the-deploy-worked-and-keep-a-copy: in-progress
-  epic-8-retrospective: optional
+  epic-8-retrospective: done
 action_items:
   - id: "epic-1-retro-item-1-decide-story-1-7b-buddy-per-set-reaction"
     epic: 1
@@ -446,3 +446,126 @@ action_items:
     owner: "Jens"
     status: open
     ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-8-retro-item-46-decide-how-to-push-the-epic-8-chain-stac"
+    epic: 8
+    action: "Decide how to push the Epic 8 chain (stacked PRs in order 8.1, 8.6, 8.2,
+      8.3, 8.4, 8.5 after the Epic 7 follow-up fixes, or one PR) and ask for the push;
+      after each merge set that story done, then epic-8 after 8.6's ops checks; fix
+      the spec frontmatter statuses; close issues.md lines 194-198"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-47-before-merging-8-6-set-the-repository-va"
+    epic: 8
+    action: "Before merging 8.6 set the repository variable APP_URL; do the three
+      checks in docs/ops.md (backup and plan, restore trial, uptime monitor); after
+      the first deploy confirm /api/health shows db ok and revision 0005 and that
+      the backend sees each caller's own IP"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-48-set-up-production-for-the-new-features-r"
+    epic: 8
+    action: "Set up production for the new features: Resend (domain, RESEND_API_KEY,
+      MAIL_FROM, APP_BASE_URL) and one real reset mail; the Railway push-cron and
+      VAPID keys; Supabase in West EU (Ireland) and Railway in EU West (Amsterdam)
+      to match the note"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-49-decide-before-real-users-children-under"
+    epic: 8
+    action: "Decide before real users: children under 13 and consent, GDPR contact
+      details, backup retention, a lawyer's read of personvern.*, whether the browser's
+      push service stays named; read the reset mail text and the export-offline line"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-50-one-phone-test-session-for-epic-8-fold-i"
+    epic: 8
+    action: "One phone-test session for Epic 8 (fold into Epic 6 item 27 and Epic
+      7 item 37): reset link from the mail with the app on the Home Screen, export
+      download on iOS Safari, two-step delete, /personvern, the too-many-attempts
+      line"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-51-remove-entries-the-old-api-cache-rule-al"
+    epic: 8
+    action: "Remove entries the old /api/* cache rule already stored (on service worker
+      activation or app start), with an e2e that seeds one; ship the sw.ts fix before
+      any real User signs up"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-52-decide-what-an-onboarded-phone-in-accoun"
+    epic: 8
+    action: "Decide what an onboarded phone in account state none does after deleting
+      an account (a Lag konto form in Konto, or only Logg inn), then build it as a
+      story"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-53-test-deletion-and-the-export-on-postgres"
+    epic: 8
+    action: "Test deletion and the export on Postgres: run the 8.4 deletion against
+      a scratch Postgres or add a Postgres job to CI, since SQLite enforces no foreign
+      keys"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-54-add-to-docs-ops-md-after-a-restore-find"
+    epic: 8
+    action: "Add to docs/ops.md: after a restore, find accounts deleted since the
+      backup and delete them again; decide what devices do after a restore"
+    owner: "Winston"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-55-reconcile-epics-md-story-8-5-no-age-conf"
+    epic: 8
+    action: "Reconcile epics.md Story 8.5 (no age confirmation, no contact address,
+      own route /personvern) and the limits and endpoints that 8.2 to 8.4 added"
+    owner: "Winston"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-56-decide-whether-the-axe-target-size-edge"
+    epic: 8
+    action: "Decide whether the axe target-size edge cases (Epic 7 F-15, spec 3.4
+      tab bar item, cfce2e8) are a real 320 px defect; if so add scroll-padding for
+      the fixed tab bar and drop axeViolationsAtEnd"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-57-process-when-a-story-adds-an-element-to"
+    epic: 8
+    action: "Process: when a story adds an element to a shared screen, its targeted
+      run includes the specs of every story owning another state of that screen (for
+      Konto: delete, expiry, export, reset); write that and the Epic 7 item 42 locator
+      notes in CONTRIBUTING.md"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-58-process-before-parallel-worktrees-list-t"
+    epic: 8
+    action: "Process: before parallel worktrees, list the shared registries (config.py,
+      main.py, pyproject.toml, docs/deploy.md, status files, next migration number),
+      fix the merge order, and let the orchestrator append status and issue lines
+      at merge"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-59-small-deferred-fixes-make-expiry-spec-ts"
+    epic: 8
+    action: "Small deferred fixes: make expiry.spec.ts:43 wait for the pull; the sign-in
+      form blur line that can swallow a tap; split a router out of identity/router.py
+      when the next endpoint is added"
+    owner: "Amelia"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
+  - id: "epic-8-retro-item-60-run-sesjonslogg-for-the-epic-8-chain-aft"
+    epic: 8
+    action: "Run sesjonslogg for the Epic 8 chain after the push decision so the not-verified
+      lines reach issues.md"
+    owner: "Jens"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
