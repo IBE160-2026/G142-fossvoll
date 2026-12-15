@@ -1,4 +1,5 @@
-import { postJson } from "./client";
+import { getJson, postJson } from "./client";
+import type { PulledRecord } from "./sync";
 
 export interface RegisterResult {
   token: string;
@@ -28,4 +29,18 @@ export function checkResetToken(token: string): Promise<{ status: string }> {
 /** Sets the new password; throws `ApiError` (`reset_link_invalid`, `validation_error` …). */
 export function resetPassword(token: string, password: string): Promise<{ status: string }> {
   return postJson("/api/identity/reset", { token, password });
+}
+
+/** The download (Story 8.3): the account and every record the server holds, in the sync envelope. */
+export interface ExportFile {
+  format: string;
+  version: number;
+  exportedAt: string;
+  account: { email: string; createdAt: string };
+  records: PulledRecord[];
+}
+
+/** Everything the server holds about the signed-in User; throws `ApiError` (`unauthorized`, `too_many_requests` …). */
+export function exportData(token: string): Promise<ExportFile> {
+  return getJson<ExportFile>("/api/identity/export", token);
 }

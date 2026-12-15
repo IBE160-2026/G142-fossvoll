@@ -43,6 +43,11 @@
       "text": "Innlogging trenger nett. Du kan fortsette som vanlig, så prøver du igjen når du er på nett."
     },
     {
+      "id": "buddy.export-offline",
+      "category": "export-offline",
+      "text": "Nedlasting trenger nett. Dataene dine ligger trygt på telefonen, så prøv igjen når du er på nett."
+    },
+    {
       "id": "buddy.signin-again",
       "category": "signin-again",
       "text": "Innloggingen din har gått ut. Logg inn igjen, så tar jeg opp synkingen der vi slapp."

@@ -115,6 +115,29 @@ def _replace(stored: Record, incoming: PushRecord, seq: int) -> None:
     stored.seq = seq
 
 
+def pulled(row: Record) -> PulledRecord:
+    """A stored record in the wire form a pull answers with."""
+    return PulledRecord(
+        id=row.id,
+        type=row.type,
+        schema_version=row.schema_version,
+        user_id=str(row.user_id),
+        updated_at=iso(row.updated_at) or "",
+        device_id=row.device_id,
+        deleted_at=iso(row.deleted_at),
+        data=row.data,
+        seq=row.seq,
+    )
+
+
+async def all_records(session: AsyncSession, user_id: uuid.UUID) -> list[PulledRecord]:
+    """Every record of the User, tombstones and events included, in `seq` order."""
+    rows = await session.scalars(
+        select(Record).where(Record.user_id == user_id).order_by(Record.seq)
+    )
+    return [pulled(row) for row in rows]
+
+
 async def pull(
     session: AsyncSession, user_id: uuid.UUID, cursor: int, limit: int
 ) -> tuple[list[PulledRecord], int, bool]:
@@ -129,18 +152,5 @@ async def pull(
     ).all()
     more = len(rows) > limit
     rows = rows[:limit]
-    records = [
-        PulledRecord(
-            id=row.id,
-            type=row.type,
-            schema_version=row.schema_version,
-            user_id=str(row.user_id),
-            updated_at=iso(row.updated_at) or "",
-            device_id=row.device_id,
-            deleted_at=iso(row.deleted_at),
-            data=row.data,
-            seq=row.seq,
-        )
-        for row in rows
-    ]
+    records = [pulled(row) for row in rows]
     return records, (rows[-1].seq if rows else cursor), more

@@ -3,6 +3,8 @@ import uuid
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.modules.sync.schemas import PulledRecord, _Wire
+
 # The same plain shape the client checks: something, "@", a dotted domain, no spaces.
 _EMAIL_SHAPE = re.compile(r"^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$")
 MIN_PASSWORD_CHARS = 8
@@ -87,3 +89,21 @@ class ResetRequest(ResetTokenRequest):
 
 class ResetResponse(BaseModel):
     status: str = "ok"
+
+
+class ExportAccount(_Wire):
+    email: str
+    created_at: str
+
+
+class ExportOut(_Wire):
+    """The download (Story 8.3): the account and every record in the sync envelope.
+
+    Built field by field, so a password hash, a token or a reset link can never reach it.
+    """
+
+    format: str = "reproute-export"
+    version: int = 1
+    exported_at: str
+    account: ExportAccount
+    records: list[PulledRecord]

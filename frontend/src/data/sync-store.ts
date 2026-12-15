@@ -104,6 +104,11 @@ export async function markSynced(at: string): Promise<void> {
   await setDeviceSetting("lastSyncedAt", at);
 }
 
+/** How many changes wait to be pushed, once. */
+export function outboxCount(): Promise<number> {
+  return db.outbox.count();
+}
+
 /** How many changes wait to be pushed: `undefined` while loading. */
 export function useOutboxCount(): number | undefined {
   return useLiveQuery(() => db.outbox.count(), []);
