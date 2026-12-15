@@ -2,7 +2,7 @@
 title: "PRD: RepRoute"
 status: final
 created: 2026-11-20
-updated: 2026-12-04
+updated: 2026-12-15
 ---
 
 # PRD: RepRoute
@@ -392,6 +392,7 @@ A User can turn sound effects, vibration and animations on or off in Settings.
 - Sound and vibration are on by default, each with its own switch.
 - Animations default to the device's reduced-motion setting.
 - Sound never plays before the User's first tap in a visit.
+- Vibration is offered only where the browser supports it. On iPhone (Safari has no Vibration API) the switch is hidden, and nothing else replaces it. Decided 2026-12-15 after a haptic fallback was tried and removed.
 
 ### 4.14 Premium (mock-up only)
 #### FR-22: Show Premium as a mock-up
