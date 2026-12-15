@@ -63,3 +63,12 @@ export async function smallControls(page: Page): Promise<string[]> {
 }
 
 export { ui };
+
+/**
+ * `axeViolations` with the page scrolled to its end: on a long screen an element at the bottom
+ * edge of the first viewport is half out of view, which axe's target-size rule counts as small.
+ */
+export async function axeViolationsAtEnd(page: Page): Promise<string[]> {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  return axeViolations(page);
+}

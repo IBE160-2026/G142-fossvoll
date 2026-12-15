@@ -13,7 +13,7 @@ import {
   snapshotOf,
 } from "./account-flows";
 import { E2E_PASSWORD, uniqueEmail } from "./fixtures";
-import { axeViolations, smallControls, ui } from "./views";
+import { axeViolations, axeViolationsAtEnd, smallControls, ui } from "./views";
 
 const AGAIN = buddyContent.lines.find((l) => l.category === "signin-again")!.text;
 const again = (page: Page) => page.getByRole("main").getByText(AGAIN, { exact: true });
@@ -133,7 +133,7 @@ test.describe("logging out", () => {
     await page.goto("/buddy/innstillinger");
     await button(page, ui["account.logout.open"]).click();
     await expect(page.getByText(ui["account.logout.choose"], { exact: true })).toBeVisible();
-    expect(await axeViolations(page)).toEqual([]);
+    expect(await axeViolationsAtEnd(page)).toEqual([]);
     await button(page, ui["account.logout.keep"]).click();
 
     await expect(konto(page).getByText(ui["innstillinger.konto.signed-out"], { exact: true })).toBeVisible();
