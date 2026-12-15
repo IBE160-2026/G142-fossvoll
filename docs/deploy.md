@@ -2,7 +2,7 @@
 
 Koden og CI er klare. Disse stegene gjør et menneske én gang, fordi de krever kontoer og hemmeligheter. Ingen verdier fra denne lista skal i git.
 
-Når alt er satt opp, deployer CI automatisk etter hver grønne push til `main` (jobben `deploy` i `.github/workflows/ci.yml`).
+Når alt er satt opp, kan CI deploye etter hver grønne push til `main` (jobben `deploy` i `.github/workflows/ci.yml`). **Det skjer bare når repository-variabelen `DEPLOY_ENABLED` er `true`**; uten den hoppes jobben over, og ingenting deployes. Slå den på med `gh variable set DEPLOY_ENABLED --body true` når dere vil ut.
 
 ## 1. Supabase (database)
 
