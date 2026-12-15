@@ -91,15 +91,15 @@ Proxyen fjerner `token` fra adressene i sine egne logger. Railways egen edge-log
 
 Hilsenen er det eneste varselet appen sender (AD-13). Uten VAPID-nøkler går alt som vanlig, men cron-jobben logger bare (`push mock send`) i stedet for å sende.
 
-- [ ] Lag et nøkkelpar én gang (kjør fra `backend/`) og legg dem i Railway-variablene over. Ikke lagre dem i git:
+- [x] Lag et nøkkelpar én gang (kjør fra `backend/`) og legg dem i Railway-variablene over. Ikke lagre dem i git:
       ```
       uv run python -c "import base64; from py_vapid import Vapid; from cryptography.hazmat.primitives import serialization as s; v = Vapid(); v.generate_keys(); b = lambda x: base64.urlsafe_b64encode(x).decode().rstrip('='); print('VAPID_PRIVATE_KEY=' + b(v.private_key.private_numbers().private_value.to_bytes(32, 'big'))); print('VAPID_PUBLIC_KEY=' + b(v.public_key.public_bytes(s.Encoding.X962, s.PublicFormat.UncompressedPoint)))"
       ```
-- [ ] Opprett en fjerde tjeneste i Railway, `push-cron`, fra samme kode og Dockerfile som `backend` (CI laster ikke opp noe til den ennå; deploy den fra `backend/` som `backend`).
-- [ ] Gi den **de samme variablene som `backend`** (minst `DATABASE_URL`, `APP_ENV`, `JWT_SECRET`, `VAPID_*`).
-- [ ] Settings → **Cron Schedule**: `*/15 * * * *` (Railway regner i UTC).
-- [ ] Settings → **Custom Start Command**: `python -m app.modules.push.cron`. Jobben sender til dem som har mandag etter kl. 08:00 lokal tid (tidssonen står i `UserSettings`), ikke har fått uka sin hilsen og har slått den på, og avslutter. Ingen healthcheck og ingen offentlig adresse.
-- [ ] Sjekk loggen etter første kjøring: `push job start` og `push run` (med `due`, `greeted`, `released`, `removed`).
+- [x] Opprett en fjerde tjeneste i Railway, `push-cron`, fra samme kode og Dockerfile som `backend` (CI laster opp til den som `backend`: `railway up backend --path-as-root --service push-cron --ci`. Ikke sett Root Directory på tjenesten.)
+- [x] Gi den **de samme variablene som `backend`** (minst `DATABASE_URL`, `APP_ENV`, `JWT_SECRET`, `VAPID_*`).
+- [x] Settings → **Cron Schedule**: `*/15 * * * *` (Railway regner i UTC).
+- [x] Settings → **Custom Start Command**: `python -m app.modules.push.cron`. Jobben sender til dem som har mandag etter kl. 08:00 lokal tid (tidssonen står i `UserSettings`), ikke har fått uka sin hilsen og har slått den på, og avslutter. Ingen healthcheck og ingen offentlig adresse.
+- [x] Sjekk loggen etter første kjøring (2026-12-15 09:16 UTC: `mode="vapid"`, `due=0`): `push job start` og `push run` (med `due`, `greeted`, `released`, `removed`).
 - På iPhone virker hilsenen bare for en app lagt til på Hjem-skjermen.
 
 ## 4. GitHub
