@@ -107,6 +107,19 @@
     animation: buddy-walk 1s steps(1, end) infinite;
   }
 
+  /* The reaction to a logged Set (Story 7.6): the lift is two frames, 0.6 s each (1.2 s), the
+     short cheer two frames, 0.35 s each (0.7 s), the sip two frames, 0.8 s each. Stepped; the
+     reduced-motion rule leaves each on its first frame. */
+  .buddy-lift {
+    animation: buddy-walk 1.2s steps(1, end) infinite;
+  }
+  .buddy-set-cheer {
+    animation: buddy-walk 0.7s steps(1, end) infinite;
+  }
+  .buddy-sip {
+    animation: buddy-walk 1.6s steps(1, end) infinite;
+  }
+
   /* The strength glow: a 1 art px golden outline round his shape (a filter, so it follows
      the art and is not clipped by his frame). */
   .buddy-glow {

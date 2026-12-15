@@ -243,6 +243,22 @@
     /* Rises and fades in 8 hard steps; the reduced-motion rule leaves it static. */
     animation: xp-pop-rise 0.8s steps(8, end) forwards;
   }
+  /* The heart over Buddy's raised hand during the cheer to a logged Set: at his top right,
+     rising 8 art px in 8 hard steps and fading. Decorative; never catches a tap. The reduced-
+     motion rule leaves it static. The room's cream rim follows it like Buddy's art. */
+  .buddy-heart {
+    top: calc(2 * var(--buddy-art-px));
+    left: calc(18 * var(--buddy-art-px));
+    z-index: 5;
+    pointer-events: none;
+    animation: buddy-heart-rise 0.7s steps(8, end) forwards;
+  }
+  [data-rim="on"] .buddy-heart {
+    filter: drop-shadow(var(--buddy-art-px) 0 0 var(--buddy-rim))
+      drop-shadow(calc(-1 * var(--buddy-art-px)) 0 0 var(--buddy-rim))
+      drop-shadow(0 var(--buddy-art-px) 0 var(--buddy-rim))
+      drop-shadow(0 calc(-1 * var(--buddy-art-px)) 0 var(--buddy-rim));
+  }
   /* The nudge's "!" Emote bubble: 44 × 44 at a fixed offset above Buddy, right of the XP pop. */
   .room-emote {
     bottom: 100%;
@@ -313,6 +329,13 @@
 @keyframes station-choice-pop {
   from {
     transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes buddy-heart-rise {
+  to {
+    transform: translateY(calc(-8 * var(--buddy-art-px)));
     opacity: 0;
   }
 }

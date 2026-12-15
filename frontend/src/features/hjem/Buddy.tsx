@@ -20,9 +20,11 @@ interface BuddyProps {
   scale?: number;
   /**
    * Idle (breathe and blink), the stepped walk cycle while he moves in the Gym Room, the
-   * 2-frame cheer of a finish (also his wave on Hjem), or the still, seated sad frame.
+   * 2-frame cheer of a finish (also his wave on Hjem), or the still, seated sad frame. The
+   * reaction to a logged Set (Story 7.6) is three more: `lift` (1.2 s), `set-cheer` (the same
+   * cheer frames, 0.7 s) and `sip` (the mint bottle, while he rests).
    */
-  pose?: "idle" | "walk" | "cheer" | "sad";
+  pose?: "idle" | "walk" | "cheer" | "sad" | "lift" | "set-cheer" | "sip";
   /** The strength glow: a 1 art px `xp` golden outline (a finish with Sets). */
   glow?: boolean;
   /** The art faces right; facing left mirrors it. */
@@ -36,7 +38,7 @@ interface BuddyProps {
  * over a strip of three frames (open, breathe, blink). Walk: a 2-frame stepped cycle every
  * 0.5 s over a strip of two frames. Cheer: two frames, 0.5 s each (≤ 2 Hz). Under reduced
  * motion he stays still on the first frame. The glow draws a 1 art px golden outline round
- * him. One image, named by his Mood ("Buddy, glad"). Drawn in the saved look (`BuddyLook`),
+ * him. Lift 0.6 s a frame, set-cheer 0.35 s, sip 0.8 s: all stepped. One image, named by his Mood ("Buddy, glad"). Drawn in the saved look (`BuddyLook`),
  * the same everywhere, unless a `look` is passed.
  */
 export function Buddy({
@@ -54,11 +56,15 @@ export function Buddy({
   const frames =
     pose === "walk"
       ? [art.walk0, art.walk1]
-      : pose === "cheer"
+      : pose === "cheer" || pose === "set-cheer"
         ? [art.cheer0, art.cheer1]
-        : pose === "sad"
-          ? [art.sad]
-          : [art.idle0, art.idle1, art.blink];
+        : pose === "lift"
+          ? [art.lift0, art.lift1]
+          : pose === "sip"
+            ? [art.sip0, art.sip1]
+            : pose === "sad"
+              ? [art.sad]
+              : [art.idle0, art.idle1, art.blink];
   return (
     <div
       role="img"

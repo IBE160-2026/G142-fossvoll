@@ -191,8 +191,8 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await expect(bench.getByText(REST, { exact: true })).toBeVisible();
     await expect(bench.getByText(/^Pause 0:0\d$/)).toBeVisible();
     await expect(bench.getByText(FIRST_TIME)).toHaveCount(0);
-    // Buddy keeps his idle pose (his reaction is Story 1.7b).
-    await expect(page.locator(".buddy-idle")).toHaveCount(1);
+    // Buddy lifts at once (Story 7.6; the full reaction is tested in its own describe below).
+    await expect(page.locator(".room-buddy .buddy[data-pose=lift]")).toBeVisible();
 
     // Exactly one announcement for the Set.
     await page.waitForTimeout(400);
@@ -988,5 +988,201 @@ test.describe("How-To in the Logging sheet (Story 5.3) on a 375 × 812 phone", (
     await howToButton(page, "Knebøy").click();
     await expect(page.getByRole("dialog").getByRole("img", { name: "Buddy viser knebøy", exact: true })).toBeVisible();
     await context.setOffline(false);
+  });
+});
+
+/** Records every pose Buddy takes in the room, and whether the heart showed with each. */
+async function recordPoses(page: Page) {
+  await page.evaluate(() => {
+    const log: { pose: string; heart: boolean; at: number }[] = [];
+    (window as unknown as { poseLog: typeof log }).poseLog = log;
+    const read = () => {
+      const el = document.querySelector(".room-buddy .buddy");
+      const pose = el?.getAttribute("data-pose");
+      if (!pose || log.at(-1)?.pose === pose) return;
+      log.push({ pose, heart: document.querySelector(".room-buddy .buddy-heart") !== null, at: performance.now() });
+    };
+    read();
+    new MutationObserver(read).observe(document.querySelector(".room-viewport")!, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-pose"],
+    });
+  });
+}
+const poseLog = (page: Page) =>
+  page.evaluate(() => (window as unknown as { poseLog: { pose: string; heart: boolean; at: number }[] }).poseLog);
+const buddyPose = (page: Page) => page.locator(".room-buddy .buddy");
+const heart = (page: Page) => page.locator(".room-buddy .buddy-heart");
+
+test.describe("Buddy's reaction to a logged Set (Story 7.6) on a 375 × 812 phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("he lifts 1.2 s, cheers 0.7 s with a heart, sips while I rest, and the sheet is untouched", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await recordPoses(page);
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "idle");
+    await logValues(page, "60", "8");
+
+    // The Toast, the one announcement and the next prefill are the Set's feedback; the reaction
+    // is Buddy's pose only.
+    await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "lift");
+    const lifting = buddyPose(page).locator("svg");
+    expect(await lifting.evaluate((el) => getComputedStyle(el).animationName)).toBe("buddy-walk");
+    expect(await lifting.evaluate((el) => getComputedStyle(el).animationDuration)).toBe("1.2s");
+    expect(await lifting.evaluate((el) => getComputedStyle(el).animationTimingFunction)).toBe("steps(1)");
+    await expect(heart(page)).toHaveCount(0);
+
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "set-cheer");
+    await expect(heart(page)).toBeVisible();
+    expect(await buddyPose(page).locator("svg").evaluate((el) => getComputedStyle(el).animationDuration)).toBe("0.7s");
+    expect(await heart(page).evaluate((el) => getComputedStyle(el).animationDuration)).toBe("0.7s");
+    expect(await heart(page).evaluate((el) => getComputedStyle(el).animationTimingFunction)).toBe("steps(8)");
+    expect(await heart(page).evaluate((el) => el.getAttribute("aria-hidden"))).toBe("true");
+    // Whole art pixels at the room's 3× scale.
+    const box = (await heart(page).boundingBox())!;
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([21, 18]);
+
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "sip");
+    await expect(heart(page)).toHaveCount(0);
+    expect(await buddyPose(page).locator("svg").evaluate((el) => getComputedStyle(el).animationDuration)).toBe("1.6s");
+    // The rest state is the same as ever: the caption and the count-up.
+    await expect(sheet(page, "Benkpress").getByText(REST, { exact: true })).toBeVisible();
+    await expect(buddy(page)).toHaveAccessibleName(ui["buddy.a11y.happy"]);
+
+    const poses = await poseLog(page);
+    expect(poses.map((p) => p.pose)).toEqual(["idle", "lift", "set-cheer", "sip"]);
+    expect(poses.find((p) => p.pose === "set-cheer")!.heart).toBe(true);
+    // The lift ran about 1.2 s, the cheer about 0.7 s (generous bounds: the machine may be slow).
+    expect(poses[2].at - poses[1].at).toBeGreaterThanOrEqual(1100);
+    expect(poses[3].at - poses[2].at).toBeGreaterThanOrEqual(600);
+    expect(poses[3].at - poses[2].at).toBeLessThan(1500);
+  });
+
+  test("it never waits for the animation: three quick taps commit three Sets while he is still lifting", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { setCommits: number[] };
+      w.setCommits = [];
+      const transaction = IDBDatabase.prototype.transaction;
+      IDBDatabase.prototype.transaction = function (
+        this: IDBDatabase,
+        ...args: Parameters<IDBDatabase["transaction"]>
+      ): IDBTransaction {
+        const tx = transaction.apply(this, args);
+        const names = typeof args[0] === "string" ? [args[0]] : [...args[0]];
+        if (args[1] === "readwrite" && names.includes("sets")) {
+          tx.addEventListener("complete", () => w.setCommits.push(performance.now()));
+        }
+        return tx;
+      };
+    });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await recordPoses(page);
+    await expect(logButton(page)).toBeVisible();
+    // Three taps back to back in the page, each acted on before the next: LOGG SETT is never
+    // disabled or covered while he lifts.
+    const taps = await page.evaluate(async (label) => {
+      const button = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === label)!;
+      const times: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        times.push(performance.now());
+        button.click();
+        // The button stays enabled and the page keeps handling input between taps.
+        if (button.disabled || button.getAttribute("aria-disabled") === "true") throw new Error("LOGG SETT is disabled");
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      return times;
+    }, ui["logging.log"]);
+    await expect(toast(page)).toHaveText(/^Sett 3 logget/);
+    const { setCommits } = await page.evaluate(() => ({
+      setCommits: (window as unknown as { setCommits: number[] }).setCommits,
+    }));
+    expect(setCommits).toHaveLength(3);
+    const poses = await poseLog(page);
+    const liftedAt = poses.find((p) => p.pose === "lift")!.at;
+    // Every commit happened inside the first lift's 1.2 s, so none waited for it, and each came
+    // well under a second after its tap.
+    for (const [i, committed] of setCommits.entries()) {
+      expect(committed).toBeLessThan(liftedAt + 1200);
+      expect(committed - taps[i]).toBeLessThan(1000);
+    }
+    expect(await readStore(page, "sets")).toHaveLength(3);
+    // The newest Set restarted the reaction: he is still lifting or already cheering, never stuck.
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", /lift|set-cheer/);
+    await expect(pips(page)).toHaveText([/Sett 1,.*logget/, /Sett 2,.*logget/, /Sett 3,.*logget/]);
+  });
+
+  test("a walk ends the reaction: he never goes back to the sip", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await logValues(page, "60", "8");
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "lift");
+    await recordPoses(page);
+    await tag(page, TAGS_A[1]).focus();
+    await page.keyboard.press("Enter");
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "walk");
+    await waitForArrival(page);
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "idle");
+    await page.waitForTimeout(3500);
+    expect((await poseLog(page)).map((p) => p.pose)).not.toContain("sip");
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "idle");
+  });
+
+  test("reduced motion: one static cheer frame with the heart, no lift and no sip, then idle", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    await recordPoses(page);
+    await logValues(page, "60", "8");
+    await expect(toast(page)).toHaveText("Sett 1 logget · 60 kg × 8");
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "set-cheer");
+    await expect(heart(page)).toBeVisible();
+    expect(await buddyPose(page).locator("svg").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    expect(await heart(page).evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "idle", { timeout: 6000 });
+    await page.waitForTimeout(500);
+    expect((await poseLog(page)).map((p) => p.pose)).toEqual(["idle", "set-cheer", "idle"]);
+  });
+
+  test("in a dark room the cream rim follows Buddy in every pose, and the heart", async ({ page }) => {
+    await page.goto("/buddy/rommet");
+    await page
+      .getByRole("button", { name: `${ui["rommet.legend.wall"]}: ${ui["rommet.option.nattokt"]}`, exact: true })
+      .click();
+    await expect(page.getByTestId("room-preview")).toBeVisible();
+    // The pick is saved (the room reads it from the store) before the room opens.
+    await expect.poll(async () => (await readStore(page, "roomColors")).map((r) => r.wall)).toEqual(["nattokt"]);
+    await startSession(page);
+    await expect(page.locator(".room-viewport")).toHaveAttribute("data-rim", "on");
+    await walkTo(page, TAGS_A[0]);
+    await logValues(page, "60", "8");
+    const filter = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).filter);
+    const RIM = "rgb(255, 244, 228)";
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "lift");
+    expect(await filter(".room-buddy .buddy")).toContain(RIM);
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "set-cheer");
+    expect(await filter(".room-buddy .buddy")).toContain(RIM);
+    expect(await filter(".room-buddy .buddy-heart")).toContain(RIM);
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "sip");
+    expect(await filter(".room-buddy .buddy")).toContain(RIM);
+  });
+
+  test("a Set logged on a phone does not move focus or the layout", async ({ page }) => {
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    // The sheet has slid up and settled.
+    await sheet(page, "Benkpress").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const before = (await logButton(page).boundingBox())!;
+    await logValues(page, "60", "8");
+    await expect(buddyPose(page)).toHaveAttribute("data-pose", "lift");
+    await expect(logButton(page)).toBeFocused();
+    expect(await logButton(page).boundingBox()).toEqual(before);
+    expect(await axeViolations(page)).toEqual([]);
   });
 });

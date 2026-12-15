@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import ui from "@content/ui.nb.json";
 import { exerciseName, spriteIdOf } from "@/content";
 import { useRoomColors } from "@/data/room-colors";
 import { Buddy } from "@/features/hjem/Buddy";
+import { ArtPaths } from "@/features/hjem/art/ArtPaths";
+import { BUDDY_HEART, HEART_HEIGHT, HEART_WIDTH } from "@/features/hjem/art/buddy-heart";
 import { roomAttributes } from "@/features/hjem/room-style";
 import { BUDDY_HEIGHT, BUDDY_WIDTH } from "@/features/hjem/art/buddy-idle";
 import { MoreIcon } from "@/features/kit/icons";
+import { REACTION_POSE } from "@/rules/set-reaction";
 import type { SessionSnapshot } from "@/rules/session";
 import type { LoggedSet } from "@/rules/logging";
 import {
@@ -55,6 +59,7 @@ import { tagLabel } from "./tag-label";
 import { useBuddyWalk, spotKey } from "./use-buddy-walk";
 import { useCoarsePointer } from "./use-coarse-pointer";
 import { useRoomScale } from "./use-room-scale";
+import { useSetReaction } from "./use-set-reaction";
 import { XpPop } from "./XpPop";
 
 /** The door's last art row is the scene's dark base row. */
@@ -108,6 +113,12 @@ interface RoomViewProps {
   onViewChange?: (inView: boolean[]) => void;
   /** A logged Set's XP: each new `key` pops "+<xp> XP" over Buddy. */
   xpPop?: { key: number; xp: number };
+  /**
+   * A Set was logged (committed): each new `key` plays Buddy's reaction, lift → cheer with a
+   * heart → sip. Purely visual: it never holds up a write or a tap, a walk ends it, and under
+   * reduced motion it is one static cheer frame.
+   */
+  reaction?: { key: number };
   /** Buddy has a tip (a progression nudge): a "!" Emote bubble over him, a button named `label`. */
   emote?: { label: string; onTap: () => void };
   /**
@@ -144,6 +155,7 @@ export function RoomView({
   onWalkRequestIgnored,
   onViewChange,
   xpPop,
+  reaction,
   emote,
   finishing = false,
 }: RoomViewProps) {
@@ -207,6 +219,9 @@ export function RoomView({
     onLeave,
     finishing,
   });
+
+  // Buddy's reaction to a logged Set: a walk, the Joystick or the finish ends it.
+  const reactionPhase = useSetReaction(reaction, pose === "walk" || finishing);
 
   // The Garderobe sign's bottom edge (CSS px in the room): with all done, NESTE sits under it.
   const signRef = useRef<HTMLSpanElement>(null);
@@ -346,12 +361,34 @@ export function RoomView({
           <Buddy
             label={ui["buddy.a11y.happy"]}
             scale={scale}
-            pose={finishing ? (exiting ? "walk" : "cheer") : pose}
+            pose={
+              finishing
+                ? exiting
+                  ? "walk"
+                  : "cheer"
+                : pose === "idle" && reactionPhase
+                  ? REACTION_POSE[reactionPhase]
+                  : pose
+            }
             glow={finishing}
             facing={finishing ? "right" : facing}
             className={exiting ? "buddy-exit" : undefined}
           />
           {xpPop && <XpPop key={xpPop.key} xp={xpPop.xp} />}
+          {reactionPhase === "cheer" && !finishing && (
+            // The heart over his raised hand: it rises in 8 hard steps over the cheer. Decorative.
+            <svg
+              key={reaction?.key}
+              className="buddy-heart absolute"
+              style={{ width: HEART_WIDTH * scale, height: HEART_HEIGHT * scale, "--buddy-art-px": `${scale}px` } as CSSProperties}
+              viewBox={`0 0 ${HEART_WIDTH} ${HEART_HEIGHT}`}
+              shapeRendering="crispEdges"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <ArtPaths paths={BUDDY_HEART} />
+            </svg>
+          )}
           {emote && !finishing && (
             <button
               type="button"

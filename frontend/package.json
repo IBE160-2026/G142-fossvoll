@@ -14,7 +14,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "tokens": "node scripts/generate-tokens.mjs",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "poses": "node scripts/generate-buddy-poses.mjs"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "5.3.1",
