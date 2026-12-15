@@ -63,3 +63,22 @@ Gå gjennom Jens' egne punkter, begynt med Story 8.6 (de tre drifts-sjekkene i `
 
 ### Åpne punkter
 - Før ekte brukere: backup (Supabase Pro eller egen privat `pg_dump`), restore-prøve mot en ekte backup, og oppetidsvarsling.
+
+## 2026-12-15 kl. 07:40 — jfossvoll
+
+### Oppgave
+Fortsette Jens' punkter etter 8.6, og rette det telefontesten på iPhone fant om vibrasjon.
+
+### Plan
+- Avgjøre om Railway-oppsettet (Resend, `push-cron`, VAPID) er nødvendig for skoleprosjektet; undersøke hvorfor vibrasjonen ikke virket på iPhone.
+
+### Resultat
+- Railway-oppsettet ble utsatt (ikke nødvendig for skoleprosjektet; uten det sendes ingen e-post om glemt passord og ingen mandagshilsen i produksjon).
+- Story 8.6 og `epic-8` er lukket med dokumentert avvik (PR #90): Supabase Free har ingen backup, restore-prøven og oppetidsvarslingen er utsatt til før ekte brukere (`docs/ops.md`).
+- iPhone-funn: iPhone-Safari har ikke `navigator.vibrate`, og `<input switch>`-trikset fra `47b2996` skal være stengt fra iOS 26.5 (ikke bekreftet hos Apple). Reserveløsningen og dens tester ble fjernet (PR #91, `5189c44`); Vibrasjon-bryteren skjules på iPhone og vibrasjonen (60 ms, 100-70-100) gjelder bare Android. Lyden virker og er tilbakemeldingen på iPhone.
+- CI og deploy: alle sjekker grønne, og produksjon svarer `{"status":"ok","db":"ok","revision":"0005"}`. Lokal `main` er lik `origin/main`.
+
+### Åpne punkter
+- Gå gjennom Epic 8-skjermene på iPhone mot produksjon.
+- Før ekte brukere: backup (Supabase Pro eller egen privat `pg_dump`), restore-prøve, oppetidsvarsling, barn under 13, GDPR-kontakt, jurist-lesing av `personvern.*`, Resend/`push-cron`/VAPID og regioner.
+- «Lag konto» for en onboardet telefon etter sletting er ikke bygget.
