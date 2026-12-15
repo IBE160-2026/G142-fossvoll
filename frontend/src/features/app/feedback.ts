@@ -1,4 +1,4 @@
-import { CUES, VIBRATION, hapticTickTimes, type Cue } from "@/rules/device-feedback";
+import { CUES, VIBRATION, type Cue } from "@/rules/device-feedback";
 
 /**
  * Sound and vibration for the cues in UX-DR40, plus the reduced-motion check. Module state, so
@@ -26,38 +26,12 @@ export function configureFeedback(next: { sound?: boolean; vibration?: boolean }
 }
 
 /**
- * iPhone Safari has no `navigator.vibrate`. Since iOS 17.4 it does tick the haptic engine when
- * the User flips a `<input type="checkbox" switch>`, also when its label is clicked from code
- * inside a tap. A hidden one stands in for the Vibration API on a touch screen.
+ * Whether this browser can vibrate: the Vibration API (Android). iPhone Safari has none, and the
+ * `<input switch>` haptic trick no longer works there (Apple closed it in iOS 26.5, and a phone
+ * test on an iPhone felt nothing), so the Vibrasjon switch is hidden on an iPhone.
  */
-function switchHapticSupported(): boolean {
-  if (typeof document === "undefined" || typeof navigator === "undefined") return false;
-  return navigator.maxTouchPoints > 0 && "switch" in document.createElement("input");
-}
-
-let hapticLabel: HTMLLabelElement | null = null;
-
-/** One haptic tick through the hidden switch (iPhone). */
-function switchTick(): void {
-  if (!hapticLabel) {
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.setAttribute("switch", "");
-    input.tabIndex = -1;
-    const label = document.createElement("label");
-    label.setAttribute("aria-hidden", "true");
-    label.style.display = "none";
-    label.append(input);
-    document.body.append(label);
-    hapticLabel = label;
-  }
-  hapticLabel.click();
-}
-
-/** Whether this browser can vibrate: the Vibration API (Android) or the iPhone switch haptic. */
 export function vibrationSupported(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return typeof navigator.vibrate === "function" || switchHapticSupported();
+  return typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
 }
 
 /** The audio context, made on first use (inside the first tap, so autoplay rules allow it). */
@@ -148,12 +122,7 @@ export function vibrateCue(name: Cue): void {
   const pattern = VIBRATION[name];
   if (!pattern || !state.vibration || !vibrationSupported()) return;
   try {
-    if (typeof navigator.vibrate === "function") {
-      navigator.vibrate([...pattern]);
-      return;
-    }
-    // iPhone: ticks through the hidden switch, a burst for each "on" stretch of the pattern.
-    for (const at of hapticTickTimes(pattern)) window.setTimeout(switchTick, at);
+    navigator.vibrate([...pattern]);
   } catch {
     // Ignored: some browsers refuse without a recent tap.
   }
