@@ -2,6 +2,18 @@
 
 import { useEffect } from "react";
 
+const watching = new Set<MutationObserver>();
+
+/**
+ * Stops every view from holding the title. A link that leaves the view calls this before it
+ * navigates: the next page's own title is written in the same commit that unmounts the view, and
+ * would otherwise be put back to the old one by the watcher.
+ */
+export function releaseDocumentTitle(): void {
+  for (const observer of watching) observer.disconnect();
+  watching.clear();
+}
+
 /**
  * Keeps `document.title` at `title` while the view is mounted. Next sets its own page title
  * when a client route change finishes (the redirect from Hjem), which can land after the
@@ -20,6 +32,10 @@ export function useDocumentTitle(title: string | undefined): void {
       characterData: true,
       subtree: true,
     });
-    return () => observer.disconnect();
+    watching.add(observer);
+    return () => {
+      observer.disconnect();
+      watching.delete(observer);
+    };
   }, [title]);
 }

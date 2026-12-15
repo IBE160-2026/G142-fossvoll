@@ -14,6 +14,8 @@ import { SignInForm } from "@/features/account/SignInForm";
 import { ButtonPrimary } from "@/features/kit/ButtonPrimary";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
 import { RpgBox } from "@/features/kit/RpgBox";
+import { emailDraft, setEmailDraft } from "@/features/privacy/email-draft";
+import { PrivacyLink } from "@/features/privacy/PrivacyLink";
 import { SpeechBox } from "@/features/kit/SpeechBox";
 import { TextField } from "@/features/kit/TextField";
 import { useStatus } from "@/features/kit/StatusRegion";
@@ -45,7 +47,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
   const passwordInput = useRef<HTMLInputElement>(null);
   const saving = useRef(false);
   const refused = useRef(false);
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState(initialEmail || emailDraft());
   const [password, setPassword] = useState("");
   const [showProblem, setShowProblem] = useState(false);
   const [showPasswordProblem, setShowPasswordProblem] = useState(false);
@@ -89,6 +91,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
       const address = cleanEmail(email);
       const result = asksPassword ? await createAccount(address, password, 2) : "unavailable";
       if (result === "created") {
+        setEmailDraft("");
         announce(ui["onboarding.account.created"]);
       } else if (result === "taken") {
         setTaken(true);
@@ -102,6 +105,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
       } else {
         // Offline, the server could not be reached, or it refused twice: a pending account.
         await saveEmail(address);
+        setEmailDraft("");
         announce(PENDING_LINE);
       }
     } catch (cause: unknown) {
@@ -115,6 +119,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
   const useAnotherEmail = () => {
     setTaken(false);
     setEmail("");
+    setEmailDraft("");
     setShowProblem(false);
     emailInput.current?.focus();
   };
@@ -148,6 +153,7 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
           readOnly={made !== undefined}
           onValueChange={(value) => {
             setEmail(value);
+            setEmailDraft(value);
             setTaken(false);
           }}
           onBlur={() => {
@@ -195,6 +201,9 @@ export function StepAccount({ initialEmail }: { initialEmail: string }) {
         </ButtonSecondary>
       )}
       {limited && <LimitedLine />}
+      <div>
+        <PrivacyLink>{ui["onboarding.account.privacy"]}</PrivacyLink>
+      </div>
     </form>
   );
 }

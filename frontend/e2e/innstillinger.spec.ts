@@ -107,10 +107,12 @@ test.describe("Innstillinger (Story 5.1)", () => {
     await expect(sw(page, VIBRASJON)).toHaveCount(0);
   });
 
-  test("the Personvern note says what is stored, where, and what the AI provider gets", async ({ page }) => {
+  test("the Personvern section is a short summary with a link to the full note (Story 8.5)", async ({ page }) => {
     await page.goto("/buddy/innstillinger");
     await expect(page.getByRole("heading", { level: 2, name: ui["innstillinger.privacy.title"] })).toBeVisible();
-    await expect(page.getByText(ui["innstillinger.privacy.stored"], { exact: true })).toBeVisible();
-    await expect(page.getByText(ui["innstillinger.privacy.ai"], { exact: true })).toBeVisible();
+    await expect(page.getByText(ui["innstillinger.privacy.summary"], { exact: true })).toBeVisible();
+    await page.getByRole("link", { name: ui["innstillinger.privacy.link"], exact: true }).click();
+    await expect(page).toHaveURL(/\/personvern$/);
+    await expect(page.getByRole("heading", { level: 1, name: ui["screen.personvern.title"] })).toBeVisible();
   });
 });

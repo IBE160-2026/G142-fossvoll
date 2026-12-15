@@ -16,6 +16,8 @@ export const VIEWS = [
   // shows its dead-link state.
   { path: "/glemt-passord", title: `${ui["screen.reset.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
   { path: "/logg-inn", title: `${ui["screen.signin.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
+  // Outside the tab shell and the onboarding gate (Story 8.5): readable before onboarding.
+  { path: "/personvern", title: `${ui["screen.personvern.title"]} – ${ui["app.name"]}`, status: 200, tab: false },
   {
     path: "/komponenter",
     title: `${ui["screen.komponenter.title"]} – ${ui["app.name"]}`,
