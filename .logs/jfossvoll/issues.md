@@ -214,3 +214,5 @@
 - [x] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — FR-28: skriv inn i PRD-en at Vibrasjon er skjult på iPhone (løst 2026-12-15)
 - [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — kjør SM-1, 2, 3 og 9 med førstegangsbrukere (ikke kjørt; telefontesten er gjort av Jens 2026-12-15, men er ikke det samme som førstegangsbrukere)
 - [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — skriv telefon og iOS-versjon øverst i `.docs/phone-test-checklist.md` (telefontesten er avkrysset, men feltet er tomt)
+- [ ] 2026-12-15 [api-nokler-og-produksjon-502](929-2026-12-15-14-05-24-api-nokler-og-produksjon-502.md) — produksjon: `/api/health` gir 502 (proxy når ikke backend over det private nettet); sjekk `PORT`/`HOST` på backend, `BACKEND_UPSTREAM` på proxy, endringen rundt 11:08 UTC og backend sine Deploy Logs
+- [ ] 2026-12-15 [api-nokler-og-produksjon-502](929-2026-12-15-14-05-24-api-nokler-og-produksjon-502.md) — lag `.env.example` fra eksempelet i README (filmønsteret er blokkert for Claude)
