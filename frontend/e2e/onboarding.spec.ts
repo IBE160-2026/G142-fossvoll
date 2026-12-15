@@ -227,6 +227,35 @@ test.describe("onboarding frame", () => {
     expect(await deviceSetting(page, "pendingEmail")).toBe("john@example.no");
   });
 
+  test("too many attempts: the line once, then NESTE goes on with a pending account", async ({ page }) => {
+    await open(page);
+    let requests = 0;
+    await page.route("**/api/identity/register", (route) => {
+      requests++;
+      return route.fulfill({
+        status: 429,
+        contentType: "application/json",
+        headers: { "Retry-After": "3600" },
+        body: JSON.stringify({ error: { code: "too_many_requests", message: "x" } }),
+      });
+    });
+    await fillAccount(page);
+    await next(page).click();
+    const line = page.getByText(ui["account.limited"], { exact: true });
+    await expect(line).toBeVisible();
+    await expect(line).toBeFocused();
+    await expect(heading(page, ui["onboarding.step.1"])).toBeVisible();
+    expect(await deviceSetting(page, "pendingEmail")).toBeFalsy();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await next(page).click();
+    await expect(heading(page, ui["onboarding.step.2"])).toBeFocused();
+    await expect(page.getByRole("status")).toHaveText(PENDING_LINE);
+    expect(await deviceSetting(page, "pendingEmail")).toBe("john@example.no");
+    expect(await deviceSetting(page, "authToken")).toBeNull();
+    expect(requests).toBe(2);
+  });
+
   test("Back keeps the answers; Step 1 has no Back", async ({ page }) => {
     await toStep(page, 3);
     await back(page).click();

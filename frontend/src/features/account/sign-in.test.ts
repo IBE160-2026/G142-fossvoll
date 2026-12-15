@@ -42,6 +42,14 @@ describe("signIn", () => {
     expect(await loadAccount()).toEqual({ state: "pending", email: "john@example.no" });
   });
 
+  it("too many attempts is not a wrong password, and changes nothing", async () => {
+    server(json(429, { error: { code: "too_many_requests", message: "x" } }));
+    await saveEmail("john@example.no");
+    expect(await signIn("john@example.no", "pw")).toBe("limited");
+    expect(await getDeviceSetting("authToken")).toBeNull();
+    expect(await loadAccount()).toEqual({ state: "pending", email: "john@example.no" });
+  });
+
   it("no connection or a server error is offline, and changes nothing", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("x"))));
     expect(await signIn("john@example.no", "pw")).toBe("offline");

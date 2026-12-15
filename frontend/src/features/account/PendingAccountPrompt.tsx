@@ -12,6 +12,7 @@ import { buddyLine } from "@/rules/buddy-line";
 import { cleanEmail, validateEmail } from "@/rules/email";
 import { validatePassword } from "@/rules/password";
 import { createAccount } from "./create-account";
+import { LimitedLine } from "./LimitedLine";
 import { PASSWORD_PROBLEM_TEXT } from "./password-text";
 import { SignInForm } from "./SignInForm";
 
@@ -33,6 +34,7 @@ export function PendingAccountPrompt({ pendingEmail }: { pendingEmail: string })
   const [taken, setTaken] = useState(false);
   const [editEmail, setEditEmail] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [limited, setLimited] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
 
   // Buddy's question is a new Buddy message: announced once when it shows.
@@ -69,6 +71,7 @@ export function PendingAccountPrompt({ pendingEmail }: { pendingEmail: string })
     }
     saving.current = true;
     setUnavailable(false);
+    setLimited(false);
     try {
       const result = await createAccount(cleanEmail(email), password);
       if (result === "created") {
@@ -78,6 +81,8 @@ export function PendingAccountPrompt({ pendingEmail }: { pendingEmail: string })
         setEditEmail(true);
         setShowProblem(result === "invalid");
         requestAnimationFrame(() => emailInput.current?.focus());
+      } else if (result === "limited") {
+        setLimited(true);
       } else {
         // Nothing changes; the next tap or the next visit tries again.
         setUnavailable(true);
@@ -146,6 +151,7 @@ export function PendingAccountPrompt({ pendingEmail }: { pendingEmail: string })
         inputRef={passwordInput}
       />
       <ButtonPrimary type="submit">{ui["account.ask.submit"]}</ButtonPrimary>
+      {limited && <LimitedLine />}
     </form>
   );
 }

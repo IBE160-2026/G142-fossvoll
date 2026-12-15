@@ -20,6 +20,7 @@ from app.modules.identity.router import router as identity_router
 from app.modules.push.router import router as push_router
 from app.modules.push.sender import build_sender
 from app.modules.sync.router import router as sync_router
+from app.rate_limit import RateLimiter
 
 logger = logging.getLogger("reproute")
 
@@ -63,7 +64,7 @@ api.include_router(push_router)
 def _register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError) -> JSONResponse:
-        return error_response(exc.status_code, exc.code, exc.message)
+        return error_response(exc.status_code, exc.code, exc.message, headers=exc.headers)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
@@ -108,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = create_session_factory(engine)
     app.state.ai_runner = build_runner(settings)
     app.state.push_sender = build_sender(settings)
+    app.state.rate_limiter = RateLimiter()
     app.include_router(api)
     _register_error_handlers(app)
     logger.info("app configured", extra={"app_env": settings.app_env})

@@ -102,7 +102,7 @@ test.describe("Hverdagen din and Velg plan with the AI", () => {
     await expect(page.getByText("Færre sett", { exact: true })).toHaveCount(0);
   });
 
-  for (const status of [502, 503, 401]) {
+  for (const status of [502, 503, 401, 429]) {
     test(`an AI that answers ${status} leaves the rule-based result, and nothing is said`, async ({ page }) => {
       await page.route("**/api/ai/advice", (route) =>
         route.fulfill({

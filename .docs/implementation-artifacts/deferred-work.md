@@ -76,3 +76,15 @@
 - source_spec: `.docs/implementation-artifacts/spec-3-4-build-my-own-workout.md`
   summary: Own Workouts cannot be renamed or deleted.
   evidence: Out of scope for 3.4; no AC covers it.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-1-limit-how-fast-anyone-can-try.md`
+  summary: Decide whether the per-IP limits should group IPv6 callers by /64.
+  evidence: Medium, unverified: settle by checking whether the public Railway domain has AAAA records.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-1-limit-how-fast-anyone-can-try.md`
+  summary: After the first deploy, confirm the backend sees each caller's own IP (docs/deploy.md).
+  evidence: High if wrong, unverified: the proxy relies on Railway's edge setting X-Real-IP.
+
+- source_spec: `.docs/implementation-artifacts/spec-8-1-limit-how-fast-anyone-can-try.md`
+  summary: Make expiry.spec.ts:43 wait for the sync pull before reading its URL.
+  evidence: It checks the URL as soon as the outbox is empty, which can be before the pull is sent; failed once in a full run.
