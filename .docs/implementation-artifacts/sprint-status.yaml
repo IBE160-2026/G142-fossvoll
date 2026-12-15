@@ -108,7 +108,7 @@ development_status:
   8-2-forgot-my-password: review
   8-3-download-my-data: review
   8-4-delete-my-account: review
-  8-5-age-limit-and-privacy-note: backlog
+  8-5-age-limit-and-privacy-note: review
   8-6-know-the-deploy-worked-and-keep-a-copy: in-progress
   epic-8-retrospective: optional
 action_items:

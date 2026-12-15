@@ -496,3 +496,39 @@ describe("the AI's choices (Story 6.5)", () => {
     }
   });
 });
+
+describe("privacy note (Story 8.5)", () => {
+  const note = Object.entries(ui).filter(([key]) => key.startsWith("personvern.") || key.startsWith("innstillinger.privacy."));
+
+  it("names the four processors and what each gets", () => {
+    expect(ui["personvern.who.supabase"]).toMatch(/^Supabase/);
+    expect(ui["personvern.who.railway"]).toMatch(/^Railway/);
+    expect(ui["personvern.who.openrouter"]).toMatch(/^OpenRouter/);
+    expect(ui["personvern.who.openrouter"]).toMatch(/bare målene dine og svarene dine fra Hverdagen din/);
+    expect(ui["personvern.who.openrouter"]).toMatch(/aldri navn, e-post eller historikk/);
+    expect(ui["personvern.who.resend"]).toMatch(/^Resend/);
+    expect(ui["personvern.who.resend"]).toMatch(/e-postadressen din/);
+  });
+
+  it("says where the data lives and how long it is kept", () => {
+    expect(ui["personvern.where.server"]).toContain("Supabase i Vest-Europa");
+    expect(ui["personvern.keep.server"]).toMatch(/sletter kontoen/);
+    expect(ui["personvern.keep.reset"]).toContain("1 time");
+  });
+
+  it("points at the real Konto buttons, and every placeholder is one the page fills", () => {
+    for (const key of ["personvern.rights.download", "personvern.rights.delete", "personvern.rights.remove"] as const) {
+      expect(ui[key], key).toContain("«{button}»");
+      expect(format(ui[key], { button: "X" }), key).not.toMatch(/\{\w+\}/);
+    }
+    expect(ui["account.export.open"]).toBe("Last ned dataene mine");
+    expect(ui["account.delete.open"]).toBe("Slett kontoen");
+  });
+
+  it("holds no age question, no contact address and no emoji", () => {
+    for (const [key, text] of note) {
+      expect(text, key).not.toMatch(/@|mailto|\baldersgrense\b|\b\d+ år\b/i);
+      expect(text, key).not.toMatch(EMOJI);
+    }
+  });
+});

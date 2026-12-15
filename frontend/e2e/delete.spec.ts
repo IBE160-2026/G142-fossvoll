@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import buddyContent from "../../content/buddy.nb.json" with { type: "json" };
 import { deviceSetting, idb, localSets, logSets, pending, serverRecords, signedUp, snapshotOf } from "./account-flows";
 import { E2E_PASSWORD, uniqueEmail } from "./fixtures";
-import { axeViolations, smallControls, ui } from "./views";
+import { axeViolationsAtEnd, smallControls, ui } from "./views";
 
 const line = (category: string) => buddyContent.lines.find((l) => l.category === category)!.text;
 const OFFLINE_LINE = line("delete-offline");
@@ -83,7 +83,7 @@ test.describe("delete my account", () => {
     await expect(page).toHaveURL(/\/buddy\/innstillinger$/);
     await expect(button(page, ui["account.export.open"])).toBeVisible();
     await expect(password(page)).toHaveCount(0);
-    expect(await axeViolations(page)).toEqual([]);
+    expect(await axeViolationsAtEnd(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     // The download works from here, and nothing is deleted by it.
     const [download] = await Promise.all([page.waitForEvent("download"), button(page, ui["account.export.open"]).click()]);
@@ -99,7 +99,7 @@ test.describe("delete my account", () => {
     await expect(password(page)).toBeFocused();
     await expect(password(page)).toHaveAttribute("autocomplete", "current-password");
     await expect(button(page, ui["account.delete.yes"])).not.toBeFocused();
-    expect(await axeViolations(page)).toEqual([]);
+    expect(await axeViolationsAtEnd(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     await password(page).fill(E2E_PASSWORD);
     await password(page).press("Enter");
@@ -131,7 +131,7 @@ test.describe("delete my account", () => {
     const held = await records(page);
     await button(page, ui["account.delete.yes"]).click();
     await expect(text(page, ui["account.delete.done"])).toBeFocused();
-    expect(await axeViolations(page)).toEqual([]);
+    expect(await axeViolationsAtEnd(page)).toEqual([]);
     expect(await smallControls(page)).toEqual([]);
     const login = await page.request.post("/api/identity/login", { data: { email: address, password: E2E_PASSWORD } });
     expect(login.status()).toBe(401);

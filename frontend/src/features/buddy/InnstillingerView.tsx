@@ -10,6 +10,7 @@ import {
   useVibrationOn,
   useVibrationSupported,
 } from "@/features/app/use-feedback-settings";
+import { PrivacyLink } from "@/features/privacy/PrivacyLink";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { Toggle } from "@/features/kit/Toggle";
 import { KontoSection } from "./KontoSection";
@@ -35,7 +36,7 @@ const OPTIONS: readonly SegmentedOption<EffortScale>[] = EFFORT_SCALES.map((id) 
 }));
 
 /**
- * Innstillinger: the Innsats-skala, the device-local choices (Lyd, Vibrasjon, Animasjoner), Konto and a short Personvern note. A pick applies at once (no save button).
+ * Innstillinger: the Innsats-skala, the device-local choices (Lyd, Vibrasjon, Animasjoner), Konto and a short Personvern summary that links to the full note. A pick applies at once (no save button).
  */
 export function InnstillingerView() {
   const announce = useStatus();
@@ -178,8 +179,10 @@ export function InnstillingerView() {
         <h2 id="privacy-title" className="type-body font-bold">
           {ui["innstillinger.privacy.title"]}
         </h2>
-        <p>{ui["innstillinger.privacy.stored"]}</p>
-        <p>{ui["innstillinger.privacy.ai"]}</p>
+        <p>{ui["innstillinger.privacy.summary"]}</p>
+        <div>
+          <PrivacyLink>{ui["innstillinger.privacy.link"]}</PrivacyLink>
+        </div>
       </RpgBox>
     </>
   );

@@ -6,7 +6,7 @@ Når alt er satt opp, deployer CI automatisk etter hver grønne push til `main` 
 
 ## 1. Supabase (database)
 
-- [ ] Opprett et Supabase-prosjekt (region nær brukerne, f.eks. Frankfurt eller Stockholm).
+- [ ] Opprett et Supabase-prosjekt (velg regionen **West EU (Ireland)**; personvernnotatet i appen sier at dataene ligger i Vest-Europa).
 - [ ] Gå til **Connect → Session pooler** og kopier URL-en (IPv4, port **5432**). Den ser slik ut:
       `postgresql://postgres.<prosjekt-ref>:<passord>@aws-0-<region>.pooler.supabase.com:5432/postgres`
 - [ ] Ikke bruk «Direct connection» (bare IPv6) eller «Transaction pooler» (port 6543).
@@ -15,6 +15,7 @@ Når alt er satt opp, deployer CI automatisk etter hver grønne push til `main` 
 ## 2. Railway-prosjekt og tjenester
 
 - [ ] Opprett et tomt Railway-prosjekt (ikke koble til GitHub-repoet; CI laster opp koden med `railway up`).
+- [ ] Sett regionen til **EU West (Amsterdam)** for Railway-prosjektet, så hosting også ligger i Vest-Europa (personvernnotatet i appen).
 - [ ] Opprett tre tomme tjenester med **nøyaktig** disse navnene (CI bruker dem): `backend`, `frontend`, `proxy`.
 - [ ] La **Root Directory** stå tomt på alle tre. CI velger mappe selv.
 - [ ] Sett bygge- og deploy-innstillingene på hver tjeneste (Settings i dashbordet, eller `railway api` med `serviceInstanceUpdate`). Railway har avviklet `railway.toml` (config as code), så innstillingene ligger på tjenestene og ikke i repoet:
