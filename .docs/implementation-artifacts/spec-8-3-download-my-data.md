@@ -2,7 +2,7 @@
 title: "Story 8.3: Download my data"
 type: 'feature'
 created: '2026-12-15'
-status: 'in-review'
+status: 'done'
 baseline_commit: '719522dcda4c179afc83a6ad3fef9a9c582520e6'
 route: 'dispatch'
 review_loop_iteration: 0

@@ -2,7 +2,7 @@
 title: "Story 8.4: Delete my account"
 type: 'feature'
 created: '2026-12-15'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'e30dda5bc33c53c2f0b91fa4c2531f8f702b28f1'
 route: 'dispatch'
 review_loop_iteration: 0

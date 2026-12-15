@@ -5,13 +5,15 @@ import { openDb } from "@/data/db";
 import { useOnboarding } from "@/data/onboarding";
 import { ensureUserSettings } from "@/data/user-settings";
 import { requestPersistentStorage } from "./persist";
+import { purgeApiCaches } from "./purge-api-cache";
 
 /**
  * Opens the local database, makes sure `user-settings` exists and asks for persistent
- * storage. The plan is no longer seeded here: a new install goes through onboarding.
+ * storage, and drops any `/api/*` answers an older build left in Cache Storage. The plan is no longer seeded here: a new install goes through onboarding.
  */
 export async function startApp(): Promise<void> {
   void requestPersistentStorage();
+  void purgeApiCaches();
   await openDb();
   await ensureUserSettings();
 }

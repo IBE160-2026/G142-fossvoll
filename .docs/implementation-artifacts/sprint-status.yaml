@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-15-2026 03:27
+last_updated: 12-15-2026 04:20
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -104,11 +104,11 @@ development_status:
   epic-7-retrospective: done
 
   epic-8: in-progress
-  8-1-limit-how-fast-anyone-can-try: review
-  8-2-forgot-my-password: review
-  8-3-download-my-data: review
-  8-4-delete-my-account: review
-  8-5-age-limit-and-privacy-note: review
+  8-1-limit-how-fast-anyone-can-try: done
+  8-2-forgot-my-password: done
+  8-3-download-my-data: done
+  8-4-delete-my-account: done
+  8-5-age-limit-and-privacy-note: done
   8-6-know-the-deploy-worked-and-keep-a-copy: in-progress
   epic-8-retrospective: done
 action_items:
@@ -496,7 +496,7 @@ action_items:
       activation or app start), with an e2e that seeds one; ship the sw.ts fix before
       any real User signs up"
     owner: "Amelia"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
   - id: "epic-8-retro-item-52-decide-what-an-onboarded-phone-in-accoun"
     epic: 8
@@ -519,14 +519,14 @@ action_items:
     action: "Add to docs/ops.md: after a restore, find accounts deleted since the
       backup and delete them again; decide what devices do after a restore"
     owner: "Winston"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
   - id: "epic-8-retro-item-55-reconcile-epics-md-story-8-5-no-age-conf"
     epic: 8
     action: "Reconcile epics.md Story 8.5 (no age confirmation, no contact address,
       own route /personvern) and the limits and endpoints that 8.2 to 8.4 added"
     owner: "Winston"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
   - id: "epic-8-retro-item-56-decide-whether-the-axe-target-size-edge"
     epic: 8
