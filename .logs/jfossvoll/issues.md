@@ -210,3 +210,6 @@
 - [x] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — opprett Railway `push-cron` og VAPID-nøkler (løst 2026-12-15, se 930)
 - [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — bekreft at ukehilsenen kommer fram på en ekte telefon (Hjem-skjerm, hilsen på, første mandag etter 08:00)
 - [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — `push-cron` deployes ikke av CI; endringer i backend må deployes for hånd (`railway up backend --path-as-root --service push-cron --ci`) eller legges inn i deploy-jobben
+- [x] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — FR-8: bare tre Split-maler, ukemål 4–7 dårlig dekket (løst 2026-12-15: fire nye maler)
+- [x] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — FR-28: skriv inn i PRD-en at Vibrasjon er skjult på iPhone (løst 2026-12-15)
+- [ ] 2026-12-15 [prd-mot-ferdig-app](930-2026-12-15-08-28-00-prd-mot-ferdig-app.md) — kjør SM-1, 2, 3 og 9 med førstegangsbrukere (ikke kjørt; telefontesten har 0 av 61 avkrysset)
