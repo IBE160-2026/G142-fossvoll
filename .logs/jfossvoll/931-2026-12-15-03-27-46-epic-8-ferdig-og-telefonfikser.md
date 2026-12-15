@@ -47,3 +47,19 @@ Pushe Epic 8-kjeden og lyd-/Styrespak-fiksene som stablede PR-er, følge CI og m
 - Telefontest: vibrasjonen på nytt og Epic 8-skjermene.
 - «Lag konto» for en ferdig onboardet telefon etter sletting er ikke bygget (retro-item 52).
 - Før ekte brukere: barn under 13 og samtykke, GDPR-kontakt, backup-oppbevaring, jurist-lesing av `personvern.*`.
+
+## 2026-12-15 kl. 05:05 — jfossvoll
+
+### Oppgave
+Gå gjennom Jens' egne punkter, begynt med Story 8.6 (de tre drifts-sjekkene i `docs/ops.md`).
+
+### Plan
+- Sjekk 1 (backup) sammen med Jens i Supabase, så vurdere de to andre.
+
+### Resultat
+- Sjekk 1: Supabase → Database → Backups viser ingen backuper; prosjektet er på Free-planen. Jens godtok risikoen for nå (ingen ekte brukere).
+- Sjekk 2 (restore-prøve) og sjekk 3 (oppetidsvarsling) ble utsatt etter vurdering: lite verdt uten backup og uten ekte brukere. Helsesjekken ble prøvd for hånd mot produksjon (`GET` 200 med `"db":"ok"`, `HEAD` 405, ukjent adresse 404).
+- Story 8.6 og `epic-8` er satt til `done` med dokumentert avvik i `docs/ops.md` (alle tre sjekker utsatt til før ekte brukere); retro-item 47 er `done`; 8.6-linjene i `issues.md` er lukket og en ny åpen linje beskriver avvikene.
+
+### Åpne punkter
+- Før ekte brukere: backup (Supabase Pro eller egen privat `pg_dump`), restore-prøve mot en ekte backup, og oppetidsvarsling.
