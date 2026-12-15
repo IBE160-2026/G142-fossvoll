@@ -2,7 +2,7 @@
 title: "Story 8.2: Forgot my password"
 type: 'feature'
 created: '2026-12-14'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '1a753e24c49e43ab11a1f22f51c8bd5856961103'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -77,7 +77,7 @@ context:
 - [x] `backend/tests/test_password_reset.py` -- the matrix rows with a fake clock and a mock mailer
 - [x] Proxy log filter with a check in `proxy/test-client-ip.sh`
 - [x] Form, pages, content, with Vitest
-- [ ] `frontend/e2e/reset.spec.ts` -- the whole way with the mock mail, dead link, offline
+- [x] `frontend/e2e/reset.spec.ts` -- the whole way with the mock mail, dead link, offline
 
 **Acceptance Criteria:**
 - Given a reset on one device, when another signed-in device next syncs, then it asks to sign in again and keeps its local data.
@@ -99,37 +99,18 @@ context:
 
 ## Handoff
 
-Stopped 2026-12-14 before the story was verified end to end; the session was closed. Status stays `in-progress`.
+Resumed 2026-12-15 and closed. The earlier hand-off (a Playwright run with 12 failures under machine load) is replaced by this.
 
-**Verified:**
-- Backend, on the final code: ruff clean, pytest 162 passed.
-- Frontend: lint and `tsc` clean, Vitest 958 passed, **before** the last change to `SignInForm.tsx` (`onMouseDown` on "Glemt passord?"). After it only `next build` (with its type check) ran, in the e2e image. Two earlier Vitest runs each failed one timing test in untouched code under load (`dexie-boundary`, `look-saver`).
-- `proxy/test-client-ip.sh`: passed, token redacted in the access and error log.
-- Migration 0005 ran on Postgres in the e2e stack.
+**Verified, on the final code:**
+- Backend: ruff and format clean, pytest 211 passed (includes the new `test_the_repo_has_exactly_one_alembic_head`).
+- Frontend: eslint, `tsc` clean, Vitest 1094 passed.
+- Playwright against the isolated stack (migration 0005 applied, `/api/health` revision `0005`), 2 workers: `reset.spec.ts` 4 passed (the whole way, in a browser, for the first time); `account`, `expiry`, `signin`, `onboarding`, `a11y` (Chromium and WebKit iPhone), `shell` 179 passed; `ai`, `sync`, `utseende`, `xp-minimap`, `innstillinger` 45 passed. The ten earlier failures (`ai`, `sync`, `utseende`, `xp-minimap`, `a11y` WebKit, `shell` Toast) all passed on this quiet machine, so they were load; nothing needed a serial rerun. The full suite is run once at the end of Epic 8.
+- `proxy/test-client-ip.sh` passed. A real reset token and the account emails were grepped for in the e2e stack's proxy, backend and frontend logs: none found.
+- 375 px screenshots of the sign-in form with "Glemt passord?", the ask form, its answer, the new-password page (empty, too short, done, dead link) and `/logg-inn` were read; nothing needed a fix.
 
-**Last full Playwright run** (stack with the final app code, load average up to about 100 while other sessions ran tests): 491 passed, 12 failed, 1 skipped, 20.6 min. Nothing was rerun afterwards.
+**Unverified:** a real Resend mail (no key; the mock is used), the link opened on a real phone, Railway's edge log.
 
-| Failing | Found |
-|---|---|
-| `reset.spec.ts:54` whole way | My mistake: the spec sent `{"to"}` to the dev mail route, which answered 422. Fixed in the spec and `docs/deploy.md`, **not rerun**. Everything before `mailedLink` passed. **The rest has never run in a browser:** a valid link, setting the password, `/logg-inn`, signing in, the used link, the old phone asking to sign in again. |
-| `reset.spec.ts:144` unknown email and limit | Same field name, at the last assertion; everything before it passed. Fixed, **not rerun**. |
-| `ai.spec.ts:48`, `:75`, `:106` | "Møt Buddy" heading not visible within 5 s after NESTE on Step 1 (snapshot still on Konto). Probably load. |
-| `sync.spec.ts:13`, `:43` | An element not visible within the timeout. Probably load; cause not read. |
-| `utseende.spec.ts:167` | `not.toHaveURL` timed out. Probably load; cause not read. |
-| `xp-minimap.spec.ts:224` | A click hit the 30 s test timeout. Probably load. |
-| `a11y.spec.ts:13` `/` at 320 and 1280 px (WebKit) | 30 s test timeout, no violation reported. Probably load. |
-| `shell.spec.ts:379` Toast | `clock.pauseAt: Cannot fast-forward to the past`. Probably load. |
-
-"Probably load" is a judgement from the errors, not proven: none of those ten has passed on this branch. The other two `reset.spec.ts` tests (dead link, offline) passed, as did the view checks for `/glemt-passord` and `/logg-inn`.
-
-**Next steps:**
-1. On a quiet machine, bring up the stack as under Verification and run `BASE_URL=http://localhost:8082 npx playwright test reset.spec.ts`, then the full suite.
-2. Rerun `cd frontend && npm run lint && npx tsc --noEmit && npx vitest run`.
-3. Look at `/glemt-passord`, `/logg-inn` and the two forms on a 375 px screen; no screenshots were taken.
-4. Grep the e2e stack's proxy log for a real reset token.
-5. Tick the last task, set this spec and `sprint-status.yaml` to `review`.
-
-## Spec Change Log
+## ## Spec Change Log
 
 ## Review Triage Log
 
@@ -150,11 +131,26 @@ Pass 1, 2026-12-14, inline self-review.
 | `POST /api/identity/register` still says `email_taken` | false | Story 6.1's answer, not part of the reset; noted for Jens. |
 | The mailed link opens in the phone's browser, not the Home Screen app | maybe-false | The app then asks to sign in again as designed; needs the phone test. Deferred. |
 
+Pass 2, 2026-12-15, inline self-review while closing (the project's rule is no review subagents on stories). The only code change since Pass 1 is a pytest for one Alembic head; the rest is evidence.
+
+| Finding | Verdict | Evidence and route |
+|---|---|---|
+| Two heads would break the deploy check, and `test_the_repo_has_one_newest_revision` only fails indirectly (Alembic raises) | low | Patched: `test_the_repo_has_exactly_one_alembic_head` names the cause. |
+| The text field's focus ring overlaps the label by a pixel or two (seen on the new forms at 375 px) | low | Shared `TextField`, on every screen; not caused by this story. Deferred. |
+| `/logg-inn` shows "Logg inn" as `h1` and as the form's legend | low | Shared `SignInForm`; harmless for a screen reader (a heading and a group name). Rejected. |
+
 ## Design Notes
 
 A token is bound to the password it was made from, not compared by time: `iat` has whole seconds, and a sign-in that checked the old password while a reset committed would get a later `iat`. Tokens from before this story carry no version and stay valid until their User resets.
 
 Lookup, link and mail run after the `202` is sent, so the answer takes the same time for a known and an unknown email.
+
+Choices made without Jens (2026-12-15), each with the alternative:
+- The mail text was read and kept as it is: plain bokmål, "Hei!", the link, "Lenken virker i 1 time og kan brukes én gang.", and the line for someone who did not ask. The alternative is a RepRoute-branded HTML mail; plain text was kept as it cannot break in a mail client.
+- "Hvis e-posten finnes, har vi sendt en lenke." stays word for word, since the epic names it, although "Hvis e-postadressen har en konto" reads more naturally.
+- At 375 px the new pages are the plain screen with one `h1` box and the form, with no back link on `/glemt-passord` (the link after a reset and the dead-link button lead on). The text field's focus ring overlaps the label by a pixel or two; that is the shared `TextField`, seen on every screen, and not changed here.
+- `/logg-inn` shows "Logg inn" twice (the `h1` and the form's legend), as the legend belongs to the shared form.
+- A test fails if `alembic heads` ever shows more than one head (`backend/tests/test_check_deploy.py`), the Epic 7 retro action.
 
 ## Verification
 

@@ -6,6 +6,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from alembic.util import CommandError
 
 from scripts import check_deploy
@@ -121,6 +123,12 @@ def test_the_newest_revision_follows_the_chain_not_the_names(tmp_path: Path) -> 
 
 def test_the_repo_has_one_newest_revision() -> None:
     assert list(VERSIONS.glob(f"{newest_revision()}_*.py"))
+
+
+def test_the_repo_has_exactly_one_alembic_head() -> None:
+    # Two stories that both build on the same migration give two heads, and the deploy then fails.
+    heads = ScriptDirectory.from_config(Config(check_deploy.ALEMBIC_INI)).get_heads()
+    assert len(heads) == 1, f"alembic heads shows {heads}: rebase one migration on the other"
 
 
 @pytest.mark.parametrize("app_url", [None, "", "app.example"])
