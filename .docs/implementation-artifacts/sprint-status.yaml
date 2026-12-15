@@ -109,7 +109,7 @@ development_status:
   8-3-download-my-data: backlog
   8-4-delete-my-account: backlog
   8-5-age-limit-and-privacy-note: backlog
-  8-6-know-the-deploy-worked-and-keep-a-copy: backlog
+  8-6-know-the-deploy-worked-and-keep-a-copy: in-progress
   epic-8-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-decide-story-1-7b-buddy-per-set-reaction"
