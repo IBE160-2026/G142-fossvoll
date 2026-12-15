@@ -1,4 +1,4 @@
-import { getJson, postJson } from "./client";
+import { deleteJson, getJson, postJson } from "./client";
 import type { PulledRecord } from "./sync";
 
 export interface RegisterResult {
@@ -43,4 +43,13 @@ export interface ExportFile {
 /** Everything the server holds about the signed-in User; throws `ApiError` (`unauthorized`, `too_many_requests` …). */
 export function exportData(token: string): Promise<ExportFile> {
   return getJson<ExportFile>("/api/identity/export", token);
+}
+
+/**
+ * Deletes the signed-in account and everything the server holds (Story 8.4). Throws `ApiError`:
+ * `invalid_credentials` (wrong password, nothing deleted), `unauthorized` (the login has run
+ * out), `too_many_requests`, `network` …
+ */
+export function deleteAccount(token: string, password: string): Promise<void> {
+  return deleteJson("/api/identity/account", { password }, token);
 }

@@ -33,7 +33,7 @@ async function errorOf(response: Response): Promise<ApiError> {
 }
 
 async function request<T>(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "DELETE",
   path: string,
   token?: string,
   body?: unknown,
@@ -66,4 +66,9 @@ export function postJson<T>(path: string, body: unknown, token?: string, signal?
 /** GETs the JSON answer. */
 export function getJson<T>(path: string, token?: string): Promise<T> {
   return request<T>("GET", path, token);
+}
+
+/** DELETEs with a JSON body (the one request that needs the password again). Never logs the body. */
+export function deleteJson(path: string, body: unknown, token?: string): Promise<void> {
+  return request<void>("DELETE", path, token, body);
 }

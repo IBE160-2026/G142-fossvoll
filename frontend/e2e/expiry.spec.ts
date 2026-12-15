@@ -75,6 +75,8 @@ test.describe("a login that runs out", () => {
     await expect(again(page)).toHaveCount(0);
     await expect.poll(() => pending(page), { timeout: 15_000 }).toBe(0);
     expect(await deviceSetting(page, "authExpired")).toBe(false);
+    // The pull follows the push: wait for it instead of reading the list the moment the outbox is empty.
+    await expect.poll(() => pulls.find((u) => u.includes("/api/sync/pull")), { timeout: 15_000 }).toBeDefined();
     const firstPull = pulls.find((u) => u.includes("/api/sync/pull"));
     expect(firstPull).toContain(`cursor=${stored}`);
     expect((await serverRecords(page)).filter((r) => r.type === "Set")).toHaveLength(2);

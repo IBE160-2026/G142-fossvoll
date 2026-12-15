@@ -6,6 +6,7 @@ import { format } from "@/content";
 import { useAccount } from "@/data/account";
 import { useLastSyncedAt } from "@/data/sync-store";
 import { deviceTimeZone } from "@/data/user-settings";
+import { DeleteAccountPanel } from "@/features/account/DeleteAccountPanel";
 import { DownloadData } from "@/features/account/DownloadData";
 import { SignInForm } from "@/features/account/SignInForm";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
@@ -14,7 +15,7 @@ import { RpgBox } from "@/features/kit/RpgBox";
 import { clockTime } from "@/rules/clock-time";
 import { LogoutPanel, type LogoutStep } from "./LogoutPanel";
 
-type Panel = "none" | "signin" | LogoutStep;
+type Panel = "none" | "signin" | "delete" | LogoutStep;
 
 /**
  * Innstillinger → Konto. An account shows its email and the sync status ("Synket kl. 14:02",
@@ -22,7 +23,8 @@ type Panel = "none" | "signin" | LogoutStep;
  * on the phone; removing it is a separate step with its own confirmation, in place. A phone
  * that was logged out shows its email and "Logg inn" (only that account can sign in) and the
  * removal. An account with a working login can "Last ned dataene mine" (a file with everything
- * the server holds, after one sync). A pending account says it is made when the connection is
+ * the server holds, after one sync) and "Slett kontoen" (its own two steps, in place; the phone
+ * keeps its data). A pending account says it is made when the connection is
  * back, and any phone without an account can "Logg inn". Nothing here is announced except the
  * outcome of a tap.
  */
@@ -73,6 +75,8 @@ export function KontoSection() {
         <LogoutPanel step={panel} loggedIn={account.state === "account"} onStep={setPanel} onClose={close} />
       )}
 
+      {panel === "delete" && <DeleteAccountPanel onClose={close} />}
+
       {panel === "none" && (
         <>
           {account.state === "account" && account.expired && (
@@ -89,6 +93,11 @@ export function KontoSection() {
           {account.state === "account" && (
             <ButtonSecondary type="button" onClick={() => setPanel("logout")}>
               {ui["account.logout.open"]}
+            </ButtonSecondary>
+          )}
+          {account.state === "account" && !account.expired && (
+            <ButtonSecondary type="button" onClick={() => setPanel("delete")}>
+              {ui["account.delete.open"]}
             </ButtonSecondary>
           )}
           {account.state === "signed-out" && (

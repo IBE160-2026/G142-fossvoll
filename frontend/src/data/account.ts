@@ -1,5 +1,7 @@
-import { db } from "./db";
+import type { Table } from "dexie";
+import { db, type EditableRecord, type EditableType, type OutboxEntry } from "./db";
 import { getDeviceSetting, setDeviceSetting, useDeviceSetting } from "./device-settings";
+import { eventOutboxEntry, toOutboxEntry } from "./outbox";
 import { tokenExpiresAt } from "@/rules/token";
 import { ensureUserSettings } from "./user-settings";
 
@@ -160,6 +162,8 @@ export async function usableToken(now: number = Date.now()): Promise<string | nu
 /** The server turned the login down (or it ran out): sync pauses until the User signs in again. */
 export async function markAuthExpired(): Promise<void> {
   await db.transaction("rw", db.deviceSettings, async () => {
+    // A late refusal on a phone that has just left its account must not flag a login it no longer has.
+    if (!(await getDeviceSetting("authToken"))) return;
     if ((await getDeviceSetting("authExpired")) === true) return;
     await setDeviceSetting("authExpired", true);
     // A new expiry gets its question again, even if an earlier one was declined.
@@ -192,5 +196,42 @@ export async function removeLocalData(): Promise<void> {
       if (table.name === "deviceSettings") await db.deviceSettings.where("key").notEqual("deviceId").delete();
       else await table.clear();
     }
+  });
+}
+
+/**
+ * The server has deleted the account: this phone has no account and no token any more but keeps
+ * every record. Everything is queued in the outbox again (tombstones and events too, once each,
+ * in the order they were made), so an account made or signed into later backs up the whole
+ * history. The pull cursor goes too: it belonged to the deleted account.
+ */
+export async function leaveDeletedAccount(): Promise<void> {
+  const tables: [EditableType, Table<EditableRecord, string>][] = [
+    ["UserSettings", db.userSettings as unknown as Table<EditableRecord, string>],
+    ["BuddyLook", db.buddyLook as unknown as Table<EditableRecord, string>],
+    ["RoomColors", db.roomColors as unknown as Table<EditableRecord, string>],
+    ["Split", db.splits as unknown as Table<EditableRecord, string>],
+    ["Workout", db.workouts as unknown as Table<EditableRecord, string>],
+    ["Set", db.sets as unknown as Table<EditableRecord, string>],
+  ];
+  await db.transaction("rw", [db.deviceSettings, db.outbox, db.events, ...tables.map(([, table]) => table)], async () => {
+    const entries: OutboxEntry[] = [];
+    for (const [type, table] of tables) {
+      for (const record of await table.toArray()) entries.push(toOutboxEntry(type, record));
+    }
+    for (const event of await db.events.toArray()) entries.push(eventOutboxEntry(event));
+    entries.sort((a, b) => (a.updatedAt < b.updatedAt ? -1 : a.updatedAt > b.updatedAt ? 1 : 0));
+    await db.outbox.clear();
+    await db.outbox.bulkAdd(entries);
+    await db.deviceSettings.bulkDelete([
+      "authToken",
+      "authExpired",
+      "expiredDismissed",
+      "accountEmail",
+      "accountId",
+      "pendingEmail",
+      "syncCursor",
+      "lastSyncedAt",
+    ]);
   });
 }

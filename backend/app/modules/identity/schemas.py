@@ -91,6 +91,12 @@ class ResetResponse(BaseModel):
     status: str = "ok"
 
 
+class DeleteAccountRequest(BaseModel):
+    """Like sign-in: no password policy, a wrong or odd password is just not a match."""
+
+    password: str = Field(max_length=1000)
+
+
 class ExportAccount(_Wire):
     email: str
     created_at: str
