@@ -2,7 +2,11 @@
   "templates": [
     "split.full-body-ab",
     "split.upper-lower",
-    "split.push-pull-legs"
+    "split.push-pull-legs",
+    "split.upper-lower-4",
+    "split.ppl-upper-lower-5",
+    "split.body-parts-5",
+    "split.ppl-x2-6"
   ],
   "adaptations": [
     "adaptation.fewer-sets",

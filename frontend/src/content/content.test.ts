@@ -84,11 +84,15 @@ describe("Split templates and Exercises (Story 2.6)", () => {
     for (const g of EXERCISE_GROUPS) expect(content.exercises.some((e) => e.group === g), g).toBe(true);
   });
 
-  it("offers Helkropp A/B, Overkropp/Underkropp and Push/Pull/Bein with perWeek = Workout count", () => {
+  it("offers the three 2–3 day templates and the four 4–6 day templates with perWeek = Workout count", () => {
     expect(content.splits.map((s) => [s.id, s.name, s.perWeek])).toEqual([
       ["split.full-body-ab", "Helkropp A/B", 2],
       ["split.upper-lower", "Overkropp/Underkropp", 2],
       ["split.push-pull-legs", "Push/Pull/Bein", 3],
+      ["split.upper-lower-4", "Overkropp/Underkropp, 4 dager", 4],
+      ["split.ppl-upper-lower-5", "Push/Pull/Bein + Over/Under, 5 dager", 5],
+      ["split.body-parts-5", "Kroppsdeler, 5 dager", 5],
+      ["split.ppl-x2-6", "Push/Pull/Bein ×2, 6 dager", 6],
     ]);
   });
 

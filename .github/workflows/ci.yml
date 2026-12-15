@@ -118,6 +118,8 @@ jobs:
       # still does not prove that the new code is the one serving (docs/deploy.md step 5).
       - name: Deploy backend (runs Alembic as pre-deploy)
         run: railway up backend --path-as-root --service backend --ci
+      - name: Deploy push-cron (the weekly greeting job; same code and image as backend)
+        run: railway up backend --path-as-root --service push-cron --ci
       - name: Deploy frontend (build context is the repo root)
         run: railway up --service frontend --ci
       - name: Deploy proxy
