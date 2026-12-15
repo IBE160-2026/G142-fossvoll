@@ -36,6 +36,13 @@ describe("createAccount", () => {
     expect(await getDeviceSetting("onboardingStep")).toBe(2);
   });
 
+  it("too many requests stores nothing and keeps the pending account", async () => {
+    await saveEmail("john@example.no");
+    answer(429, { error: { code: "too_many_requests", message: "x" } });
+    expect(await createAccount("john@example.no", "12345678", 2)).toBe("limited");
+    expect(await loadAccount()).toEqual({ state: "pending", email: "john@example.no" });
+  });
+
   it("a validation error from the server stores nothing", async () => {
     answer(422, { error: { code: "validation_error", message: "bad" } });
     expect(await createAccount("john@example.no", "12345678")).toBe("invalid");
@@ -45,7 +52,6 @@ describe("createAccount", () => {
   it.each([
     ["no connection", () => vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("x"))))],
     ["a server error", () => answer(500, { error: { code: "internal_error", message: "x" } })],
-    ["too many requests", () => answer(429, { error: { code: "too_many_requests", message: "x" } })],
   ])("%s is unavailable and keeps the pending account", async (_name, setup) => {
     await saveEmail("john@example.no");
     setup();

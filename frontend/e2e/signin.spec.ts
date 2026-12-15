@@ -31,6 +31,31 @@ async function openSignIn(page: Page, address: string, pass: string) {
 test.describe("sign in on another device", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
+  // The real backend: five attempts per email, so a unique address keeps this run on its own.
+  test("repeated wrong passwords: the line under the form, with focus there", async ({ browser }) => {
+    const { context, page: phone } = await freshDevice(browser);
+    await openSignIn(phone, uniqueEmail(), "not the password");
+    const wrong = phone.getByText(ui["account.signin.wrong"], { exact: true });
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const answered = phone.waitForResponse("**/api/identity/login");
+      await submit(phone).click();
+      expect((await answered).status()).toBe(401);
+      await expect(wrong).toBeVisible();
+    }
+    const answered = phone.waitForResponse("**/api/identity/login");
+    await submit(phone).click();
+    const response = await answered;
+    expect(response.status()).toBe(429);
+    expect(Number(response.headers()["retry-after"])).toBeGreaterThan(0);
+    const line = phone.getByText(ui["account.limited"], { exact: true });
+    await expect(line).toBeVisible();
+    await expect(line).toBeFocused();
+    await expect(wrong).toHaveCount(0);
+    expect(await deviceSetting(phone, "authToken")).toBeNull();
+    expect(await axeViolations(phone)).toEqual([]);
+    await context.close();
+  });
+
   test("a fresh phone gets the same Buddy, Split, goals and history, and lands on Hjem", async ({ page, browser }) => {
     const address = uniqueEmail();
     await signedUp(page, address);

@@ -68,6 +68,26 @@ test.describe("a pending account on Hjem", () => {
     expect(requests).toBe(0);
   });
 
+  test("too many attempts: the line under the form, and the account stays pending", async ({ page, context }) => {
+    await page.route("**/api/identity/register", (route) =>
+      route.fulfill({
+        status: 429,
+        contentType: "application/json",
+        body: JSON.stringify({ error: { code: "too_many_requests", message: "x" } }),
+      }),
+    );
+    await onboardOffline(page, context);
+    await context.setOffline(false);
+    await expect(ask(page)).toBeVisible();
+    await password(page).fill(E2E_PASSWORD);
+    await submit(page).click();
+    const line = page.getByText(ui["account.limited"], { exact: true });
+    await expect(line).toBeVisible();
+    await expect(line).toBeFocused();
+    expect(await deviceSetting(page, "pendingEmail")).toBe("john@example.no");
+    expect(await deviceSetting(page, "authToken")).toBeNull();
+  });
+
   test("an email in use: the email can be changed in place and the account is made", async ({ page, context }) => {
     await page.route("**/api/identity/register", async (route) => {
       const { email: address } = route.request().postDataJSON() as { email: string };

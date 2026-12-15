@@ -139,6 +139,25 @@ describe("sync engine", () => {
     expect(state.unauthorized).toBe(1);
   });
 
+  it("a 429 is quiet, keeps the outbox, and the next trigger tries again", async () => {
+    let refuse = true;
+    const { engine, state, outbox } = setup(
+      {
+        push: async (_t, records) => {
+          if (refuse) throw new ApiError("too_many_requests", 429, "x");
+          return records.map((r) => ({ id: r.id, type: r.type, status: "stored" as const }));
+        },
+      },
+      2,
+    );
+    expect(await engine.trigger()).toBe(false);
+    expect(outbox).toHaveLength(2);
+    expect(state.unauthorized).toBe(0);
+    refuse = false;
+    expect(await engine.trigger()).toBe(true);
+    expect(outbox).toHaveLength(0);
+  });
+
   it("offline and server errors never flag the login", async () => {
     const { engine, state } = setup({ pull: async () => Promise.reject(new ApiError("network", 0, "x")) });
     await engine.trigger();

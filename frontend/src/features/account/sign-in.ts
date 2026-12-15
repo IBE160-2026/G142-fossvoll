@@ -5,10 +5,11 @@ import { getDeviceSetting } from "@/data/device-settings";
 import { syncEngine } from "@/sync";
 
 /**
- * What came of a sign-in: `wrong` credentials, no connection (`offline`), `other-account` (this
- * phone holds another account's data, so nothing was changed), or `signed-in`.
+ * What came of a sign-in: `wrong` credentials, no connection (`offline`), too many attempts
+ * (`limited`), `other-account` (this phone holds another account's data, so nothing was
+ * changed), or `signed-in`.
  */
-export type SignInResult = "signed-in" | "wrong" | "offline" | "other-account";
+export type SignInResult = "signed-in" | "wrong" | "offline" | "limited" | "other-account";
 
 /**
  * Signs in and merges. The token is stored and the pull restarts at 0. A fresh device adopts
@@ -23,8 +24,9 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   try {
     answer = await login(email, password);
   } catch (cause: unknown) {
-    if (cause instanceof ApiError) return cause.unavailable ? "offline" : "wrong";
-    throw cause;
+    if (!(cause instanceof ApiError)) throw cause;
+    if (cause.status === 429) return "limited";
+    return cause.unavailable ? "offline" : "wrong";
   }
   // A phone that holds an account's data only takes that account back: signing in as another
   // would mix two Users' histories on one device.

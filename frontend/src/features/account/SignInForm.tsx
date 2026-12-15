@@ -12,6 +12,7 @@ import { TextField } from "@/features/kit/TextField";
 import { useStatus } from "@/features/kit/StatusRegion";
 import { buddyLine } from "@/rules/buddy-line";
 import { cleanEmail, validateEmail, type EmailProblem } from "@/rules/email";
+import { LimitedLine } from "./LimitedLine";
 import { signIn } from "./sign-in";
 
 const OFFLINE_LINE = buddyLine(content.buddyLines, "signin-offline") ?? "";
@@ -35,7 +36,8 @@ interface SignInFormProps {
 /**
  * Sign in with email and password (`current-password`, paste and password managers work). Wrong
  * credentials show "Feil e-post eller passord." under the password with focus there. With no
- * connection Buddy explains that signing in needs one; the app goes on working locally.
+ * connection Buddy explains that signing in needs one; the app goes on working locally. Too many
+ * attempts show a line under the form.
  */
 export function SignInForm({ initialEmail = "", lockedEmail, onCancel, cancelLabel, onSignedIn }: SignInFormProps) {
   const announce = useStatus();
@@ -49,6 +51,7 @@ export function SignInForm({ initialEmail = "", lockedEmail, onCancel, cancelLab
   const [showProblem, setShowProblem] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [offlineFailure, setOfflineFailure] = useState(false);
+  const [limited, setLimited] = useState(false);
 
   const emailProblem = validateEmail(email);
   const emailError = otherAccount
@@ -83,6 +86,7 @@ export function SignInForm({ initialEmail = "", lockedEmail, onCancel, cancelLab
     setWrong(false);
     setOtherAccount(false);
     setOfflineFailure(false);
+    setLimited(false);
     try {
       const result = await signIn(cleanEmail(email), password);
       if (result === "wrong") {
@@ -90,6 +94,8 @@ export function SignInForm({ initialEmail = "", lockedEmail, onCancel, cancelLab
         requestAnimationFrame(() => passwordInput.current?.focus());
       } else if (result === "offline") {
         setOfflineFailure(true);
+      } else if (result === "limited") {
+        setLimited(true);
       } else if (result === "other-account") {
         setOtherAccount(true);
         requestAnimationFrame(() => emailInput.current?.focus());
@@ -149,6 +155,7 @@ export function SignInForm({ initialEmail = "", lockedEmail, onCancel, cancelLab
           {cancelLabel ?? ui["account.signin.cancel"]}
         </ButtonSecondary>
       )}
+      {limited && <LimitedLine />}
     </form>
   );
 }

@@ -9,10 +9,20 @@
 :{$PORT:80} {
 	encode zstd gzip
 
+	# The caller's address, for the backend's rate limits. On Railway, Caddy's peer is Railway's
+	# edge, which sets X-Real-IP (replacing any copy from the caller). Anywhere else the peer is
+	# the caller, and what it claims in its headers means nothing.
+	map {env.RAILWAY_ENVIRONMENT_ID} {caller_ip} {
+		"" {remote_host}
+		default {header.X-Real-IP}
+	}
+
 	# Backend routes are mounted at /api, so the prefix is kept.
 	@api path /api /api/*
 	handle @api {
-		reverse_proxy {$BACKEND_UPSTREAM:backend:8000}
+		reverse_proxy {$BACKEND_UPSTREAM:backend:8000} {
+			header_up X-Forwarded-For {caller_ip}
+		}
 	}
 
 	handle {
