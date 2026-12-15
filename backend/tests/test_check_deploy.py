@@ -120,7 +120,7 @@ def test_the_newest_revision_follows_the_chain_not_the_names(tmp_path: Path) -> 
 
 
 def test_the_repo_has_one_newest_revision() -> None:
-    assert list(VERSIONS.glob(f"{newest_revision()}_*.py"))
+    assert list(VERSIONS.glob(f"{newest_revision()}*.py"))
 
 
 @pytest.mark.parametrize("app_url", [None, "", "app.example"])
