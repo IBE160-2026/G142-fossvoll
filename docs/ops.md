@@ -1,6 +1,6 @@
 # Drift: backup, gjenoppretting og varsling
 
-Tre ting Jens setter opp og kontrollerer selv (Story 8.6). Ingen av dem kan sjekkes fra repoet, så de står som **ikke gjort** til Jens har sett det selv, ført dato og navngitt beviset.
+Tre ting Jens setter opp og kontrollerer selv (Story 8.6). **Status 2026-12-15: alle tre er utsatt til før ekte brukere**; Story 8.6 er lukket med disse som dokumenterte avvik (se hvert punkt). Ingen av dem kan sjekkes fra repoet, så de står som **ikke gjort** til Jens har sett det selv, ført dato og navngitt beviset.
 
 Før beviset inn kort (hva du så, og hvor det kan sees igjen), f.eks. navnet på et skjermbilde eller tidspunktet for en backup. Ingen e-postadresser, passord, database-URL-er eller andre persondata i denne fila.
 
@@ -20,8 +20,9 @@ Slik:
 ## 2. Gjenoppretting er prøvd én gang
 
 - [ ] En kopi av produksjonsdatabasen er gjenopprettet i en kastedatabase, og tallene stemte.
-  - Dato:
-  - Bevis (hvilken kopi, og revisjon, antall brukere og antall records i begge):
+  - Dato: 2026-12-15
+  - Bevis: ikke gjort.
+  - **Avvik, akseptert av Jens 2026-12-15:** utsatt. Uten backup (sjekk 1) og uten ekte brukere sier en restore av en kopi tatt for hånd lite. Gjøres på nytt, mot en ekte backup, før ekte brukere kommer.
 
 Kan du laste ned en backup fra Supabase, eller gjenopprette den til et nytt prosjekt, er det den beste prøven. Slett i så fall kastefprosjektet etterpå. Ellers kan du ta en kopi med `pg_dump` og legge den i en lokal Postgres slik (krever Docker). Gjør aldri gjenopprettingen mot produksjonsprosjektet.
 
@@ -70,8 +71,9 @@ Personvernnotatet sier at en slettet konto kan ligge i sikkerhetskopiene «en ko
 ## 3. Oppetidsvarsling
 
 - [ ] En overvåker spør `/api/health` hvert 5. minutt og varsler Jens på e-post eller push når det feiler, og et prøvevarsel har kommet fram.
-  - Dato:
-  - Bevis (tjeneste, navnet på overvåkeren og når prøvevarselet kom):
+  - Dato: 2026-12-15
+  - Bevis: ikke gjort. Helsesjekken er prøvd for hånd mot produksjon: `GET /api/health` gir `200` med `"db":"ok"`, `HEAD` gir `405`, og en ukjent adresse gir `404`.
+  - **Avvik, akseptert av Jens 2026-12-15:** utsatt til appen får ekte brukere. Stegene under er klare; oppsettet tar noen minutter.
 
 Slik, f.eks. med UptimeRobot (en annen tjeneste går like bra):
 

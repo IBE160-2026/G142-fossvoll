@@ -2,7 +2,7 @@
 title: "Story 8.6: Know the deploy worked, and keep a copy"
 type: 'feature'
 created: '2026-12-14'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '1a753e2'
 route: 'dispatch'
 review_loop_iteration: 0

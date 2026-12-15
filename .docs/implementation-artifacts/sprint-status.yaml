@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-06-2026 22:25
-last_updated: 12-15-2026 04:20
+last_updated: 12-15-2026 05:05
 project: Your Gym
 project_key: NOKEY
 tracking_system: file-system
@@ -103,13 +103,13 @@ development_status:
   7-6-buddy-s-reaction-to-a-logged-set: done
   epic-7-retrospective: done
 
-  epic-8: in-progress
+  epic-8: done
   8-1-limit-how-fast-anyone-can-try: done
   8-2-forgot-my-password: done
   8-3-download-my-data: done
   8-4-delete-my-account: done
   8-5-age-limit-and-privacy-note: done
-  8-6-know-the-deploy-worked-and-keep-a-copy: in-progress
+  8-6-know-the-deploy-worked-and-keep-a-copy: done
   epic-8-retrospective: done
 action_items:
   - id: "epic-1-retro-item-1-decide-story-1-7b-buddy-per-set-reaction"
@@ -462,7 +462,7 @@ action_items:
       the first deploy confirm /api/health shows db ok and revision 0005 and that
       the backend sees each caller's own IP"
     owner: "Jens"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-8-retro-2026-12-15.md"
   - id: "epic-8-retro-item-48-set-up-production-for-the-new-features-r"
     epic: 8
