@@ -245,7 +245,7 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await expect.poll(() => counts()).toEqual({ oscillators: 3, vibrations: 1 });
   });
 
-  test("on an iPhone (no Vibration API) a logged Set ticks the hidden haptic switch once", async ({ page }) => {
+  test("on an iPhone (no Vibration API) a logged Set ticks the hidden haptic switch in a short burst", async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { ticks: number };
       w.ticks = 0;
@@ -267,7 +267,8 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     expect(await ticks()).toBe(0);
     await logButton(page).click();
     await expect(toast(page)).toHaveText(/^Sett 1 logget/);
-    await expect.poll(ticks).toBe(1);
+    // A firm tap is a burst of two ticks on an iPhone.
+    await expect.poll(ticks).toBe(2);
   });
 
   test("a double tap logs two Sets: the Toast says Sett 2", async ({ page }) => {

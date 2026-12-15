@@ -1,4 +1,4 @@
-import { CUES, VIBRATION, type Cue } from "@/rules/device-feedback";
+import { CUES, VIBRATION, hapticTickTimes, type Cue } from "@/rules/device-feedback";
 
 /**
  * Sound and vibration for the cues in UX-DR40, plus the reduced-motion check. Module state, so
@@ -152,12 +152,8 @@ export function vibrateCue(name: Cue): void {
       navigator.vibrate([...pattern]);
       return;
     }
-    // iPhone: a tick for each "on" stretch of the pattern (20 -> one tick, 30-60-30 -> two).
-    let at = 0;
-    pattern.forEach((ms, i) => {
-      if (i % 2 === 0) window.setTimeout(switchTick, at);
-      at += ms;
-    });
+    // iPhone: ticks through the hidden switch, a burst for each "on" stretch of the pattern.
+    for (const at of hapticTickTimes(pattern)) window.setTimeout(switchTick, at);
   } catch {
     // Ignored: some browsers refuse without a recent tap.
   }
