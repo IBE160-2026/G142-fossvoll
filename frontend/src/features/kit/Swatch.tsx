@@ -4,6 +4,7 @@ import ui from "@content/ui.nb.json";
 import { format } from "@/content";
 import { cx } from "./cx";
 import { CursorIcon } from "./icons";
+import { PremiumTag } from "./PremiumTag";
 
 interface SwatchProps {
   /** The group it belongs to, e.g. "Hud"; part of its accessible name. */
@@ -16,6 +17,8 @@ interface SwatchProps {
   colors?: readonly string[];
   /** Short visible text for an option that is a shape or a switch ("Kort", "På"). */
   text?: string;
+  /** A Premium item: carries the PREMIUM tag and "– Premium" in its name; never selected. */
+  premium?: boolean;
   className?: string;
 }
 
@@ -23,16 +26,23 @@ interface SwatchProps {
  * A Swatch: a square of the option's colours (or a short word), at least 44 px, ink
  * outline. Tap = apply. Selected = the ▶ cursor and a thicker frame (never colour alone).
  * Named by option and state: "Hud: Fersken, valgt". Put a group of them in a `fieldset`
- * with a visible `legend`.
+ * with a visible `legend`. A Premium Swatch shows the PREMIUM tag and its name ends "– Premium".
  */
-export function Swatch({ group, name, selected, onSelect, colors, text, className }: SwatchProps) {
-  const label = format(selected ? ui["swatch.name-selected"] : ui["swatch.name"], { group, name });
+export function Swatch({ group, name, selected, onSelect, colors, text, premium, className }: SwatchProps) {
+  const label = format(selected ? ui["swatch.name-selected"] : ui["swatch.name"], {
+    group,
+    name: premium ? format(ui["premium.item"], { name }) : name,
+  });
   return (
     <button
       type="button"
       aria-label={label}
       data-selected={selected ? "true" : undefined}
-      className={cx("swatch px-box px-outline flex items-center justify-center", className)}
+      className={cx(
+        "swatch px-box px-outline flex items-center justify-center",
+        premium && "swatch-premium",
+        className,
+      )}
       onClick={onSelect}
     >
       {colors && (
@@ -47,6 +57,7 @@ export function Swatch({ group, name, selected, onSelect, colors, text, classNam
           {text}
         </span>
       )}
+      {premium && <PremiumTag decorative className="swatch-tag" />}
       {selected && (
         <span className="swatch-cursor" aria-hidden="true">
           <CursorIcon scale={2} />

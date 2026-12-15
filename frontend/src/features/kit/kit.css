@@ -222,6 +222,34 @@
     z-index: 1;
   }
 
+  /* A Premium Swatch: room for its word and the PREMIUM tag in the top-right corner. */
+  .swatch-premium {
+    min-width: calc(2 * var(--swatch-size) + 4 * var(--px));
+    min-height: calc(var(--swatch-size) + 12 * var(--px));
+    align-items: flex-end;
+    padding-bottom: calc(2 * var(--px));
+  }
+  .swatch-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    /* Smaller than the card's tag so it sits inside the Swatch's corner. */
+    font: 400 14px/1.1 "Pixelify Sans", Verdana, sans-serif;
+  }
+  .premium-tag {
+    background-color: var(--premium-tag-background);
+    color: var(--premium-tag-foreground);
+    --px-ol-color: var(--premium-tag-outline);
+  }
+  .premium-tag-generated::before {
+    content: attr(data-label);
+  }
+  /* The Premium card: mustard-light, ink. */
+  .premium-card {
+    background-color: var(--premium-card-background);
+    color: var(--premium-card-foreground);
+  }
+
   /* ---------- Chip ---------- */
   .chip {
     min-height: 44px;

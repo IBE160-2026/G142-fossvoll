@@ -65,8 +65,8 @@ test.describe("Rommet (Story 7.2)", () => {
     await expect(page.getByRole("heading", { level: 1, name: ui["screen.rommet.title"] })).toBeVisible();
     await expect(page).toHaveTitle(`${ui["screen.rommet.title"]} – ${ui["app.name"]}`);
     await expect(page.getByTestId("room-preview").getByRole("img", { name: ui["buddy.a11y.happy"] })).toBeVisible();
-    await expect(page.getByRole("group", { name: WALL }).getByRole("button")).toHaveCount(5);
-    await expect(page.getByRole("group", { name: FLOOR }).getByRole("button")).toHaveCount(5);
+    await expect(page.getByRole("group", { name: WALL }).getByRole("button")).toHaveCount(5 + 2); // plus two Premium patterns (premium.spec.ts)
+    await expect(page.getByRole("group", { name: FLOOR }).getByRole("button")).toHaveCount(5 + 2);
     await expect(swatch(page, WALL, "kanelhost", true)).toBeVisible();
     await expect(swatch(page, FLOOR, "kanelhost", true)).toBeVisible();
     await expect(swatch(page, WALL, "skogshytta")).toHaveAttribute("aria-label", "Vegg: Skogshytta");
