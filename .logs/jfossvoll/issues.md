@@ -173,7 +173,7 @@
 - [ ] 2026-12-14 [epic-6-retrospektiv](940-2026-12-14-15-35-27-epic-6-retrospektiv.md) — A-1: sjekk produksjon etter Epic 6-deployene (backend frisk, migreringer 0002/0003, miljøvariabler, evt. OpenRouter-nøkkel)
 - [ ] 2026-12-14 [epic-6-retrospektiv](940-2026-12-14-15-35-27-epic-6-retrospektiv.md) — A-3: bestem lanserings-portene: passord-reset, kontosletting og eksport, rate limiting (login, registrering, AI)
 - [ ] 2026-12-14 [epic-6-retro-a4-a7](938-2026-12-14-16-39-33-epic-6-retro-a4-a7.md) — xp-minimap.spec.ts:224 flaker av og til i full kjøring («element is not stable» på stasjon-taggen); bestod 3 av 3 alene. Samme familie som rom.spec.ts:207
-- [ ] 2026-12-14 [epic-8-launch-gates](937-2026-12-14-17-15-19-epic-8-launch-gates.md) — beslutning for Story 8.5: laveste alder (og foresatt under 18), dataregion og behandlerliste (Supabase, Railway, OpenRouter, Resend); storyen er blokkert til da
+- [x] 2026-12-14 [epic-8-launch-gates](937-2026-12-14-17-15-19-epic-8-launch-gates.md) — beslutning for Story 8.5: laveste alder (og foresatt under 18), dataregion og behandlerliste (Supabase, Railway, OpenRouter, Resend); storyen er blokkert til da (løst 2026-12-14: ingen aldersgrense, West EU, alle fire behandlere, ingen e-post vises)
 - [ ] 2026-12-14 [epic-8-launch-gates](937-2026-12-14-17-15-19-epic-8-launch-gates.md) — opprett Resend-konto og API-nøkkel (RESEND_API_KEY, MAIL_FROM) før Story 8.2 skal sende ekte e-post
 - [x] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — impeccable er manuelt kopiert uten design-hook og subagenter; kjør `npx impeccable install` selv hvis hooken ønskes (hook slått på via `impeccable hooks on` 2026-12-14; subagenter ikke installert)
 - [x] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — restart Claude Code, bekreft at `/impeccable` finnes, kjør `/impeccable init` i prosjektet (løst 2026-12-14)
@@ -191,3 +191,12 @@
 - [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — avgjør Styrespak: behold tommelsonen (7.4) eller fjern valget; styrer avstemmingen av epics.md
 - [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — UserSettings.timeZone skrives bare første gang; mandagshilsenen bruker sonen fra første oppstart
 - [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — etter push og merge: sett 7.2–7.6 og epic-7 til done, og rett frontmatter-status i spec 7.2–7.6
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — 8.2: kjør `reset.spec.ts` og hele Playwright på en rolig maskin (hovedflyten er aldri kjørt i nettleser), se over skjermene, sett til `review`
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — 8.2: les bokmålsteksten i passord-e-posten (`backend/app/modules/identity/reset.py`)
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — 8.2: Resend trenger eget domene, og `APP_BASE_URL` må settes sammen med nøkkel og avsender (`docs/deploy.md` steg 3b)
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — bygg 8.3 (last ned data) og 8.4 (slett konto)
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — bygg 8.5 etter 8.4: ingen aldersgrense, West EU, lister Supabase, Railway, OpenRouter og Resend, ingen e-postadresse
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — før ekte brukere: personvernnotatet må ha en kontaktmåte (GDPR), f.eks. egen adresse for appen
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — før ekte brukere: avklar barn under 13 når appen ikke har aldersgrense
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — 8.6: sett repository-variabelen `APP_URL` på GitHub før merge, ellers feiler deploy-jobben
+- [ ] 2026-12-14 [epic-8-med-underagenter](933-2026-12-14-21-30-03-epic-8-med-underagenter.md) — 8.6: gjør de tre sjekkene i `docs/ops.md` (backup, prøvd gjenoppretting, oppetidsvarsling)

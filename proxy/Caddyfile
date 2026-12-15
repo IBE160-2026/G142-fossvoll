@@ -4,7 +4,25 @@
 {
 	auto_https off
 	admin off
+
+	# Caddy's own log (errors, such as an upstream that is down) names the request too.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token REDACTED
+				}
+				request>headers>Referer delete
+				request>headers>Next-Router-State-Tree delete
+			}
+		}
+	}
 }
+
+# The password reset link carries its token in the address (/glemt-passord?token=…), so no log may
+# hold it: not the address, not the page it was opened from (Referer), and not the route state
+# Next.js sends along when the app moves on from that page.
 
 :{$PORT:80} {
 	encode zstd gzip
@@ -31,6 +49,15 @@
 
 	log {
 		output stdout
-		format json
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token REDACTED
+				}
+				request>headers>Referer delete
+				request>headers>Next-Router-State-Tree delete
+			}
+		}
 	}
 }

@@ -1,7 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,8 +9,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import Settings, settings_of
 from app.db import get_session
 from app.errors import ApiError
+from app.modules.identity import reset
 from app.modules.identity.models import User
-from app.modules.identity.schemas import LoginRequest, RegisterRequest, RegisterResponse, UserOut
+from app.modules.identity.schemas import (
+    ForgotRequest,
+    ForgotResponse,
+    LoginRequest,
+    RegisterRequest,
+    RegisterResponse,
+    ResetRequest,
+    ResetResponse,
+    ResetTokenRequest,
+    UserOut,
+)
 from app.modules.identity.service import DUMMY_HASH, hash_password, make_token, verify_password
 from app.rate_limit import Limit, RateLimiter, client_ip, limiter_of
 
@@ -19,7 +30,9 @@ logger = logging.getLogger("reproute.identity")
 router = APIRouter(prefix="/identity", tags=["identity"])
 
 FIFTEEN_MINUTES = 15 * 60
+ONE_HOUR = 60 * 60
 LOGIN_PER_EMAIL = Limit("login-email", 5, FIFTEEN_MINUTES)
+FORGOT_PER_EMAIL = Limit("forgot-email", 3, ONE_HOUR)
 
 
 @router.post("/register", status_code=201, response_model=RegisterResponse)
@@ -30,7 +43,7 @@ async def register(
     settings: Annotated[Settings, Depends(settings_of)],
     limiter: Annotated[RateLimiter, Depends(limiter_of)],
 ) -> RegisterResponse:
-    per_ip = Limit("register-ip", settings.rate_limit_register_per_ip, 60 * 60)
+    per_ip = Limit("register-ip", settings.rate_limit_register_per_ip, ONE_HOUR)
     limiter.hit((per_ip, client_ip(request)))
     user = User(email=body.email, password_hash=await hash_password(body.password))
     session.add(user)
@@ -65,6 +78,73 @@ async def login(
         raise ApiError(401, "invalid_credentials", "Wrong email or password.")
     logger.info("signed in", extra={"user_id": str(user.id)})
     return RegisterResponse(
-        token=make_token(user.id, settings.jwt_secret),
+        token=make_token(user.id, settings.jwt_secret, user.password_changed_at),
         user=UserOut(id=user.id, email=user.email),
     )
+
+
+@router.post("/forgot", status_code=202, response_model=ForgotResponse)
+async def forgot(
+    body: ForgotRequest,
+    request: Request,
+    background: BackgroundTasks,
+    settings: Annotated[Settings, Depends(settings_of)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
+) -> ForgotResponse:
+    """The same answer for every email. The account is looked up only after it has been sent."""
+    per_ip = Limit("forgot-ip", settings.rate_limit_forgot_per_ip, ONE_HOUR)
+    limiter.hit((per_ip, client_ip(request)), (FORGOT_PER_EMAIL, body.email))
+    background.add_task(
+        reset.send_link,
+        request.app.state.session_factory,
+        request.app.state.mailer,
+        settings.app_base_url,
+        body.email,
+    )
+    return ForgotResponse()
+
+
+def _limit_reset(
+    request: Request,
+    settings: Annotated[Settings, Depends(settings_of)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
+) -> None:
+    """Checking a link and using it share one count per address."""
+    per_ip = Limit("reset-ip", settings.rate_limit_reset_per_ip, ONE_HOUR)
+    limiter.hit((per_ip, client_ip(request)))
+
+
+def _dead_link() -> ApiError:
+    # One answer for unknown, expired, used and voided links.
+    return ApiError(400, "reset_link_invalid", "This link has expired or has been used.")
+
+
+@router.post("/reset/check", response_model=ResetResponse)
+async def check_reset_link(
+    body: ResetTokenRequest,
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_session)],
+    settings: Annotated[Settings, Depends(settings_of)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
+) -> ResetResponse:
+    """Whether a link still works, so the page can say so before a password is typed."""
+    _limit_reset(request, settings, limiter)
+    if not await reset.link_is_live(session, body.token):
+        raise _dead_link()
+    return ResetResponse()
+
+
+@router.post("/reset", response_model=ResetResponse)
+async def reset_password(
+    body: ResetRequest,
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_session)],
+    settings: Annotated[Settings, Depends(settings_of)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
+) -> ResetResponse:
+    _limit_reset(request, settings, limiter)
+    user_id = await reset.use_link(session, body.token, body.password)
+    if user_id is None:
+        raise _dead_link()
+    logger.info("password reset", extra={"user_id": str(user_id)})
+    return ResetResponse()
