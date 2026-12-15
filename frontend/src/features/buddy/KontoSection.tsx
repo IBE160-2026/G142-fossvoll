@@ -6,6 +6,7 @@ import { format } from "@/content";
 import { useAccount } from "@/data/account";
 import { useLastSyncedAt } from "@/data/sync-store";
 import { deviceTimeZone } from "@/data/user-settings";
+import { DownloadData } from "@/features/account/DownloadData";
 import { SignInForm } from "@/features/account/SignInForm";
 import { useConnectivity } from "@/features/app/ConnectivityProvider";
 import { ButtonSecondary } from "@/features/kit/ButtonSecondary";
@@ -20,8 +21,10 @@ type Panel = "none" | "signin" | LogoutStep;
  * "Venter på nett", or that the login has run out), with "Logg ut". Logging out keeps the data
  * on the phone; removing it is a separate step with its own confirmation, in place. A phone
  * that was logged out shows its email and "Logg inn" (only that account can sign in) and the
- * removal. A pending account says it is made when the connection is back, and any phone
- * without an account can "Logg inn". Nothing here is announced except the outcome of a tap.
+ * removal. An account with a working login can "Last ned dataene mine" (a file with everything
+ * the server holds, after one sync). A pending account says it is made when the connection is
+ * back, and any phone without an account can "Logg inn". Nothing here is announced except the
+ * outcome of a tap.
  */
 export function KontoSection() {
   const account = useAccount();
@@ -82,6 +85,7 @@ export function KontoSection() {
               {ui["account.signin.open"]}
             </ButtonSecondary>
           )}
+          {account.state === "account" && !account.expired && <DownloadData />}
           {account.state === "account" && (
             <ButtonSecondary type="button" onClick={() => setPanel("logout")}>
               {ui["account.logout.open"]}

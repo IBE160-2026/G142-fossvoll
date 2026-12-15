@@ -51,6 +51,7 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `APP_BASE_URL` | appens offentlige adresse, `https://<proxy-domenet>`. Lenken i e-posten lages av denne, aldri av forespørselen. Må settes sammen med `RESEND_API_KEY` |
 | `RATE_LIMIT_FORGOT_PER_IP` | valgfri: forespørsler om ny passordlenke per IP i timen (standard `10`) |
 | `RATE_LIMIT_RESET_PER_IP` | valgfri: sjekker og bruk av passordlenker per IP i timen (standard `20`) |
+| `RATE_LIMIT_EXPORT_PER_IP` | valgfri: nedlastinger av dataene per IP i timen (standard `10`) |
 
 **frontend**
 

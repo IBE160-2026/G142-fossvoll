@@ -1,7 +1,9 @@
 import logging
+import uuid
+from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,8 +12,11 @@ from app.config import Settings, settings_of
 from app.db import get_session
 from app.errors import ApiError
 from app.modules.identity import reset
+from app.modules.identity.deps import current_user_id
 from app.modules.identity.models import User
 from app.modules.identity.schemas import (
+    ExportAccount,
+    ExportOut,
     ForgotRequest,
     ForgotResponse,
     LoginRequest,
@@ -23,6 +28,7 @@ from app.modules.identity.schemas import (
     UserOut,
 )
 from app.modules.identity.service import DUMMY_HASH, hash_password, make_token, verify_password
+from app.modules.sync import service as sync_service
 from app.rate_limit import Limit, RateLimiter, client_ip, limiter_of
 
 logger = logging.getLogger("reproute.identity")
@@ -148,3 +154,35 @@ async def reset_password(
         raise _dead_link()
     logger.info("password reset", extra={"user_id": str(user_id)})
     return ResetResponse()
+
+
+def _limit_export(
+    request: Request,
+    settings: Annotated[Settings, Depends(settings_of)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
+) -> None:
+    per_ip = Limit("export-ip", settings.rate_limit_export_per_ip, ONE_HOUR)
+    limiter.hit((per_ip, client_ip(request)))
+
+
+@router.get("/export", response_model=ExportOut, dependencies=[Depends(_limit_export)])
+async def export_data(
+    response: Response,
+    user_id: Annotated[uuid.UUID, Depends(current_user_id)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> ExportOut:
+    """Everything held about the signed-in User, as one file (NFR-5). Only their own rows."""
+    user = await session.get(User, user_id)
+    if user is None:  # `current_user_id` has just found it; only a deletion in between gets here
+        raise ApiError(401, "unauthorized", "Sign in to continue.")
+    now = datetime.now(UTC)
+    response.headers["Content-Disposition"] = (
+        f'attachment; filename="reproute-data-{now:%Y-%m-%d}.json"'
+    )
+    response.headers["Cache-Control"] = "no-store"
+    logger.info("data exported", extra={"user_id": str(user_id)})
+    return ExportOut(
+        exported_at=sync_service.iso(now) or "",
+        account=ExportAccount(email=user.email, created_at=sync_service.iso(user.created_at) or ""),
+        records=await sync_service.all_records(session, user_id),
+    )

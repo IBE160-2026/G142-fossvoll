@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 // The service worker, bundled by esbuild through src/app/serwist/[path]/route.ts.
 import { defaultCache } from "@serwist/turbopack/worker";
-import { Serwist, type PrecacheEntry, type SerwistGlobalConfig } from "serwist";
+import { NetworkOnly, Serwist, type PrecacheEntry, type SerwistGlobalConfig } from "serwist";
 import { noticeFrom } from "./rules/push-payload";
 
 declare global {
@@ -21,7 +21,12 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: false,
-  runtimeCaching: defaultCache,
+  // The API is never cached: its answers are the User's own data (a pull, the Story 8.3 export),
+  // must not outlive a sign-out in Cache Storage, and an offline app must fail, not replay them.
+  runtimeCaching: [
+    { matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/api/"), handler: new NetworkOnly() },
+    ...defaultCache,
+  ],
 });
 
 /**

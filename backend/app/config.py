@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     rate_limit_register_per_ip: int = Field(default=10, ge=1)
     rate_limit_forgot_per_ip: int = Field(default=10, ge=1)
     rate_limit_reset_per_ip: int = Field(default=20, ge=1)
+    rate_limit_export_per_ip: int = Field(default=10, ge=1)
 
     @property
     def is_production(self) -> bool:
