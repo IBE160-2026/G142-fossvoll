@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,8 +13,9 @@ from app.db import get_session
 from app.errors import ApiError
 from app.modules.identity import reset
 from app.modules.identity.deps import current_user_id
-from app.modules.identity.models import User
+from app.modules.identity.models import PasswordReset, User
 from app.modules.identity.schemas import (
+    DeleteAccountRequest,
     ExportAccount,
     ExportOut,
     ForgotRequest,
@@ -28,7 +29,9 @@ from app.modules.identity.schemas import (
     UserOut,
 )
 from app.modules.identity.service import DUMMY_HASH, hash_password, make_token, verify_password
+from app.modules.push.models import PushGreeting, PushSubscription
 from app.modules.sync import service as sync_service
+from app.modules.sync.models import Record
 from app.rate_limit import Limit, RateLimiter, client_ip, limiter_of
 
 logger = logging.getLogger("reproute.identity")
@@ -39,6 +42,8 @@ FIFTEEN_MINUTES = 15 * 60
 ONE_HOUR = 60 * 60
 LOGIN_PER_EMAIL = Limit("login-email", 5, FIFTEEN_MINUTES)
 FORGOT_PER_EMAIL = Limit("forgot-email", 3, ONE_HOUR)
+# A stolen token alone must not allow guessing the password that guards the deletion.
+DELETE_PER_USER = Limit("delete-user", 5, FIFTEEN_MINUTES)
 
 
 @router.post("/register", status_code=201, response_model=RegisterResponse)
@@ -186,3 +191,39 @@ async def export_data(
         account=ExportAccount(email=user.email, created_at=sync_service.iso(user.created_at) or ""),
         records=await sync_service.all_records(session, user_id),
     )
+
+
+def _limit_delete(
+    request: Request,
+    settings: Annotated[Settings, Depends(settings_of)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
+) -> None:
+    per_ip = Limit("delete-ip", settings.rate_limit_delete_per_ip, ONE_HOUR)
+    limiter.hit((per_ip, client_ip(request)))
+
+
+@router.delete("/account", status_code=204, dependencies=[Depends(_limit_delete)])
+async def delete_account(
+    body: DeleteAccountRequest,
+    user_id: Annotated[uuid.UUID, Depends(current_user_id)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+    limiter: Annotated[RateLimiter, Depends(limiter_of)],
+) -> Response:
+    """Deletes the signed-in User and every row of theirs, for good (NFR-5).
+
+    The password is checked first and answers as at sign-in. Nothing is deleted unless it
+    matches; then all of it goes in one transaction.
+    """
+    limiter.hit((DELETE_PER_USER, str(user_id)))
+    user = await session.get(User, user_id)
+    if user is None:  # `current_user_id` has just found it; only a deletion in between gets here
+        raise ApiError(401, "unauthorized", "Sign in to continue.")
+    if not await verify_password(body.password, user.password_hash):
+        raise ApiError(401, "invalid_credentials", "Wrong email or password.")
+    # Explicit, in dependency order: no row may outlive the User, whatever the foreign keys do.
+    for table in (Record, PushSubscription, PushGreeting, PasswordReset):
+        await session.execute(delete(table).where(table.user_id == user_id))
+    await session.execute(delete(User).where(User.id == user_id))
+    await session.commit()
+    logger.info("account deleted", extra={"user_id": str(user_id)})
+    return Response(status_code=204)

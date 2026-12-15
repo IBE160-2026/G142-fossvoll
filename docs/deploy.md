@@ -52,6 +52,7 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `RATE_LIMIT_FORGOT_PER_IP` | valgfri: forespørsler om ny passordlenke per IP i timen (standard `10`) |
 | `RATE_LIMIT_RESET_PER_IP` | valgfri: sjekker og bruk av passordlenker per IP i timen (standard `20`) |
 | `RATE_LIMIT_EXPORT_PER_IP` | valgfri: nedlastinger av dataene per IP i timen (standard `10`) |
+| `RATE_LIMIT_DELETE_PER_IP` | valgfri: forsøk på å slette en konto per IP i timen (standard `10`); i tillegg 5 per bruker per 15 minutter, fast |
 
 **frontend**
 

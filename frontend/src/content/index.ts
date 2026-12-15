@@ -89,6 +89,7 @@ export const BUDDY_LINE_CATEGORIES = [
   "account-ask",
   "signin-offline",
   "export-offline",
+  "delete-offline",
   "signin-again",
   "reality-ok-topic",
   "reality-conflict-topic",

@@ -4,6 +4,7 @@ import {
   dismissExpiredAsk,
   finishAdoption,
   isFreshDevice,
+  leaveDeletedAccount,
   loadAccount,
   markAuthExpired,
   removeLocalData,
@@ -17,6 +18,9 @@ import { getDeviceId } from "./device";
 import { getDeviceSetting, setDeviceSetting } from "./device-settings";
 import { goToStep, saveEmail } from "./onboarding";
 import { listOutbox } from "./outbox";
+import { ensureSeedPlan, loadPlan } from "./plan";
+import { finishSession, startOrResumeSession } from "./session";
+import { deleteSet, logSet } from "./sets";
 import { withEmptyDb } from "./test-db";
 import { ensureUserSettings, updateUserSettings } from "./user-settings";
 
@@ -227,5 +231,83 @@ describe("logging out and removing the data", () => {
     expect(await getDeviceId()).toBe(deviceId);
     expect(await loadAccount()).toEqual({ state: "none" });
     expect(await isFreshDevice()).toBe(true);
+  });
+});
+
+describe("leaving a deleted account", () => {
+  /** A phone with a plan, a Session with two Sets (one deleted), and an account that is synced. */
+  async function syncedPhone(): Promise<void> {
+    await ensureUserSettings();
+    await ensureSeedPlan();
+    const plan = (await loadPlan())!;
+    const sessionId = await startOrResumeSession(plan.workouts[0]);
+    await logSet({ sessionId, exerciseId: "exercise.bench-press-barbell", weightKg: 60, reps: 8 });
+    const { set } = await logSet({ sessionId, exerciseId: "exercise.bench-press-barbell", weightKg: 60, reps: 8 });
+    await deleteSet(set.id);
+    await finishSession(sessionId);
+    await saveAccount("john@example.no", "jwt", "u1");
+    await setDeviceSetting("syncCursor", 41);
+    await setDeviceSetting("lastSyncedAt", "2026-12-15T08:00:00.000Z");
+    // Everything has been pushed and acknowledged.
+    await db.outbox.clear();
+  }
+
+  it("has no account and no token, but keeps every record", async () => {
+    await syncedPhone();
+    const held = { sets: await db.sets.count(), events: await db.events.count(), workouts: await db.workouts.count() };
+    await leaveDeletedAccount();
+    expect(await loadAccount()).toEqual({ state: "none" });
+    for (const key of ["authToken", "accountEmail", "accountId", "pendingEmail", "authExpired", "syncCursor", "lastSyncedAt"]) {
+      expect(await getDeviceSetting(key as never)).toBeNull();
+    }
+    expect({ sets: await db.sets.count(), events: await db.events.count(), workouts: await db.workouts.count() }).toEqual(held);
+    expect(await getDeviceId()).toBeTruthy();
+  });
+
+  it("queues every record again, once each: editables, tombstones and events", async () => {
+    await syncedPhone();
+    await leaveDeletedAccount();
+    const outbox = await listOutbox();
+    const every = [
+      ...(await db.userSettings.toArray()).map((r) => `UserSettings:${r.id}`),
+      ...(await db.splits.toArray()).map((r) => `Split:${r.id}`),
+      ...(await db.workouts.toArray()).map((r) => `Workout:${r.id}`),
+      ...(await db.sets.toArray()).map((r) => `Set:${r.id}`),
+      ...(await db.events.toArray()).map((e) => `${e.type}:${e.id}`),
+    ].sort();
+    expect(outbox.map((e) => `${e.type}:${e.id}`).sort()).toEqual(every);
+    expect(outbox.filter((e) => e.type === "Set")).toHaveLength(2);
+    expect(outbox.filter((e) => e.type === "Set" && e.deletedAt !== null)).toHaveLength(1);
+    expect(outbox.map((e) => e.type)).toEqual(expect.arrayContaining(["SessionStarted", "SessionFinished"]));
+    const times = outbox.map((e) => e.updatedAt);
+    expect(times).toEqual([...times].sort());
+  });
+
+  it("does not queue an entry twice when the outbox still held some", async () => {
+    await syncedPhone();
+    await updateUserSettings({ name: "Jens" });
+    expect(await listOutbox()).toHaveLength(1);
+    await leaveDeletedAccount();
+    const keys = (await listOutbox()).map((e) => `${e.type}:${e.id}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.filter((k) => k.startsWith("UserSettings:"))).toHaveLength(1);
+  });
+
+  it("lets a later sign-in as any account push the whole history", async () => {
+    await syncedPhone();
+    await leaveDeletedAccount();
+    const queued = (await listOutbox()).length;
+    expect(await isFreshDevice()).toBe(false); // it has a plan: it merges instead of adopting
+    await saveSignIn("anna@example.no", "t", { adopt: false, accountId: "u2" });
+    expect(await listOutbox()).toHaveLength(queued);
+    expect(await getDeviceSetting("syncCursor")).toBe(0);
+  });
+
+  it("a late refusal on the phone that left does not flag a login it no longer has", async () => {
+    await syncedPhone();
+    await leaveDeletedAccount();
+    await markAuthExpired();
+    expect(await getDeviceSetting("authExpired")).toBeNull();
+    expect(await loadAccount()).toEqual({ state: "none" });
   });
 });
