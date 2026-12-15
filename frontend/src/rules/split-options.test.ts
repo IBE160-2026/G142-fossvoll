@@ -16,6 +16,15 @@ describe("splitOptions", () => {
     expect(options[0].workouts).toEqual(content.splits.find((s) => s.id === "split.push-pull-legs")!.workouts);
   });
 
+  it("Weekly Goals of 4–7 get a template with that many Workouts, or the closest one (Story: FR-8 gap)", () => {
+    const first = (weeklyGoal: number) => splitOptions({ focus: [], weeklyGoal }, content)[0].perWeek;
+    expect(first(4)).toBe(4);
+    expect(first(5)).toBe(5);
+    expect(first(6)).toBe(6);
+    expect(first(7)).toBe(6);
+    expect(splitOptions({ focus: [], weeklyGoal: 5 }, content).filter((o) => o.perWeek === 5)).toHaveLength(2);
+  });
+
   it("no goal counts as Weekly Goal 3 and no focus", () => {
     expect(splitOptions({ focus: [] }, content)).toEqual(splitOptions({ focus: [], weeklyGoal: 3 }, content));
   });
