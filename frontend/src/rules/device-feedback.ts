@@ -41,27 +41,37 @@ export const CUES: Readonly<Record<Cue, readonly Note[]>> = {
   ],
 };
 
-/** `navigator.vibrate` patterns in ms: a light tap for a logged Set, a double tap for the finish. Nothing else vibrates. */
+/**
+ * `navigator.vibrate` patterns in ms (on, off, on, ...): a firm tap for a logged Set, a double
+ * tap for the finish. Nothing else vibrates. 20 ms was too faint to feel in a phone test.
+ */
 export const VIBRATION: Readonly<Partial<Record<Cue, readonly number[]>>> = {
-  set: [20],
-  finish: [30, 60, 30],
+  set: [60],
+  finish: [100, 70, 100],
 };
+
+/** Ms between ticks of one stretch on an iPhone, whose haptic engine cannot vary its strength. */
+const TICK_GAP_MS = 30;
+
+/**
+ * iPhone has no Vibration API; the hidden switch gives one fixed tick. A longer "on" stretch
+ * becomes a burst of up to three ticks 30 ms apart, so a firmer cue also feels firmer.
+ * Returns when each tick fires, in ms from the start.
+ */
+export function hapticTickTimes(pattern: readonly number[]): number[] {
+  const times: number[] = [];
+  let at = 0;
+  pattern.forEach((ms, i) => {
+    if (i % 2 === 0) {
+      const ticks = Math.min(3, Math.max(1, Math.round(ms / TICK_GAP_MS)));
+      for (let k = 0; k < ticks; k += 1) times.push(at + k * TICK_GAP_MS);
+    }
+    at += ms;
+  });
+  return times;
+}
 
 /** Animasjoner: the User's pick wins; with none, animations run unless the system asks for reduced motion. */
 export function resolveAnimations(stored: boolean | null | undefined, systemReducedMotion: boolean): boolean {
   return typeof stored === "boolean" ? stored : !systemReducedMotion;
-}
-
-export type JoystickSide = "left" | "right";
-
-/** How much of the room view's width a hold may start the Joystick in, from the chosen side. */
-export const JOYSTICK_ZONE = 0.6;
-
-/**
- * Whether a press at `x` (px from the room view's left edge, in a view `width` wide) may start
- * the floating Joystick: the chosen side's 60 %, so the middle fifth works for both thumbs.
- */
-export function inJoystickZone(x: number, width: number, side: JoystickSide): boolean {
-  if (width <= 0) return true;
-  return side === "left" ? x <= width * JOYSTICK_ZONE : x >= width * (1 - JOYSTICK_ZONE);
 }

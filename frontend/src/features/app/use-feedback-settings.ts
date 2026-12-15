@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useDeviceSetting } from "@/data/device-settings";
-import { resolveAnimations, type JoystickSide } from "@/rules/device-feedback";
+import { resolveAnimations } from "@/rules/device-feedback";
 import { vibrationSupported } from "./feedback";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -37,9 +37,4 @@ export function useAnimationsOn(): boolean | undefined {
   const stored = useDeviceSetting("animations");
   const system = useSystemReducedMotion();
   return stored === undefined ? undefined : resolveAnimations(stored, system);
-}
-
-/** Styrespak; Venstre by default. */
-export function useJoystickSide(): JoystickSide {
-  return useDeviceSetting("joystickSide") === "right" ? "right" : "left";
 }

@@ -24,7 +24,6 @@ import {
 import { decorSeed, scatterDecor } from "./art/floor-decor";
 import { ENTRANCE_DOOR, GARDEROBE } from "./art/room-fixtures";
 import { stationSprite } from "./art/sprite";
-import { useJoystickSide } from "@/features/app/use-feedback-settings";
 import { Joystick } from "./Joystick";
 import {
   BASE_ROW,
@@ -186,7 +185,6 @@ export function RoomView({
   const lastSlot = slotCount(list.length) - 1;
 
   const joystick = useCoarsePointer();
-  const joystickSide = useJoystickSide();
 
   const {
     viewportRef,
@@ -211,7 +209,6 @@ export function RoomView({
     remaining,
     active,
     joystick,
-    joystickSide,
     initialStation,
     walkRequest,
     onWalkRequestIgnored,

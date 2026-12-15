@@ -5,8 +5,8 @@ import type { RealityAnswers } from "@/rules/reality-check";
 import { db } from "./db";
 
 /**
- * Device-local settings: kept on this device only, never in the outbox. Sound, vibration,
- * animations and the joystick side get their UI in Epic 7.
+ * Device-local settings: kept on this device only, never in the outbox. Sound, vibration and
+ * animations have their UI in Innstillinger (Epic 7).
  */
 export interface DeviceSettings {
   /** Made once by `getDeviceId()`; not writable here. */
@@ -14,7 +14,6 @@ export interface DeviceSettings {
   sound: boolean;
   vibration: boolean;
   animations: boolean;
-  joystickSide: "left" | "right";
   /** The iPhone Home Screen invitation was dismissed. */
   homeScreenInviteDismissed: boolean;
   /** Onboarding (Epic 2): the step the User is on, 1–6. Unset until Step 1 is left. */

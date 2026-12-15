@@ -6,7 +6,6 @@ import { updateUserSettings, useEffortScale } from "@/data/user-settings";
 import { configureFeedback, playCue, vibrateCue } from "@/features/app/feedback";
 import {
   useAnimationsOn,
-  useJoystickSide,
   useSoundOn,
   useVibrationOn,
   useVibrationSupported,
@@ -28,7 +27,6 @@ import {
 import { content } from "@/content";
 import { buddyLine } from "@/rules/buddy-line";
 import { format } from "@/content";
-import type { JoystickSide } from "@/rules/device-feedback";
 import { EFFORT_SCALES, type EffortScale } from "@/rules/effort-scale";
 
 const OPTIONS: readonly SegmentedOption<EffortScale>[] = EFFORT_SCALES.map((id) => ({
@@ -36,15 +34,8 @@ const OPTIONS: readonly SegmentedOption<EffortScale>[] = EFFORT_SCALES.map((id) 
   label: ui[`innstillinger.effort.${id}`],
 }));
 
-const SIDES: readonly JoystickSide[] = ["left", "right"];
-const SIDE_OPTIONS: readonly SegmentedOption<JoystickSide>[] = SIDES.map((id) => ({
-  id,
-  label: ui[`innstillinger.joystick.${id}`],
-}));
-
 /**
- * Innstillinger: the Innsats-skala, the device-local choices (Lyd, Vibrasjon, Animasjoner,
- * Styrespak), Konto and a short Personvern note. A pick applies at once (no save button).
+ * Innstillinger: the Innsats-skala, the device-local choices (Lyd, Vibrasjon, Animasjoner), Konto and a short Personvern note. A pick applies at once (no save button).
  */
 export function InnstillingerView() {
   const announce = useStatus();
@@ -52,7 +43,6 @@ export function InnstillingerView() {
   const sound = useSoundOn();
   const vibration = useVibrationOn();
   const animations = useAnimationsOn();
-  const side = useJoystickSide();
   const canVibrate = useVibrationSupported();
   const greeting = useWeeklyGreeting();
   const pushSupport = usePushSupport();
@@ -78,9 +68,6 @@ export function InnstillingerView() {
 
   const toggle = (key: "sound" | "vibration" | "animations", name: string, next: boolean, apply?: () => void) =>
     void saveDevice(key, next, format(ui[next ? "innstillinger.setting.on" : "innstillinger.setting.off"], { name }), apply);
-
-  const pickSide = (next: JoystickSide) =>
-    void saveDevice("joystickSide", next, format(ui["innstillinger.joystick.saved"], { side: ui[`innstillinger.joystick.${next}`] }));
 
   /** Varsler: turning it on asks the browser from this tap; a refusal leaves it off with its sub-line. */
   const toggleGreeting = async (next: boolean) => {
@@ -168,8 +155,6 @@ export function InnstillingerView() {
             onChange={(next) => toggle("animations", ui["innstillinger.animations.label"], next)}
           />
         )}
-        <Segmented label={ui["innstillinger.joystick.label"]} options={SIDE_OPTIONS} value={side} onChange={pickSide} />
-        <p className="type-caption">{ui["innstillinger.joystick.note"]}</p>
       </RpgBox>
       {greeting !== undefined && (
         <RpgBox as="section" aria-labelledby="varsler-title" className="flex flex-col gap-3 px-4 py-3">

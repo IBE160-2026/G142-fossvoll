@@ -76,7 +76,7 @@ From the Architecture spine (AD-1…AD-20, conventions, stack, structural seed).
 
 **Data model and local-first core**
 - AR-7: Local-first, facts-only (AD-1): persist only events and editable records; never persist derived values (XP, Level, Mood, Streak, Weekly Goal status, next Workout) as truth; caches must be recomputable.
-- AR-8: Entity classes (AD-15): Events (immutable) `SessionStarted`, `SessionFinished`, `GoalChange`, `SplitChosen`, `NudgeAnswer`, `SessionFeedback`; editable LWW records `Set`, `Workout`, `Split`, `BuddyLook`, `RoomColors`, `UserSettings` (Effort scale, `activeSplitId`, time zone, notification opt-in); device-local only: sound, vibration, animations, joystick side, sync cursor, outbox.
+- AR-8: Entity classes (AD-15): Events (immutable) `SessionStarted`, `SessionFinished`, `GoalChange`, `SplitChosen`, `NudgeAnswer`, `SessionFeedback`; editable LWW records `Set`, `Workout`, `Split`, `BuddyLook`, `RoomColors`, `UserSettings` (Effort scale, `activeSplitId`, time zone, notification opt-in); device-local only: sound, vibration, animations, sync cursor, outbox.
 - AR-9: Ids (AD-3): UUIDv7 made on the device; singletons use fixed kind ids (`buddy-look`, `room-colors`, `user-settings`); editable records carry `updatedAt` (UTC, `max(now, prev + 1 ms)`) and `deviceId`; LWW per whole record with `deviceId` tiebreak; deletes are tombstones (`deletedAt`); every record carries `schemaVersion`.
 - AR-10: Writes only through `frontend/src/data` repositories; each local write and its outbox entry in one Dexie transaction; a Set is acknowledged only after that commit (AD-19). Remote records applied only via `applyRemote()` (never writes to outbox). UI reads via Dexie live queries, then `rules/`.
 - AR-11: App requests `navigator.storage.persist()`; on iPhone invites the User to add to Home Screen (AD-19).
@@ -142,7 +142,7 @@ From the Architecture spine (AD-1…AD-20, conventions, stack, structural seed).
 - UX-DR23: Hjem layout: HUD (Level badge, XP bar empty between Workouts, "til nivå n") → 6× scene with Buddy, window sky by local time (day 07–18, evening 18–21, night 21–07) → Speech box overlapping floor → Ukemål card (pips + 4-Week streak calendar + streak line + "Fremgang ▶") → START ØKT with caption strip "Neste: <Workout>" + standalone "Bytt ▶" → Tab bar. START ØKT fully visible at 375 × 812; tablet two-column; states happy, sad, first week, goal met (★, "4/3"), after zero-Set finish, no Workout yet (START ØKT opens Plan).
 - UX-DR24: Streak calendar as a real `<table>`: day headers `<abbr>` with full names, cells named with date and state, row header "Uke 46: 4 av 3, ukemål nådd ★"; cells trained (mint + ✓), rest day, today (mustard + ▶), future (hatched), rest week (lavender + moon + "Hvile"); streak line "n uker på rad" + "Beste rekke: n uker". *(a11y Medium)*
 - UX-DR25: Gym Room scene: Hjørnestua 3/4 room in DOM, entrance door at start end, Garderobe ("GARDEROBE · FERDIG" cream sign, mint rug, named "Garderobe – avslutt økta") at far end; wider than screen with camera following Buddy and keyboard focus (cut under reduced motion); edge fade + Edge chip "N til ▶" (tap walks to nearest unlogged station that way; out of tab order); Machine Station sprites (Benk med stang, Knebøystativ, Manualstativ, Nedtrekksapparat, Kabelapparat, generic "Apparat") with ≥ 44 px cream name tags, number badges, shared-edge for shared stations, states later/next/target/active/done/skipped; Next marker (NESTE ▼, `aria-hidden`).
-- UX-DR26: Gym Room movement: Joystick (touch only, 8 directions, side per Innstillinger, hidden from AT and on mouse-only), tap/click-to-walk on station, tag, Mini-map square or Garderobe with drawn walk path (cream footsteps with ink outline), any walk ≤ 1.2 s; joystick cancels tap-to-walk.
+- UX-DR26: Gym Room movement: Joystick (touch only, 8 directions, floating under the finger on either side, hidden from AT and on mouse-only), tap/click-to-walk on station, tag, Mini-map square or Garderobe with drawn walk path (cream footsteps with ink outline), any walk ≤ 1.2 s; joystick cancels tap-to-walk.
 - UX-DR27: Gym Room focus model: visible station tags are the focus targets; tab order Back → stations (Workout order of first Exercise, each once) → Garderobe → Emote bubble → Speech box "Neste melding" → Logging sheet; station names carry Exercise, number and state, shared stations announce other Exercises; Enter walks there; camera scrolls to focus with scroll padding so header, Joystick and sheet never cover it; Joystick, Mini-map, Edge chip, Next marker, walk path are `aria-hidden` and out of tab order. *(a11y High #2)*
 - UX-DR28: Mini-map row: one square per Exercise in Workout order, done mint + ✓, next `notice-light` + ▼, later `stepper-button`, bracket for in-view span, wraps to a second row, ≥ 44 px targets; tap walks to that Exercise's station and opens its sheet. *(a11y High #5)*
 - UX-DR29: Logging sheet: slides up on arrival (never at door), focus to title; title + How-To "?" + meta ("Sett 2 av 3 · fylt inn fra sist") + Set pips (done/now/to-do with glyphs; tap done → Choice dialog Avbryt · Endre sett · Slett sett with in-place delete confirm); "Bytt til <Exercise>" at a shared station; optional nudge Segmented; steppers kg, reps, Innsats (optional "Ikke valgt"; Segmented for Lett/middels/tung); sticky LOGG SETT never hidden; caption strip with rest line and optional count-up "Pause 0:45" (no countdown); internal scroll; docked 360 px right panel ≥ desktop or height < `bp-short` ("Gå til apparatet for å logge" between stations); first-time defaults reps 10, kg 0.
@@ -154,7 +154,7 @@ From the Architecture spine (AD-1…AD-20, conventions, stack, structural seed).
 - UX-DR35: Økt-detalj: Set rows (≥ 44 px, "Sett 2", "60 kg · 8 reps", Innsats caption, "endret" tag), tap → Set Choice dialog; edits/deletes update charts and history; XP never taken back.
 - UX-DR36: Buddy tab: Buddy at 6× above Menu rows Utseende, Rommet, Innstillinger, Premium.
 - UX-DR37: Rommet: wall and floor Swatches (5 each, independent, named "Vegg: Skogshytta, valgt"), Premium patterns and furniture (Sofa, Stol, TV) with PREMIUM tag → Premium mock-up; live preview with Buddy; saved on tap; applies to both rooms, never to UI chrome; rim updates live.
-- UX-DR38: Innstillinger: Innsats scale Segmented (RPE · Lett/middels/tung · 1–10, default Lett/middels/tung, one-line explanation each), Lyd, Vibrasjon (hidden if unsupported), Animasjoner (defaults to `prefers-reduced-motion`), Styrespak venstre/høyre, Varsler (sub-line when browser denied), konto (incl. sync status), personvern note.
+- UX-DR38: Innstillinger: Innsats scale Segmented (RPE · Lett/middels/tung · 1–10, default Lett/middels/tung, one-line explanation each), Lyd, Vibrasjon (hidden if unsupported), Animasjoner (defaults to `prefers-reduced-motion`), Varsler (sub-line when browser denied), konto (incl. sync status), personvern note.
 - UX-DR39: Premium mock-up and Premium card/tag: non-functional; any action shows "Premium kommer senere. Dette er bare en smakebit."
 - UX-DR40: Sound and haptics map: Set logged = short pip + light tap; XP pop = coin blip; Finish+Level-up = one jingle + double tap; nudge = soft chime; zero-Set = none; sound and vibration never the only feedback; no sound before first tap.
 - UX-DR41: State patterns: cold load renders from local data instantly (no spinner; empty shell if none); offline indicator + one Toast + one status message per offline period, no blocking banner; pending account → Buddy asks for password once on reconnect; AI-needs-connection Buddy line; stale-Session Choice dialog copy; weekly-greeting opt-in "Vil du ha en hilsen fra meg hver mandag?" [Ja takk][Nei takk].
@@ -225,7 +225,7 @@ The User gets a real account (password, sign-in on another device), data syncs b
 **FRs covered:** FR-1 (server), FR-6 (AI), FR-8 (AI), FR-21 (sync)
 
 ### Epic 7: Make it yours: room, settings, greeting and Premium
-The User changes Buddy's look, recolors the room, adjusts sound, vibration, animations and joystick side, opts in to the Monday greeting, and sees Premium as a mock-up.
+The User changes Buddy's look, recolors the room, adjusts sound, vibration and animations, opts in to the Monday greeting, and sees Premium as a mock-up.
 **FRs covered:** FR-3 (edit), FR-22, FR-24, FR-27, FR-28
 
 ### Epic 8: Launch readiness: limits, reset, export, deletion and operations
@@ -1197,7 +1197,7 @@ So that the plan feels made for me, without ever depending on AI.
 
 ## Epic 7: Make it yours: room, settings, greeting and Premium
 
-The User changes Buddy's look, recolors the room, adjusts sound, vibration, animations and joystick side, opts in to the Monday greeting, and sees Premium as a mock-up.
+The User changes Buddy's look, recolors the room, adjusts sound, vibration and animations, opts in to the Monday greeting, and sees Premium as a mock-up.
 
 ### Story 7.1: Buddy tab and changing Buddy's look
 
@@ -1268,9 +1268,6 @@ So that the app fits how I use it at the gym.
 **Given** Innstillinger
 **Then** Lyd, Vibrasjon and Animasjoner are Toggles (`role="switch"`, "På"/"Av" printed) that apply immediately; Vibrasjon is hidden where unsupported; Animasjoner defaults to the system's `prefers-reduced-motion` and can be overridden; all three are device-local, never synced (AR-8, UX-DR38)
 **And** turning Animasjoner off stops all loops on a readable frame, makes walks instant and the camera cut (UX-DR18)
-
-**Given** Styrespak
-**Then** I can choose venstre (default) or høyre and the Joystick moves to that side in the Gym Room
 
 **Given** Innstillinger → personvern
 **Then** a short bokmål privacy note explains what is stored (goals, Sets, history), where, and that nothing is shared with the AI provider beyond goals and Reality Check answers (NFR-5)
