@@ -104,18 +104,6 @@ test.describe("Innstillinger (Story 5.1)", () => {
     await expect(sw(page, VIBRASJON)).toHaveCount(0);
   });
 
-  test("Styrespak defaults to Venstre and saves Høyre on this phone only", async ({ page }) => {
-    await page.goto("/buddy/innstillinger");
-    await expect(scale(page, ui["innstillinger.joystick.left"])).toHaveAttribute("aria-checked", "true");
-    const waiting = await pending(page);
-    await scale(page, ui["innstillinger.joystick.right"]).click();
-    await expect(scale(page, ui["innstillinger.joystick.right"])).toHaveAttribute("aria-checked", "true");
-    expect(await deviceSetting(page, "joystickSide")).toBe("right");
-    expect(await pending(page)).toBe(waiting);
-    await page.reload();
-    await expect(scale(page, ui["innstillinger.joystick.right"])).toHaveAttribute("aria-checked", "true");
-  });
-
   test("the Personvern note says what is stored, where, and what the AI provider gets", async ({ page }) => {
     await page.goto("/buddy/innstillinger");
     await expect(page.getByRole("heading", { level: 2, name: ui["innstillinger.privacy.title"] })).toBeVisible();

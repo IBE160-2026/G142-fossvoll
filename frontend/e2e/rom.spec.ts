@@ -1,6 +1,5 @@
 import buddyJson from "../../content/buddy.nb.json" with { type: "json" };
 import { expect, type Page } from "@playwright/test";
-import { setDeviceSettingRaw } from "./account-flows";
 import { test } from "./fixtures";
 import {
   backButton,
@@ -659,7 +658,7 @@ test.describe("the Joystick on a 375 × 812 touch screen", () => {
   });
 });
 
-test.describe("Styrespak on a 375 × 812 touch screen", () => {
+test.describe("the floating Joystick on a 375 × 812 touch screen", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
   const holdAt = async (page: Page, fraction: number) => {
@@ -681,18 +680,10 @@ test.describe("Styrespak on a 375 × 812 touch screen", () => {
     return shown > 0;
   };
 
-  test("Venstre (the default) starts the Joystick on the left, not on the far right", async ({ page }) => {
+  test("a held finger starts the Joystick on the left and on the right alike", async ({ page }) => {
     await startSession(page);
     expect(await holdAt(page, 0.1)).toBe(true);
-    expect(await holdAt(page, 0.9)).toBe(false);
-  });
-
-  test("Høyre starts it on the right, not on the far left", async ({ page }) => {
-    await page.goto("/");
-    await setDeviceSettingRaw(page, "joystickSide", "right");
-    await startSession(page);
     expect(await holdAt(page, 0.9)).toBe(true);
-    expect(await holdAt(page, 0.1)).toBe(false);
   });
 });
 

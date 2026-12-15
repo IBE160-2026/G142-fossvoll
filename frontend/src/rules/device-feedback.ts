@@ -51,17 +51,3 @@ export const VIBRATION: Readonly<Partial<Record<Cue, readonly number[]>>> = {
 export function resolveAnimations(stored: boolean | null | undefined, systemReducedMotion: boolean): boolean {
   return typeof stored === "boolean" ? stored : !systemReducedMotion;
 }
-
-export type JoystickSide = "left" | "right";
-
-/** How much of the room view's width a hold may start the Joystick in, from the chosen side. */
-export const JOYSTICK_ZONE = 0.6;
-
-/**
- * Whether a press at `x` (px from the room view's left edge, in a view `width` wide) may start
- * the floating Joystick: the chosen side's 60 %, so the middle fifth works for both thumbs.
- */
-export function inJoystickZone(x: number, width: number, side: JoystickSide): boolean {
-  if (width <= 0) return true;
-  return side === "left" ? x <= width * JOYSTICK_ZONE : x >= width * (1 - JOYSTICK_ZONE);
-}

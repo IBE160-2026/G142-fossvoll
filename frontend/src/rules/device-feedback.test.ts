@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CUES, VIBRATION, inJoystickZone, resolveAnimations } from "./device-feedback";
+import { CUES, VIBRATION, resolveAnimations } from "./device-feedback";
 
 describe("resolveAnimations", () => {
   it("follows the system until the User picks", () => {
@@ -9,21 +9,6 @@ describe("resolveAnimations", () => {
   it("lets the User's pick win over the system either way", () => {
     expect(resolveAnimations(true, true)).toBe(true);
     expect(resolveAnimations(false, false)).toBe(false);
-  });
-});
-
-describe("inJoystickZone", () => {
-  it("starts the Joystick in the left 60 % for Venstre and the right 60 % for Høyre", () => {
-    expect(inJoystickZone(10, 100, "left")).toBe(true);
-    expect(inJoystickZone(60, 100, "left")).toBe(true);
-    expect(inJoystickZone(61, 100, "left")).toBe(false);
-    expect(inJoystickZone(39, 100, "right")).toBe(false);
-    expect(inJoystickZone(40, 100, "right")).toBe(true);
-    expect(inJoystickZone(95, 100, "right")).toBe(true);
-  });
-  it("lets the middle work for both sides", () => {
-    expect(inJoystickZone(50, 100, "left")).toBe(true);
-    expect(inJoystickZone(50, 100, "right")).toBe(true);
   });
 });
 
