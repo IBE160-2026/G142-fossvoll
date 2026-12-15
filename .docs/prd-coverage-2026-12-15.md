@@ -4,14 +4,14 @@ PRD: `.docs/planning-artifacts/prds/prd-Your Gym-2026-11-20/prd.md` (final, upda
 
 **Key:** `[x]` hit · `[~]` built, but with a gap or a deviation · `[ ]` not met or not checked
 
-**What this is based on:** the story specs and retros for every FR, the FR coverage map in `epics.md`, `deferred-work.md`, `docs/ops.md`, and code spot-checks (XP, stale Session, nudge, mood, streak milestones, effort default, split templates, library and How-To content). On 2026-12-15 I ran `vitest` (77 files, 1123 tests, all passed) and the backend `pytest` suite (exit 0). I did **not** rerun Playwright; the Epic 8 retro reports 463 passed after the last full run, with the two failures fixed. I did not open the app on a phone: `.docs/phone-test-checklist.md` has 0 of 61 boxes ticked.
+**What this is based on:** the story specs and retros for every FR, the FR coverage map in `epics.md`, `deferred-work.md`, `docs/ops.md`, and code spot-checks (XP, stale Session, nudge, mood, streak milestones, effort default, split templates, library and How-To content). On 2026-12-15 I ran `vitest` (77 files, 1123 tests, all passed) and the backend `pytest` suite (exit 0). I did **not** rerun Playwright; the Epic 8 retro reports 463 passed after the last full run, with the two failures fixed. I did not open the app on a phone. Afterwards Jens ran the phone test and reported that everything passed: `.docs/phone-test-checklist.md` sections 0 to 9 are ticked (59 of 61 boxes; the two left are the follow-up steps in section 10). The phone and iOS version were not written into the checklist.
 
 ## Summary
 
 - 28 of 28 FRs are built and met; FR-11 was reclassified as met (generic station drawing is allowed by FR-12).
 - 8 NFRs: 4 hit, 4 with a gap (NFR-1, NFR-4, NFR-5, NFR-8).
 - 9 success metrics: 2 are covered by automated tests (SM-4, SM-8). 4 need real first-time testers and have not been run (SM-1, 2, 3, 9). 3 launch metrics cannot be measured (SM-5, 6, 7).
-- Nothing in the MVP scope is missing. What is not proven is the real-phone experience and the production setup.
+- Nothing in the MVP scope is missing. The real-phone experience passed Jens's own phone test (2026-12-15). Still not proven: use by first-time testers, and the production setup for the AI call.
 
 ## Functional requirements
 
@@ -78,7 +78,7 @@ PRD: `.docs/planning-artifacts/prds/prd-Your Gym-2026-11-20/prd.md` (final, upda
 
 ## Non-functional requirements
 
-- [~] **NFR-1 Speed (100 ms).** Animations are non-blocking and there is test coverage, but START ØKT → room and tap response have never been timed on a real mid-range phone (`deferred-work.md`, Story 1.5).
+- [~] **NFR-1 Speed (100 ms).** Animations are non-blocking and there is test coverage. On the phone test START ØKT → room felt instant, but it has not been timed on a mid-range phone (`deferred-work.md`, Story 1.5).
 - [x] **NFR-2 Platform.** Installable PWA, mobile-first, works on tablet and desktop.
 - [x] **NFR-3 Offline.** See FR-21.
 - [~] **NFR-4 Content safety.** How-To content has a disclaimer, and the NHI source is recorded. Open: a trainer or physio review of the six animations (Epic 5 retro A-6), the form check of the other 32 Exercises, and a read-through of the newer Buddy texts (Epic 6 items).
@@ -106,7 +106,7 @@ PRD: `.docs/planning-artifacts/prds/prd-Your Gym-2026-11-20/prd.md` (final, upda
 
 ## What to do about the gaps
 
-1. **Phone test (0 of 61 done).** This is the biggest hole: SM-1, 2, 3 and 9, NFR-1 and NFR-8 can only be proven there.
+1. **Phone test: done by Jens, all ok.** What it does not replace: SM-1, 2, 3 and 9 need first-time testers who are not the builder, NFR-1 needs a measured time, and NFR-8 needs a text-only 200% check and a screen-reader pass. The checklist covers neither.
 2. **Production setup for FR-27 and FR-6:** Railway `push-cron`, VAPID keys and `OPENROUTER_API_KEY`.
 3. **FR-8:** add a 4+ Workouts-a-week template, or change the PRD so 4 to 7 is out of scope for the prototype.
 4. **FR-28:** accept the iPhone vibration deviation in the PRD text.
