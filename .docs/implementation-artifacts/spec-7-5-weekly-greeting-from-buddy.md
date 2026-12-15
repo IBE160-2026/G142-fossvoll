@@ -2,7 +2,7 @@
 title: 'Story 7.5: Weekly greeting from Buddy'
 type: 'feature'
 created: '2026-12-14'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '664c95bab9a4d059ff78a405c6605d03f770bf8b'
 review_loop_iteration: 0

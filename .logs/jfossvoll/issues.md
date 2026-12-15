@@ -181,3 +181,9 @@
 - [ ] 2026-12-14 [installer-impeccable-skill](936-2026-12-14-18-01-09-installer-impeccable-skill.md) — commit PRODUCT.md og .impeccable/config.json (ikke config.local.json); restart Claude Code så design-hooken blir aktiv
 - [ ] 2026-12-14 [story-7-1-buddy-tab-og-utseende](935-2026-12-14-18-27-38-story-7-1-buddy-tab-og-utseende.md) — telefontest av Buddy-fanen og Utseende (også 320 px): Buddy og menyrader, og om 6×-forhåndsvisningen bør være sticky når man blar i valgene
 - [ ] 2026-12-14 [story-7-1-buddy-tab-og-utseende](935-2026-12-14-18-27-38-story-7-1-buddy-tab-og-utseende.md) — Buddy-fanen viser alltid glad Buddy mens Hjem viser trist etter en tapt uke; vurder å la fanen følge humøret (lav prioritet)
+- [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — to migrasjoner heter 0004 (7.5 `0004_push` og Epic 8 `0004_password_resets`); den som merges sist må få 0005, og legg til en test for én alembic-head
+- [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — telefontest av Epic 7: lyd, vibrasjon og iOS-opplåsing, reaksjonens timing, og visuell vurdering av slurk-posituren (tegnet av en agent)
+- [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — opprett Railway `push-cron` og VAPID-nøkler etter docs/deploy.md punkt 3b før ekte push virker
+- [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — avgjør Styrespak: behold tommelsonen (7.4) eller fjern valget; styrer avstemmingen av epics.md
+- [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — UserSettings.timeZone skrives bare første gang; mandagshilsenen bruker sonen fra første oppstart
+- [ ] 2026-12-14 [epic-7-med-underagenter](932-2026-12-14-23-53-29-epic-7-med-underagenter.md) — etter push og merge: sett 7.2–7.6 og epic-7 til done, og rett frontmatter-status i spec 7.2–7.6

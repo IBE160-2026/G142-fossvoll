@@ -2,7 +2,7 @@
 title: 'Story 7.6: Buddy''s reaction to a logged Set'
 type: 'feature'
 created: '2026-12-14'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'cab5a8f14e0eeec0388801fa5acfc9b0f0361c77'
 review_loop_iteration: 0
