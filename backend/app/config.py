@@ -11,6 +11,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 DEV_JWT_SECRET = "dev-only-insecure-jwt-secret-change-me"
 MIN_JWT_SECRET_LENGTH = 32
 DEV_DATABASE_URL = "postgresql+asyncpg://reproute:reproute@localhost:5432/reproute"
+DEV_APP_BASE_URL = "http://localhost"
 
 
 class ConfigError(RuntimeError):
@@ -33,9 +34,16 @@ class Settings(BaseSettings):
     vapid_public_key: str | None = None
     vapid_private_key: str | None = None
     vapid_subject: str | None = None
+    # Password reset mail (Story 8.2): through Resend; without a key an in-memory mock keeps it.
+    resend_api_key: str | None = None
+    mail_from: str | None = None
+    # The app's public address. Links in mail are built from this, never from a request header.
+    app_base_url: str = DEV_APP_BASE_URL
     # Per client IP. Only the e2e stack raises them: every test there comes from one address.
     rate_limit_login_per_ip: int = Field(default=20, ge=1)
     rate_limit_register_per_ip: int = Field(default=10, ge=1)
+    rate_limit_forgot_per_ip: int = Field(default=10, ge=1)
+    rate_limit_reset_per_ip: int = Field(default=20, ge=1)
 
     @property
     def is_production(self) -> bool:
@@ -52,7 +60,9 @@ class Settings(BaseSettings):
 
 
 def check_production_settings(settings: Settings) -> None:
-    """Raise `ConfigError` if production lacks `DATABASE_URL` or has a weak `JWT_SECRET`."""
+    """Raise `ConfigError` if production lacks `DATABASE_URL`, has a weak `JWT_SECRET`, would
+    send mail without a sender or with links that do not point at an `https` address, or has
+    only one of the two VAPID keys."""
     if bool(settings.vapid_public_key) != bool(settings.vapid_private_key):
         raise ConfigError("VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set together")
     if not settings.is_production:
@@ -66,6 +76,11 @@ def check_production_settings(settings: Settings) -> None:
         raise ConfigError(
             f"JWT_SECRET must be at least {MIN_JWT_SECRET_LENGTH} characters in production"
         )
+    if settings.resend_api_key:
+        if not settings.mail_from:
+            raise ConfigError("MAIL_FROM must be set when RESEND_API_KEY is set")
+        if not settings.app_base_url.startswith("https://"):
+            raise ConfigError("APP_BASE_URL must be an https address when RESEND_API_KEY is set")
 
 
 @lru_cache

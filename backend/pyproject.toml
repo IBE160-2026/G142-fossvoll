@@ -16,6 +16,7 @@ dependencies = [
     "pydantic-ai-slim[openrouter]>=2.81.0",
     "pywebpush>=2.5,<3",
     "tzdata>=2026.6",
+    "httpx>=0.29,<0.30",
 ]
 
 [dependency-groups]

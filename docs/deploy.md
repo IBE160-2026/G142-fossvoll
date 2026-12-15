@@ -46,6 +46,11 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `VAPID_PUBLIC_KEY` | valgfri: den offentlige VAPID-nøkkelen (URL-trygg base64) for mandagshilsenen. Uten begge nøklene sender en enkel mock i stedet for ekte push |
 | `VAPID_PRIVATE_KEY` | valgfri: den private nøkkelen (URL-trygg base64, 32 byte). Hemmelig. Må settes sammen med den offentlige, ellers nekter backend å starte |
 | `VAPID_SUBJECT` | valgfri, men sett den sammen med nøklene: `mailto:<en adresse dere leser>` (push-tjenestene krever den) |
+| `RESEND_API_KEY` | API-nøkkel fra Resend (steg 3b). Uten den sendes **ingen** e-post, så «Glemt passord?» virker ikke |
+| `MAIL_FROM` | avsenderen, f.eks. `RepRoute <no-reply@ditt-domene.no>`. Må settes sammen med `RESEND_API_KEY` |
+| `APP_BASE_URL` | appens offentlige adresse, `https://<proxy-domenet>`. Lenken i e-posten lages av denne, aldri av forespørselen. Må settes sammen med `RESEND_API_KEY` |
+| `RATE_LIMIT_FORGOT_PER_IP` | valgfri: forespørsler om ny passordlenke per IP i timen (standard `10`) |
+| `RATE_LIMIT_RESET_PER_IP` | valgfri: sjekker og bruk av passordlenker per IP i timen (standard `20`) |
 
 **frontend**
 
@@ -67,7 +72,17 @@ AI-modulen kjenner id-ene fra `content/` gjennom en kopi (`backend/app/modules/a
 
 Mandagshilsenen (Story 7.5) bruker de samme `content/`-linjene gjennom en egen kopi, `backend/app/modules/push/greetings.json`. Etter en endring i linjene `weekly-greeting` i `content/buddy.nb.json` kjører du `uv run python scripts/sync_push_content.py` i `backend/`; en test feiler hvis kopien er utdatert.
 
-Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er standardverdien eller er kortere enn 32 tegn. Da står det én JSON-linje med `"refusing to start"` i loggen.
+Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er standardverdien eller er kortere enn 32 tegn. Da står det én JSON-linje med `"refusing to start"` i loggen. Det samme skjer når `RESEND_API_KEY` er satt uten `MAIL_FROM`, eller uten en `APP_BASE_URL` som starter med `https://`.
+
+## 3b. E-post for «Glemt passord?» (Resend)
+
+- [ ] Opprett en konto hos Resend og legg til et domene du eier (**Domains**). Sett DNS-postene Resend viser, og vent til domenet er verifisert. Uten eget domene kan Resend bare sende til din egen adresse.
+- [ ] Lag en API-nøkkel med bare sendetilgang (**API Keys → Sending access**).
+- [ ] Sett `RESEND_API_KEY`, `MAIL_FROM` og `APP_BASE_URL` på `backend` (tabellen over).
+
+Uten nøkkelen starter backend som før og skriver én advarsel i loggen. Lokalt og i CI trengs ingen nøkkel: e-posten holdes i minnet, og `POST /api/identity/dev/mail` med `{"email": "<adresse>"}` gir den siste. Den ruten finnes aldri når `APP_ENV=production`.
+
+Proxyen fjerner `token` fra adressene i sine egne logger. Railways egen edge-logg styrer vi ikke; lenken virker uansett bare én gang og i 1 time.
 
 ## 3b. Mandagshilsen: VAPID-nøkler og cron-jobb
 
@@ -99,6 +114,7 @@ Hilsenen er det eneste varselet appen sender (AD-13). Uten VAPID-nøkler går al
 - [ ] Åpne `https://<proxy-domenet>/` på telefonen: siden «Hjem» vises, og fanen heter «Hjem – RepRoute».
 - [ ] Åpne `https://<proxy-domenet>/api/health`: svaret er `{"status":"ok","db":"ok","revision":"<nyeste migrering>"}`. Får backend ikke svar fra databasen innen 2 sekunder, svarer den `503`.
 - [ ] Sett opp backup, gjenopprettingsprøve og oppetidsvarsling: [ops.md](ops.md).
+- [ ] Med Resend satt opp: trykk «Glemt passord?» for en ekte konto, åpne lenken i e-posten på telefonen og sett nytt passord. Se i loggen til `proxy` at adressen står som `token=REDACTED`.
 - [ ] Sjekk at proxyen sender brukerens egen IP videre: åpne `https://<proxy-domenet>/api/health` fra telefonen på mobilnett, og se i loggen til `backend` at adressen i forespørselslinja er telefonens offentlige IP, ikke en Railway-adresse. Grensene for innlogging og registrering telles per IP; ser alle like ut, deler alle brukere samme grense. Proxyen leser `X-Real-IP` fra Railways edge når `RAILWAY_ENVIRONMENT_ID` finnes (Railway setter den selv). Står det en CDN foran Railway, blir adressen CDN-ens.
 - [ ] Bekreft i story 1.1 at dette virker. Først da er deploy-kriteriet oppfylt.
 

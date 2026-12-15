@@ -11,7 +11,7 @@ from app.config import Settings, settings_of
 from app.db import get_session
 from app.errors import ApiError
 from app.modules.identity.models import User
-from app.modules.identity.service import read_token
+from app.modules.identity.service import password_version, read_token
 
 
 def _unauthorized() -> ApiError:
@@ -23,14 +23,19 @@ async def current_user_id(
     settings: Annotated[Settings, Depends(settings_of)],
     authorization: Annotated[str | None, Header()] = None,
 ) -> uuid.UUID:
-    """The id of the User the token belongs to; 401 `unauthorized` for no, bad or expired token."""
+    """The id of the User the token belongs to.
+
+    401 `unauthorized` for no, bad or expired token, and for one made before a password reset.
+    """
     scheme, _, token = (authorization or "").partition(" ")
     if scheme.lower() != "bearer" or not token:
         raise _unauthorized()
     try:
-        user_id = uuid.UUID(str(read_token(token, settings.jwt_secret).get("sub")))
+        claims = read_token(token, settings.jwt_secret)
+        user_id = uuid.UUID(str(claims.get("sub")))
     except jwt.PyJWTError, ValueError:
         raise _unauthorized() from None
-    if await session.get(User, user_id) is None:
+    user = await session.get(User, user_id)
+    if user is None or claims.get("pwd") != password_version(user.password_changed_at):
         raise _unauthorized()
     return user_id
