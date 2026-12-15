@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
+import { inJoystickZone, type JoystickSide } from "@/rules/device-feedback";
 import { ArtPaths } from "@/features/hjem/art/ArtPaths";
 import { JOYSTICK_ART_SIZE, JOYSTICK_BASE, JOYSTICK_KNOB } from "./art/joystick";
 import { JOYSTICK_DEADZONE, joystickStrength, snapDirection, type ArtPoint } from "./room-layout";
@@ -39,10 +40,16 @@ const sameDirection = (a: ArtPoint | undefined, b: ArtPoint | undefined) => a?.x
  * (or dragged past the deadzone) brings the Joystick up centred under it, so either thumb
  * can steer from wherever it rests. A quick tap stays a tap (the walk-to targets get their
  * click). Touch only; a press on a button (a tag, the Garderobe) or an Edge chip is left alone.
+ * Styrespak: only a press in the chosen side's 60 % of the room view starts it; the rest of
+ * the view keeps tap-to-walk.
  *
  * Spread the returned handlers on the room view; `joystick` is where to draw it, if shown.
  */
-export function useFloatingJoystick(enabled: boolean, { onPress, onDirection, onRelease }: FloatingJoystickHandlers) {
+export function useFloatingJoystick(
+  enabled: boolean,
+  side: JoystickSide,
+  { onPress, onDirection, onRelease }: FloatingJoystickHandlers,
+) {
   const [joystick, setJoystick] = useState<JoystickState | null>(null);
   const touch = useRef<{ id: number; x: number; y: number; active: boolean; timer: number } | null>(null);
   const steering = useRef<{ direction?: ArtPoint; strength: number }>({ strength: 0 });
@@ -96,6 +103,8 @@ export function useFloatingJoystick(enabled: boolean, { onPress, onDirection, on
     const target = event.target as HTMLElement;
     if (target.closest("button, a, input, .edge-chip")) return;
     const element = event.currentTarget;
+    const box = element.getBoundingClientRect();
+    if (!inJoystickZone(event.clientX - box.left, box.width, side)) return;
     touch.current = {
       id: event.pointerId,
       x: event.clientX,

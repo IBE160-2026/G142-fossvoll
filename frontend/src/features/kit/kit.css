@@ -274,6 +274,41 @@
     box-shadow: inset 0 0 0 var(--px) var(--color-outline);
   }
 
+  /* ---------- Toggle ---------- */
+  .toggle-hit {
+    display: grid;
+    place-items: center;
+    min-width: calc(var(--toggle-width) + 2 * var(--px));
+    min-height: 44px;
+  }
+  .toggle-track {
+    position: relative;
+    display: block;
+    width: var(--toggle-width);
+    height: var(--toggle-height);
+    background-color: var(--toggle-off);
+    --px-ol-color: var(--toggle-outline);
+  }
+  .toggle-hit[aria-checked="true"] .toggle-track {
+    background-color: var(--toggle-on);
+  }
+  .toggle-knob {
+    position: absolute;
+    top: calc(2 * var(--px));
+    left: calc(2 * var(--px));
+    width: calc(var(--toggle-height) - 4 * var(--px));
+    height: calc(var(--toggle-height) - 4 * var(--px));
+    background-color: var(--toggle-knob);
+    box-shadow: 0 0 0 var(--px) var(--toggle-knob-outline);
+  }
+  .toggle-hit[aria-checked="true"] .toggle-knob {
+    left: calc(var(--toggle-width) - var(--toggle-height) + 2 * var(--px));
+  }
+  .toggle-state {
+    min-width: 2ch;
+    text-align: right;
+  }
+
   /* ---------- Week strip ---------- */
   .week-pip {
     display: flex;

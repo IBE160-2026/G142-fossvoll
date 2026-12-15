@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FocusEvent } from "react";
+import { reducedMotion } from "@/features/app/feedback";
 import { BUDDY_HEIGHT, BUDDY_WIDTH } from "@/features/hjem/art/buddy-idle";
+import type { JoystickSide } from "@/rules/device-feedback";
 import type { StationExercise } from "@/rules/stations";
 import { stationSprite } from "./art/sprite";
 import { spriteIdOf } from "@/content";
@@ -35,7 +37,6 @@ const DOOR_SPOT = slotStandingPoint(0, 0, BUDDY_WIDTH);
  * "station-0", though its tag badge reads 1), or "garderobe".
  */
 export const spotKey = (spot: Spot) => (spot.kind === "station" ? `station-${spot.index}` : "garderobe");
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The finish: Buddy cheers on the rug this long, then walks out through the opening… */
 export const FINISH_CHEER_MS = 1200;
 /** …for this long. The whole animation stays within 2 s. */
@@ -66,6 +67,8 @@ interface BuddyWalkInput {
   active?: { station: number; exerciseId: string };
   /** Whether the Joystick is the way to steer (a coarse pointer). */
   joystick: boolean;
+  /** Styrespak: the side whose 60 % of the room view starts the Joystick. */
+  joystickSide: JoystickSide;
   initialStation?: number;
   walkRequest?: { station: number; key: number };
   onWalkRequestIgnored?: (key: number) => void;
@@ -88,6 +91,7 @@ export function useBuddyWalk({
   remaining,
   active,
   joystick,
+  joystickSide,
   initialStation,
   walkRequest,
   onWalkRequestIgnored,
@@ -381,7 +385,7 @@ export function useBuddyWalk({
   };
 
   // The floating Joystick: a finger held on the room floor brings it up under the finger.
-  const floating = useFloatingJoystick(joystick, {
+  const floating = useFloatingJoystick(joystick, joystickSide, {
     onPress: handleJoystickPress,
     onDirection: handleJoystickDirection,
     onRelease: handleJoystickRelease,
