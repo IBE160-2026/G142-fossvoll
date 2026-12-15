@@ -60,6 +60,12 @@ docker rm -f -v reproute-restore
 cd ~ && rm -r ~/reproute-restore
 ```
 
+### Etter en gjenoppretting: slettede kontoer
+
+Personvernnotatet sier at en slettet konto kan ligge i sikkerhetskopiene «en kort tid etterpå». Hvis databasen noen gang gjenopprettes fra en kopi, kan kontoer som er slettet siden kopien ble tatt, komme tilbake. Før appen åpnes igjen:
+
+- [ ] Finn kontoene som er slettet siden kopien ble tatt (e-postene brukerne har bedt om å få slettet; appen har ingen slettelogg, så hold en liste ved sletteforespørsler utenfor appen), og slett dem på nytt.
+
 ## 3. Oppetidsvarsling
 
 - [ ] En overvåker spør `/api/health` hvert 5. minutt og varsler Jens på e-post eller push når det feiler, og et prøvevarsel har kommet fram.

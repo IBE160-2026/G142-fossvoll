@@ -2,7 +2,7 @@
 title: "Story 8.5: Age limit and privacy note"
 type: 'feature'
 created: '2026-12-15'
-status: 'in-review'
+status: 'done'
 baseline_commit: '19b358c30dc98fe03f10f58b7a6223e221546387'
 route: 'dispatch'
 review_loop_iteration: 0

@@ -1400,12 +1400,11 @@ So that I can trust the app with my training and health data (NFR-5).
 
 **Acceptance Criteria:**
 
-**Given** this story
-**Then** it is blocked until the minimum age (and whether a guardian is needed for under-18 Users), the data region and the list of processors (Supabase, Railway, OpenRouter, Resend) are decided (open item in `.logs/…/issues.md`; PRD §8 Q5; PRD NFR-5)
+**Given** the owner's decisions of 2026-12-14: no age limit, data region West EU, and the processors Supabase, Railway, OpenRouter and Resend (PRD §8 Q5; NFR-5)
+**Then** Step 1 asks for no age confirmation and nothing about an age is stored (children under 13 and consent stay an open question before real Users)
 
-**Given** the decision
-**Then** Step 1 asks for a confirmation of the age limit before an account is made (wording decided with the age limit), and the confirmation is kept with the account
-**And** Innstillinger → personvern (Story 7.4's short note) grows into the full reviewed bokmål note: what is stored and where, who handles it, that the AI provider gets only goals and Reality Check answers, how long it is kept, how to download (Story 8.3) and delete (Story 8.4), and a contact address; it is linked from Step 1
+**Given** the full reviewed bokmål privacy note
+**Then** it lives on its own route `/personvern` (reachable before onboarding and offline), is linked from Step 1 and from Innstillinger → personvern (Story 7.4's short note now summarises it), and says what is stored and where, who handles it (the four processors and what each gets, and that the AI provider gets only goals and Reality Check answers), how long it is kept, and how to download (Story 8.3) and delete (Story 8.4) the data; it shows no contact address (GDPR contact details are an open item before real Users)
 
 ### Story 8.6: Know the deploy worked, and keep a copy
 

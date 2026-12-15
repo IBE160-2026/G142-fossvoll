@@ -25,3 +25,25 @@ Etter at Epic 7 var merget: rette det telefontesten fant (lyd og vibrasjon virke
 - Sletting og eksport er ikke testet mot Postgres (retro-item 53); `docs/ops.md` mangler at slettede kontoer må slettes på nytt etter en restore (retro-item 54).
 - `epics.md` Story 8.5 er utdatert mot dine beslutninger (retro-item 55).
 - Før ekte brukere: barn under 13 og samtykke, GDPR-kontakt, Supabase i West EU og Railway i EU West, backup-oppbevaring, jurist-lesing av `personvern.*`.
+
+## 2026-12-15 kl. 04:25 — jfossvoll
+
+### Oppgave
+Pushe Epic 8-kjeden og lyd-/Styrespak-fiksene som stablede PR-er, følge CI og merge, deploye som før, og gjøre Epic 8 ferdig.
+
+### Plan
+- Stablede PR-er #81–#88 nedenfra og opp, hver merget når egen CI var grønn, neste flyttet til `main`.
+- Oppfølger-PR for det jeg avgjorde etter retroen: cache-opprydding, `ops.md`, `epics.md`, statuser.
+
+### Resultat
+- Alle åtte PR-er merget: #81 (lyd, vibrasjon, Styrespak) til #88 (retro og logg). Produksjon (`https://proxy-production-9860eeb8.up.railway.app`) svarer `{"status":"ok","db":"ok","revision":"0005"}`, så 8.6, 8.2 og `0005_password_resets` er deployet.
+- Underveis: en kortvarig CI-endring som gjorde deploy valgfri (`196f2e0`) ble reversert på din beskjed (`da6791c`); `APP_URL` ble satt (med din tillatelse, sperren i `.claude/settings.local.json` er tilbake); 8.6s test av nyeste revisjon fant ikke filen `0004_push.py` (`16f5831`); `expiry.spec.ts:43` var flaky i CI og venter nå på pull-forespørselen (`dfbd3ae`).
+- Kjente fakta å huske: Epic 7 ble deployet til Railway ved merge (CI deployer etter hver grønne push til `main`), inkludert migrasjonen `0004_push`.
+- Oppfølger: `purgeApiCaches()` kjøres ved appstart og fjerner gamle `/api/*`-svar fra Cache Storage (e2e i `export.spec.ts`); `docs/ops.md` har fått «slettede kontoer etter en restore»; `epics.md` Story 8.5 er avstemt mot dine beslutninger; sprint-status har 8.1–8.5 som `done` (8.6 står som `in-progress` til dine tre drifts-sjekker er gjort, og `epic-8` blir stående som `in-progress` av samme grunn); retro-item 51, 54 og 55 er `done`.
+
+### Åpne punkter
+- 8.6: du gjør de tre sjekkene i `docs/ops.md` (backup, restore-prøve, oppetidsvarsling); så kan 8.6 og `epic-8` settes til `done`.
+- Produksjonsoppsett: Resend (`RESEND_API_KEY`, `MAIL_FROM`, `APP_BASE_URL`), `push-cron` og VAPID, Supabase i West EU og Railway i EU West.
+- Telefontest: vibrasjonen på nytt og Epic 8-skjermene.
+- «Lag konto» for en ferdig onboardet telefon etter sletting er ikke bygget (retro-item 52).
+- Før ekte brukere: barn under 13 og samtykke, GDPR-kontakt, backup-oppbevaring, jurist-lesing av `personvern.*`.

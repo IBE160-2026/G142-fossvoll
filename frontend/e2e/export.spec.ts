@@ -55,6 +55,29 @@ test.describe("download my data", () => {
     expect(await smallControls(page)).toEqual([]);
   });
 
+  test("an old API answer left in Cache Storage by an earlier build is removed at the next start", async ({ page }) => {
+    await signedUp(page, uniqueEmail());
+    await page.evaluate(async () => {
+      const cache = await caches.open("serwist-runtime-old-build");
+      await cache.put("/api/sync/pull?cursor=1", new Response("{}"));
+      await cache.put("/api/identity/export", new Response("{}"));
+      await cache.put("/some-page-asset.js", new Response("//"));
+    });
+    const stored = () =>
+      page.evaluate(async () => {
+        const paths: string[] = [];
+        for (const name of await caches.keys()) {
+          for (const request of await (await caches.open(name)).keys()) paths.push(new URL(request.url).pathname);
+        }
+        return paths;
+      });
+    expect((await stored()).filter((path) => path.startsWith("/api/"))).toHaveLength(2);
+    await page.reload();
+    await expect.poll(async () => (await stored()).filter((path) => path.startsWith("/api/"))).toEqual([]);
+    // Only API answers go; the rest of the cache stays.
+    expect(await stored()).toContain("/some-page-asset.js");
+  });
+
   test("offline: Buddy says the download needs a connection, and nothing is lost", async ({ page, context }) => {
     await signedUp(page, uniqueEmail());
     await logSets(page, 1);
