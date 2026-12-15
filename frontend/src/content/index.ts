@@ -76,6 +76,7 @@ export const MULTI_LINE_CATEGORIES = [
   "reality-ok-topic",
   "reality-conflict-topic",
   "plan-why",
+  "weekly-greeting",
 ] as const;
 
 /** Every Buddy line category (content.test.ts checks the JSON against it). */
@@ -113,6 +114,12 @@ export const BUDDY_LINE_CATEGORIES = [
   "emote-sad",
   "fremgang-empty",
   "nudge",
+  "weekly-ask",
+  "weekly-yes",
+  "weekly-no",
+  "weekly-blocked",
+  "weekly-greeting-title",
+  "weekly-greeting",
 ] as const;
 
 export type BuddyLineCategory = (typeof BUDDY_LINE_CATEGORIES)[number];

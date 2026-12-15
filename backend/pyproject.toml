@@ -14,6 +14,8 @@ dependencies = [
     "bcrypt>=5.1.0",
     "pyjwt>=2.15.1",
     "pydantic-ai-slim[openrouter]>=2.81.0",
+    "pywebpush>=2.5,<3",
+    "tzdata>=2026.6",
 ]
 
 [dependency-groups]

@@ -2,6 +2,7 @@
 // The service worker, bundled by esbuild through src/app/serwist/[path]/route.ts.
 import { defaultCache } from "@serwist/turbopack/worker";
 import { Serwist, type PrecacheEntry, type SerwistGlobalConfig } from "serwist";
+import { noticeFrom } from "./rules/push-payload";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -51,4 +52,24 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   serwist.handleFetch(event);
+});
+
+// The weekly greeting (Story 7.5) is the only push there is. A push always shows a notification
+// (the subscription is `userVisibleOnly`), and a tap on it opens or focuses the app.
+self.addEventListener("push", (event) => {
+  const notice = noticeFrom(event.data?.text());
+  event.waitUntil(self.registration.showNotification(notice.title, notice.options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = String((event.notification.data as { url?: string } | undefined)?.url ?? "/");
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows[0];
+      if (open) await open.focus();
+      else await self.clients.openWindow(url);
+    })(),
+  );
 });

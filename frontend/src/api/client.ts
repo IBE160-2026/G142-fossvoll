@@ -54,6 +54,7 @@ async function request<T>(
     throw new ApiError("network", 0, "No connection");
   }
   if (!response.ok) throw await errorOf(response);
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 

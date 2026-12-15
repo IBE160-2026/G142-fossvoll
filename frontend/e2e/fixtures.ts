@@ -149,6 +149,12 @@ export const test = base.extend({
         Object.defineProperty(Navigator.prototype, "standalone", { get: () => true, configurable: true });
       });
     }
+    // Buddy asks about the Monday greeting after the first finished Session (Story 7.5). Headless
+    // browsers differ on `Notification.permission`; the other specs run with notifications blocked,
+    // so that question stays out of their Hjem (varsler.spec.ts tests it with its own stub).
+    await page.addInitScript(() => {
+      if ("Notification" in window) Object.defineProperty(Notification, "permission", { get: () => "denied", configurable: true });
+    });
     const rawGoto = page.goto.bind(page);
     // A fresh install redirects to /onboarding while `goto("/")` is still loading: Chromium follows
     // the redirect, WebKit reports "interrupted by another navigation". The page is where it should be.

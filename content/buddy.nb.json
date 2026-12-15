@@ -243,6 +243,56 @@
       "id": "buddy.ai-offline",
       "category": "ai-offline",
       "text": "Buddy trenger nett for å finne på noe personlig. Planen din virker fortsatt."
+    },
+    {
+      "id": "buddy.weekly-ask",
+      "category": "weekly-ask",
+      "text": "Vil du ha en hilsen fra meg hver mandag?"
+    },
+    {
+      "id": "buddy.weekly-yes",
+      "category": "weekly-yes",
+      "text": "Fint! Jeg sier hei hver mandag morgen."
+    },
+    {
+      "id": "buddy.weekly-no",
+      "category": "weekly-no",
+      "text": "Helt greit. Du kan slå på hilsenen senere i Innstillinger."
+    },
+    {
+      "id": "buddy.weekly-blocked",
+      "category": "weekly-blocked",
+      "text": "Nettleseren holder varsler av, så jeg venter. Du kan slå dem på i nettleseren."
+    },
+    {
+      "id": "buddy.weekly-greeting-title",
+      "category": "weekly-greeting-title",
+      "text": "Buddy"
+    },
+    {
+      "id": "buddy.weekly-greeting-1",
+      "category": "weekly-greeting",
+      "text": "Ny uke! Buddy har vannflaska klar."
+    },
+    {
+      "id": "buddy.weekly-greeting-2",
+      "category": "weekly-greeting",
+      "text": "God mandag! Rommet er klart når du er det."
+    },
+    {
+      "id": "buddy.weekly-greeting-3",
+      "category": "weekly-greeting",
+      "text": "Ny uke, nye muligheter. Vi tar det i ditt tempo."
+    },
+    {
+      "id": "buddy.weekly-greeting-4",
+      "category": "weekly-greeting",
+      "text": "Buddy heier på deg, uansett hvordan uka blir."
+    },
+    {
+      "id": "buddy.weekly-greeting-5",
+      "category": "weekly-greeting",
+      "text": "Mandag! Buddy har strukket seg og er klar for en rolig start."
     }
   ]
 }

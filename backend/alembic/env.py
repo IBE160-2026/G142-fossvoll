@@ -16,6 +16,7 @@ configure_logging()
 # Every module's models register on this metadata (importing them is what registers).
 from app.db import Base  # noqa: E402
 from app.modules.identity import models as _identity_models  # noqa: E402, F401
+from app.modules.push import models as _push_models  # noqa: E402, F401
 from app.modules.sync import models as _sync_models  # noqa: E402, F401
 
 target_metadata = Base.metadata

@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     openrouter_api_key: str | None = None
     ai_model: str = "anthropic/claude-3.5-haiku"
     ai_timeout_seconds: float = 6.0
+    # Web Push (Story 7.5): both keys set means real delivery; without them a mock records sends.
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = None
+    vapid_subject: str | None = None
 
     @property
     def is_production(self) -> bool:
@@ -45,6 +49,8 @@ class Settings(BaseSettings):
 
 def check_production_settings(settings: Settings) -> None:
     """Raise `ConfigError` if production lacks `DATABASE_URL` or has a weak `JWT_SECRET`."""
+    if bool(settings.vapid_public_key) != bool(settings.vapid_private_key):
+        raise ConfigError("VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set together")
     if not settings.is_production:
         return
     if settings.database_url == DEV_DATABASE_URL:

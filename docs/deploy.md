@@ -43,6 +43,9 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 | `OPENROUTER_API_KEY` | valgfri: nøkkelen til OpenRouter. Uten den svarer en enkel mock i stedet for AI |
 | `AI_MODEL` | valgfri: modellen hos OpenRouter (standard `anthropic/claude-3.5-haiku`) |
 | `FEATURE_AI` | valgfri: `false` slår AI av i backend |
+| `VAPID_PUBLIC_KEY` | valgfri: den offentlige VAPID-nøkkelen (URL-trygg base64) for mandagshilsenen. Uten begge nøklene sender en enkel mock i stedet for ekte push |
+| `VAPID_PRIVATE_KEY` | valgfri: den private nøkkelen (URL-trygg base64, 32 byte). Hemmelig. Må settes sammen med den offentlige, ellers nekter backend å starte |
+| `VAPID_SUBJECT` | valgfri, men sett den sammen med nøklene: `mailto:<en adresse dere leser>` (push-tjenestene krever den) |
 
 **frontend**
 
@@ -62,7 +65,24 @@ Sett disse under **Variables** for hver tjeneste. Hemmelighetene finnes bare her
 
 AI-modulen kjenner id-ene fra `content/` gjennom en kopi (`backend/app/modules/ai/content_ids.json`), fordi backend deployes uten `content/`. Etter en endring i adaptasjoner, planer eller Buddy-linjene kjører du `uv run python scripts/sync_ai_ids.py` i `backend/`; en test feiler hvis kopien er utdatert.
 
+Mandagshilsenen (Story 7.5) bruker de samme `content/`-linjene gjennom en egen kopi, `backend/app/modules/push/greetings.json`. Etter en endring i linjene `weekly-greeting` i `content/buddy.nb.json` kjører du `uv run python scripts/sync_push_content.py` i `backend/`; en test feiler hvis kopien er utdatert.
+
 Backend nekter å starte når `APP_ENV=production` og `JWT_SECRET` mangler, er standardverdien eller er kortere enn 32 tegn. Da står det én JSON-linje med `"refusing to start"` i loggen.
+
+## 3b. Mandagshilsen: VAPID-nøkler og cron-jobb
+
+Hilsenen er det eneste varselet appen sender (AD-13). Uten VAPID-nøkler går alt som vanlig, men cron-jobben logger bare (`push mock send`) i stedet for å sende.
+
+- [ ] Lag et nøkkelpar én gang (kjør fra `backend/`) og legg dem i Railway-variablene over. Ikke lagre dem i git:
+      ```
+      uv run python -c "import base64; from py_vapid import Vapid; from cryptography.hazmat.primitives import serialization as s; v = Vapid(); v.generate_keys(); b = lambda x: base64.urlsafe_b64encode(x).decode().rstrip('='); print('VAPID_PRIVATE_KEY=' + b(v.private_key.private_numbers().private_value.to_bytes(32, 'big'))); print('VAPID_PUBLIC_KEY=' + b(v.public_key.public_bytes(s.Encoding.X962, s.PublicFormat.UncompressedPoint)))"
+      ```
+- [ ] Opprett en fjerde tjeneste i Railway, `push-cron`, fra samme kode og Dockerfile som `backend` (CI laster ikke opp noe til den ennå; deploy den fra `backend/` som `backend`).
+- [ ] Gi den **de samme variablene som `backend`** (minst `DATABASE_URL`, `APP_ENV`, `JWT_SECRET`, `VAPID_*`).
+- [ ] Settings → **Cron Schedule**: `*/15 * * * *` (Railway regner i UTC).
+- [ ] Settings → **Custom Start Command**: `python -m app.modules.push.cron`. Jobben sender til dem som har mandag etter kl. 08:00 lokal tid (tidssonen står i `UserSettings`), ikke har fått uka sin hilsen og har slått den på, og avslutter. Ingen healthcheck og ingen offentlig adresse.
+- [ ] Sjekk loggen etter første kjøring: `push job start` og `push run` (med `due`, `greeted`, `released`, `removed`).
+- På iPhone virker hilsenen bare for en app lagt til på Hjem-skjermen.
 
 ## 4. GitHub
 
