@@ -13,17 +13,51 @@ const state: { sound: boolean; vibration: boolean; tapped: boolean; context: Aud
   context: null,
 };
 
-/** Every note is scaled by this, so the cues stay quiet. */
-const MASTER_GAIN = 0.12;
+/**
+ * Every note is scaled by this, so the cues stay gentle. 0.12 was too faint to hear over a
+ * phone speaker (a phone test in Dec 2026); this is about 9 dB louder, still well below a
+ * notification sound.
+ */
+const MASTER_GAIN = 0.35;
 
 export function configureFeedback(next: { sound?: boolean; vibration?: boolean }): void {
   if (next.sound !== undefined) state.sound = next.sound;
   if (next.vibration !== undefined) state.vibration = next.vibration;
 }
 
-/** Whether this browser can vibrate (a phone, not a desktop). */
+/**
+ * iPhone Safari has no `navigator.vibrate`. Since iOS 17.4 it does tick the haptic engine when
+ * the User flips a `<input type="checkbox" switch>`, also when its label is clicked from code
+ * inside a tap. A hidden one stands in for the Vibration API on a touch screen.
+ */
+function switchHapticSupported(): boolean {
+  if (typeof document === "undefined" || typeof navigator === "undefined") return false;
+  return navigator.maxTouchPoints > 0 && "switch" in document.createElement("input");
+}
+
+let hapticLabel: HTMLLabelElement | null = null;
+
+/** One haptic tick through the hidden switch (iPhone). */
+function switchTick(): void {
+  if (!hapticLabel) {
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.setAttribute("switch", "");
+    input.tabIndex = -1;
+    const label = document.createElement("label");
+    label.setAttribute("aria-hidden", "true");
+    label.style.display = "none";
+    label.append(input);
+    document.body.append(label);
+    hapticLabel = label;
+  }
+  hapticLabel.click();
+}
+
+/** Whether this browser can vibrate: the Vibration API (Android) or the iPhone switch haptic. */
 export function vibrationSupported(): boolean {
-  return typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+  if (typeof navigator === "undefined") return false;
+  return typeof navigator.vibrate === "function" || switchHapticSupported();
 }
 
 /** The audio context, made on first use (inside the first tap, so autoplay rules allow it). */
@@ -33,11 +67,27 @@ function audio(): AudioContext | null {
     const Context =
       window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Context) return null;
+    // iPhone: Web Audio is muted by the ring/silent switch unless the page says it is playing
+    // media (Audio Session API, Safari 16.4+). Ignored where it does not exist.
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
     state.context = new Context();
   } catch {
     return null;
   }
   return state.context;
+}
+
+/** The classic iOS unlock: a silent one-sample buffer started inside the gesture. */
+function unlock(context: AudioContext): void {
+  try {
+    const source = context.createBufferSource();
+    source.buffer = context.createBuffer(1, 1, 22050);
+    source.connect(context.destination);
+    source.start(0);
+  } catch {
+    // The resume() below is the main way; this is only a belt and braces.
+  }
 }
 
 /**
@@ -55,6 +105,7 @@ export function armFirstTap(): () => void {
     const context = audio();
     if (!context) return stop();
     if (context.state === "running") return stop();
+    unlock(context);
     void context
       .resume()
       .then(() => context.state === "running" && stop())
@@ -70,7 +121,8 @@ export function playCue(name: Cue): void {
   const context = audio();
   if (!context) return;
   try {
-    if (context.state === "suspended") void context.resume().catch(() => {});
+    // "interrupted" is Safari's state after a call or the page going to the background.
+    if (context.state !== "running") void context.resume().catch(() => {});
     const start = context.currentTime + 0.01;
     for (const note of CUES[name]) {
       const osc = context.createOscillator();
@@ -96,7 +148,16 @@ export function vibrateCue(name: Cue): void {
   const pattern = VIBRATION[name];
   if (!pattern || !state.vibration || !vibrationSupported()) return;
   try {
-    navigator.vibrate([...pattern]);
+    if (typeof navigator.vibrate === "function") {
+      navigator.vibrate([...pattern]);
+      return;
+    }
+    // iPhone: a tick for each "on" stretch of the pattern (20 -> one tick, 30-60-30 -> two).
+    let at = 0;
+    pattern.forEach((ms, i) => {
+      if (i % 2 === 0) window.setTimeout(switchTick, at);
+      at += ms;
+    });
   } catch {
     // Ignored: some browsers refuse without a recent tap.
   }

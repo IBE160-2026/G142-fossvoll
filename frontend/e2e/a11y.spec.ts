@@ -2,10 +2,11 @@ import { expect } from "@playwright/test";
 import { test } from "./fixtures";
 import { VIEWS, axeViolations, ui } from "./views";
 
-// Utseende is a long list of Swatches: at 320 × 640 the sticky Tab bar half-covers the ones at the
-// bottom edge, which axe's target-size rule counts as small. `utseende.spec.ts` checks the picker
-// at 320 px without the Tab bar (the Tab bar is checked on every tab view).
-const OWN_320_CHECK = ["/buddy/utseende"];
+// Utseende and Innstillinger are long: at 320 × 640 the sticky Tab bar half-covers a control at the
+// bottom edge, which axe's target-size rule counts as small. `utseende.spec.ts` and
+// `innstillinger.spec.ts` check them at 320 px without the Tab bar (the Tab bar is checked on
+// every tab view).
+const OWN_320_CHECK = ["/buddy/utseende", "/buddy/innstillinger"];
 
 for (const view of VIEWS) {
   for (const width of [320, 1280]) {

@@ -168,7 +168,7 @@
   "innstillinger.device.title": "På denne telefonen",
   "innstillinger.device.note": "Disse valgene gjelder bare her og følger ikke med til andre enheter.",
   "innstillinger.sound.label": "Lyd",
-  "innstillinger.sound.hint": "Små lyder når du logger et sett, får XP og avslutter økta.",
+  "innstillinger.sound.hint": "Små lyder når du logger et sett, får XP og avslutter økta. Hører du ingenting, sjekk at telefonen ikke står på lydløs.",
   "innstillinger.vibration.label": "Vibrasjon",
   "innstillinger.vibration.hint": "Et lite dunk når du logger et sett og når du avslutter økta.",
   "innstillinger.animations.label": "Animasjoner",

@@ -245,6 +245,31 @@ test.describe("the Logging sheet on a 375 × 812 phone", () => {
     await expect.poll(() => counts()).toEqual({ oscillators: 3, vibrations: 1 });
   });
 
+  test("on an iPhone (no Vibration API) a logged Set ticks the hidden haptic switch once", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { ticks: number };
+      w.ticks = 0;
+      // iPhone Safari: no navigator.vibrate, a touch screen, and `<input switch>` (iOS 17.4+).
+      Object.defineProperty(Navigator.prototype, "vibrate", { value: undefined, configurable: true });
+      Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => 5, configurable: true });
+      Object.defineProperty(HTMLInputElement.prototype, "switch", { value: false, configurable: true, writable: true });
+      document.addEventListener(
+        "click",
+        (event) => {
+          if ((event.target as HTMLElement | null)?.matches?.("label[aria-hidden]")) w.ticks += 1;
+        },
+        true,
+      );
+    });
+    const ticks = () => page.evaluate(() => (window as unknown as { ticks: number }).ticks);
+    await startSession(page);
+    await walkTo(page, TAGS_A[0]);
+    expect(await ticks()).toBe(0);
+    await logButton(page).click();
+    await expect(toast(page)).toHaveText(/^Sett 1 logget/);
+    await expect.poll(ticks).toBe(1);
+  });
+
   test("a double tap logs two Sets: the Toast says Sett 2", async ({ page }) => {
     await startSession(page);
     await walkTo(page, TAGS_A[0]);
