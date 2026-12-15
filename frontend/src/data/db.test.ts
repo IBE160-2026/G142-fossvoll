@@ -14,7 +14,7 @@ describe("schema upgrades", () => {
     v1.close();
 
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(7);
     expect((await db.userSettings.get("user-settings"))?.timeZone).toBe("Europe/Oslo");
     expect(await db.outbox.count()).toBe(1);
     expect(await db.splits.count()).toBe(0);
@@ -41,7 +41,7 @@ describe("schema upgrades", () => {
     v2.close();
 
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(7);
     expect(db.events.schema.primKey.keyPath).toEqual(["type", "id"]);
     expect(db.events.schema.indexes.map((i) => i.name).sort()).toEqual(["id", "type"]);
     expect(db.tables.map((t) => t.name)).not.toContain("eventsMove");
@@ -78,7 +78,7 @@ describe("schema upgrades", () => {
     v4.close();
 
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(7);
     expect(await db.events.toArray()).toEqual([started]);
     expect(await db.outbox.count()).toBe(1);
     expect(await db.sets.count()).toBe(0);
@@ -98,9 +98,28 @@ describe("schema upgrades", () => {
     v5.close();
 
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(7);
     expect(await db.userSettings.get("user-settings")).toMatchObject({ timeZone: "Europe/Oslo" });
     expect(await db.buddyLook.count()).toBe(0);
     expect(db.buddyLook.schema.primKey.keyPath).toBe("id");
+  });
+  it("adds roomColors to a Story 2.2 (v6) database, keeping its rows", async () => {
+    db.close();
+    await Dexie.delete("reproute");
+    const v6 = new Dexie("reproute");
+    v6.version(1).stores({ userSettings: "id", outbox: "++seq, id", deviceSettings: "key" });
+    v6.version(2).stores({ splits: "id", workouts: "id, splitId", events: "id, type" });
+    v6.version(3).stores({ events: null, eventsMove: "[type+id]" });
+    v6.version(4).stores({ eventsMove: null, events: "[type+id], id, type" });
+    v6.version(5).stores({ sets: "id, sessionId, exerciseId" });
+    v6.version(6).stores({ buddyLook: "id" });
+    await v6.table("buddyLook").add({ id: "buddy-look", skin: "lys" });
+    v6.close();
+
+    await db.open();
+    expect(db.verno).toBe(7);
+    expect(await db.buddyLook.get("buddy-look")).toMatchObject({ skin: "lys" });
+    expect(await db.roomColors.count()).toBe(0);
+    expect(db.roomColors.schema.primKey.keyPath).toBe("id");
   });
 });

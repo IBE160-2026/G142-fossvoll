@@ -80,7 +80,7 @@ test.describe("Buddy tab (Story 7.1)", () => {
     expect(rowBox!.y).toBeGreaterThan(buddyBox!.y + buddyBox!.height);
   });
 
-  test("Rommet and Premium open their placeholder screens", async ({ page }) => {
+  test("Rommet opens its screen and Premium its placeholder", async ({ page }) => {
     for (const [row, title] of [
       [ui["buddy.menu.rommet"], ui["screen.rommet.title"]],
       [ui["buddy.menu.premium"], ui["screen.premium.title"]],
@@ -89,8 +89,9 @@ test.describe("Buddy tab (Story 7.1)", () => {
       await page.getByRole("link", { name: row, exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await expect(page).toHaveTitle(`${title} – ${ui["app.name"]}`);
-      await expect(page.getByText(ui["buddy.coming-soon"], { exact: true })).toBeVisible();
     }
+    // Premium stays a placeholder until Story 7.3.
+    await expect(page.getByText(ui["buddy.coming-soon"], { exact: true })).toBeVisible();
   });
 
   test("Utseende opens from its row with its own heading and title", async ({ page }) => {

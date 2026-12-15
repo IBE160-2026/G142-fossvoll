@@ -130,8 +130,8 @@ export function snapshotOf(page: Page) {
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
-    const [settings, splits, workouts, sets, events, looks] = await Promise.all(
-      ["userSettings", "splits", "workouts", "sets", "events", "buddyLook"].map(all),
+    const [settings, splits, workouts, sets, events, looks, rooms] = await Promise.all(
+      ["userSettings", "splits", "workouts", "sets", "events", "buddyLook", "roomColors"].map(all),
     );
     const ids = (rows: Record<string, unknown>[]) => rows.map((r) => String(r.id)).sort();
     return {
@@ -141,6 +141,7 @@ export function snapshotOf(page: Page) {
       sets: ids(sets),
       events: events.map((e) => `${e.type}:${e.id}`).sort(),
       looks: ids(looks),
+      rooms: ids(rooms),
     };
   });
 }

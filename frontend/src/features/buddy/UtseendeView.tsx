@@ -7,7 +7,7 @@ import { RpgBox } from "@/features/kit/RpgBox";
 import { useStatus } from "@/features/kit/StatusRegion";
 import type { BuddyLookData } from "@/rules/buddy-look";
 import { LookPicker } from "./LookPicker";
-import { createLookSaver } from "./look-saver";
+import { createPickSaver } from "./pick-saver";
 
 /**
  * Buddy → Utseende: the Buddy creator picks with the saved look selected. Every tap shows
@@ -17,14 +17,14 @@ import { createLookSaver } from "./look-saver";
 export function UtseendeView() {
   const announce = useStatus();
   const [look, setLook] = useState<BuddyLookData | null>(null);
-  const saver = useRef<ReturnType<typeof createLookSaver> | null>(null);
+  const saver = useRef<ReturnType<typeof createPickSaver<BuddyLookData>> | null>(null);
 
   useEffect(() => {
     let alive = true;
     loadBuddyLook()
       .then((initial) => {
         if (!alive) return;
-        saver.current = createLookSaver({
+        saver.current = createPickSaver({
           initial,
           save: saveBuddyLook,
           onChange: setLook,

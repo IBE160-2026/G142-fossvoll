@@ -117,6 +117,29 @@
       drop-shadow(0 calc(-1 * var(--buddy-art-px)) 0 var(--buddy-glow));
   }
 
+  /* The rim (Story 7.2, DESIGN.md S4): a 1 art px cream rim round Buddy and every Machine
+     Station sprite while the room's wall or floor is a dark option (`data-rim="on"` on the room,
+     see room-style.ts). A filter, so it follows the art. On a finish with Sets it sits inside
+     the golden glow. */
+  [data-rim="on"] .buddy,
+  [data-rim="on"] .station-sprite {
+    --rim-px: var(--buddy-art-px);
+    filter: drop-shadow(var(--rim-px) 0 0 var(--buddy-rim))
+      drop-shadow(calc(-1 * var(--rim-px)) 0 0 var(--buddy-rim))
+      drop-shadow(0 var(--rim-px) 0 var(--buddy-rim))
+      drop-shadow(0 calc(-1 * var(--rim-px)) 0 var(--buddy-rim));
+  }
+  [data-rim="on"] .buddy-glow {
+    filter: drop-shadow(var(--rim-px) 0 0 var(--buddy-rim))
+      drop-shadow(calc(-1 * var(--rim-px)) 0 0 var(--buddy-rim))
+      drop-shadow(0 var(--rim-px) 0 var(--buddy-rim))
+      drop-shadow(0 calc(-1 * var(--rim-px)) 0 var(--buddy-rim))
+      drop-shadow(var(--buddy-art-px) 0 0 var(--buddy-glow))
+      drop-shadow(calc(-1 * var(--buddy-art-px)) 0 0 var(--buddy-glow))
+      drop-shadow(0 var(--buddy-art-px) 0 var(--buddy-glow))
+      drop-shadow(0 calc(-1 * var(--buddy-art-px)) 0 var(--buddy-glow));
+  }
+
   .buddy[data-facing="left"] {
     transform: scaleX(-1);
   }

@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_LOOK, type BuddyLookData } from "@/rules/buddy-look";
-import { createLookSaver } from "./look-saver";
+import { createPickSaver } from "./pick-saver";
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function setup(save: (look: BuddyLookData) => Promise<unknown>) {
   const shown: BuddyLookData[] = [];
   const onFail = vi.fn();
-  const saver = createLookSaver({ initial: DEFAULT_LOOK, save, onChange: (look) => shown.push(look), onFail });
+  const saver = createPickSaver({ initial: DEFAULT_LOOK, save, onChange: (look) => shown.push(look), onFail });
   return { saver, shown, onFail };
 }
 
-describe("createLookSaver", () => {
+describe("createPickSaver", () => {
   it("shows a pick at once and saves it", async () => {
     const save = vi.fn().mockResolvedValue(undefined);
     const { saver, shown, onFail } = setup(save);

@@ -271,8 +271,8 @@
     width: 15px;
     pointer-events: none;
     background-image:
-      linear-gradient(45deg, var(--color-room-wall-top) 25%, transparent 25%, transparent 75%, var(--color-room-wall-top) 75%),
-      linear-gradient(45deg, var(--color-room-wall-top) 25%, transparent 25%, transparent 75%, var(--color-room-wall-top) 75%);
+      linear-gradient(45deg, var(--room-wall-top, var(--color-room-wall-top)) 25%, transparent 25%, transparent 75%, var(--room-wall-top, var(--color-room-wall-top)) 75%),
+      linear-gradient(45deg, var(--room-wall-top, var(--color-room-wall-top)) 25%, transparent 25%, transparent 75%, var(--room-wall-top, var(--color-room-wall-top)) 75%);
     background-position:
       0 0,
       var(--px) var(--px);

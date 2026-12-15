@@ -44,6 +44,7 @@ export async function isFreshDevice(): Promise<boolean> {
     db.splits.count(),
     db.workouts.count(),
     db.buddyLook.count(),
+    db.roomColors.count(),
   ]);
   return counts.every((n) => n === 0);
 }

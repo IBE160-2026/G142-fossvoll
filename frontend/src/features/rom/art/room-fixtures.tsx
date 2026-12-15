@@ -1,6 +1,7 @@
 // GENERATED: cut from the approved Kanelhøst `gym-room` symbol (248 x 219 art px) in the UX
 // mockup key-gym-room.html: the entrance door and the Garderobe (opening and mint rug).
 // Path data in art pixels, drawn with crisp edges.
+import { FLOOR, FLOOR_SEAM, FLOOR_SHADOW } from "@/features/hjem/art/room-palette";
 import type { Sprite } from "./sprite";
 
 /** The entrance door (symbol x 8, y 14); its bottom art row stands on the base trim. */
@@ -25,7 +26,10 @@ export const ENTRANCE_DOOR: Sprite = {
   ],
 };
 
-/** The Garderobe: the dark opening and its mint rug (symbol x 218, y 12). */
+/**
+ * The Garderobe: the dark opening and its mint rug (symbol x 218, y 12). Its floor rows use the
+ * room's floor variables (Story 7.2), so they follow the floor color.
+ */
 export const GARDEROBE: Sprite = {
   width: 26,
   height: 48,
@@ -34,9 +38,9 @@ export const GARDEROBE: Sprite = {
     { fill: "#8E5530", d: "M1 1h24v1h-24zM1 2h1v1h-1zM24 2h1v1h-1zM1 3h1v1h-1zM24 3h1v1h-1zM1 4h1v1h-1zM24 4h1v1h-1zM1 5h1v1h-1zM24 5h1v1h-1zM1 6h1v1h-1zM24 6h1v1h-1zM1 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM24 8h1v1h-1zM1 9h1v1h-1zM24 9h1v1h-1zM1 10h1v1h-1zM24 10h1v1h-1zM1 11h1v1h-1zM24 11h1v1h-1zM1 12h1v1h-1zM24 12h1v1h-1zM1 13h1v1h-1zM24 13h1v1h-1zM1 14h1v1h-1zM24 14h1v1h-1zM1 15h1v1h-1zM24 15h1v1h-1zM1 16h1v1h-1zM24 16h1v1h-1zM1 17h1v1h-1zM24 17h1v1h-1zM1 18h1v1h-1zM24 18h1v1h-1zM1 19h1v1h-1zM24 19h1v1h-1zM1 20h1v1h-1zM24 20h1v1h-1zM1 21h1v1h-1zM24 21h1v1h-1zM1 22h1v1h-1zM24 22h1v1h-1zM1 23h1v1h-1zM24 23h1v1h-1zM1 24h1v1h-1zM24 24h1v1h-1zM1 25h1v1h-1zM24 25h1v1h-1zM1 26h1v1h-1zM24 26h1v1h-1zM1 27h1v1h-1zM24 27h1v1h-1zM1 28h1v1h-1zM24 28h1v1h-1zM1 29h1v1h-1zM24 29h1v1h-1zM1 30h1v1h-1zM24 30h1v1h-1zM1 31h1v1h-1zM24 31h1v1h-1zM1 32h1v1h-1zM24 32h1v1h-1z" },
     { fill: "#2E6466", d: "M2 2h22v1h-22z" },
     { fill: "#11302F", d: "M2 3h22v1h-22zM2 4h22v1h-22zM2 5h22v1h-22zM2 6h22v1h-22zM2 7h22v1h-22zM2 8h22v1h-22zM2 9h22v1h-22zM2 10h22v1h-22zM2 11h22v1h-22zM2 12h22v1h-22zM2 13h22v1h-22zM2 14h22v1h-22zM2 15h22v1h-22zM2 16h22v1h-22zM2 17h22v1h-22zM2 18h22v1h-22zM2 19h22v1h-22zM2 20h22v1h-22zM2 21h22v1h-22zM2 22h22v1h-22zM2 23h22v1h-22zM2 24h22v1h-22zM2 25h22v1h-22zM2 26h22v1h-22zM2 27h22v1h-22zM2 28h22v1h-22z" },
-    { fill: "#C78A51", d: "M2 29h22v1h-22zM2 30h22v1h-22zM2 31h22v1h-22zM2 32h22v1h-22zM0 34h26v1h-26z" },
-    { fill: "#B57A45", d: "M0 33h26v1h-26z" },
-    { fill: "#D79C5F", d: "M25 35h1v1h-1z" },
+    { fill: FLOOR_SHADOW, d: "M2 29h22v1h-22zM2 30h22v1h-22zM2 31h22v1h-22zM2 32h22v1h-22zM0 34h26v1h-26z" },
+    { fill: FLOOR_SEAM, d: "M0 33h26v1h-26z" },
+    { fill: FLOOR, d: "M25 35h1v1h-1z" },
     { fill: "#5DAE9A", d: "M0 36h24v1h-24zM0 37h1v1h-1zM0 38h1v1h-1zM0 39h1v1h-1zM0 40h1v1h-1zM0 41h1v1h-1zM0 42h1v1h-1zM0 43h1v1h-1zM0 44h1v1h-1zM0 45h1v1h-1z" },
     { fill: "#36806F", d: "M24 36h1v1h-1zM24 37h1v1h-1zM24 38h1v1h-1zM24 39h1v1h-1zM24 40h1v1h-1zM24 41h1v1h-1zM24 42h1v1h-1zM24 43h1v1h-1zM24 44h1v1h-1zM24 45h1v1h-1zM0 46h25v1h-25z" },
     { fill: "#A8DCCD", d: "M1 37h23v1h-23zM1 38h23v1h-23zM1 39h23v1h-23zM1 40h11v1h-11zM14 40h1v1h-1zM17 40h7v1h-7zM1 41h10v1h-10zM18 41h6v1h-6zM1 42h11v1h-11zM17 42h7v1h-7zM1 43h12v1h-12zM16 43h8v1h-8zM1 44h13v1h-13zM15 44h9v1h-9zM1 45h23v1h-23z" },

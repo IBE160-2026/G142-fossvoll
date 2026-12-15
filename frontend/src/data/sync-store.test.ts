@@ -86,11 +86,13 @@ describe("applyRemote: editables", () => {
     await applyRemote([
       { ...set(), id: "u", type: "UserSettings", data: { timeZone: "UTC" } },
       { ...set(), id: "buddy-look", type: "BuddyLook", data: { skin: "x" } },
+      { ...set(), id: "room-colors", type: "RoomColors", data: { wall: "nattokt" } },
       { ...set(), id: "sp", type: "Split", data: { name: "S" } },
       { ...set(), id: "wo", type: "Workout", data: { splitId: "sp" } },
     ]);
     expect(await db.userSettings.get("u")).toBeDefined();
     expect(await db.buddyLook.get("buddy-look")).toBeDefined();
+    expect(await db.roomColors.get("room-colors")).toBeDefined();
     expect(await db.splits.get("sp")).toBeDefined();
     expect(await db.workouts.get("wo")).toBeDefined();
     expect(await listOutbox()).toEqual([]);

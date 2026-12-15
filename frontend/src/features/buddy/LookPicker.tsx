@@ -1,12 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
 import ui from "@content/ui.nb.json";
 import { SKIN_RAMPS, HAIR_COLORS_HEX, SHOE_COLORS } from "@/features/hjem/art/buddy-look-art";
 import { Buddy } from "@/features/hjem/Buddy";
 import { RpgBox } from "@/features/kit/RpgBox";
 import { Segmented } from "@/features/kit/Segmented";
 import { Swatch } from "@/features/kit/Swatch";
+import { SwatchGroup } from "@/features/kit/SwatchGroup";
 import {
   EYES,
   GENDERS,
@@ -23,20 +23,6 @@ const PREVIEW_SCALE = 6;
 
 type OptionKey = keyof typeof ui;
 const optionName = (id: string) => ui[`onboarding.buddy.option.${id}` as OptionKey] as string;
-
-interface GroupProps {
-  legend: string;
-  children: ReactNode;
-}
-
-function SwatchGroup({ legend, children }: GroupProps) {
-  return (
-    <fieldset className="flex flex-col gap-2 border-0 p-0">
-      <legend className="type-body mb-2 font-bold">{legend}</legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </fieldset>
-  );
-}
 
 interface LookPickerProps {
   look: BuddyLookData;

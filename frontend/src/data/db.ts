@@ -1,5 +1,6 @@
 import { Dexie, type Table } from "dexie";
 import type { BuddyLookData } from "@/rules/buddy-look";
+import type { RoomColorsData } from "@/rules/room-colors";
 import type { Effort, EffortScale } from "@/rules/effort-scale";
 import type { Energy, Feeling } from "@/rules/finish";
 import type { GoalData } from "@/rules/goals";
@@ -29,7 +30,7 @@ export interface EditableRecord {
 export type RecordData<T extends EditableRecord> = Omit<T, keyof EditableRecord>;
 
 /** Editable record types that go into the outbox. */
-export type EditableType = "UserSettings" | "BuddyLook" | "Split" | "Workout" | "Set";
+export type EditableType = "UserSettings" | "BuddyLook" | "RoomColors" | "Split" | "Workout" | "Set";
 
 /** Immutable event types. */
 export type EventType = "GoalChange" | "SplitChosen" | "SessionStarted" | "SessionFinished" | "SessionFeedback" | "NudgeAnswer";
@@ -50,6 +51,9 @@ export interface UserSettings extends EditableRecord {
 
 /** Buddy's look: a singleton (`buddy-look`), last-write-wins. A device without a row shows the default look. */
 export interface BuddyLook extends EditableRecord, BuddyLookData {}
+
+/** The room's wall and floor colors: a singleton (`room-colors`), last-write-wins. A device without a row shows the default room. */
+export interface RoomColors extends EditableRecord, RoomColorsData {}
 
 /** A training plan: an ordered set of Workouts (`Workout.splitId`). */
 export interface Split extends EditableRecord {
@@ -166,6 +170,7 @@ export class RepRouteDb extends Dexie {
   events!: Table<EventRecord, [EventType, string]>;
   sets!: Table<SetRecord, string>;
   buddyLook!: Table<BuddyLook, string>;
+  roomColors!: Table<RoomColors, string>;
 
   constructor() {
     super("reproute");
@@ -198,6 +203,8 @@ export class RepRouteDb extends Dexie {
     this.version(5).stores({ sets: "id, sessionId, exerciseId" });
     // v6 (Story 2.2): Buddy's look (singleton). Additive; earlier tables carry over unchanged.
     this.version(6).stores({ buddyLook: "id" });
+    // v7 (Story 7.2): the room's colors (singleton). Additive; earlier tables carry over unchanged.
+    this.version(7).stores({ roomColors: "id" });
   }
 }
 
